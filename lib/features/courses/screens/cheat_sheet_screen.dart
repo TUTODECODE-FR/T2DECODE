@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -73,7 +74,7 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context
           .read<ShellProvider>()
-          .updateShell(title: 'Cheat Sheets', showBackButton: false);
+          .updateShell(title: 'menu.cheat_sheets'.tr(), showBackButton: false);
     });
   }
 

@@ -3,6 +3,7 @@
 // ============================================================
 // Roadmap — 4 parcours d'apprentissage avec progression riche
 // ============================================================
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
@@ -139,7 +140,7 @@ class _RoadmapScreenState extends State<RoadmapScreen>
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ShellProvider>().updateShell(
-            title: 'Roadmap',
+            title: 'menu.roadmap'.tr(),
             showBackButton: true,
           );
     });
