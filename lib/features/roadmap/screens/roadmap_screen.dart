@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
+import 'package:tutodecode/features/courses/data/course_repository.dart';
 import 'package:tutodecode/features/courses/providers/courses_provider.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
@@ -358,13 +359,13 @@ class _RoadmapScreenState extends State<RoadmapScreen>
           // Audience
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: TdcColors.surfaceAlt,
               borderRadius: TdcRadius.sm,
             ),
             child: Row(
               children: [
-                Icon(Icons.person_outline,
+                const Icon(Icons.person_outline,
                     color: TdcColors.textMuted, size: 16),
                 const SizedBox(width: 8),
                 Expanded(
@@ -385,7 +386,7 @@ class _RoadmapScreenState extends State<RoadmapScreen>
           // Meta: durée
           Row(
             children: [
-              Icon(Icons.schedule, color: TdcColors.textMuted, size: 14),
+              const Icon(Icons.schedule, color: TdcColors.textMuted, size: 14),
               const SizedBox(width: 6),
               Text(
                 'Durée estimée : ${path.duration}',
@@ -498,7 +499,7 @@ class _RoadmapScreenState extends State<RoadmapScreen>
   // ── Nœud de progression ────────────────────────────────────────
 
   Widget _buildNode(
-      course, int i, int total, CoursesProvider prov, Color color) {
+      Course course, int i, int total, CoursesProvider prov, Color color) {
     final completed =
         prov.courseCompletedCount(course.id) == course.chapters.length;
     final inProgress = prov.courseCompletedCount(course.id) > 0 && !completed;
@@ -560,7 +561,7 @@ class _RoadmapScreenState extends State<RoadmapScreen>
                           ? Icon(Icons.play_arrow, size: 18, color: color)
                           : Text(
                               '${i + 1}',
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: TdcColors.textMuted,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
