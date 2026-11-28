@@ -473,6 +473,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           final courses = context.read<CoursesProvider>();
           await settings.reload();
           await courses.reload();
+          if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Sauvegarde restaurée avec succès.')),
           );
@@ -493,6 +494,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final courses = context.read<CoursesProvider>();
       await settings.reload();
       await courses.reload();
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Sauvegarde restaurée avec succès.')),
       );
