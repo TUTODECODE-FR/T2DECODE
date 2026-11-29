@@ -725,7 +725,7 @@ L'échappement HTML protège le **contenu** d'une balise et un attribut **entre 
 | `<input value="{{ v }}">` | sortie de l'attribut | échappement HTML + guillemets |
 | `<input value={{ v }}>` (sans guillemets) | `x onfocus=alert(1) autofocus` | toujours mettre des guillemets |
 | `<a href="{{ url }}">` | `javascript:alert(1)` | n'accepter que `http:` et `https:` |
-| `<script>var n = '{{ v }}';</script>` | sortie de la chaîne JS | `{{ v|tojson }}` ou attribut `data-` |
+| `<script>var n = '{{ v }}';</script>` | sortie de la chaîne JS | `{{ v\|tojson }}` ou attribut `data-` |
 | `style="{{ v }}"` | injection CSS | ne pas y mettre de données utilisateur |
 
 L'exemple du lien est classique : Jinja échappe `javascript:alert(1)` sans rien y changer, puisque ce texte ne contient aucun caractère spécial HTML. Il faut vérifier le schéma de l'URL côté serveur.
@@ -1400,7 +1400,7 @@ except VerifyMismatchError:
 L'empreinte contient l'algorithme, les paramètres et le sel : pas besoin de colonne séparée. En PHP, `password_hash($mdp, PASSWORD_ARGON2ID)` (ou `PASSWORD_DEFAULT`, bcrypt) et `password_verify()` font la même chose.
 
 ### Quelle politique de mots de passe ?
-• La **CNIL** (recommandation de 2022) raisonne en entropie : 80 bits quand le mot de passe est la seule protection, ce qui correspond par exemple à 12 caractères mêlant majuscules, minuscules, chiffres et caractères spéciaux, ou à 14 caractères sans caractère spécial, ou à une phrase de passe d'au moins 7 mots. Le seuil descend à 50 bits (par exemple 8 caractères de 3 types) si l'accès est limité par une temporisation après échecs ou un mécanisme équivalent.
+• La **CNIL** (recommandation de 2022) raisonne en entropie : 80 bits quand le mot de passe est la seule protection, ce qui correspond par exemple à 12 caractères mêlant majuscules, minuscules, chiffres et caractères spéciaux, ou à 14 caractères sans caractère spécial, ou à une phrase de passe d'au moins 7 mots. Le seuil descend à 50 bits (par exemple 8 caractères mêlant les 4 types, environ 52 bits) si l'accès est limité par une temporisation après échecs ou un mécanisme équivalent.
 • Le **NIST** américain (SP 800-63B, révision 4) insiste sur la longueur et refuse les règles de composition imposées et les changements périodiques sans raison ; il recommande de comparer le mot de passe choisi à une liste de mots de passe déjà fuités.
 
 En pratique : accepter les mots de passe longs (au moins 64 caractères) et tous les caractères, autoriser le collage depuis un gestionnaire de mots de passe, refuser les mots de passe connus comme compromis, et proposer la **double authentification** (code TOTP d'une application, clé de sécurité FIDO2, passkey).

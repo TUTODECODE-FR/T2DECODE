@@ -1853,7 +1853,7 @@ Ne nomme jamais ton script comme un module standard (`random.py`, `math.py`, `ip
 | `math` | fonctions mathématiques | `math.ceil(2.1)` → 3, `math.log2(64)` → 6.0 |
 | `random` | hasard pour simulations et jeux | `random.randint(1, 6)` |
 | `secrets` | hasard sûr pour mots de passe et jetons | `secrets.token_hex(16)` |
-| `datetime` | dates et heures | `date.today().strftime("%d/%m/%Y")` |
+| `datetime` | dates et heures | `dt.date.today().strftime("%d/%m/%Y")` |
 | `pathlib` | chemins et fichiers | `Path.home()` |
 | `sys` | arguments, sortie du programme | `sys.argv`, `sys.exit(1)` |
 | `os` | variables d'environnement, système | `os.environ.get("HOME")` |

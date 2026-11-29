@@ -216,7 +216,7 @@ Sous Linux, c'est le module **conntrack** de Netfilter qui fait ce suivi. Chaque
 | `new` | premier paquet d'une connexion que le pare-feu ne connaît pas encore |
 | `established` | paquet d'une connexion déjà vue dans les deux sens |
 | `related` | paquet lié à une connexion existante sans en faire partie : message ICMP d'erreur, connexion de données FTP |
-| `invalid` | paquet qui ne correspond à aucun état cohérent (ACK sans connexion, en-tête incohérent) : à jeter |
+| `invalid` | paquet qui ne correspond à aucun état cohérent (en-tête incohérent, ACK hors connexion si `nf_conntrack_tcp_loose = 0`) : à jeter |
 | `untracked` | paquet exclu volontairement du suivi |
 
 Avec un pare-feu avec état, la politique s'écrit simplement :

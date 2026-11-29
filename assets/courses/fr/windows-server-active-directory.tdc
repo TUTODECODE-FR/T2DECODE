@@ -773,8 +773,7 @@ Le cas de la relation d'approbation est fréquent en labo : tu restaures un inst
       code: """
 Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses 192.168.10.10
 nltest /dsgetdc:lycee.internal
-Rename-Computer -NewName PC-01
-Add-Computer -DomainName lycee.internal -Credential LYCEE\Administrateur `
+Add-Computer -DomainName lycee.internal -Credential LYCEE\Administrateur -NewName PC-01 `
   -OUPath "OU=Postes-Salles,OU=Ordinateurs,OU=Lycee,DC=lycee,DC=internal" -Options JoinWithNewName -Restart
 
 # Après redémarrage et ouverture de session de domaine
@@ -1644,7 +1643,7 @@ Sur `Classes`, l'héritage vers `BTS1` et `BTS2` est coupé ; le dossier `Classe
 | droits CPE | écrire dans `\\SRV-DC1\Profs` avec un CPE | accès refusé à l'écriture, lecture possible |
 | GPO | `gpresult /r` en élève sur PC-01 | `U_Eleves_Restrictions` et `U_Lecteurs` appliquées |
 | LAPS | `Get-LapsADPassword -Identity PC-01 -AsPlainText` | mot de passe présent, expiration à 30 jours |
-| quota | `Get-ADDomain` puis lecture de l'attribut | `ms-DS-MachineAccountQuota` = 0 |
+| quota | `Get-ADObject (Get-ADDomain).DistinguishedName -Properties ms-DS-MachineAccountQuota` | `ms-DS-MachineAccountQuota` = 0 |
 
 ### À toi de jouer
 Réalise le projet, puis réponds à ces deux questions de recette :

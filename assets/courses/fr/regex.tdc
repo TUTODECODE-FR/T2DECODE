@@ -348,7 +348,7 @@ print(re.findall(r'"[^"]*"', 'a "x" b "y"'))     # ['"x"', '"y"']
         - "['l', 've']"
         - "[]"
         - "['élève', '']"
-        explanation: "En Python, pour une chaîne str, \\w est Unicode par défaut et accepte les lettres accentuées. Avec l'option re.ASCII, on obtiendrait ['l', 've'], comme le ferait JavaScript sans le drapeau u."
+        explanation: "En Python, pour une chaîne str, \\w est Unicode par défaut et accepte les lettres accentuées. Avec l'option re.ASCII, on obtiendrait ['l', 've'], comme le fait JavaScript, où \\w reste ASCII."
       }
       question "En JavaScript, quelle est la première correspondance de /\\w+/ dans la chaîne « élève » ?" {
         - "\"élève\""

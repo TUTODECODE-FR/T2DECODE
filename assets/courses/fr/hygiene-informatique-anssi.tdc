@@ -449,7 +449,7 @@ La CNIL a publié en juillet 2022 une recommandation (délibération n° 2022-10
 | Situation | Entropie minimale | Exemple |
 |---|---|---|
 | Mot de passe seul, sans autre protection | 80 bits | 12 caractères mêlant majuscules, minuscules, chiffres et caractères spéciaux ; ou 14 caractères avec majuscules, minuscules et chiffres ; ou une phrase de passe d'au moins 7 mots |
-| Mot de passe avec restriction des tentatives (temporisation, blocage après 10 échecs, CAPTCHA) | 50 bits | 8 caractères de 3 types différents |
+| Mot de passe avec restriction des tentatives (temporisation, blocage après 10 échecs, CAPTCHA) | 50 bits | 8 caractères de 4 types différents |
 | Matériel détenu par la personne (carte SIM, carte bancaire) avec blocage après 3 échecs | 13 bits | code à 4 chiffres |
 
 Le calcul : un mot de passe de `L` caractères tirés au hasard dans un alphabet de `N` symboles offre `N^L` combinaisons, soit `L × log2(N)` bits. Avec 62 symboles (26 minuscules, 26 majuscules, 10 chiffres), `log2(62) ≈ 5,95` : 14 caractères donnent environ 83 bits. Attention, ce calcul ne vaut que pour un mot de passe **tiré au hasard** : `Bonjour2024!` a 12 caractères de 4 types, mais il sera trouvé très vite car il suit un modèle courant.

@@ -478,7 +478,7 @@ On ne « tue » pas un processus, on lui envoie un **signal**. Le programme peut
 | `SIGINT` | 2 | interruption, envoyée par Ctrl+C | oui |
 | `SIGKILL` | 9 | arrêt immédiat par le noyau | **non** |
 | `SIGTERM` | 15 | demande d'arrêt propre (signal par défaut de kill) | oui |
-| `SIGCONT` | 18 | reprend un processus suspendu | non |
+| `SIGCONT` | 18 | reprend un processus suspendu | oui (la reprise a lieu quand même) |
 | `SIGSTOP` | 19 | suspend le processus | **non** |
 | `SIGTSTP` | 20 | suspension demandée par Ctrl+Z | oui |
 

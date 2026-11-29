@@ -223,7 +223,7 @@ Le nom complet d'une image suit le format `registre/espace/dépôt:tag`, avec de
 |---|---|
 | `nginx` | `docker.io/library/nginx:latest` |
 | `nginx:alpine` | `docker.io/library/nginx:alpine` |
-| `bitnami/redis:7.4` | `docker.io/bitnami/redis:7.4` |
+| `grafana/grafana:11.2` | `docker.io/grafana/grafana:11.2` |
 | `ghcr.io/org/app:1.2.0` | registre GitHub, dépôt `org/app`, tag `1.2.0` |
 | `localhost:5000/app:1.0` | registre local sur le port 5000 |
 
@@ -568,7 +568,7 @@ Remarque : avec PostgreSQL 18 et suivants, l'image officielle a déplacé son do
 docker volume ls
 docker volume inspect pgdata      # Mountpoint: /var/lib/docker/volumes/pgdata/_data
 docker volume rm pgdata           # refusé si un conteneur l'utilise
-docker volume prune               # supprime les volumes non utilisés (attention)
+docker volume prune               # supprime les volumes anonymes non utilisés ; avec -a, aussi les volumes nommés non utilisés (attention)
 ```
 Un volume nommé **survit** à `docker rm` du conteneur. `docker run --rm` et `docker rm -v` suppriment seulement les volumes **anonymes** (créés sans nom). Avant tout `prune`, vérifie la liste : la suppression d'un volume est définitive.
 

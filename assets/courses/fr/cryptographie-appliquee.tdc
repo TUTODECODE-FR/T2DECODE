@@ -548,7 +548,7 @@ Limite à connaître : `openssl enc` ne gère **pas** les modes authentifiés (`
 1. Crée `notes.txt` (une ligne de texte), chiffre-le en AES-256-CBC avec dérivation PBKDF2 à 600 000 itérations, puis déchiffre-le. Affiche les 16 premiers octets du fichier chiffré : que remarques-tu ?
 2. Crée un fichier de 32 octets contenant uniquement la lettre `A`. Chiffre-le en AES-128-ECB puis en AES-128-CBC avec la même clé, sans bourrage (`-nopad`). Compare les deux moitiés de chaque résultat.
 3. Un développeur utilise AES-256-GCM avec une clé fixe et un nonce toujours égal à zéro « car le nonce n'est pas secret ». Qu'en penses-tu ?
-4. Pourquoi le fichier chiffré fait-il 32 octets de plus que le clair dans l'exercice 1 (pour un clair de 18 octets) ?
+4. Pourquoi le fichier chiffré fait-il 30 octets de plus que le clair dans l'exercice 1 (pour un clair de 18 octets) ?
 
 ### Correction
 1. `openssl enc -aes-256-cbc -salt -pbkdf2 -iter 600000 -in notes.txt -out notes.enc`, puis `openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in notes.enc -out notes.dec`. `xxd notes.enc | head -1` montre `Salted__` suivi de 8 octets : openssl stocke le **sel** en clair au début du fichier. Le sel n'est pas secret, il sert à la dérivation de la clé.
@@ -866,7 +866,7 @@ Le format standard est **X.509 v3** (RFC 5280). Les champs à savoir lire :
 | Extensions | SAN, Basic Constraints, Key Usage, Extended Key Usage, etc. |
 
 Les extensions importantes :
-• **Subject Alternative Name** (SAN) : la liste des noms DNS ou adresses IP couverts. Les navigateurs ne regardent **que** le SAN, plus le CN : un certificat sans SAN est refusé.
+• **Subject Alternative Name** (SAN) : la liste des noms DNS ou adresses IP couverts. Les navigateurs ne regardent **que** le SAN, et non plus le CN : un certificat sans SAN est refusé.
 • **Basic Constraints** : `CA:TRUE` pour une autorité, `CA:FALSE` pour un serveur.
 • **Key Usage** et **Extended Key Usage** : usages permis (`Digital Signature`, `TLS Web Server Authentication`, `Code Signing`…).
 • **CRL Distribution Points** et **Authority Information Access** : où vérifier la révocation (chapitre 7).

@@ -1252,7 +1252,7 @@ Get-Service | Select-Object Name, DisplayName, Status, StartType |
 • `-Append` ajoute à la fin d'un fichier existant au lieu de le remplacer.
 • Choisis les colonnes avec `Select-Object` **avant** l'export. Jamais de `Format-Table` avant `Export-Csv`.
 
-Piège classique : toutes les valeurs lues par `Import-Csv` sont des **chaînes de caractères**. Trier une colonne `Age` donne alors `10, 9, 17` dans l'ordre alphabétique (`'10'` avant `'9'`). Convertis : `Sort-Object { [int]$_.Age }`.
+Piège classique : toutes les valeurs lues par `Import-Csv` sont des **chaînes de caractères**. Trier une colonne `Age` donne alors `10, 17, 9` dans l'ordre alphabétique (`'10'` avant `'9'`). Convertis : `Sort-Object { [int]$_.Age }`.
 
 Si le séparateur indiqué ne correspond pas au fichier, `Import-Csv` ne découpe rien : chaque objet n'a qu'une seule propriété dont le nom est toute la ligne d'en-tête (`Prenom;Nom;Classe`). C'est le signe qu'il faut ajouter `-Delimiter ';'`.
 
@@ -1955,7 +1955,7 @@ Le message est du texte, mais les données de l'événement sont rangées dans d
 ```powershell
 $echecs = Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4625; StartTime = (Get-Date).AddHours(-24) } -ErrorAction SilentlyContinue
 
-foreach ($e in $echecs) {
+$rapport = foreach ($e in $echecs) {
     $xml = [xml]$e.ToXml()
     $d = @{}
     foreach ($champ in $xml.Event.EventData.Data) { $d[$champ.Name] = $champ.'#text' }
@@ -1967,6 +1967,7 @@ foreach ($e in $echecs) {
         SousCode  = $d['SubStatus']
     }
 }
+$rapport
 ```
 Champs utiles d'un 4625 : `TargetUserName` (compte visé), `IpAddress` et `WorkstationName` (origine), `LogonType` (2 = au clavier, 3 = réseau, 10 = Bureau à distance), `SubStatus` (`0xC000006A` = mauvais mot de passe, `0xC0000064` = compte inexistant, `0xC0000234` = compte verrouillé).
 
@@ -2164,7 +2165,7 @@ function New-MotDePasse {
     $mdp
 }
 ```
-La boucle recommence tant que le mot de passe ne contient pas les quatre familles de caractères exigées par la stratégie de complexité par défaut de Windows. 14 caractères parmi 64 donnent 84 bits d'entropie, au-dessus des 80 bits que la CNIL recommande pour un mot de passe seul.
+La boucle recommence tant que le mot de passe ne contient pas les quatre familles de caractères (la stratégie de complexité par défaut de Windows en exige au moins trois). 14 caractères parmi 64 donnent 84 bits d'entropie, au-dessus des 80 bits que la CNIL recommande pour un mot de passe seul.
 
 ### Étape 4 : le script complet
 ```powershell

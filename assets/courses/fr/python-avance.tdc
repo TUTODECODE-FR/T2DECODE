@@ -434,7 +434,7 @@ print(a == b)     # True : __eq__ compare les champs
 ```
 
 Règles des dataclasses :
-• les champs sans valeur par défaut doivent venir **avant** ceux qui en ont une, sinon `TypeError: non-default argument 'ip' follows default argument 'ram'` (message de Python 3.12 et plus récents) ;
+• les champs sans valeur par défaut doivent venir **avant** ceux qui en ont une, sinon `TypeError: non-default argument 'ip' follows default argument 'ram'` (le texte exact varie selon la version : Python 3.12 n'indique pas le nom `'ram'`) ;
 • une liste ou un dictionnaire par défaut s'écrit avec `field(default_factory=list)` : écrire `services: list[str] = []` lève `ValueError: mutable default <class 'list'> for field services is not allowed: use default_factory` ;
 • `@dataclass(frozen=True)` rend les objets non modifiables : toute affectation lève `FrozenInstanceError`, et l'objet peut servir de clé de dictionnaire ;
 • les annotations ne sont **pas vérifiées** à l'exécution : `Poste("pc01", 42)` est accepté. Le contrôle des types se fait avec un outil comme mypy (chapitre 8).
@@ -1097,7 +1097,7 @@ En Python, la barre oblique inverse a déjà un sens dans les chaînes (`"\n"` e
 | `(...)` | groupe capturant |
 | `(?P<nom>...)` | groupe capturant nommé |
 | `(?:...)` | groupe non capturant |
-| `a|b` | a ou b |
+| `a\|b` | a ou b |
 | `\.` | un vrai point (le point seul veut dire « n'importe quoi ») |
 
 ### Les fonctions du module
