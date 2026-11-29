@@ -137,6 +137,115 @@
       "configure": "Cliquer pour configurer Ollama"
     }
   },
+  "settings": {
+    "title": "Paramètres & Transparence",
+    "diagnostic": {
+      "link": "Diagnostic de Sécurité",
+      "link_desc": "Journaux locaux, état des hôtes et validation des modules",
+      "title": "Diagnostic Sécurité",
+      "logs": "JOURNAUX DE SÉCURITÉ (LOCAUX)",
+      "no_events": "Aucun événement suspect détecté.",
+      "network": "État du Réseau",
+      "network_value": "Strict (HTTPS Only)",
+      "hosts": "Hôtes Autorisés",
+      "hosts_value": "GitHub, Ollama (Local)",
+      "modules": "Validation Modules",
+      "modules_value": "Active (Structure + SHA)"
+    },
+    "network": {
+      "title": "Gestion de la Transparence Réseau",
+      "zero_network": "Mode Zéro Réseau (Ultra Sécurité)",
+      "zero_network_desc": "Bloque toute requête HTTP (GitHub + Ollama inclus) sur toutes les plateformes",
+      "offline": "Mode Hors-ligne Global",
+      "offline_desc": "Coupe toute tentative de connexion (màj incluses)",
+      "phantom": "Cours depuis T2C Phantom",
+      "phantom_desc": "Au lancement, cherche une version plus récente de cours.tdc sur cours.t2c via T2C Phantom (réseau anonyme, sans GitHub). Signature TUTODECODE vérifiée ; redémarrage proposé.",
+      "remote_updates_off": "Mises à jour distantes désactivées : aucune synchronisation réseau.",
+      "zero_network_warning": "Réseau désactivé : aucune synchronisation et aucune IA distante/locale via HTTP ne pourra fonctionner."
+    },
+    "modules": {
+      "installed": "Modules Installés",
+      "id": "ID: {id}",
+      "delete_confirm": "Supprimer le module {title} ?"
+    },
+    "ai": {
+      "title": "Configuration de l'IA Locale (Ghost AI)",
+      "server_url": "Adresse du serveur Ollama",
+      "model": "Sélecteur de modèle",
+      "connected": "Connecté",
+      "offline": "Hors-ligne",
+      "personality": "Personnalité du tuteur",
+      "personality_direct": "Direct (Donne la réponse)",
+      "personality_socratic": "Socratique (Guide sans donner la solution)"
+    },
+    "privacy": {
+      "title": "Données et Vie Privée (Le Nettoyeur)",
+      "clear_chat": "Nettoyage du Cache",
+      "clear_chat_desc": "Effacer l'historique des discussions locales",
+      "chat_cleared": "Historique effacé.",
+      "reset_progress": "Réinitialisation de la progression",
+      "reset_progress_desc": "Repartir de zéro (21 cours)",
+      "reset_progress_confirm": "Réinitialiser la progression ?",
+      "progress_reset": "Progression réinitialisée.",
+      "import_course": "Importer un cours / module (.tdc, .json)",
+      "import_course_desc": "Importer un cours créé avec TDC-SDK (.tdc) ou un module externe",
+      "export": "Export des données",
+      "export_desc": "Exporter progression + réglages en fichier chiffré (AES) avec mot de passe",
+      "import": "Import des données",
+      "import_desc": "Restaurer progression + réglages depuis une sauvegarde chiffrée"
+    },
+    "backup": {
+      "password_title": "Mot de passe de sauvegarde",
+      "password": "Mot de passe",
+      "confirm_password": "Confirmer",
+      "exported": "Sauvegarde exportée (chiffrée).",
+      "file_type": "Fichiers TutoDeCode (.tdc, .json)",
+      "invalid_file": "Fichier invalide (taille vide ou supérieure à 10 Mo).",
+      "restored": "Sauvegarde restaurée avec succès.",
+      "import_failed": "Import impossible : {error}"
+    },
+    "import": {
+      "course_imported_modules": "Cours \"{title}\" importé avec succès dans vos modules !",
+      "course_imported": "Cours \"{title}\" importé avec succès !",
+      "not_listed": "Le module n'a pas été ajouté à la liste des cours."
+    },
+    "workshop": {
+      "title": "Personnalisation de l'Atelier",
+      "terminal_style": "Style du Terminal",
+      "font_size": "{size}px",
+      "theme": "Thème de l'application",
+      "theme_light": "Clair",
+      "theme_dark": "Sombre",
+      "theme_system": "Automatique"
+    },
+    "about": {
+      "title": "Association & Mentions Légales",
+      "association": "Association TUTODECODE (Loi 1901)",
+      "association_desc": "Structure à but non lucratif dédiée à l'éducation numérique et à la liberté technologique.",
+      "legal": "Fiche d'Identité & Mentions Légales",
+      "report_bug": "Signaler un bug / problème",
+      "become_tester": "Devenir testeur",
+      "software": "LOGICIEL : ",
+      "license": "LICENCE : ",
+      "version": "Version : {version}"
+    },
+    "bug_report": {
+      "title": "Signaler un Problème",
+      "intro": "Pour garantir l'anonymat et le respect de la vie privée (Zero Tracking), le signalement de bugs s'effectue via nos canaux officiels :",
+      "channels": "• Dépôt GitLab Officiel :\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n• Miroir GitHub :\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n• Support direct Association :\n  contact@tutodecode.org"
+    },
+    "tester": {
+      "intro": "Aide-nous à améliorer T2DECODE : environ 20 minutes, sans compte ni inscription. Le guide explique quoi tester et comment nous faire un retour.",
+      "links": "• Guide du testeur :\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n• Formulaire de retour :\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n• Par e-mail :\n  contact@tutodecode.org",
+      "mail_subject": "Objet du mail : [Test T2DECODE v{version}]"
+    },
+    "dialog": {
+      "cancel": "Annuler",
+      "ok": "OK",
+      "confirm": "Confirmer",
+      "close": "Fermer"
+    }
+  },
   "common": {
     "continue": "Continuer"
   }

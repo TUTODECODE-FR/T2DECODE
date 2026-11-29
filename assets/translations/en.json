@@ -137,6 +137,115 @@
       "configure": "Click to configure Ollama"
     }
   },
+  "settings": {
+    "title": "Settings & Transparency",
+    "diagnostic": {
+      "link": "Security Diagnostics",
+      "link_desc": "Local logs, host status, and module validation",
+      "title": "Security Diagnostics",
+      "logs": "SECURITY LOGS (LOCAL)",
+      "no_events": "No suspicious events detected.",
+      "network": "Network status",
+      "network_value": "Strict (HTTPS Only)",
+      "hosts": "Allowed hosts",
+      "hosts_value": "GitHub, Ollama (Local)",
+      "modules": "Module validation",
+      "modules_value": "Active (Structure + SHA)"
+    },
+    "network": {
+      "title": "Network Transparency Management",
+      "zero_network": "Zero Network mode (Ultra Security)",
+      "zero_network_desc": "Blocks all HTTP requests (GitHub + Ollama included) on all platforms",
+      "offline": "Global offline mode",
+      "offline_desc": "Blocks every connection attempt (updates included)",
+      "phantom": "Courses from T2C Phantom",
+      "phantom_desc": "At launch, checks for a newer version of cours.tdc on cours.t2c via T2C Phantom (anonymous network, without GitHub). TUTODECODE signature verified; restart offered.",
+      "remote_updates_off": "Remote updates disabled: no network sync.",
+      "zero_network_warning": "Network disabled: neither sync nor remote/local AI over HTTP will work."
+    },
+    "modules": {
+      "installed": "Installed modules",
+      "id": "ID: {id}",
+      "delete_confirm": "Delete module {title}?"
+    },
+    "ai": {
+      "title": "Local AI Settings (Ghost AI)",
+      "server_url": "Ollama server address",
+      "model": "Model selector",
+      "connected": "Connected",
+      "offline": "Not connected",
+      "personality": "Tutor personality",
+      "personality_direct": "Direct (Gives the answer)",
+      "personality_socratic": "Socratic (Guides without giving the solution)"
+    },
+    "privacy": {
+      "title": "Data & Privacy (The Cleaner)",
+      "clear_chat": "Cache cleanup",
+      "clear_chat_desc": "Clear local chat history",
+      "chat_cleared": "History cleared.",
+      "reset_progress": "Reset progress",
+      "reset_progress_desc": "Start from scratch (21 courses)",
+      "reset_progress_confirm": "Reset progress?",
+      "progress_reset": "Progress reset.",
+      "import_course": "Import a course / module (.tdc, .json)",
+      "import_course_desc": "Import a course created with TDC-SDK (.tdc) or an external module",
+      "export": "Data export",
+      "export_desc": "Export progress + settings to an encrypted file (AES) with a password",
+      "import": "Data import",
+      "import_desc": "Restore progress + settings from an encrypted backup"
+    },
+    "backup": {
+      "password_title": "Backup password",
+      "password": "Password",
+      "confirm_password": "Confirm password",
+      "exported": "Backup exported (encrypted).",
+      "file_type": "TutoDeCode files (.tdc, .json)",
+      "invalid_file": "Invalid file (empty or larger than 10 MB).",
+      "restored": "Backup restored successfully.",
+      "import_failed": "Import failed: {error}"
+    },
+    "import": {
+      "course_imported_modules": "Course \"{title}\" imported successfully into your modules!",
+      "course_imported": "Course \"{title}\" imported successfully!",
+      "not_listed": "The module was not added to the course list."
+    },
+    "workshop": {
+      "title": "Workspace Customization",
+      "terminal_style": "Terminal style",
+      "font_size": "{size}px",
+      "theme": "App theme",
+      "theme_light": "Light",
+      "theme_dark": "Dark",
+      "theme_system": "Automatic"
+    },
+    "about": {
+      "title": "Association & Legal Notice",
+      "association": "TUTODECODE Association (Loi 1901)",
+      "association_desc": "Non-profit organization dedicated to digital education and technological freedom.",
+      "legal": "Association Details & Legal Notice",
+      "report_bug": "Report a bug / issue",
+      "become_tester": "Become a tester",
+      "software": "SOFTWARE: ",
+      "license": "LICENSE: ",
+      "version": "Version: {version}"
+    },
+    "bug_report": {
+      "title": "Report an Issue",
+      "intro": "To guarantee anonymity and respect for privacy (Zero Tracking), bugs are reported through our official channels:",
+      "channels": "• Official GitLab repository:\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n• GitHub mirror:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n• Direct support from the Association:\n  contact@tutodecode.org"
+    },
+    "tester": {
+      "intro": "Help us improve T2DECODE: about 20 minutes, no account or sign-up needed. The guide explains what to test and how to send us feedback.",
+      "links": "• Tester guide (in French):\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n• Feedback form:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n• By email:\n  contact@tutodecode.org",
+      "mail_subject": "Email subject: [Test T2DECODE v{version}]"
+    },
+    "dialog": {
+      "cancel": "Cancel",
+      "ok": "OK",
+      "confirm": "Confirm",
+      "close": "Close"
+    }
+  },
   "common": {
     "continue": "Continue"
   }
