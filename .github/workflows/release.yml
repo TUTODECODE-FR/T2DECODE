@@ -543,6 +543,20 @@ jobs:
           if (-not $env:WINGET_TOKEN) { "::notice::WINGET_TOKEN absent : winget non soumis"; exit 0 }
           if ($env:TAG -notmatch '^v(\d+\.\d+\.\d+(\.\d+)?)$') { "::notice::tag $env:TAG non soumis à winget"; exit 0 }
           $ver = $Matches[1]
+          # Paquet pas encore accepté (absent de winget-pkgs) et une demande déjà ouverte :
+          # on n'en ouvre pas une autre, la file des modérateurs repartirait de zéro.
+          $h = @{ Authorization = "Bearer $env:WINGET_TOKEN"; Accept = 'application/vnd.github+json' }
+          $known = $true
+          try { Invoke-RestMethod -Headers $h 'https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/t/TUTODECODE/T2DECODE' | Out-Null }
+          catch { if ($_.Exception.Response.StatusCode.value__ -eq 404) { $known = $false } else { throw } }
+          if (-not $known) {
+            $q = [uri]::EscapeDataString('repo:microsoft/winget-pkgs is:pr is:open "TUTODECODE.T2DECODE" in:title')
+            $open = (Invoke-RestMethod -Headers $h "https://api.github.com/search/issues?q=$q").items
+            if ($open.Count -gt 0) {
+              "::notice::paquet winget pas encore accepté, demande déjà ouverte (#$($open[0].number)) : pas de nouvelle soumission"
+              exit 0
+            }
+          }
           $base = "https://github.com/$env:REPO/releases/download/$env:TAG"
           Invoke-WebRequest "$base/SHA256SUMS.txt" -OutFile SHA256SUMS.txt
           $line = Select-String -Path SHA256SUMS.txt -Pattern 'T2DECODE-Windows-Setup\.exe$'
