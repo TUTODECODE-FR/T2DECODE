@@ -8,6 +8,15 @@ sur la piste **test ouvert** (`beta`) de la Play Console, avec la note de versio
 
 Tant que le secret `PLAY_SERVICE_ACCOUNT_JSON` n'existe pas, le job est ignoré (simple notice).
 
+## Identifiant de l'app
+
+La fiche Play existe sous `org.tutodecode.t2decode` ; les APK GitHub / F-Droid gardent `org.t2decode.app`.
+`android/app/build.gradle.kts` lit `T2DECODE_APP_ID` (le job le fixe) : ce sont deux apps distinctes,
+pas de mise à jour de l'une vers l'autre.
+
+Construire un bundle Play à la main :
+`T2DECODE_APP_ID=org.tutodecode.t2decode ~/.flutter-3.44.1/bin/flutter build appbundle --release`
+
 ## Numéro de version
 
 Google Play exige un `versionCode` strictement croissant. C'est `B` dans `pubspec.yaml`
