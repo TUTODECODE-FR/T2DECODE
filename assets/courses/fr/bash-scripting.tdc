@@ -2271,4 +2271,49 @@ cat tp-bash/.git/config
       }
     }
   }
+
+  lab {
+    id: "lab-bash-sauvegarde"
+    title: "Script de sauvegarde planifié"
+    scenario: """Ton association veut une **sauvegarde quotidienne** du dossier `~/documents`. Tu vas écrire un petit script, le rendre exécutable, le tester, puis préparer la ligne cron qui le lancera chaque nuit.
+
+Dans ce terminal, un script s'exécute ligne par ligne avec `./script.sh` ou `bash script.sh`."""
+    file: ["~/documents/budget.csv", "poste;montant\nlocal;1200\n"]
+    file: ["~/documents/statuts.txt", "Statuts de l'association\n"]
+    dirs: ["~/scripts"]
+    step {
+      task: "Crée le dossier ~/sauvegardes qui recevra les archives."
+      hint: "mkdir ~/sauvegardes"
+      dir: "~/sauvegardes"
+    }
+    step {
+      task: "Crée ~/scripts/sauvegarde.sh dont la première ligne est #!/bin/bash."
+      hint: """echo '#!/bin/bash' > ~/scripts/sauvegarde.sh (guillemets simples : le ! n'est pas interprété)"""
+      contains: ["~/scripts/sauvegarde.sh", "#!/bin/bash"]
+    }
+    step {
+      task: "Ajoute au script la commande qui archive ~/documents dans ~/sauvegardes/documents.tar.gz."
+      hint: """>> ajoute à la fin : echo 'tar czf /home/admin/sauvegardes/documents.tar.gz /home/admin/documents' >> ~/scripts/sauvegarde.sh"""
+      contains: ["~/scripts/sauvegarde.sh", "tar czf"]
+    }
+    step {
+      task: "Rends le script exécutable (droits 755)."
+      hint: "chmod +x ~/scripts/sauvegarde.sh, puis ls -l pour voir le x."
+      mode: ["~/scripts/sauvegarde.sh", "755"]
+    }
+    step {
+      task: "Lance le script et vérifie que l'archive a été créée."
+      hint: "~/scripts/sauvegarde.sh puis tar tzf ~/sauvegardes/documents.tar.gz pour lister son contenu."
+      contains: ["~/sauvegardes/documents.tar.gz", "budget.csv"]
+    }
+    step {
+      task: "Écris dans ~/crontab.txt la ligne qui lance le script tous les jours à 2 h du matin."
+      hint: """Les 5 champs cron : minute heure jour mois jour-de-semaine. echo '0 2 * * * /home/admin/scripts/sauvegarde.sh' > ~/crontab.txt"""
+      contains: ["~/crontab.txt", "0 2 * * *"]
+      contains: ["~/crontab.txt", "sauvegarde.sh"]
+    }
+    debrief: """Ton script suit la forme classique : une ligne `#!/bin/bash` (le *shebang*), des commandes, le droit d'exécution `x`, puis une planification cron.
+
+Sur un vrai serveur, tu installerais la ligne avec `crontab -e` et tu ajouterais la date au nom de l'archive (`documents-$(date +%F).tar.gz`) pour garder plusieurs jours. Une sauvegarde n'est fiable que si tu as **déjà testé la restauration**."""
+  }
 }
