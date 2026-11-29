@@ -538,4 +538,21 @@ void main() {
           isTrue);
     });
   });
+
+  test('awk : colonnes, NF, séparateur, motif', () {
+    final sh = VirtualShell();
+    sh.fs.write('/home/admin/l', 'a b c d\nx:y:z\n');
+    expect(sh.execute(r"awk '{print $2, $NF}' l"), ['b d', ' x:y:z']);
+    expect(sh.execute(r"awk -F: '{print $(NF-1)}' l"), ['a b c d', 'y']);
+    expect(sh.execute(r"cat l | awk '/a/ {print NF}'"), ['4']);
+  });
+
+  test('sed : substitution, -i, suppression', () {
+    final sh = VirtualShell();
+    sh.fs.write('/home/admin/c', 'pass=abc\nabc abc\n');
+    expect(sh.execute("sed 's/abc/X/g' c"), ['pass=X', 'X X']);
+    expect(sh.execute("sed '/pass/d' c"), ['abc abc']);
+    sh.execute("sed -i 's/abc/Y/' c");
+    expect(sh.fs.readFile('/home/admin/c'), 'pass=Y\nY abc\n');
+  });
 }

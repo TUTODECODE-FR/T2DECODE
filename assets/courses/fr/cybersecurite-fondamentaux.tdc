@@ -1774,4 +1774,39 @@ diff -r /srv/partage ~/test-restauration/partage && echo "restauration identique
       }
     }
   }
+
+  lab {
+    id: "lab-cyber-durcissement"
+    title: "Durcir un compte après un audit"
+    scenario: """Un audit rapide de ton compte a relevé trois problèmes : une clé SSH privée lisible par tout le monde, un mot de passe écrit en clair dans un fichier de configuration et un fichier d'identifiants partagé.
+
+Corrige-les un par un. Commence par `ls -la ~/.ssh` et `ls -l ~/app`."""
+    file: ["~/.ssh/id_ed25519", "-----BEGIN OPENSSH PRIVATE KEY-----\n(clé d'exemple)\n-----END OPENSSH PRIVATE KEY-----\n", "644"]
+    file: ["~/app/app.conf", "port=8080\ndb_user=app\ndb_password=Soleil2024\n", "644"]
+    file: ["~/partage/identifiants.txt", "wifi: Soleil2024\n", "666"]
+    step {
+      task: "Restreins la clé privée ~/.ssh/id_ed25519 à toi seul (600)."
+      hint: "SSH refuse une clé privée trop ouverte : chmod 600 ~/.ssh/id_ed25519"
+      mode: ["~/.ssh/id_ed25519", "600"]
+    }
+    step {
+      task: "Trouve dans ~/app le fichier qui contient un mot de passe."
+      hint: "grep -r password ~/app"
+      ran: "grep"
+    }
+    step {
+      task: "Remplace le mot de passe en clair de app.conf par la référence ${DB_PASSWORD}."
+      hint: "sed -i 's/Soleil2024/${DB_PASSWORD}/' ~/app/app.conf"
+      notcontains: ["~/app/app.conf", "Soleil2024"]
+      contains: ["~/app/app.conf", "db_password="]
+    }
+    step {
+      task: "Supprime le fichier d'identifiants partagé."
+      hint: "rm ~/partage/identifiants.txt"
+      missing: "~/partage/identifiants.txt"
+    }
+    debrief: """Trois réflexes d'hygiène : **droits minimaux** sur les secrets (`chmod 600`), **aucun mot de passe en clair** dans un fichier de configuration (variable d'environnement ou coffre de secrets), et **pas d'identifiants dans un dossier partagé**.
+
+Le mot de passe a été exposé : dans la réalité, il faut aussi le **changer**, car le supprimer du fichier ne suffit pas."""
+  }
 }

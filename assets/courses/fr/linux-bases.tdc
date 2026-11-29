@@ -2085,4 +2085,54 @@ dpkg -l tree | tail -n 1                     # ligne commençant par ii
       }
     }
   }
+
+  lab {
+    id: "lab-linux-bases-rangement"
+    title: "Ranger le dossier d'un stagiaire"
+    scenario: """Un stagiaire a tout déposé en vrac dans `~/stage`. Ton responsable te demande de **ranger ce dossier** avant la fin de la journée, uniquement avec le terminal.
+
+Commence par regarder ce qu'il contient avec `ls -l`. Les étapes se cochent toutes seules dès qu'elles sont faites."""
+    file: ["~/stage/rapport.txt", "Rapport de stage : semaine 1\n"]
+    file: ["~/stage/notes.txt", "Penser à la sauvegarde du serveur.\n"]
+    file: ["~/stage/photo-salle.jpg", "JPEG"]
+    file: ["~/stage/photo-baie.jpg", "JPEG"]
+    file: ["~/stage/brouillon.tmp", "à jeter\n"]
+    step {
+      task: "Place-toi dans le dossier ~/stage."
+      hint: "cd ~/stage, puis pwd pour vérifier."
+      cwd: "~/stage"
+    }
+    step {
+      task: "Crée deux dossiers : images et documents."
+      hint: "mkdir accepte plusieurs noms : mkdir images documents"
+      dir: "~/stage/images"
+      dir: "~/stage/documents"
+    }
+    step {
+      task: "Déplace les deux photos .jpg dans images."
+      hint: "Le joker * remplace n'importe quel début de nom : mv *.jpg images/"
+      exists: "~/stage/images/photo-salle.jpg"
+      exists: "~/stage/images/photo-baie.jpg"
+      missing: "~/stage/photo-salle.jpg"
+    }
+    step {
+      task: "Déplace rapport.txt et notes.txt dans documents."
+      hint: "mv rapport.txt notes.txt documents/"
+      exists: "~/stage/documents/rapport.txt"
+      exists: "~/stage/documents/notes.txt"
+    }
+    step {
+      task: "Supprime le fichier temporaire brouillon.tmp."
+      hint: "rm brouillon.tmp (attention : pas de corbeille dans un terminal)."
+      missing: "~/stage/brouillon.tmp"
+    }
+    step {
+      task: "Écris la ligne « Rangement terminé » dans documents/journal.txt."
+      hint: "echo \"Rangement terminé\" > documents/journal.txt"
+      contains: ["~/stage/documents/journal.txt", "Rangement terminé"]
+    }
+    debrief: """Tu as utilisé les commandes de base d'un administrateur : `cd` pour te déplacer, `mkdir` pour créer, `mv` pour déplacer (et renommer), `rm` pour supprimer et `>` pour écrire la sortie d'une commande dans un fichier.
+
+À retenir : `>` **remplace** le contenu du fichier, `>>` **ajoute** à la fin."""
+  }
 }

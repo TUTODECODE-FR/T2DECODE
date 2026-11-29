@@ -756,6 +756,10 @@ class VirtualShell {
         return _uniqCmd(rest, stdinLines);
       case 'cut':
         return _cutCmd(rest, stdinLines);
+      case 'awk':
+        return _awkCmd(rest, stdinLines);
+      case 'sed':
+        return _sedCmd(rest, stdinLines);
       case 'cat':
         return _catCmd(rest, stdinLines);
       default:
@@ -958,6 +962,8 @@ class VirtualShell {
       'tail': (a) => _headTail(a, null, head: false),
       'wc': (a) => _wcCmd(a, null),
       'cut': (a) => _cutCmd(a, null),
+      'awk': (a) => _awkCmd(a, null),
+      'sed': (a) => _sedCmd(a, null),
       'find': _find,
       'grep': (a) => _grepCmd(a, null),
       'chmod': _chmod,
@@ -1583,6 +1589,146 @@ class VirtualShell {
               ? '${counts[g].toString().padLeft(7)} ${groupLines[g]}'
               : groupLines[g]
     ];
+  }
+
+  /// awk réduit : `[-F sep] '[/motif/] {print $1, $NF, $(NF-2)}' [fichiers]`.
+  List<String> _awkCmd(List<String> args, List<String>? stdin) {
+    String? sep;
+    final rest = <String>[];
+    for (var i = 0; i < args.length; i++) {
+      final a = args[i];
+      if (a == '-F' && i + 1 < args.length) {
+        sep = args[++i];
+      } else if (a.startsWith('-F') && a.length > 2) {
+        sep = a.substring(2);
+      } else {
+        rest.add(a);
+      }
+    }
+    if (rest.isEmpty)
+      return [_err('usage: awk [-F sep] \'programme\' [fichier]')];
+    final prog = rest.first.trim();
+    final m = RegExp(r'^(?:/(.*)/\s*)?\{\s*print\s*(.*?)\s*;?\s*\}$')
+        .firstMatch(prog);
+    if (m == null) {
+      return [_err('awk: seul « {print ...} » est pris en charge ici')];
+    }
+    RegExp? filter;
+    if (m.group(1) != null) {
+      try {
+        filter = RegExp(m.group(1)!);
+      } catch (_) {
+        return [_err('awk: motif invalide')];
+      }
+    }
+    final errors = <String>[];
+    final lines = _inputLines('awk', rest.sublist(1), stdin, errors);
+    if (lines == null) return errors;
+    final exprs = RegExp(r'"[^"]*"|\$\(\s*NF\s*-\s*\d+\s*\)|\$NF|\$\d+|NF|,')
+        .allMatches(m.group(2)!.isEmpty ? r'$0' : m.group(2)!)
+        .map((e) => e.group(0)!)
+        .toList();
+    final out = <String>[...errors];
+    for (final l in lines) {
+      if (filter != null && !filter.hasMatch(l)) continue;
+      final f = sep == null
+          ? l.trim().split(RegExp(r'\s+')).where((x) => x.isNotEmpty).toList()
+          : l.split(sep);
+      String field(int n) =>
+          n == 0 ? l : (n >= 1 && n <= f.length ? f[n - 1] : '');
+      final b = StringBuffer();
+      for (final e in exprs) {
+        if (e == ',') {
+          b.write(' ');
+        } else if (e.startsWith('"')) {
+          b.write(e.substring(1, e.length - 1));
+        } else if (e == 'NF') {
+          b.write(f.length);
+        } else if (e == r'$NF') {
+          b.write(field(f.length));
+        } else if (e.startsWith(r'$(')) {
+          final k = int.parse(RegExp(r'\d+').firstMatch(e)!.group(0)!);
+          b.write(field(f.length - k));
+        } else {
+          b.write(field(int.parse(e.substring(1))));
+        }
+      }
+      out.add(b.toString());
+    }
+    return out;
+  }
+
+  /// sed réduit : `[-i] 's/motif/remplacement/[g]'` ou `'/motif/d'` [fichiers].
+  List<String> _sedCmd(List<String> args, List<String>? stdin) {
+    var inPlace = false;
+    final rest = <String>[];
+    for (final a in args) {
+      if (a == '-i') {
+        inPlace = true;
+      } else if (a == '-e') {
+        continue;
+      } else {
+        rest.add(a);
+      }
+    }
+    if (rest.isEmpty)
+      return [_err('usage: sed [-i] \'s/motif/remplacement/\' [fichier]')];
+    final script = rest.first;
+    String Function(String)? apply;
+    bool Function(String)? delete;
+    try {
+      if (script.length > 3 && script[0] == 's') {
+        final d = script[1];
+        final parts = script.substring(2).split(d);
+        if (parts.length < 3) return [_err('sed: commande s incomplète')];
+        final re = RegExp(parts[0]);
+        final rep = parts[1].replaceAll('&', '\$0');
+        final global = parts[2].contains('g');
+        String sub(Match mm) => rep.replaceAllMapped(
+            RegExp(r'\$0|\\(\d)'),
+            (x) => x.group(0) == r'$0'
+                ? mm.group(0)!
+                : (mm.group(int.parse(x.group(1)!)) ?? ''));
+        apply = (l) => global
+            ? l.replaceAllMapped(re, sub)
+            : l.replaceFirstMapped(re, sub);
+      } else {
+        final dm = RegExp(r'^/(.*)/d$').firstMatch(script);
+        if (dm == null)
+          return [
+            _err('sed: seules s/../../ et /motif/d sont prises en charge ici')
+          ];
+        final re = RegExp(dm.group(1)!);
+        delete = re.hasMatch;
+      }
+    } catch (_) {
+      return [_err('sed: expression invalide')];
+    }
+    List<String> run(List<String> lines) => [
+          for (final l in lines)
+            if (delete == null || !delete(l)) apply == null ? l : apply(l)
+        ];
+    final files = rest.sublist(1);
+    if (inPlace) {
+      if (files.isEmpty) return [_err('sed: -i demande un fichier')];
+      final out = <String>[];
+      for (final f in files) {
+        final path = _resolvePath(f);
+        if (!fs.isFile(path)) {
+          out.add(
+              _err('sed: impossible de lire $f: No such file or directory'));
+          continue;
+        }
+        final content = fs.readFile(path) ?? '';
+        final res = run(_fileLines(content));
+        fs.write(path, res.isEmpty ? '' : '${res.join('\n')}\n');
+      }
+      return out;
+    }
+    final errors = <String>[];
+    final lines = _inputLines('sed', files, stdin, errors);
+    if (lines == null) return errors;
+    return [...errors, ...run(lines)];
   }
 
   List<String> _cutCmd(List<String> args, List<String>? stdin) {

@@ -8,6 +8,7 @@ import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
 import '../widgets/lesson_reading.dart';
 import '../widgets/qcm_widget.dart';
+import 'course_lab_screen.dart';
 
 class ChapterScreen extends StatefulWidget {
   const ChapterScreen({super.key});
@@ -33,6 +34,14 @@ class _ChapterScreenState extends State<ChapterScreen> {
         curve: Curves.easeOut,
       );
     }
+  }
+
+  void _openLab(course, int i) {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+          builder: (_) => CourseLabScreen(lab: course.labs[i])),
+    );
   }
 
   void _openMap(course, CoursesProvider prov) {
@@ -83,6 +92,24 @@ class _ChapterScreenState extends State<ChapterScreen> {
                 onTap: () {
                   Navigator.pop(sheet);
                   _goTo(course, prov, i);
+                },
+              ),
+            for (var i = 0; i < course.labs.length; i++)
+              ListTile(
+                key: Key('map-lab-$i'),
+                leading:
+                    const Icon(Icons.science_outlined, color: TdcColors.accent),
+                title: Text(
+                  'Lab : ${course.labs[i].title}',
+                  style: const TextStyle(color: TdcColors.textPrimary),
+                ),
+                subtitle: const Text(
+                  'Pratique dans un terminal',
+                  style: TextStyle(color: TdcColors.textMuted),
+                ),
+                onTap: () {
+                  Navigator.pop(sheet);
+                  _openLab(course, i);
                 },
               ),
           ],
@@ -288,6 +315,7 @@ class _ChapterScreenState extends State<ChapterScreen> {
   Widget _nav(course, chapter, prov) {
     final idx = course.chapters.indexOf(chapter);
     final hasNext = idx < course.chapters.length - 1;
+    final hasLab = !hasNext && course.labs.isNotEmpty;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -311,20 +339,31 @@ class _ChapterScreenState extends State<ChapterScreen> {
           const SizedBox(width: 16),
           Expanded(
             child: ElevatedButton.icon(
+              key: hasLab ? const Key('open-course-lab') : null,
               onPressed: () {
                 if (hasNext) {
                   _goTo(course, prov, idx + 1);
+                } else if (hasLab) {
+                  _openLab(course, 0);
                 } else {
                   Navigator.pop(context);
                 }
               },
               icon: Icon(
-                hasNext ? Icons.chevron_right : Icons.check,
+                hasNext
+                    ? Icons.chevron_right
+                    : hasLab
+                        ? Icons.science_outlined
+                        : Icons.check,
                 size: 18,
                 color: Colors.black,
               ),
               label: Text(
-                hasNext ? 'Suivant' : 'Terminer',
+                hasNext
+                    ? 'Suivant'
+                    : hasLab
+                        ? 'Lab pratique'
+                        : 'Terminer',
                 style: const TextStyle(
                   color: Colors.black,
                   fontFamily: 'Aileron',

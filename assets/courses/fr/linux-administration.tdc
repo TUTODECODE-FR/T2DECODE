@@ -2116,4 +2116,45 @@ systemctl list-timers sauvegarde.timer apt-daily-upgrade.timer
       }
     }
   }
+
+  lab {
+    id: "lab-linux-admin-ssh"
+    title: "Enquête sur des connexions SSH"
+    scenario: """Le serveur `t2decode` a reçu des tentatives de connexion SSH suspectes cette nuit. Le journal est dans `/var/log/auth.log`.
+
+Ta mission : **isoler les adresses IP qui ont échoué**, sans y mêler l'administrateur légitime, puis protéger ton rapport."""
+    file: ["/var/log/auth.log", """Nov 29 02:11:04 t2decode sshd[811]: Failed password for root from 203.0.113.45 port 50122 ssh2
+Nov 29 02:11:09 t2decode sshd[811]: Failed password for root from 203.0.113.45 port 50124 ssh2
+Nov 29 02:14:31 t2decode sshd[822]: Failed password for invalid user admin from 198.51.100.7 port 41870 ssh2
+Nov 29 02:14:35 t2decode sshd[822]: Failed password for invalid user test from 198.51.100.7 port 41872 ssh2
+Nov 29 07:58:12 t2decode sshd[901]: Accepted publickey for admin from 192.168.1.10 port 52210 ssh2
+Nov 29 08:02:44 t2decode sshd[915]: Failed password for root from 203.0.113.45 port 50398 ssh2
+""", "640"]
+    dirs: ["~/enquete"]
+    step {
+      task: "Affiche uniquement les lignes d'échec (Failed password) du journal."
+      hint: "grep \"Failed password\" /var/log/auth.log"
+      ran: "grep"
+    }
+    step {
+      task: "Compte combien il y a d'échecs."
+      hint: "Un tube | envoie la sortie de grep à wc -l."
+      ran: "wc"
+    }
+    step {
+      task: "Écris dans ~/enquete/suspects.txt la liste des IP en échec, sans doublon et sans l'IP de l'administrateur (192.168.1.10)."
+      hint: "grep \"Failed password\" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq > ~/enquete/suspects.txt"
+      contains: ["~/enquete/suspects.txt", "203.0.113.45"]
+      contains: ["~/enquete/suspects.txt", "198.51.100.7"]
+      notcontains: ["~/enquete/suspects.txt", "192.168.1.10"]
+    }
+    step {
+      task: "Rends le rapport lisible par toi seul (droits 600)."
+      hint: "chmod 600 ~/enquete/suspects.txt, puis ls -l pour vérifier."
+      mode: ["~/enquete/suspects.txt", "600"]
+    }
+    debrief: """Tu viens de faire un vrai tri de journal : `grep` filtre, `awk` extrait une colonne, `sort | uniq` retire les doublons, et `chmod 600` protège un fichier sensible.
+
+Sur un vrai serveur, l'étape suivante serait de bloquer ces adresses (pare-feu, fail2ban) et de **désactiver la connexion par mot de passe** au profit des clés SSH."""
+  }
 }

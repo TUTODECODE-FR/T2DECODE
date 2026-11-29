@@ -230,10 +230,13 @@ class _DslParser {
     String? signedBy;
     List<String> keywords = ['EXTERNAL'];
     final chapters = <Map<String, dynamic>>[];
+    final labs = <Map<String, dynamic>>[];
 
     while (!_match(_TokenType.braceClose) && _current != null) {
       if (_match(_TokenType.identifier, 'module')) {
         chapters.add(_parseModule());
+      } else if (_match(_TokenType.identifier, 'lab')) {
+        labs.add(_parseLab());
       } else if (_match(_TokenType.identifier, 'title')) {
         _consume();
         _optionalColon();
@@ -300,7 +303,72 @@ class _DslParser {
       if (signedBy != null) 'signedBy': signedBy,
       'keywords': keywords,
       'content': chapters,
+      if (labs.isNotEmpty) 'labs': labs,
     };
+  }
+
+  /// `lab { ... }` : voir lib/features/courses/data/course_lab.dart.
+  Map<String, dynamic> _parseLab() {
+    _expect(_TokenType.identifier, 'lab');
+    _expect(_TokenType.braceOpen, '{');
+    final lab = <String, dynamic>{};
+    final dirs = <String>[];
+    final files = <List<String>>[];
+    final steps = <Map<String, dynamic>>[];
+    while (!_match(_TokenType.braceClose) && _current != null) {
+      final key = _current!.value;
+      if (_match(_TokenType.identifier, 'step')) {
+        steps.add(_parseLabStep());
+        continue;
+      }
+      _consume();
+      _optionalColon();
+      if (const {'id', 'title', 'scenario', 'debrief'}.contains(key)) {
+        lab[key] = _parseValueAsString();
+      } else if (key == 'dirs' && _match(_TokenType.bracketOpen)) {
+        dirs.addAll(_parseList());
+      } else if (key == 'file' && _match(_TokenType.bracketOpen)) {
+        files.add(_parseList());
+      } else {
+        _skipValue();
+      }
+    }
+    _expect(_TokenType.braceClose, '}');
+    return <String, dynamic>{
+      ...lab,
+      'dirs': dirs,
+      'files': files,
+      'steps': steps,
+    };
+  }
+
+  Map<String, dynamic> _parseLabStep() {
+    _expect(_TokenType.identifier, 'step');
+    _expect(_TokenType.braceOpen, '{');
+    final step = <String, dynamic>{};
+    final checks = <Map<String, dynamic>>[];
+    const pairChecks = {'contains', 'notcontains', 'mode'};
+    const pathChecks = {'exists', 'dir', 'missing', 'cwd', 'ran'};
+    while (!_match(_TokenType.braceClose) && _current != null) {
+      final key = _consume().value;
+      _optionalColon();
+      if (key == 'task' || key == 'hint') {
+        step[key] = _parseValueAsString();
+      } else if (pathChecks.contains(key)) {
+        checks.add({'kind': key, 'path': _parseValueAsString()});
+      } else if (pairChecks.contains(key) && _match(_TokenType.bracketOpen)) {
+        final v = _parseList();
+        checks.add({
+          'kind': key,
+          'path': v.isNotEmpty ? v[0] : '',
+          'arg': v.length > 1 ? v[1] : '',
+        });
+      } else {
+        _skipValue();
+      }
+    }
+    _expect(_TokenType.braceClose, '}');
+    return <String, dynamic>{...step, 'checks': checks};
   }
 
   Map<String, dynamic> _parseModule() {

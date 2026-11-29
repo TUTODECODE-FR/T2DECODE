@@ -3,6 +3,8 @@
 // Feature: courses — Data layer
 // Loads and owns the Course/Chapter data model.
 import 'dart:convert';
+import 'course_lab.dart';
+export 'course_lab.dart';
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import '../../../core/services/tdc_dsl_parser.dart';
 import '../../../utils/course_expansion.dart';
@@ -64,6 +66,9 @@ class Course {
   final List<String> keywords;
   final List<CourseChapter> chapters;
 
+  /// Labs de fin de cours (bloc `lab` des .tdc).
+  final List<CourseLab> labs;
+
   Course({
     required this.id,
     required this.title,
@@ -75,6 +80,7 @@ class Course {
     this.signedBy,
     required this.keywords,
     required this.chapters,
+    this.labs = const [],
   });
 
   factory Course.fromMap(Map<String, dynamic> m) {
@@ -97,6 +103,10 @@ class Course {
       signedBy: signedBy,
       keywords: keywords,
       chapters: [],
+      labs: [
+        for (final l in (m['labs'] as List? ?? const []))
+          CourseLab.fromMap(Map<String, dynamic>.from(l as Map)),
+      ],
     );
 
     final rawChapters = (m['content'] ?? []) as List<dynamic>;
