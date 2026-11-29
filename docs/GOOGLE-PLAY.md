@@ -1,8 +1,8 @@
-# Google Play : publication automatique (test ouvert)
+# Google Play : publication automatique (production)
 
 Chaque tag `vX.Y.Z` ou `vX.Y.Z.K` poussé sur GitHub lance `release.yml`. Après la release GitHub,
 le job **google-play** construit l'app bundle (`.aab`), le signe avec la clé d'importation et l'envoie
-sur la piste **test ouvert** (`beta`) de la Play Console, avec la note de version
+sur la piste **production** de la Play Console (après examen de Google), avec la note de version
 `fastlane/metadata/android/en-US/changelogs/<B>.txt` (celle de F-Droid, écrite par
 `scripts/nouvelle-version.sh`).
 
@@ -81,10 +81,10 @@ gh secret set PLAY_SERVICE_ACCOUNT_JSON < chemin/vers/compte-de-service.json
 ## Ensuite
 
 `sh scripts/nouvelle-version.sh petite "…"` suffit : GitHub, F-Droid, Snap, Homebrew, winget
-et Google Play (test ouvert) suivent.
+et Google Play (production) suivent.
 
 Tant que l'app n'a jamais été publiée (état « brouillon » dans la Console), l'API peut refuser
 `status: completed` : dans ce cas, valider la première release à la main, puis relancer le job.
 
-Vérifier un envoi : onglet **Actions** → run du tag → job *Google Play (test ouvert)*, puis
+Vérifier un envoi : onglet **Actions** → run du tag → job *Google Play (production)*, puis
 Play Console → Test ouvert.

@@ -611,7 +611,7 @@ jobs:
           "winget : $id $ver soumis" >> $env:GITHUB_STEP_SUMMARY
 
   google-play:
-    name: Google Play (test ouvert)
+    name: Google Play (production)
     needs: publish-release
     runs-on: ubuntu-latest
     permissions:
@@ -675,7 +675,7 @@ jobs:
           if [ -f "$note" ]; then head -c 500 "$note" > whatsnew/whatsnew-fr-FR; else echo "Version ${TAG#v}" > whatsnew/whatsnew-fr-FR; fi
           cat whatsnew/whatsnew-fr-FR
 
-      - name: Envoi (piste beta = test ouvert)
+      - name: Envoi (production)
         if: steps.cfg.outputs.on
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
@@ -683,11 +683,11 @@ jobs:
           packageName: org.tutodecode.t2decode
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
           releaseName: ${{ github.ref_name }}
-          track: beta
+          track: production
           status: completed
           whatsNewDirectory: whatsnew
           mappingFile: build/app/outputs/mapping/release/mapping.txt
 
       - name: Résumé
         if: steps.cfg.outputs.on
-        run: echo "Google Play - $TAG envoyé en test ouvert" >> "$GITHUB_STEP_SUMMARY"
+        run: echo "Google Play - $TAG envoyé en production" >> "$GITHUB_STEP_SUMMARY"
