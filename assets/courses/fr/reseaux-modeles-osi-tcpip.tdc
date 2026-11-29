@@ -680,7 +680,7 @@ enp0s3           UP             192.168.1.20/24 fe80::a00:27ff:fe3a:5ce1/64
 $ ip route
 default via 192.168.1.1 dev enp0s3 proto dhcp src 192.168.1.20 metric 100
 192.168.1.0/24 dev enp0s3 proto kernel scope link src 192.168.1.20 metric 100
-$ resolvectl status | grep 'DNS Servers'
+$ resolvectl status | grep 'DNS Server'
 Current DNS Server: 192.168.1.1
        DNS Servers: 192.168.1.1
 ```

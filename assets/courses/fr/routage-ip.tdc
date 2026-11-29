@@ -470,7 +470,7 @@ route delete 192.168.30.0 mask 255.255.255.0
 • `-p` (persistent) enregistre la route dans le registre pour qu'elle survive au redémarrage. Les routes persistantes apparaissent dans la section « Itinéraires persistants » de `route print` ;
 • `if <numéro>` force l'interface (le numéro est dans la liste du haut de `route print`).
 
-Si le réseau de destination contient des bits à 1 hors du masque (`route add 192.168.30.5 mask 255.255.255.0 …`), Windows refuse : `Route: bad gateway address netmask`.
+Si le réseau de destination contient des bits à 1 hors du masque (`route add 192.168.30.5 mask 255.255.255.0 …`), Windows refuse la commande (erreur de paramètre).
 
 En PowerShell, les commandes équivalentes sont :
 ```text
@@ -921,7 +921,7 @@ La table de suivi est visible avec `sudo conntrack -L` (paquet `conntrack`).
 1. À `192.168.10.10`, port `49152`. Le port externe `1025` est la clé qui distingue les deux flux.
 2. `ip nat inside` sur `Gi0/0` et `Gi0/1` (LAN admin et élèves) ; `ip nat outside` sur `Gi0/3` ; le LAN serveurs arrive par `Gi0/2` (liaison vers R2), donc `ip nat inside` aussi sur `Gi0/2`. Puis : `access-list 1 permit 192.168.10.0 0.0.0.255`, `access-list 1 permit 192.168.20.0 0.0.0.255`, `access-list 1 permit 192.168.30.0 0.0.0.255`, `ip nat inside source list 1 interface GigabitEthernet0/3 overload`. Le réseau de liaison `10.0.12.0/30` n'a pas besoin d'être traduit sauf si R2 doit sortir lui-même.
 3. Règle dans la chaîne prerouting : `iifname "enp0s9" tcp dport 8080 dnat to 192.168.30.10:80`. Causes : (a) R1 ne fait pas suivre le paquet vers `192.168.30.0/24` (pas de route vers R2, `ip_forward` à 0, ou un filtrage dans la chaîne `forward`) ; (b) SRV répond par une autre passerelle, ou R2 n'a pas de route vers Internet par R1 : la réponse ne repasse pas par R1 et n'est pas re-traduite. Vérifie avec `sudo tcpdump -ni any port 80` sur SRV puis sur R1.
-4. Le PAT bloque de fait les connexions entrantes non sollicitées, mais ce n'est qu'un effet de bord : une redirection de port, l'UPnP activé sur la box, un poste interne compromis qui ouvre lui-même une connexion vers l'extérieur, ou une attaque depuis l'intérieur passent sans difficulté. Un pare-feu filtre explicitement ce qui est autorisé, dans les deux sens. L'ANSSI recommande un filtrage explicite, pas une protection par traduction.
+4. Le PAT bloque de fait les connexions entrantes non sollicitées, mais ce n'est qu'un effet de bord : une redirection de port, l'UPnP activé sur la box, un poste interne compromis qui ouvre lui-même une connexion vers l'extérieur, ou une attaque depuis l'intérieur passent sans difficulté. Un pare-feu filtre explicitement ce qui est autorisé, dans les deux sens : c'est lui, et non la traduction d'adresses, qui protège le réseau.
 """
 
     quiz {
@@ -1112,7 +1112,7 @@ Vérification : `show ip protocols` (réseaux, interfaces passives, voisins), `s
 1. Même préfixe `/24` pour les trois : on compare les distances. Statique (1) < OSPF (110) < RIP (120) : la **statique** est installée. Sans elle, c'est la route **OSPF** (110), même si la métrique RIP (1) paraît plus petite : on ne compare pas des métriques de protocoles différents.
 2. Le `/25` est plus long que le `/24` et couvre `.200` : le paquet part **via `10.0.13.2`** (RIP), malgré la distance 120. Le préfixe passe avant la distance.
 3. Une distance plus grande que celle d'OSPF : par exemple 130. `ip route 192.168.30.0 255.255.255.0 10.0.14.2 130`. Elle reste cachée tant que la route OSPF (110) existe.
-4. Non. Le LAN de R17 est à 1 saut de R17, et R1 le verrait à 17 sauts. Dès 16 sauts la route est jugée injoignable : RIP ne convient pas à ce réseau.
+4. Non. Le LAN de R17 est connecté à R17 (métrique 0), R16 le voit à 1 saut, R15 à 2, … et R1 à 16 sauts. Dès 16 sauts la route est jugée injoignable : RIP ne convient pas à ce réseau.
 """
 
     quiz {

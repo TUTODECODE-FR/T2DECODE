@@ -712,7 +712,7 @@ Aucune protection n'est parfaite. La **défense en profondeur** consiste à empi
 | Données | chiffrement, droits d'accès, sauvegardes hors ligne |
 | Détection et réaction | journaux centralisés, alertes, procédure d'incident |
 
-Exemple : un rançongiciel arrive dans une pièce jointe. Le filtre de messagerie le laisse passer (couche 1 en échec), l'utilisateur l'ouvre (couche 2 en échec), mais comme l'utilisateur n'est pas administrateur et que l'antivirus le détecte, il ne peut pas se propager ; et même s'il chiffrait le partage réseau, la sauvegarde hors ligne permettrait de restaurer.
+Exemple : un rançongiciel arrive dans une pièce jointe. Le filtre de messagerie le laisse passer (première barrière en échec), l'utilisateur l'ouvre (deuxième barrière en échec), mais comme l'utilisateur n'est pas administrateur et que l'antivirus le détecte, il ne peut pas se propager ; et même s'il chiffrait le partage réseau, la sauvegarde hors ligne permettrait de restaurer.
 
 ### Quatre principes à appliquer partout
 • **Moindre privilège** : chacun reçoit seulement les droits nécessaires à son travail. Un enseignant n'est pas administrateur de son poste ; un technicien utilise un compte normal pour lire ses courriels et un compte d'administration séparé pour administrer.
@@ -1412,7 +1412,7 @@ La loi du 5 janvier 1988 dite « loi Godfrain » a créé les atteintes aux syst
 | 323-3 | introduire, extraire, détenir, reproduire, transmettre, supprimer ou modifier frauduleusement des données | 5 ans et 150 000 € |
 | 323-3-1 | importer, détenir, offrir ou mettre à disposition, **sans motif légitime** (notamment de recherche ou de sécurité), un outil conçu pour ces infractions | les peines de l'infraction concernée |
 | 323-4 | participer à un groupement formé pour préparer ces infractions | les peines de l'infraction préparée |
-| 323-4-1 | commettre ces infractions en bande organisée | 10 ans et 300 000 € |
+| 323-4-1 | commettre ces infractions en bande organisée **contre un traitement de données personnelles de l'État** | 10 ans et 300 000 € |
 | 323-7 | la **tentative** | les mêmes peines que l'infraction |
 
 Les peines montent à 7 ans et 300 000 € quand le système est un traitement de données personnelles mis en œuvre par l'État (articles 323-1 à 323-3).
@@ -1651,7 +1651,7 @@ diff -r /srv/partage ~/test-restauration/partage && echo "restauration identique
         + "sudo sshd -t"
         - "systemctl check ssh"
         - "ssh-keygen -t"
-        explanation: "sshd -t teste le fichier de configuration et ne dit rien s'il est correct. ssh-keygen -t choisit le type de clé à générer ; les deux autres commandes n'existent pas sous cette forme."
+        explanation: "sshd -t teste le fichier de configuration et ne dit rien s'il est correct. ssh -t force l'allocation d'un terminal et ne teste aucune configuration ; ssh-keygen -t choisit le type de clé à générer ; systemctl check n'existe pas."
       }
       question "Quel lien est un piège ?" {
         - "https://www.service-public.fr/particuliers"

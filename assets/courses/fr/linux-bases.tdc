@@ -277,7 +277,7 @@ ls -R             # contenu des sous-dossiers, récursivement
 Un fichier dont le nom commence par un point est **caché** : `.bashrc`, `.ssh`. Il n'est pas protégé, seulement masqué par défaut. Voici une sortie de `ls -la` :
 
 ```text
-drwxr-xr-x 4 eleve eleve 4096 Nov 26 10:02 .
+drwxr-xr-x 3 eleve eleve 4096 Nov 26 10:02 .
 drwxr-xr-x 3 root  root  4096 Nov 20 08:15 ..
 -rw-r--r-- 1 eleve eleve  220 Nov 20 08:15 .bash_logout
 -rw-r--r-- 1 eleve eleve 3526 Nov 20 08:15 .bashrc
@@ -1189,11 +1189,11 @@ cd /tmp ; ls                            # ; enchaîne sans condition
         - "en même temps que la première"
         explanation: "&& lance la commande suivante seulement en cas de succès. || la lance seulement en cas d'échec, et ; l'enchaîne sans condition."
       }
-      question "Que fait « dmesg | tee noyau.txt » ?" {
-        - "il écrit la sortie seulement dans noyau.txt"
-        + "il affiche la sortie à l'écran et l'enregistre dans noyau.txt"
-        - "il ajoute la sortie à la fin de noyau.txt sans l'afficher"
-        - "il compare la sortie avec noyau.txt"
+      question "Que fait « ls /etc | tee liste.txt » ?" {
+        - "il écrit la sortie seulement dans liste.txt"
+        + "il affiche la sortie à l'écran et l'enregistre dans liste.txt"
+        - "il ajoute la sortie à la fin de liste.txt sans l'afficher"
+        - "il compare la sortie avec liste.txt"
         explanation: "tee duplique le flux : une copie dans le fichier, une copie sur sa sortie standard. Sans -a, il écrase le fichier ; avec -a, il ajoute à la fin."
       }
       question "Dans « ls /etc /inexistant | wc -l », où apparaît le message d’erreur de ls ?" {
@@ -1396,7 +1396,7 @@ Il manque le droit `x`. `chmod u+x sauvegarde.sh` suffit ; inutile de passer en 
         + "il empêche chaque utilisateur de supprimer les fichiers des autres"
         - "il chiffre les fichiers du dossier"
         - "il interdit l'exécution de programmes"
-        explanation: "C'est le sticky bit : dans un dossier où tout le monde peut écrire, seul le propriétaire d'un fichier (ou root) peut le supprimer ou le renommer."
+        explanation: "C'est le sticky bit : dans un dossier où tout le monde peut écrire, seul le propriétaire d'un fichier, le propriétaire du dossier ou root peut le supprimer ou le renommer."
       }
       question "Quelle commande donne le dossier /var/www/site et tout son contenu à l’utilisateur et au groupe www-data ?" {
         - "chmod -R www-data /var/www/site"
@@ -1537,7 +1537,7 @@ Si tu ouvres un fichier système avec `nano` sans `sudo`, tu peux le lire, mais 
 6. Avec nano, crée `~/memo.txt` contenant trois lignes : ta distribution, ton nom de machine, ton UID. Coupe la deuxième ligne et colle-la en dernier, enregistre, quitte, puis vérifie avec `cat`.
 
 ### Correction
-1. `cp --help | grep -i "overwrite"` fait apparaître `-n, --no-clobber` : ne pas écraser un fichier existant (sur les versions récentes de coreutils, `--update=none` produit le même effet).
+1. `cp --help | grep -i "clobber"` fait apparaître `-n, --no-clobber` : ne pas écraser un fichier existant (sur les versions récentes de coreutils, `--update=none` produit le même effet).
 2. `man ls`, puis `/size` et `n` jusqu'à l'option `-S` (« sort by file size, largest first »), puis `q`.
 3. `man -k password` (ou `apropos password`) liste notamment `passwd (1) - change user password`. La commande est donc `passwd` (`sudo passwd paul` pour un autre compte).
 4. `man passwd` affiche la section 1 : la commande qui change un mot de passe. `man 5 passwd` décrit le format du fichier `/etc/passwd` et ses sept champs.
@@ -1912,7 +1912,7 @@ Réalise les cinq étapes sur ta machine, puis :
 | manipuler | `touch`, `mkdir -p`, `cp -a`, `mv`, `rm -r` (avec prudence) |
 | lire | `cat`, `less`, `head`, `tail -f`, `journalctl`, `wc -l` |
 | chercher | `find -name -type -size -mtime`, `grep -rinv` |
-| enchaîner | `>`, `>>`, `2>`, `2>&1`, `/dev/null`, `|`, `tee`, `&&`, `||` |
+| enchaîner | `>`, `>>`, `2>`, `2>&1`, `/dev/null`, `\|`, `tee`, `&&`, `\|\|` |
 | droits | `id`, `chmod` (symbolique, octal), `chown`, `usermod -aG` |
 | aide et édition | `man`, `man -k`, `--help`, `help`, `nano` |
 | logiciels | `apt update`, `apt upgrade`, `apt install`, `apt purge`, `dpkg -S` |
