@@ -136,7 +136,11 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
             children: [
               _buildHeader(gl),
               const SizedBox(height: 24),
-              if (!gl.isRunning) _buildOfflinePanel(gl) else _buildPeerList(gl),
+              if (!gl.isRunning)
+                Expanded(
+                    child: SingleChildScrollView(child: _buildOfflinePanel(gl)))
+              else
+                _buildPeerList(gl),
             ],
           ),
         );
@@ -201,11 +205,13 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(children: [
-          const Text('Ghost Link',
-              style: TextStyle(
-                  color: TdcColors.textPrimary,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold)),
+          const Flexible(
+              child: Text('Ghost Link',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      color: TdcColors.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold))),
           const SizedBox(width: 8),
           _StatusBadge(running: gl.isRunning),
         ]),
@@ -224,12 +230,18 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
               activeThumbColor: _color,
             ),
           ),
-          Text(gl.stealthMode ? 'Mode Stealth ACTIF' : 'Mode Découverte PUBLIC',
-              style: TextStyle(
-                  color:
-                      gl.stealthMode ? TdcColors.success : TdcColors.textMuted,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold)),
+          Flexible(
+              child: Text(
+                  gl.stealthMode
+                      ? 'Mode Stealth ACTIF'
+                      : 'Mode Découverte PUBLIC',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      color: gl.stealthMode
+                          ? TdcColors.success
+                          : TdcColors.textMuted,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold))),
         ]),
       ],
     );

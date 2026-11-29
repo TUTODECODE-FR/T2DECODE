@@ -489,7 +489,8 @@ class _AiTutorScreenState extends State<AiTutorScreen>
                   ],
                 ),
               ),
-              Container(
+              Flexible(
+                  child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: badgeColor.withValues(alpha: 0.12),
@@ -497,12 +498,13 @@ class _AiTutorScreenState extends State<AiTutorScreen>
                 ),
                 child: Text(
                   badge,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                       color: badgeColor,
                       fontSize: 10,
                       fontWeight: FontWeight.bold),
                 ),
-              ),
+              )),
             ],
           ),
           const SizedBox(height: 12),
@@ -874,7 +876,11 @@ class _AiTutorScreenState extends State<AiTutorScreen>
             _buildStatRow('Sujets couverts', '${stats['topicsCovered']}'),
             _buildStatRow(
                 'Messages/session', stats['averageMessagesPerSession']),
-            _buildStatRow('Mode préféré', stats['mostUsedMode']),
+            _buildStatRow(
+                'Mode préféré',
+                stats['mostUsedMode'] is TutorMode
+                    ? (stats['mostUsedMode'] as TutorMode).displayName
+                    : '${stats['mostUsedMode']}'),
             if (stats['lastActivity'] != null)
               _buildStatRow(
                   'Dernière activité', _formatDate(stats['lastActivity'])),

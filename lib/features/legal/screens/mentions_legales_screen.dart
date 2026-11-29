@@ -218,13 +218,15 @@ class _HeroHeader extends StatelessWidget {
                       Icon(Icons.verified_outlined,
                           size: 12, color: TdcColors.accent),
                       SizedBox(width: 6),
-                      Text(
-                        'ASSOCIATION LOI 1901 · SIREN 102 763 133',
-                        style: TextStyle(
-                          color: TdcColors.accent,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.2,
+                      Flexible(
+                        child: Text(
+                          'ASSOCIATION LOI 1901 · SIREN 102 763 133',
+                          style: TextStyle(
+                            color: TdcColors.accent,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.2,
+                          ),
                         ),
                       ),
                     ],
@@ -335,13 +337,15 @@ class _SectionLabel extends StatelessWidget {
       children: [
         Container(width: 3, height: 18, color: TdcColors.accent),
         const SizedBox(width: 12),
-        Text(
-          label.toUpperCase(),
-          style: const TextStyle(
-            color: TdcColors.textMuted,
-            fontSize: 10,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 2.4,
+        Expanded(
+          child: Text(
+            label.toUpperCase(),
+            style: const TextStyle(
+              color: TdcColors.textMuted,
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 2.4,
+            ),
           ),
         ),
       ],
@@ -386,7 +390,8 @@ class _IdentityGrid extends StatelessWidget {
         return Padding(
           padding:
               EdgeInsets.only(bottom: rowEntry.key < rows.length - 1 ? 1 : 0),
-          child: Row(
+          child: IntrinsicHeight(
+              child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: rowEntry.value.asMap().entries.map((cellEntry) {
               final i = rowEntry.key * cols + cellEntry.key;
@@ -403,7 +408,7 @@ class _IdentityGrid extends StatelessWidget {
                 ),
               );
             }).toList(),
-          ),
+          )),
         );
       }).toList(),
     );

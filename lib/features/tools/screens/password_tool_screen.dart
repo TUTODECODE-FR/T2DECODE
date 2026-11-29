@@ -148,10 +148,13 @@ class _PasswordToolScreenState extends State<PasswordToolScreen> {
                         fontWeight: FontWeight.bold,
                         color: _getStrengthColor(entropy))),
               ),
-              const Spacer(),
-              Text('${entropy.toInt()} bits d\'entropie',
-                  style: const TextStyle(
-                      fontSize: 10, color: TdcColors.textMuted)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text('${entropy.toInt()} bits d\'entropie',
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(
+                        fontSize: 10, color: TdcColors.textMuted)),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -232,11 +235,13 @@ class _PasswordToolScreenState extends State<PasswordToolScreen> {
   }
 
   Widget _buildToggle(String label, bool val, Function(bool) onChanged) {
-    return SwitchListTile(
-        title: Text(label, style: const TextStyle(fontSize: 14)),
-        value: val,
-        onChanged: onChanged,
-        contentPadding: EdgeInsets.zero,
-        activeThumbColor: TdcColors.accent);
+    return Material(
+        type: MaterialType.transparency,
+        child: SwitchListTile(
+            title: Text(label, style: const TextStyle(fontSize: 14)),
+            value: val,
+            onChanged: onChanged,
+            contentPadding: EdgeInsets.zero,
+            activeThumbColor: TdcColors.accent));
   }
 }

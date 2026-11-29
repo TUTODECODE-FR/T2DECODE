@@ -103,13 +103,16 @@ class _RegexTesterScreenState extends State<RegexTesterScreen> {
         children: [
           Row(
             children: [
-              const Text('EXPRESSION RÉGULIÈRE',
-                  style: TextStyle(
-                      color: TdcColors.accent,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold)),
-              const Spacer(),
+              const Expanded(
+                child: Text('EXPRESSION RÉGULIÈRE',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: TdcColors.accent,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold)),
+              ),
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text('Case Sensitive',
                       style: TextStyle(
@@ -304,23 +307,29 @@ class _RegexTesterScreenState extends State<RegexTesterScreen> {
         children: [
           Row(
             children: [
-              const Text('RÉSULTATS',
-                  style: TextStyle(
-                      color: TdcColors.accent,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold)),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: TdcColors.accent.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text('${_matches.length} matches',
-                    style: const TextStyle(
+              const Expanded(
+                child: Text('RÉSULTATS',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
                         color: TdcColors.accent,
                         fontSize: 10,
                         fontWeight: FontWeight.bold)),
+              ),
+              Flexible(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: TdcColors.accent.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text('${_matches.length} matches',
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: TdcColors.accent,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold)),
+                ),
               ),
             ],
           ),

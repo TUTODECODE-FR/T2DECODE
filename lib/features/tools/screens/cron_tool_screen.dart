@@ -53,14 +53,16 @@ class _CronToolScreenState extends State<CronToolScreen> {
   @override
   Widget build(BuildContext context) {
     return TdcPageWrapper(
-      child: Column(
-        children: [
-          _buildResultCard(),
-          const SizedBox(height: 32),
-          _buildInputGrid(),
-          const SizedBox(height: 32),
-          _buildExamples(),
-        ],
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            _buildResultCard(),
+            const SizedBox(height: 32),
+            _buildInputGrid(),
+            const SizedBox(height: 32),
+            _buildExamples(),
+          ],
+        ),
       ),
     );
   }
@@ -174,7 +176,9 @@ class _CronToolScreenState extends State<CronToolScreen> {
             child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(label, style: const TextStyle(fontSize: 12)),
+                  Flexible(
+                      child: Text(label, style: const TextStyle(fontSize: 12))),
+                  const SizedBox(width: 8),
                   Text(code,
                       style: const TextStyle(
                           fontFamily: 'monospace',

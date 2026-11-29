@@ -560,8 +560,10 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: Row(
                   children: [
-                    Text(
+                    Flexible(
+                        child: Text(
                       isNewUser ? 'COMMENCEZ ICI' : 'REPRENDRE LA PROGRESSION',
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: TdcColors.accent,
                         fontWeight: FontWeight.w900,
@@ -570,7 +572,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             : TdcText.h3(context),
                         letterSpacing: 0.8,
                       ),
-                    ),
+                    )),
                     if (isNewUser) ...[
                       const SizedBox(width: 8),
                       Container(
@@ -795,16 +797,19 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(children: [
+            Flexible(
+                child: Row(children: [
               Icon(Icons.menu_book,
                   color: TdcColors.textPrimary,
                   size: TdcAdaptive.icon(context, 20)),
               SizedBox(width: TdcAdaptive.space(context, TdcSpacing.sm)),
-              Text('home.sections.courses'.tr(),
-                  style: TextStyle(
-                      color: TdcColors.textPrimary,
-                      fontSize: TdcText.h2(context),
-                      fontWeight: FontWeight.bold)),
+              Flexible(
+                  child: Text('home.sections.courses'.tr(),
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: TdcColors.textPrimary,
+                          fontSize: TdcText.h2(context),
+                          fontWeight: FontWeight.bold))),
               SizedBox(width: TdcAdaptive.space(context, TdcSpacing.sm)),
               IconButton(
                 icon: Icon(Icons.refresh,
@@ -813,7 +818,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 tooltip: 'Actualiser les modules externes',
                 onPressed: () => prov.reload(),
               ),
-            ]),
+            ])),
           ],
         ),
         const SizedBox(height: 12),
@@ -884,7 +889,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 .toList());
 
     final double itemHeight = crossAxisCount == 1
-        ? TdcAdaptive.space(context, 100)
+        ? TdcAdaptive.space(context, 120)
         : TdcAdaptive.space(context, 195);
 
     if (courses.isEmpty) {
@@ -983,26 +988,34 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Icon(icon,
                   color: iconColor, size: TdcAdaptive.icon(context, 22)),
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            const SizedBox(width: 8),
+            Flexible(
+                child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 4,
               children: [
-                if (done == total && total > 0) ...[
-                  const TdcStatusBadge(
-                      label: 'Terminé',
-                      color: TdcColors.success,
-                      icon: Icons.check_circle),
-                  const SizedBox(width: 8),
-                ],
-                Tooltip(
-                  message: sourceTooltip,
-                  child: TdcStatusBadge(
-                    label: sourceLabel,
-                    color: sourceColor,
-                    icon: sourceIcon,
+                if (done == total && total > 0)
+                  const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: TdcStatusBadge(
+                        label: 'Terminé',
+                        color: TdcColors.success,
+                        icon: Icons.check_circle),
+                  ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Tooltip(
+                    message: sourceTooltip,
+                    child: TdcStatusBadge(
+                      label: sourceLabel,
+                      color: sourceColor,
+                      icon: sourceIcon,
+                    ),
                   ),
                 ),
               ],
-            ),
+            )),
           ],
         ),
         const Spacer(),
@@ -1019,6 +1032,8 @@ class _HomeScreenState extends State<HomeScreen> {
               'category': course.category.toUpperCase(),
               'count': '$total',
             }),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
                 color: TdcColors.textMuted,
                 fontSize: TdcText.caption(context),
@@ -1036,7 +1051,8 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         SizedBox(height: TdcAdaptive.padding(context, TdcSpacing.sm)),
         Row(children: [
-          Container(
+          Flexible(
+              child: Container(
             padding: EdgeInsets.symmetric(
                 horizontal: TdcAdaptive.padding(context, 7),
                 vertical: TdcAdaptive.padding(context, 3)),
@@ -1044,16 +1060,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: color.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(5)),
             child: Text(_levelLabel(course.level),
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     color: color,
                     fontSize: TdcText.label(context),
                     fontWeight: FontWeight.w600)),
-          ),
+          )),
           SizedBox(width: TdcAdaptive.space(context, TdcSpacing.sm)),
-          Text(course.duration,
-              style: TextStyle(
-                  color: TdcColors.textMuted,
-                  fontSize: TdcText.label(context))),
+          Flexible(
+              child: Text(course.duration,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      color: TdcColors.textMuted,
+                      fontSize: TdcText.label(context)))),
           const Spacer(),
           Icon(Icons.chevron_right,
               color: TdcColors.textMuted, size: TdcAdaptive.icon(context, 16)),
@@ -1109,6 +1128,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     'category': course.category.toUpperCase(),
                     'count': '$total',
                   }),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       color: TdcColors.textMuted,
                       fontSize: TdcText.caption(context))),
@@ -1513,12 +1534,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 size: TdcAdaptive.icon(context, 16), color: TdcColors.accent),
           ),
           SizedBox(width: TdcAdaptive.space(context, 10)),
-          Text('home.sections.tools_services'.tr(),
-              style: TextStyle(
-                  color: TdcColors.textPrimary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: TdcText.h3(context),
-                  letterSpacing: 0.2)),
+          Flexible(
+              child: Text('home.sections.tools_services'.tr(),
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      color: TdcColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: TdcText.h3(context),
+                      letterSpacing: 0.2))),
         ]),
         SizedBox(height: TdcAdaptive.space(context, TdcSpacing.lg)),
         ListView.separated(

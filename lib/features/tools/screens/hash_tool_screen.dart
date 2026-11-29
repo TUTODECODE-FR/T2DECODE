@@ -130,8 +130,9 @@ class _HashToolScreenState extends State<HashToolScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
+        Wrap(
+          alignment: WrapAlignment.spaceAround,
+          runSpacing: 8,
           children: ['MD5', 'SHA-1', 'SHA-256'].map((a) {
             final active = _algo == a;
             final deprecated = _deprecatedAlgos.contains(a);

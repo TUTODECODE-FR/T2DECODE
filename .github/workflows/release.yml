@@ -287,9 +287,50 @@ jobs:
             T2DECODE-macOS.dmg
             T2DECODE-macOS.zip
 
+  affichage:
+    # Défauts d'affichage (débordements « RenderFlex overflowed », bandes jaunes
+    # et noires) : chaque écran à 8 tailles, sur les 3 OS. Bloque la publication.
+    name: Affichage (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.44.1' # = .flutter-version
+          cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Contrôle d'affichage
+        run: python scripts/test-affichage.py --ci
+        env:
+          PYTHONIOENCODING: utf-8
+
+      - name: Rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: affichage-${{ matrix.os }}
+          path: build/affichage/
+          if-no-files-found: ignore
+
   publish-release:
     name: Publish Multi-OS GitHub Release
-    needs: [build-android-linux, build-windows, build-macos]
+    needs: [affichage, build-android-linux, build-windows, build-macos]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     env:

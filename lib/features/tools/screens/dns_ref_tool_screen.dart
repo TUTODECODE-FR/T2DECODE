@@ -79,7 +79,8 @@ class _DnsRefToolScreenState extends State<DnsRefToolScreen> {
   @override
   Widget build(BuildContext context) {
     return TdcPageWrapper(
-      child: Column(
+      child: SingleChildScrollView(
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
@@ -95,24 +96,27 @@ class _DnsRefToolScreenState extends State<DnsRefToolScreen> {
             style: TextStyle(color: TdcColors.textSecondary, fontSize: 14),
           ),
           const SizedBox(height: 24),
-          Expanded(
-            child: GridView.builder(
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: MediaQuery.of(context).size.width > 800 ? 2 : 1,
-                mainAxisSpacing: 16,
-                crossAxisSpacing: 16,
-                childAspectRatio: 2.2,
-              ),
-              itemCount: _records.length,
-              itemBuilder: (context, index) {
-                final record = _records[index];
-                return _buildRecordCard(record);
-              },
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: MediaQuery.of(context).size.width > 800 ? 2 : 1,
+              mainAxisSpacing: 16,
+              crossAxisSpacing: 16,
+              mainAxisExtent: MediaQuery.of(context).size.width > 800
+                  ? 200
+                  : (MediaQuery.of(context).size.width < 500 ? 270 : 220),
             ),
+            itemCount: _records.length,
+            itemBuilder: (context, index) {
+              final record = _records[index];
+              return _buildRecordCard(record);
+            },
           ),
+          const SizedBox(height: 16),
           _buildInfoFooter(),
         ],
-      ),
+      )),
     );
   }
 
@@ -147,12 +151,14 @@ class _DnsRefToolScreenState extends State<DnsRefToolScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(
-                record.fullName,
-                style: const TextStyle(
-                    color: TdcColors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14),
+              Expanded(
+                child: Text(
+                  record.fullName,
+                  style: const TextStyle(
+                      color: TdcColors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14),
+                ),
               ),
             ],
           ),

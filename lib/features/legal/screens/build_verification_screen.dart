@@ -258,14 +258,15 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
               children: [
                 Icon(Icons.info, color: TdcColors.accent, size: 24),
                 SizedBox(width: 12),
-                Text(
+                Expanded(
+                    child: Text(
                   'Informations du Build',
                   style: TextStyle(
                     color: TdcColors.textPrimary,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
-                ),
+                )),
               ],
             ),
             const SizedBox(height: 20),
@@ -329,15 +330,15 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
               children: [
                 const Icon(Icons.security, color: TdcColors.accent, size: 24),
                 const SizedBox(width: 12),
-                const Text(
+                const Expanded(
+                    child: Text(
                   'Contrôles de Sécurité',
                   style: TextStyle(
                     color: TdcColors.textPrimary,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
-                ),
-                const Spacer(),
+                )),
                 TextButton(
                   onPressed: () => setState(
                       () => _showTechnicalDetails = !_showTechnicalDetails),
@@ -513,14 +514,15 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
               children: [
                 Icon(Icons.verified, color: TdcColors.accent, size: 24),
                 SizedBox(width: 12),
-                Text(
+                Expanded(
+                    child: Text(
                   'Certificat de Build',
                   style: TextStyle(
                     color: TdcColors.textPrimary,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
-                ),
+                )),
               ],
             ),
             const SizedBox(height: 20),
@@ -660,42 +662,53 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
         const SizedBox(height: 20),
 
         // Boutons d'action
-        Row(
-          children: [
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: _copyBuildReport,
-                icon: const Icon(Icons.copy),
-                label: const Text('Copier le Rapport'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue.shade700,
-                ),
+        LayoutBuilder(builder: (context, constraints) {
+          final buttons = <Widget>[
+            ElevatedButton.icon(
+              onPressed: _copyBuildReport,
+              icon: const Icon(Icons.copy),
+              label: const Text('Copier le Rapport'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blue.shade700,
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: _exportCertificate,
-                icon: const Icon(Icons.download),
-                label: const Text('Exporter'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: TdcColors.accent,
-                ),
+            ElevatedButton.icon(
+              onPressed: _exportCertificate,
+              icon: const Icon(Icons.download),
+              label: const Text('Exporter'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: TdcColors.accent,
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: _shareVerification,
-                icon: const Icon(Icons.share),
-                label: const Text('Partager'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.purple.shade700,
-                ),
+            ElevatedButton.icon(
+              onPressed: _shareVerification,
+              icon: const Icon(Icons.share),
+              label: const Text('Partager'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.purple.shade700,
               ),
             ),
-          ],
-        ),
+          ];
+          if (constraints.maxWidth < 520) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var k = 0; k < buttons.length; k++) ...[
+                  if (k > 0) const SizedBox(height: 12),
+                  buttons[k],
+                ],
+              ],
+            );
+          }
+          return Row(
+            children: [
+              for (var k = 0; k < buttons.length; k++) ...[
+                if (k > 0) const SizedBox(width: 12),
+                Expanded(child: buttons[k]),
+              ],
+            ],
+          );
+        }),
 
         if (_verificationResult?.isOfficial != true) ...[
           const SizedBox(height: 16),

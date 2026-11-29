@@ -154,17 +154,19 @@ class TerminalEmulatorState extends State<TerminalEmulator> {
                 _dot(const Color(0xFFFFBD2E)),
                 const SizedBox(width: 6),
                 _dot(const Color(0xFF27C93F)),
-                const Spacer(),
-                Text(
+                Expanded(
+                    child: Text(
                   widget.title,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: widget.accentColor.withValues(alpha: 0.7),
                     fontSize: 11,
                     fontFamily: 'monospace',
                     fontWeight: FontWeight.bold,
                   ),
-                ),
-                const Spacer(),
+                )),
                 const SizedBox(width: 42),
               ],
             ),

@@ -120,12 +120,14 @@ class _ArchiveToolScreenState extends State<ArchiveToolScreen> {
               children: [
                 Icon(Icons.folder_zip, color: cmd.color, size: 20),
                 const SizedBox(width: 12),
-                Text(
-                  cmd.title,
-                  style: TextStyle(
-                      color: cmd.color,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16),
+                Expanded(
+                  child: Text(
+                    cmd.title,
+                    style: TextStyle(
+                        color: cmd.color,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16),
+                  ),
                 ),
               ],
             ),

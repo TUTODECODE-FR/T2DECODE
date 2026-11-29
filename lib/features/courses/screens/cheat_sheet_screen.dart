@@ -214,27 +214,40 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Stats header
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10,
+            runSpacing: 6,
             children: [
-              Text(
-                '$filteredCount',
-                style: const TextStyle(
-                    color: TdcColors.accent,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '$filteredCount',
+                    style: const TextStyle(
+                        color: TdcColors.accent,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    ' / $totalEntries commandes',
+                    style: const TextStyle(
+                        color: TdcColors.textMuted, fontSize: 12),
+                  ),
+                ],
               ),
-              Text(
-                ' / $totalEntries commandes',
-                style:
-                    const TextStyle(color: TdcColors.textMuted, fontSize: 12),
-              ),
-              const Spacer(),
               // Légende danger level
-              _DangerLegend(level: 1, label: 'Normal'),
-              const SizedBox(width: 10),
-              _DangerLegend(level: 2, label: 'Prudence'),
-              const SizedBox(width: 10),
-              _DangerLegend(level: 3, label: 'Critique'),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 10,
+                runSpacing: 4,
+                children: [
+                  _DangerLegend(level: 1, label: 'Normal'),
+                  _DangerLegend(level: 2, label: 'Prudence'),
+                  _DangerLegend(level: 3, label: 'Critique'),
+                ],
+              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -343,7 +356,8 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
                               ),
                               if (dangerColor != null) ...[
                                 const SizedBox(width: 6),
-                                Container(
+                                Flexible(
+                                    child: Container(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 7, vertical: 3),
                                   decoration: BoxDecoration(
@@ -364,19 +378,21 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
                                         color: dangerColor,
                                       ),
                                       const SizedBox(width: 3),
-                                      Text(
+                                      Flexible(
+                                          child: Text(
                                         e.dangerLevel == 3
                                             ? 'Critique'
                                             : 'Prudence',
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           color: dangerColor,
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
                                         ),
-                                      ),
+                                      )),
                                     ],
                                   ),
-                                ),
+                                )),
                               ],
                             ],
                           ),

@@ -6,8 +6,8 @@
 #   ESSAI=1 sh scripts/nouvelle-version.sh petite "…"                    # montre sans rien changer
 #
 # Met à jour pubspec.yaml (X.Y.Z+B, B augmente toujours), lib/core/app_version.dart
-# (X.Y.Z.K+B), snap/snapcraft.yaml, la note F-Droid (changelogs/B.txt), lance les
-# tests, commite, crée le tag vX.Y.Z[.K] et pousse sur GitHub : la CI publie
+# (X.Y.Z.K+B), snap/snapcraft.yaml, la note F-Droid (changelogs/B.txt), lance le
+# contrôle d'affichage et tests, commite, crée le tag vX.Y.Z[.K] et pousse sur GitHub : la CI publie
 # partout (GitHub, GitLab, SourceForge, Snap, Homebrew, winget, F-Droid).
 set -eu
 
@@ -64,6 +64,20 @@ echo "Nouvelle version : $nom (pubspec $nbase+$nbuild, tag $tag)"
 echo "Note F-Droid     : $message"
 if [ "${ESSAI:-0}" = 1 ]; then echo "(essai : rien n'est modifié)"; exit 0; fi
 
+# Flutter : $FLUTTER, sinon ~/.flutter-3.44.1 (hors iCloud), sinon celui du projet, sinon le PATH
+flutter=${FLUTTER:-}
+[ -z "$flutter" ] && [ -x "$HOME/.flutter-3.44.1/bin/flutter" ] && flutter="$HOME/.flutter-3.44.1/bin/flutter"
+[ -z "$flutter" ] && [ -x "$racine/.flutter-sdk/bin/flutter" ] && flutter="$racine/.flutter-sdk/bin/flutter"
+[ -z "$flutter" ] && flutter=$(command -v flutter || true)
+
+# Défauts d'affichage (débordements, bandes jaunes et noires) : chaque écran à
+# 8 tailles de fenêtre. Bloquant, avant toute modification. Rapport :
+# build/affichage/rapport.md (la CI refait le contrôle sur Linux, Windows, macOS).
+[ -n "$flutter" ] || { echo "❌ Flutter introuvable : contrôle d'affichage impossible"; exit 1; }
+echo "Contrôle d'affichage (~3 min)…"
+FLUTTER="$flutter" python3 scripts/test-affichage.py || {
+	echo "❌ défauts d'affichage : rien n'est publié (voir build/affichage/rapport.md)"; exit 1; }
+
 printf "Publier %s ? [o/N] " "$tag"; read -r ok
 case "$ok" in o|O|oui) ;; *) echo "annulé"; exit 1 ;; esac
 
@@ -73,12 +87,7 @@ perl -0pi -e "s/^version: .*\$/version: '$nom'/m" snap/snapcraft.yaml
 mkdir -p fastlane/metadata/android/en-US/changelogs
 printf '%s\n' "$message" > "fastlane/metadata/android/en-US/changelogs/$nbuild.txt"
 
-# Vérifications avant de publier (Flutter du projet si présent)
-# Flutter : $FLUTTER, sinon ~/.flutter-3.44.1 (hors iCloud), sinon celui du projet, sinon le PATH
-flutter=${FLUTTER:-}
-[ -z "$flutter" ] && [ -x "$HOME/.flutter-3.44.1/bin/flutter" ] && flutter="$HOME/.flutter-3.44.1/bin/flutter"
-[ -z "$flutter" ] && [ -x "$racine/.flutter-sdk/bin/flutter" ] && flutter="$racine/.flutter-sdk/bin/flutter"
-[ -z "$flutter" ] && flutter=$(command -v flutter || true)
+# Vérifications avant de publier
 if [ -n "$flutter" ]; then
 	"$flutter" test --dart-define=SKIP_GOLDENS=true test/unit/app_version_test.dart >/dev/null ||
 		{ echo "❌ test de version en échec : rien n'est publié (git checkout . pour annuler)"; exit 1; }

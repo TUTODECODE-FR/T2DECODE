@@ -168,7 +168,7 @@ class _ProfessionalLabScreenState extends State<ProfessionalLabScreen> {
               crossAxisCount: crossCount,
               mainAxisSpacing: 14,
               crossAxisSpacing: 14,
-              mainAxisExtent: 160,
+              mainAxisExtent: 176,
             ),
             itemCount: labCatalog.length,
             itemBuilder: (context, i) {
@@ -786,6 +786,8 @@ class _LabCardState extends State<_LabCard> {
                 ),
                 const SizedBox(height: 14),
                 Text(lab.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                         color: TdcColors.textPrimary,
                         fontSize: 16,
@@ -801,11 +803,13 @@ class _LabCardState extends State<_LabCard> {
                 const Spacer(),
                 Row(
                   children: [
-                    Text('Lancer la simulation',
-                        style: TextStyle(
-                            color: lab.color,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold)),
+                    Flexible(
+                        child: Text('Lancer la simulation',
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                color: lab.color,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold))),
                     const SizedBox(width: 4),
                     Icon(Icons.arrow_forward, color: lab.color, size: 14),
                   ],
@@ -848,18 +852,22 @@ class _LabStatCard extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 18),
             const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(value,
-                    style: TextStyle(
-                        color: color,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15)),
-                Text(label,
-                    style: const TextStyle(
-                        color: TdcColors.textMuted, fontSize: 11)),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(value,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: color,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15)),
+                  Text(label,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: TdcColors.textMuted, fontSize: 11)),
+                ],
+              ),
             ),
           ],
         ),

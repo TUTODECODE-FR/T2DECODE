@@ -297,12 +297,17 @@ class _AIChatScreenState extends State<AIChatScreen>
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          running ? 'IA locale disponible' : 'IA locale indisponible (Ollama)',
-          style: TextStyle(
-            color: running ? TdcColors.info : TdcColors.textSecondary,
-            fontSize: 10,
-            fontWeight: FontWeight.bold,
+        Flexible(
+          child: Text(
+            running
+                ? 'IA locale disponible'
+                : 'IA locale indisponible (Ollama)',
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: running ? TdcColors.info : TdcColors.textSecondary,
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
         if (!running && !aiTutor.isCheckingOllama) ...[
@@ -397,7 +402,8 @@ class _AIChatScreenState extends State<AIChatScreen>
 
   Widget _buildEmpty(AiTutorProvider aiTutor) {
     return Center(
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      child: SingleChildScrollView(
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         const Icon(Icons.auto_awesome, color: TdcColors.accent, size: 64)
             .animate(onPlay: (c) => c.repeat())
             .shimmer(duration: 3.seconds),
@@ -430,11 +436,13 @@ class _AIChatScreenState extends State<AIChatScreen>
               const Row(children: [
                 Icon(Icons.info_outline, size: 16, color: TdcColors.info),
                 SizedBox(width: 8),
-                Text('IA locale (optionnelle)',
-                    style: TextStyle(
-                        color: TdcColors.textPrimary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13)),
+                Flexible(
+                    child: Text('IA locale (optionnelle)',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            color: TdcColors.textPrimary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13))),
               ]),
               const SizedBox(height: 8),
               Text(
@@ -455,7 +463,7 @@ class _AIChatScreenState extends State<AIChatScreen>
                 ),
               ],
               const SizedBox(height: 12),
-              Row(children: [
+              Wrap(spacing: 10, runSpacing: 8, children: [
                 OutlinedButton.icon(
                   onPressed: _detect,
                   icon: const Icon(Icons.refresh, size: 16),
@@ -465,7 +473,6 @@ class _AIChatScreenState extends State<AIChatScreen>
                     side: const BorderSide(color: TdcColors.border),
                   ),
                 ),
-                const SizedBox(width: 10),
                 OutlinedButton.icon(
                   onPressed: () => Navigator.pushNamed(context, '/ai-config'),
                   icon: const Icon(Icons.tune, size: 16),
@@ -479,7 +486,7 @@ class _AIChatScreenState extends State<AIChatScreen>
             ]),
           ),
         ],
-      ]),
+      ])),
     );
   }
 

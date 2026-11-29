@@ -107,11 +107,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               Icon(icon, color: TdcColors.accent, size: 20),
               const SizedBox(width: 12),
-              Text(title,
-                  style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: TdcColors.textPrimary)),
+              Expanded(
+                child: Text(title,
+                    style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: TdcColors.textPrimary)),
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -242,6 +244,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: settings.tutorPersonality,
           decoration:
               const InputDecoration(labelText: 'Personnalité du tuteur'),
@@ -580,14 +583,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const SizedBox(height: 16),
         ListTile(
           title: const Text('Thème de l\'application'),
-          trailing: DropdownButton<String>(
-            value: settings.appTheme,
-            items: const [
-              DropdownMenuItem(value: 'Clair', child: Text('Clair')),
-              DropdownMenuItem(value: 'Sombre', child: Text('Sombre')),
-              DropdownMenuItem(value: 'System', child: Text('Automatique')),
-            ],
-            onChanged: (val) => val != null ? settings.setAppTheme(val) : null,
+          trailing: SizedBox(
+            width: 140,
+            child: DropdownButton<String>(
+              isExpanded: true,
+              value: settings.appTheme,
+              items: const [
+                DropdownMenuItem(value: 'Clair', child: Text('Clair')),
+                DropdownMenuItem(value: 'Sombre', child: Text('Sombre')),
+                DropdownMenuItem(value: 'System', child: Text('Automatique')),
+              ],
+              onChanged: (val) =>
+                  val != null ? settings.setAppTheme(val) : null,
+            ),
           ),
         ),
       ],
@@ -625,7 +633,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   Icon(Icons.badge_outlined, size: 14, color: TdcColors.accent),
                   SizedBox(width: 8),
-                  Text('Fiche d\'Identité & Mentions Légales'),
+                  Flexible(child: Text('Fiche d\'Identité & Mentions Légales')),
                 ],
               ),
             ),
@@ -637,7 +645,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Icon(Icons.bug_report_outlined,
                       size: 14, color: TdcColors.warning),
                   SizedBox(width: 8),
-                  Text('Signaler un bug / problème'),
+                  Flexible(child: Text('Signaler un bug / problème')),
                 ],
               ),
             ),
@@ -649,36 +657,51 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Icon(Icons.science_outlined,
                       size: 14, color: TdcColors.success),
                   SizedBox(width: 8),
-                  Text('Devenir testeur'),
+                  Flexible(child: Text('Devenir testeur')),
                 ],
               ),
             ),
           ],
         ),
         const SizedBox(height: 16),
-        const Row(
+        const Wrap(
+          spacing: 16,
+          runSpacing: 4,
           children: [
-            Text('LOGICIEL : ',
-                style: TextStyle(
-                    color: TdcColors.textMuted,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold)),
-            Text('T2DECODE',
-                style: TextStyle(
-                    color: TdcColors.textPrimary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold)),
-            SizedBox(width: 16),
-            Text('LICENCE : ',
-                style: TextStyle(
-                    color: TdcColors.textMuted,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold)),
-            Text('GPL-3.0-only',
-                style: TextStyle(
-                    color: TdcColors.textPrimary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold)),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('LOGICIEL : ',
+                    style: TextStyle(
+                        color: TdcColors.textMuted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold)),
+                Flexible(
+                  child: Text('T2DECODE',
+                      style: TextStyle(
+                          color: TdcColors.textPrimary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold)),
+                ),
+              ],
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('LICENCE : ',
+                    style: TextStyle(
+                        color: TdcColors.textMuted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold)),
+                Flexible(
+                  child: Text('GPL-3.0-only',
+                      style: TextStyle(
+                          color: TdcColors.textPrimary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold)),
+                ),
+              ],
+            ),
           ],
         ),
         const SizedBox(height: 12),

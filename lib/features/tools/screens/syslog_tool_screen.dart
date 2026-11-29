@@ -75,7 +75,8 @@ class _SyslogToolScreenState extends State<SyslogToolScreen> {
   @override
   Widget build(BuildContext context) {
     return TdcPageWrapper(
-      child: Column(
+      child: SingleChildScrollView(
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
@@ -91,18 +92,18 @@ class _SyslogToolScreenState extends State<SyslogToolScreen> {
             style: TextStyle(color: TdcColors.textSecondary, fontSize: 14),
           ),
           const SizedBox(height: 24),
-          Expanded(
-            child: ListView.builder(
-              itemCount: _levels.length,
-              itemBuilder: (context, index) {
-                final level = _levels[index];
-                return _buildLevelCard(level);
-              },
-            ),
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _levels.length,
+            itemBuilder: (context, index) {
+              final level = _levels[index];
+              return _buildLevelCard(level);
+            },
           ),
           _buildTip(),
         ],
-      ),
+      )),
     );
   }
 
@@ -139,7 +140,9 @@ class _SyslogToolScreenState extends State<SyslogToolScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       level.name,
@@ -148,7 +151,6 @@ class _SyslogToolScreenState extends State<SyslogToolScreen> {
                           fontWeight: FontWeight.bold,
                           fontSize: 16),
                     ),
-                    const SizedBox(width: 8),
                     Text(
                       '(${level.description})',
                       style: const TextStyle(

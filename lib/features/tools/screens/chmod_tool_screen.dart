@@ -79,9 +79,9 @@ class _ChmodToolScreenState extends State<ChmodToolScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildResultItem('NUMÉRIQUE', _getNumeric()),
+              Flexible(child: _buildResultItem('NUMÉRIQUE', _getNumeric())),
               Container(width: 1, height: 40, color: Colors.white24),
-              _buildResultItem('SYMBOLIQUE', _getSymbolic()),
+              Flexible(child: _buildResultItem('SYMBOLIQUE', _getSymbolic())),
             ],
           ),
           const SizedBox(height: 16),
@@ -142,12 +142,15 @@ class _ChmodToolScreenState extends State<ChmodToolScreen> {
                 fontSize: 10,
                 fontWeight: FontWeight.bold)),
         const SizedBox(height: 8),
-        Text(val,
-            style: const TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'monospace')),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(val,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'monospace')),
+        ),
       ]);
 
   Widget _buildSelectorCard() {

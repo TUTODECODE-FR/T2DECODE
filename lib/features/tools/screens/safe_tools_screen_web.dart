@@ -167,22 +167,24 @@ class _SafeToolsScreenState extends State<SafeToolsScreen> {
   }
 
   Widget _permSwitch(String id, String title, String subtitle, IconData icon) {
-    return SwitchListTile.adaptive(
-      value: _allowed(id),
-      onChanged: (v) => _setAllowed(id, v),
-      title: Row(
-        children: [
-          Icon(icon, size: 18, color: TdcColors.accent),
-          const SizedBox(width: 10),
-          Expanded(
-              child: Text(title,
-                  style: const TextStyle(color: TdcColors.textPrimary))),
-        ],
-      ),
-      subtitle:
-          Text(subtitle, style: const TextStyle(color: TdcColors.textMuted)),
-      activeThumbColor: TdcColors.accent,
-    );
+    return Material(
+        type: MaterialType.transparency,
+        child: SwitchListTile.adaptive(
+          value: _allowed(id),
+          onChanged: (v) => _setAllowed(id, v),
+          title: Row(
+            children: [
+              Icon(icon, size: 18, color: TdcColors.accent),
+              const SizedBox(width: 10),
+              Expanded(
+                  child: Text(title,
+                      style: const TextStyle(color: TdcColors.textPrimary))),
+            ],
+          ),
+          subtitle: Text(subtitle,
+              style: const TextStyle(color: TdcColors.textMuted)),
+          activeThumbColor: TdcColors.accent,
+        ));
   }
 
   Widget _toolTile({
@@ -191,13 +193,17 @@ class _SafeToolsScreenState extends State<SafeToolsScreen> {
     required IconData icon,
     required Future<void> Function()? onRun,
   }) {
-    return ListTile(
-      leading: Icon(icon, color: TdcColors.accent),
-      title: Text(title, style: const TextStyle(color: TdcColors.textPrimary)),
-      subtitle:
-          Text(subtitle, style: const TextStyle(color: TdcColors.textMuted)),
-      trailing: ElevatedButton(onPressed: onRun, child: const Text('Lancer')),
-    );
+    return Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          leading: Icon(icon, color: TdcColors.accent),
+          title:
+              Text(title, style: const TextStyle(color: TdcColors.textPrimary)),
+          subtitle: Text(subtitle,
+              style: const TextStyle(color: TdcColors.textMuted)),
+          trailing:
+              ElevatedButton(onPressed: onRun, child: const Text('Lancer')),
+        ));
   }
 
   Future<void> _runNetworkDiag() async {

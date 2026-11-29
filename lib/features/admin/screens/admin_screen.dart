@@ -28,7 +28,8 @@ class _AdminScreenState extends State<AdminScreen> {
   @override
   Widget build(BuildContext context) {
     return const TdcPageWrapper(
-      child: Column(
+      child: SingleChildScrollView(
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Network Controller Plan',
@@ -55,7 +56,7 @@ class _AdminScreenState extends State<AdminScreen> {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

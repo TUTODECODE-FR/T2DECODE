@@ -337,9 +337,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Row(children: [
               Icon(icon, size: 16, color: TdcColors.textSecondary),
               const SizedBox(width: 12),
-              Text(label,
-                  style: const TextStyle(
-                      color: TdcColors.textPrimary, fontSize: 12)),
+              Flexible(
+                  child: Text(label,
+                      style: const TextStyle(
+                          color: TdcColors.textPrimary, fontSize: 12))),
             ]),
           ),
         ));

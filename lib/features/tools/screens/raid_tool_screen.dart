@@ -106,11 +106,14 @@ class _RaidToolScreenState extends State<RaidToolScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildStat('CAPACITÉ UTILE',
-                  '${(usableGB / 1000).toStringAsFixed(1)} TB'),
-              _buildStat(
-                  'TOLÉRANCE', '${res['faultTolerance']!.toInt()} Disque(s)'),
-              _buildStat('EFFICIENCE', '${efficiency.toInt()}%'),
+              Flexible(
+                  child: _buildStat('CAPACITÉ UTILE',
+                      '${(usableGB / 1000).toStringAsFixed(1)} TB')),
+              Flexible(
+                  child: _buildStat('TOLÉRANCE',
+                      '${res['faultTolerance']!.toInt()} Disque(s)')),
+              Flexible(
+                  child: _buildStat('EFFICIENCE', '${efficiency.toInt()}%')),
             ],
           ),
           const SizedBox(height: 24),
@@ -129,12 +132,14 @@ class _RaidToolScreenState extends State<RaidToolScreen> {
 
   Widget _buildStat(String label, String val) => Column(children: [
         Text(label,
+            textAlign: TextAlign.center,
             style: const TextStyle(
                 fontSize: 10,
                 color: TdcColors.textMuted,
                 fontWeight: FontWeight.bold)),
         const SizedBox(height: 8),
         Text(val,
+            textAlign: TextAlign.center,
             style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -158,6 +163,7 @@ class _RaidToolScreenState extends State<RaidToolScreen> {
                   fontSize: 10)),
           const SizedBox(height: 24),
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: _selectedLevel,
             dropdownColor: TdcColors.surface,
             decoration: const InputDecoration(labelText: 'Niveau RAID'),
@@ -170,7 +176,7 @@ class _RaidToolScreenState extends State<RaidToolScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Nombre de disques'),
+              const Flexible(child: Text('Nombre de disques')),
               Text('${_diskCount.toInt()}',
                   style: const TextStyle(
                       fontWeight: FontWeight.bold, color: TdcColors.accent)),
@@ -186,7 +192,7 @@ class _RaidToolScreenState extends State<RaidToolScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Taille par disque (GB)'),
+              const Flexible(child: Text('Taille par disque (GB)')),
               Text('${_diskSize.toInt()} GB',
                   style: const TextStyle(
                       fontWeight: FontWeight.bold, color: TdcColors.accent)),

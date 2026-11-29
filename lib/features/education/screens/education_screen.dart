@@ -66,9 +66,9 @@ class _EducationScreenState extends State<EducationScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
               _buildTabBar(),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
               Expanded(
                 child: TabBarView(
                   controller: _tabController,
@@ -92,6 +92,8 @@ class _EducationScreenState extends State<EducationScreen>
       children: [
         Text(
           'ESPACE ENSEIGNANTS & EXPÉRIMENTATION CLASSE',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: TdcColors.accent,
             fontWeight: FontWeight.bold,
@@ -177,6 +179,7 @@ class _EducationScreenState extends State<EducationScreen>
                   children: [
                     Expanded(
                       child: DropdownButtonFormField<String>(
+                        isExpanded: true,
                         value: _selectedLevel,
                         dropdownColor: TdcColors.surfaceAlt,
                         style: const TextStyle(color: TdcColors.textPrimary),
@@ -195,6 +198,7 @@ class _EducationScreenState extends State<EducationScreen>
                     const SizedBox(width: 16),
                     Expanded(
                       child: DropdownButtonFormField<String>(
+                        isExpanded: true,
                         value: edu.selectedModel,
                         dropdownColor: TdcColors.surfaceAlt,
                         style: const TextStyle(color: TdcColors.textPrimary),

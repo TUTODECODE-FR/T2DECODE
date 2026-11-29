@@ -943,11 +943,12 @@ class _AIConfigScreenState extends State<AIConfigScreen> {
             Icon(icon,
                 size: TdcAdaptive.icon(context, 18), color: TdcColors.accent),
             SizedBox(width: TdcAdaptive.space(context, TdcSpacing.sm)),
-            Text(title,
-                style: TextStyle(
-                    color: TdcColors.textPrimary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: TdcText.bodyLarge(context))),
+            Expanded(
+                child: Text(title,
+                    style: TextStyle(
+                        color: TdcColors.textPrimary,
+                        fontWeight: FontWeight.bold,
+                        fontSize: TdcText.bodyLarge(context)))),
           ]),
           SizedBox(height: TdcAdaptive.space(context, TdcSpacing.md)),
           const Divider(color: TdcColors.border, height: 1),

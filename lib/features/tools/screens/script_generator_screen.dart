@@ -495,15 +495,19 @@ if __name__ == "__main__":
             children: [
               Icon(Icons.code, color: Colors.purple.shade700, size: 28),
               const SizedBox(width: 12),
-              const Text(
-                'Générateur de Scripts & Automation',
-                style: TextStyle(
-                  color: TdcColors.textPrimary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+              const Expanded(
+                child: Text(
+                  'Générateur de Scripts & Automation',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: TdcColors.textPrimary,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
@@ -778,7 +782,9 @@ if __name__ == "__main__":
                   children: [
                     Icon(language.icon, color: language.color, size: 20),
                     const SizedBox(width: 8),
-                    Text(language.name),
+                    Flexible(
+                        child: Text(language.name,
+                            overflow: TextOverflow.ellipsis)),
                   ],
                 ),
               );
@@ -823,7 +829,9 @@ if __name__ == "__main__":
                   children: [
                     Icon(category.icon, color: category.color, size: 20),
                     const SizedBox(width: 8),
-                    Text(category.name),
+                    Flexible(
+                        child: Text(category.name,
+                            overflow: TextOverflow.ellipsis)),
                   ],
                 ),
               );

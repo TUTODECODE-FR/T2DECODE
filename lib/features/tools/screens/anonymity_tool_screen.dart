@@ -246,12 +246,14 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
               Icon(Icons.warning_amber_rounded,
                   color: Color(0xFFEF4444), size: 16),
               SizedBox(width: 8),
-              Text('CE QUE CET OUTIL NE PEUT PAS FAIRE',
-                  style: TextStyle(
-                      color: Color(0xFFEF4444),
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.1)),
+              Expanded(
+                child: Text('CE QUE CET OUTIL NE PEUT PAS FAIRE',
+                    style: TextStyle(
+                        color: Color(0xFFEF4444),
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.1)),
+              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -286,13 +288,15 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
             children: [
               Icon(Icons.verified_user, color: Color(0xFF3B82F6), size: 16),
               SizedBox(width: 8),
-              Text(
-                'CAPACITES REELLES DE CET APPAREIL',
-                style: TextStyle(
-                    color: Color(0xFF3B82F6),
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.1),
+              Expanded(
+                child: Text(
+                  'CAPACITES REELLES DE CET APPAREIL',
+                  style: TextStyle(
+                      color: Color(0xFF3B82F6),
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.1),
+                ),
               ),
             ],
           ),

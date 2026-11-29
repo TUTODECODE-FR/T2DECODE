@@ -387,12 +387,14 @@ class _RoadmapScreenState extends State<RoadmapScreen>
             children: [
               Icon(Icons.schedule, color: TdcColors.textMuted, size: 14),
               const SizedBox(width: 6),
-              Text(
-                'Durée estimée : ${path.duration}',
-                style:
-                    const TextStyle(color: TdcColors.textMuted, fontSize: 12),
+              Expanded(
+                child: Text(
+                  'Durée estimée : ${path.duration}',
+                  overflow: TextOverflow.ellipsis,
+                  style:
+                      const TextStyle(color: TdcColors.textMuted, fontSize: 12),
+                ),
               ),
-              const Spacer(),
               if (total > 0) ...[
                 Text(
                   '${(percent * 100).round()}% complété',
@@ -477,12 +479,14 @@ class _RoadmapScreenState extends State<RoadmapScreen>
                       ),
                     ),
                     const SizedBox(width: 7),
-                    Text(
-                      e.value,
-                      style: TextStyle(
-                        color: path.color,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        e.value,
+                        style: TextStyle(
+                          color: path.color,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

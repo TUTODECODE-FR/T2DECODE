@@ -388,6 +388,7 @@ class _AppShellState extends State<AppShell> {
               ),
             )
           : null,
+      titleSpacing: MediaQuery.sizeOf(context).width < 360 ? 4 : null,
       title: Row(children: [
         if (shell.showBackButton)
           IconButton(
