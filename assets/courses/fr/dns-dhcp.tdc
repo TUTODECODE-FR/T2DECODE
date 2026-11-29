@@ -2240,4 +2240,37 @@ dig @192.168.10.10 lycee.internal AXFR                # Transfer failed.
       }
     }
   }
+
+  lab {
+    id: "lab-dns-hosts"
+    title: "Faire connaître un serveur interne"
+    scenario: """Le serveur interne de l'association a l'adresse **10.0.0.5**. Les membres veulent l'appeler `intranet.local`, mais ce nom n'existe dans aucun DNS public.
+
+Tu vas voir quel DNS ton poste utilise, puis déclarer le nom **localement** dans `/etc/hosts`."""
+    step {
+      task: "Affiche les serveurs DNS utilisés par ce poste."
+      hint: "Ils sont dans /etc/resolv.conf : cat /etc/resolv.conf"
+      ran: "/etc/resolv.conf"
+    }
+    step {
+      task: "Ajoute dans /etc/hosts une ligne qui associe intranet.local à 10.0.0.5, sans effacer les lignes existantes."
+      hint: "Deux chevrons pour ajouter : echo '10.0.0.5 intranet.local' >> /etc/hosts"
+      contains: ["/etc/hosts", "10.0.0.5"]
+      contains: ["/etc/hosts", "intranet.local"]
+      contains: ["/etc/hosts", "localhost"]
+    }
+    step {
+      task: "Vérifie avec deux ping que intranet.local répond bien depuis 10.0.0.5."
+      hint: "ping -c 2 intranet.local"
+      ran: "ping"
+    }
+    step {
+      task: "Interroge maintenant le DNS sur intranet.local avec dig, et compare l'adresse obtenue."
+      hint: "dig +short intranet.local"
+      ran: "dig"
+    }
+    debrief: """`ping` passe par la **résolution du système** : `/etc/hosts` d'abord, puis le DNS. `dig`, lui, **interroge directement le serveur DNS** et ignore `/etc/hosts` : il ne connaît donc pas `intranet.local`.
+
+`/etc/hosts` dépanne **un seul poste**. Pour tout le réseau, on déclare le nom sur le **DNS interne** (ou dans le serveur DHCP qui distribue ce DNS)."""
+  }
 }

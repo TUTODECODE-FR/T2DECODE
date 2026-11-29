@@ -315,11 +315,12 @@ void main() {
       expect(shell.fs.exists('/home/admin/test.html'), true);
     });
 
-    test(
-        'ping with potentially malicious host sanitizes target to localhost/127.0.0.1',
+    test('ping with ; runs two commands like bash, and odd hosts are sanitized',
         () {
-      final result = shell.execute('ping google.com;whoami');
-      expect(result.first, contains('PING google.com;whoami (127.0.0.1)'));
+      final result = shell.execute('ping -c 1 google.com;whoami');
+      expect(result.first, contains('PING google.com (142.250.74.46)'));
+      expect(result.last, 'admin');
+      expect(shell.execute('ping -c 1 "a\$b"').first, contains('(127.0.0.1)'));
     });
   });
 
@@ -436,10 +437,11 @@ void main() {
       expect(shell.execute('stat').first, contains('missing operand'));
     });
 
-    test('tar simulation', () {
+    test('tar errors', () {
+      expect(shell.execute('tar -czf out.tar.gz file').first,
+          contains('No such file'));
       expect(
-          shell.execute('tar -czf out.tar.gz file').first, contains('created'));
-      expect(shell.execute('tar -xzf out.tar.gz').first, contains('extracted'));
+          shell.execute('tar -xzf out.tar.gz').first, contains('Cannot open'));
       expect(shell.execute('tar').first, contains('usage'));
     });
 
@@ -554,5 +556,43 @@ void main() {
     expect(sh.execute("sed '/pass/d' c"), ['abc abc']);
     sh.execute("sed -i 's/abc/Y/' c");
     expect(sh.fs.readFile('/home/admin/c'), 'pass=Y\nY abc\n');
+  });
+
+  test('enchaînements ; && ||', () {
+    final sh = VirtualShell();
+    expect(sh.execute('mkdir -p x; ls').join(' '), contains(' x'));
+    expect(
+        sh.execute('grep -q zzz /etc/hosts && echo oui || echo non'), ['non']);
+    expect(sh.execute('cat /nulle && echo oui'), hasLength(1));
+    expect(sh.execute("echo 'a;b && c'"), ['a;b && c']);
+  });
+
+  test('tar : créer, lister, extraire en gardant les droits', () {
+    final sh = VirtualShell();
+    sh.fs.write('/home/admin/d/f', 'x');
+    sh.fs.setPermissions('/home/admin/d/f', 0x180);
+    sh.execute('tar czf a.tar.gz d');
+    expect(sh.execute('tar tzf a.tar.gz'), ['d', 'd/f']);
+    sh.execute('mkdir r && tar -xzf a.tar.gz -C r');
+    expect(sh.fs.readFile('/home/admin/r/d/f'), 'x');
+    expect(sh.fs.permissions('/home/admin/r/d/f'), 0x180);
+  });
+
+  test('scripts, ping -c et /etc/hosts, dig +short, find -perm, grep -o', () {
+    final sh = VirtualShell();
+    sh.fs
+        .write('/home/admin/s.sh', '#!/bin/bash\n# note\necho un\necho deux\n');
+    expect(sh.execute('./s.sh').single, contains('Permission denied'));
+    expect(sh.execute('bash s.sh'), ['un', 'deux']);
+    sh.execute('chmod +x s.sh');
+    expect(sh.execute('./s.sh'), ['un', 'deux']);
+    sh.execute("echo '10.0.0.5 intra' >> /etc/hosts");
+    final ping = sh.execute('ping -c 2 intra');
+    expect(ping.first, contains('10.0.0.5'));
+    expect(ping.where((l) => l.startsWith('64 bytes')), hasLength(2));
+    expect(sh.execute('dig +short intra').single, isNot(contains('10.0.0.5')));
+    expect(sh.execute('find . -type f -perm 755'), ['./s.sh']);
+    expect(sh.execute("echo 'a1 b22 c333' | grep -oE '[0-9]+'"),
+        ['1', '22', '333']);
   });
 }

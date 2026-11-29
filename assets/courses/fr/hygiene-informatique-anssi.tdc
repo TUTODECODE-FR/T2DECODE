@@ -2085,4 +2085,44 @@ timedatectl | grep -i synchronized
       }
     }
   }
+
+  lab {
+    id: "lab-anssi-droits-sauvegarde"
+    title: "Audit des droits et sauvegarde testée"
+    scenario: """Avant de partager le dossier `~/projet` avec un bénévole, tu fais un mini-audit inspiré du guide d'hygiène de l'ANSSI : **droits minimaux**, puis **sauvegarde dont la restauration est testée**.
+
+Commence par `ls -lR ~/projet`."""
+    file: ["~/projet/config/db.conf", "db_user=asso\ndb_password=change-moi\n", "666"]
+    file: ["~/projet/scripts/deploy.sh", "#!/bin/bash\necho deploiement\n", "777"]
+    file: ["~/projet/README.txt", "Projet de l'association\n", "644"]
+    step {
+      task: "Liste les fichiers de ~/projet modifiables par n'importe qui (droit w pour « autres »)."
+      hint: "-perm -002 : le bit « écriture pour les autres » est présent. find ~/projet -type f -perm -002"
+      ran: "find"
+    }
+    step {
+      task: "Mets db.conf en 600 : seul toi peux le lire et le modifier."
+      hint: "chmod 600 ~/projet/config/db.conf"
+      mode: ["~/projet/config/db.conf", "600"]
+    }
+    step {
+      task: "Mets deploy.sh en 750 : exécutable par toi et ton groupe, rien pour les autres."
+      hint: "chmod 750 ~/projet/scripts/deploy.sh"
+      mode: ["~/projet/scripts/deploy.sh", "750"]
+    }
+    step {
+      task: "Sauvegarde le dossier projet dans l'archive ~/sauvegarde-projet.tar.gz."
+      hint: "Depuis ~ : cd ~ && tar czf sauvegarde-projet.tar.gz projet"
+      contains: ["~/sauvegarde-projet.tar.gz", "db.conf"]
+    }
+    step {
+      task: "Teste la restauration dans un dossier ~/restauration, sans toucher à l'original."
+      hint: "mkdir ~/restauration && tar xzf ~/sauvegarde-projet.tar.gz -C ~/restauration"
+      exists: "~/restauration/projet/config/db.conf"
+      mode: ["~/restauration/projet/config/db.conf", "600"]
+    }
+    debrief: """Un fichier en `666` ou `777` peut être modifié par **n'importe quel compte** de la machine : un secret ou un script de déploiement doit avoir des droits minimaux.
+
+Tu as aussi vérifié que `tar` **conserve les droits** : le fichier restauré est bien en `600`. Une sauvegarde jamais restaurée n'est pas une sauvegarde."""
+  }
 }

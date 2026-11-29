@@ -1565,4 +1565,36 @@ curl -sI http://intranet.lycee.internal/ | head -n 1   # couche 7 : HTTP/1.1 200
       }
     }
   }
+
+  lab {
+    id: "lab-reseau-inventaire"
+    title: "Inventaire réseau d'un serveur"
+    scenario: """On te confie le serveur `t2decode`. Avant toute chose, tu dresses son **inventaire réseau** : son adresse IP (couche 3) et les **ports en écoute** (couche 4), c'est-à-dire les services joignables."""
+    step {
+      task: "Affiche les adresses IP de la machine."
+      hint: "ip a (ou ip addr)"
+      ran: "ip"
+    }
+    step {
+      task: "Affiche les ports TCP en écoute avec le programme associé."
+      hint: "ss -tlnp : t = TCP, l = en écoute, n = numérique, p = programme"
+      ran: "ss"
+    }
+    step {
+      task: "Écris dans ~/inventaire.txt uniquement les lignes « LISTEN » de ss, puis ajoute la ligne IPv4 de eth0."
+      hint: "ss -tlnp | grep LISTEN > ~/inventaire.txt ; ip a | grep 'inet 192' >> ~/inventaire.txt"
+      contains: ["~/inventaire.txt", "0.0.0.0:22"]
+      contains: ["~/inventaire.txt", "127.0.0.1:3306"]
+      contains: ["~/inventaire.txt", "192.168.1.10"]
+      notcontains: ["~/inventaire.txt", "ESTAB"]
+    }
+    step {
+      task: "Un seul service n'écoute que sur la machine elle-même (127.0.0.1). Écris son numéro de port dans ~/local.txt."
+      hint: "Regarde la colonne Local Address : 127.0.0.1:PORT n'est joignable que depuis le serveur."
+      contains: ["~/local.txt", "3306"]
+    }
+    debrief: """`0.0.0.0:22` signifie « joignable sur **toutes** les interfaces » : SSH et le web (80) sont exposés au réseau. `127.0.0.1:3306` (MySQL) n'est joignable **que localement** : c'est la bonne pratique pour une base de données.
+
+Chaque port en écoute est une porte d'entrée : un inventaire comme celui-ci est la première étape avant de configurer un pare-feu."""
+  }
 }

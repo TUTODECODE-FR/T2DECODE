@@ -518,7 +518,7 @@ class VirtualShell {
         0.0, 0.1, 10000, 2000, _pts0, 'R');
     _processes.add(proc);
 
-    final result = _runLine(trimmed);
+    final result = _runList(trimmed);
 
     _processes.remove(proc);
     _tty = true;
@@ -561,6 +561,67 @@ class VirtualShell {
     }
     parts.add(buf.toString());
     return parts;
+  }
+
+  /// grep sans résultat : état d'échec pour && et ||.
+  bool _noMatch = false;
+
+  /// Enchaînements `a ; b`, `a && b`, `a || b` (hors guillemets).
+  List<String> _runList(String line) {
+    final parts = <String>[];
+    final ops = <String>[];
+    final buf = StringBuffer();
+    String? quote;
+    for (var i = 0; i < line.length; i++) {
+      final c = line[i];
+      final two = i + 1 < line.length ? line.substring(i, i + 2) : '';
+      if (quote != null) {
+        if (c == quote) quote = null;
+        buf.write(c);
+      } else if (c == '\\' && i + 1 < line.length) {
+        buf.write(c);
+        buf.write(line[++i]);
+      } else if (c == "'" || c == '"') {
+        quote = c;
+        buf.write(c);
+      } else if (two == '&&' || two == '||') {
+        parts.add(buf.toString());
+        ops.add(two);
+        buf.clear();
+        i++;
+      } else if (c == ';') {
+        parts.add(buf.toString());
+        ops.add(';');
+        buf.clear();
+      } else {
+        buf.write(c);
+      }
+    }
+    parts.add(buf.toString());
+    if (ops.isEmpty) return _runLine(line);
+    final out = <String>[];
+    var failed = false;
+    for (var k = 0; k < parts.length; k++) {
+      final cmd = parts[k].trim();
+      if (cmd.isEmpty) {
+        if (k == parts.length - 1 && ops.last == ';') break;
+        return [
+          ...out,
+          _err(
+              'bash: syntax error near unexpected token \'${ops[k == 0 ? 0 : k - 1]}\'')
+        ];
+      }
+      if (k > 0) {
+        final op = ops[k - 1];
+        if (op == '&&' && failed) continue;
+        if (op == '||' && !failed) continue;
+      }
+      _noMatch = false;
+      final r = _runLine(cmd);
+      failed = _noMatch || r.any(_isErr);
+      out.addAll(r);
+    }
+    return out;
   }
 
   List<String> _runLine(String line) {
@@ -1039,8 +1100,42 @@ class VirtualShell {
         return _help();
       case 'scp':
         return ['scp: simulation — transfert non disponible'];
+      case 'bash':
+      case 'sh':
+        if (rest.isEmpty) return [_err('$base: mode interactif non simulé')];
+        return _runScript(rest.first, needExec: false);
       default:
+        if (base.contains('/')) return _runScript(base, needExec: true);
         return [_err('bash: $base: command not found')];
+    }
+  }
+
+  int _scriptDepth = 0;
+
+  /// Exécute un script ligne par ligne (commentaires et #! ignorés).
+  List<String> _runScript(String file, {required bool needExec}) {
+    final path = _resolvePath(file);
+    if (!fs.exists(path)) {
+      return [_err('bash: $file: No such file or directory')];
+    }
+    if (fs.isDir(path)) return [_err('bash: $file: Is a directory')];
+    if (needExec && (fs.permissions(path) ?? 0) & 0x40 == 0) {
+      return [_err('bash: $file: Permission denied')];
+    }
+    if (_scriptDepth >= 5)
+      return [_err('bash: $file: trop d\'appels imbriqués')];
+    _scriptDepth++;
+    try {
+      final out = <String>[];
+      for (final l in _fileLines(fs.readFile(path) ?? '')) {
+        final line = l.trim();
+        if (line.isEmpty || line.startsWith('#')) continue;
+        if (line == 'exit' || line.startsWith('exit ')) break;
+        out.addAll(_runList(line));
+      }
+      return out;
+    } finally {
+      _scriptDepth--;
     }
   }
 
@@ -1784,6 +1879,7 @@ class VirtualShell {
     final starts = <String>[];
     String? namePattern;
     String? type;
+    String? perm;
     var ignoreCase = false;
     var i = 0;
     while (i < args.length && !args[i].startsWith('-')) {
@@ -1794,6 +1890,12 @@ class VirtualShell {
       if ((a == '-name' || a == '-iname') && i + 1 < args.length) {
         namePattern = args[++i];
         ignoreCase = a == '-iname';
+      } else if (a == '-perm' && i + 1 < args.length) {
+        perm = args[++i];
+        if (int.tryParse(perm.replaceFirst(RegExp('^[-/]'), ''), radix: 8) ==
+            null) {
+          return [_err('find: invalid mode \'$perm\' (octal seulement ici)')];
+        }
       } else if (a == '-type' && i + 1 < args.length) {
         type = args[++i];
         if (type != 'f' && type != 'd') {
@@ -1815,10 +1917,21 @@ class VirtualShell {
       }
       for (final p in fs.find(resolved,
           name: namePattern, type: type, ignoreCase: ignoreCase)) {
+        if (perm != null && !_permMatches(fs.permissions(p) ?? 0, perm)) {
+          continue;
+        }
         out.add(_displayUnder(s, resolved, p));
       }
     }
     return out;
+  }
+
+  /// -perm 640 (exact), -perm -002 (tous ces bits), -perm /022 (l'un d'eux).
+  static bool _permMatches(int mode, String perm) {
+    final bits = int.parse(perm.replaceFirst(RegExp('^[-/]'), ''), radix: 8);
+    if (perm.startsWith('-')) return mode & bits == bits;
+    if (perm.startsWith('/')) return mode & bits != 0;
+    return (mode & 0xFFF) == bits;
   }
 
   List<String> _grepCmd(List<String> args, List<String>? stdin) {
@@ -1828,7 +1941,7 @@ class VirtualShell {
       ...o.operands,
     ];
     for (final f in o.flags) {
-      if (!'ivcnrRwFEHhlsq'.contains(f)) {
+      if (!'ivcnrRwFEHhlsqo'.contains(f)) {
         return [_err('grep: invalid option -- \'$f\'')];
       }
     }
@@ -1872,16 +1985,26 @@ class VirtualShell {
     }
     final many = (sources.length > 1 || recursive || o.flags.contains('H')) &&
         !o.flags.contains('h');
+    var anyHit = false;
     for (final s in sources) {
       final hits = <int>[
         for (var k = 0; k < s.lines.length; k++)
           if (regex.hasMatch(s.lines[k]) != invert) k
       ];
+      if (hits.isNotEmpty) anyHit = true;
       if (o.flags.contains('q')) continue;
       if (o.flags.contains('l')) {
         if (hits.isNotEmpty) out.add(s.label);
       } else if (o.flags.contains('c')) {
         out.add(many ? '${s.label}:${hits.length}' : '${hits.length}');
+      } else if (o.flags.contains('o') && !invert) {
+        for (final k in hits) {
+          for (final m in regex.allMatches(s.lines[k])) {
+            if (m.group(0)!.isEmpty) continue;
+            out.add('${many ? '${s.label}:' : ''}'
+                '${o.flags.contains('n') ? '${k + 1}:' : ''}${m.group(0)}');
+          }
+        }
       } else {
         for (final k in hits) {
           out.add('${many ? '${s.label}:' : ''}'
@@ -1889,6 +2012,7 @@ class VirtualShell {
         }
       }
     }
+    if (!anyHit) _noMatch = true;
     return out;
   }
 
@@ -2025,20 +2149,41 @@ class VirtualShell {
   }
 
   List<String> _ping(List<String> args) {
-    final target = args.where((a) => !a.startsWith('-')).firstOrNull;
+    var count = 4;
+    String? target;
+    for (var i = 0; i < args.length; i++) {
+      final a = args[i];
+      if (const {'-c', '-W', '-i', '-s', '-t', '-w'}.contains(a)) {
+        if (i + 1 < args.length) {
+          final v = args[++i];
+          if (a == '-c') count = (int.tryParse(v) ?? 4).clamp(1, 20);
+        }
+      } else if (!a.startsWith('-')) {
+        target ??= a;
+      }
+    }
     if (target == null)
       return ['ping: usage error: Destination address required'];
-    final ip = _resolveHost(target);
+    final ip = _hostsFile(target) ?? _resolveHost(target);
     final lines = <String>['PING $target ($ip) 56(84) bytes of data.'];
-    for (int i = 1; i <= 4; i++) {
+    for (int i = 1; i <= count; i++) {
       final time = 0.5 + _rng.nextDouble() * 50;
       lines.add(
           '64 bytes from $ip: icmp_seq=$i ttl=64 time=${time.toStringAsFixed(3)} ms');
     }
     lines.add('');
     lines.add('--- $target ping statistics ---');
-    lines.add('4 packets transmitted, 4 received, 0% packet loss');
+    lines.add('$count packets transmitted, $count received, 0% packet loss');
     return lines;
+  }
+
+  /// Adresse donnée par /etc/hosts (utilisé par ping, pas par dig).
+  String? _hostsFile(String host) {
+    for (final l in _fileLines(fs.readFile('/etc/hosts') ?? '')) {
+      final f = l.split('#').first.trim().split(RegExp(r'\s+'));
+      if (f.length > 1 && f.sublist(1).contains(host)) return f.first;
+    }
+    return null;
   }
 
   String _resolveHost(String host) {
@@ -2149,10 +2294,12 @@ class VirtualShell {
 
   List<String> _dig(List<String> args) {
     final domain = args
-            .where((a) => !a.startsWith('-') && !a.startsWith('@'))
+            .where((a) =>
+                !a.startsWith('-') && !a.startsWith('@') && !a.startsWith('+'))
             .firstOrNull ??
         'example.com';
     final ip = _resolveHost(domain);
+    if (args.contains('+short')) return [ip];
     return [
       '; <<>> DiG 9.18 <<>> $domain',
       ';; ANSWER SECTION:',
@@ -2363,14 +2510,93 @@ class VirtualShell {
         'Tapez man <commande> pour plus de détails.',
       ];
 
+  static const String _tarMagic = 'T2TAR1';
+
+  /// tar : c (créer), x (extraire), t (lister), options v z f, avec ou sans tiret
+  /// (tar czf a.tar.gz dossier, tar -xzf a.tar.gz -C dest, tar tf a.tar).
   List<String> _tar(List<String> args) {
-    if (args.contains('-czf') && args.length >= 3) {
-      return ['tar: archive \'${args.last}\' created (simulated)'];
+    const usage = 'tar: usage: tar czf archive.tar.gz fichiers... | '
+        'tar xzf archive.tar.gz [-C dossier] | tar tzf archive.tar.gz';
+    if (args.isEmpty) return [_err(usage)];
+    final flags = args.first.replaceFirst(RegExp('^-'), '');
+    if (!RegExp(r'^[cxtvzjf]+$').hasMatch(flags) || !flags.contains('f')) {
+      return [_err(usage)];
     }
-    if (args.contains('-xzf') && args.length >= 2) {
-      return ['tar: extracted \'${args.last}\' (simulated)'];
+    final rest = args.sublist(1);
+    String? dest;
+    final ci = rest.indexOf('-C');
+    if (ci >= 0 && ci + 1 < rest.length) {
+      dest = rest[ci + 1];
+      rest.removeRange(ci, ci + 2);
     }
-    return ['tar: usage: tar [-czf|-xzf] archive [files...]'];
+    if (rest.isEmpty) return [_err(usage)];
+    final archive = _resolvePath(rest.first);
+    final verbose = flags.contains('v');
+    if (flags.contains('c')) {
+      final members = rest.sublist(1);
+      if (members.isEmpty) {
+        return [_err('tar: Cowardly refusing to create an empty archive')];
+      }
+      final entries = <Map<String, dynamic>>[];
+      final out = <String>[];
+      for (final m in members) {
+        final abs = _resolvePath(m);
+        if (!fs.exists(abs)) {
+          out.add(_err('tar: $m: Cannot stat: No such file or directory'));
+          continue;
+        }
+        final base = m.replaceAll(RegExp(r'^/+|/+$'), '');
+        final paths = fs.isDir(abs) ? [abs, ...fs.find(abs)] : [abs];
+        for (final p in paths.toSet()) {
+          final rel = p == abs ? base : '$base${p.substring(abs.length)}';
+          entries.add({
+            'p': rel,
+            'd': fs.isDir(p),
+            'm': fs.permissions(p),
+            if (fs.isFile(p)) 'c': fs.readFile(p) ?? '',
+          });
+          if (verbose) out.add(fs.isDir(p) ? '$rel/' : rel);
+        }
+      }
+      if (entries.isEmpty) return out;
+      if (!fs.isDir(_parentOf(archive))) {
+        return [
+          _err('tar: ${rest.first}: Cannot open: No such file or directory')
+        ];
+      }
+      fs.write(archive, '$_tarMagic\n${jsonEncode(entries)}');
+      return out;
+    }
+    final raw = fs.readFile(archive);
+    if (raw == null) {
+      return [
+        _err('tar: ${rest.first}: Cannot open: No such file or directory')
+      ];
+    }
+    if (!raw.startsWith('$_tarMagic\n')) {
+      return [_err('tar: This does not look like a tar archive')];
+    }
+    final entries = (jsonDecode(raw.substring(_tarMagic.length + 1)) as List)
+        .cast<Map<String, dynamic>>();
+    if (flags.contains('t')) return [for (final e in entries) e['p'] as String];
+    if (!flags.contains('x')) return [_err(usage)];
+    final root = dest == null ? _cwd : _resolvePath(dest);
+    if (!fs.isDir(root)) {
+      return [_err('tar: $dest: Cannot open: No such file or directory')];
+    }
+    final out = <String>[];
+    for (final e in entries) {
+      final p = _resolvePath('$root/${e['p']}');
+      if (e['d'] == true) {
+        fs.mkdirp(p);
+      } else {
+        fs.mkdirp(_parentOf(p));
+        fs.write(p, (e['c'] ?? '') as String);
+      }
+      if (e['m'] is int) fs.setPermissions(p, e['m'] as int);
+      if (verbose) out.add(e['p'] as String);
+    }
+    return out;
   }
 
   List<String> _ssh(List<String> args) {
