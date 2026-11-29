@@ -132,7 +132,9 @@ Signalements, idées et contributions sont bienvenus.
 
 ## Licence et éditeur
 
-T2DECODE est un logiciel libre sous licence [GNU GPL v3](LICENSE).
+- **Code** : logiciel libre sous licence [GNU GPL v3](LICENSE).
+- **Cours, quiz, labs et fiches** : [CC BY-NC-SA 4.0](LICENCE-CONTENU.md) (partage et adaptation non commerciaux, en citant T2DECODE).
+- **Nom et logo** : réservés à l'association, voir [MARQUE.md](MARQUE.md). Une version modifiée doit changer de nom.
 
 Édité par l'association TUTODECODE (loi 1901, SIREN 102 763 133, RNA W134011896, Saint-Victoret), présidée par Maxime MARTIN CIVET. Site : [tutodecode.org](https://tutodecode.org) · Contact : [tutodecode.org/contact](https://tutodecode.org/contact/) · Mastodon : [@TUTODECODE](https://mastodon.social/@TUTODECODE)
 

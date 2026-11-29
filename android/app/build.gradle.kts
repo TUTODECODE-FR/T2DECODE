@@ -34,7 +34,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "org.t2decode.app"
+        // Google Play : identifiant de la fiche Play (T2DECODE_APP_ID) ; sinon celui de F-Droid / GitHub.
+        applicationId = System.getenv("T2DECODE_APP_ID") ?: "org.t2decode.app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

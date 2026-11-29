@@ -80,3 +80,8 @@ flutter test
 - Testez localement si possible
 - Décrivez les limites connues dans la PR
 - Pour une release, vérifiez la présence de `SHA256SUMS.txt` dans les assets
+
+## Licence des contributions
+
+Le code que tu proposes est publié sous GPL v3. Les cours, quiz, labs et fiches sont publiés sous
+CC BY-NC-SA 4.0 ([LICENCE-CONTENU.md](LICENCE-CONTENU.md)). Le nom et le logo restent à l'association ([MARQUE.md](MARQUE.md)).
