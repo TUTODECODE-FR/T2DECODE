@@ -366,14 +366,15 @@ class AnonymityService {
     } else {
       // Fallback : hostname + /etc/hostname
       await _sudo(['hostname', name], pass);
-      final tmp = await File('/tmp/_tdc_hostname').writeAsString(name);
-      await _sudo(['cp', tmp.path, '/etc/hostname'], pass);
+      // The name is passed as an argument (\$1), never as part of the script text.
+      await _sudo(
+          ['sh', '-c', 'printf "%s\\n" "\$1" > /etc/hostname', 'sh', name],
+          pass);
       lines.add('hostname + /etc/hostname: OK');
     }
     // Mettre à jour /etc/hosts
-    await _sudoScript('''
-sed -i "s/127.0.1.1.*/127.0.1.1\t$name/" /etc/hosts
-''', pass);
+    await _sudo(
+        ['sed', '-i', 's/127.0.1.1.*/127.0.1.1\t$name/', '/etc/hosts'], pass);
     lines.add('/etc/hosts: mis à jour');
     return AnonResult(
         success: true,
@@ -652,16 +653,16 @@ if (\$adapter) {
   }
 
   static Future<AnonResult> _disableIPv6Linux(String? pass) async {
-    final script = '''
-sysctl -w net.ipv6.conf.all.disable_ipv6=1
-sysctl -w net.ipv6.conf.default.disable_ipv6=1
-''';
-    final r = await _sudoScript(script, pass);
-    final ok = r.exitCode == 0;
+    final rAll =
+        await _sudo(['sysctl', '-w', 'net.ipv6.conf.all.disable_ipv6=1'], pass);
+    final rDefault = await _sudo(
+        ['sysctl', '-w', 'net.ipv6.conf.default.disable_ipv6=1'], pass);
+    final failed = [rAll, rDefault].where((r) => r.exitCode != 0);
+    final ok = failed.isEmpty;
     return AnonResult(
         success: ok,
         message: ok ? 'IPv6 désactivé (jusqu\'au prochain reboot)' : 'Échec',
-        error: ok ? null : r.stderr as String);
+        error: ok ? null : failed.first.stderr as String);
   }
 
   static Future<AnonResult> _disableIPv6MacOS(String? pass) async {
@@ -794,8 +795,21 @@ sysctl -w net.ipv6.conf.default.disable_ipv6=1
 
   // ── Helpers sudo ──────────────────────────────────────────
 
+  /// Runs a privileged command as argv (no shell script, no temporary file).
+  static Future<ProcessResult> _sudo(List<String> cmd, String? password) =>
+      sudoRunner(cmd, password);
+
+  /// Test seam: lets tests record the argv without running anything.
+  @visibleForTesting
+  static Future<ProcessResult> Function(List<String> cmd, String? password)
+      sudoRunner = _runSudo;
+
+  @visibleForTesting
+  static void resetSudoRunner() => sudoRunner = _runSudo;
+
   /// Exécute une commande avec sudo en passant le mot de passe sur stdin.
-  static Future<ProcessResult> _sudo(List<String> cmd, String? password) async {
+  static Future<ProcessResult> _runSudo(
+      List<String> cmd, String? password) async {
     if (Platform.isWindows) {
       // Sur Windows, on appelle directement — l'élévation UAC est gérée
       // par les appels PowerShell avec Run as Administrator.
@@ -821,17 +835,6 @@ sysctl -w net.ipv6.conf.default.disable_ipv6=1
       // Tente sans mot de passe (NOPASSWD sudo ou déjà root)
       return Process.run('sudo', cmd, runInShell: false);
     }
-  }
-
-  /// Exécute un script shell multiligne avec sudo.
-  static Future<ProcessResult> _sudoScript(
-      String script, String? password) async {
-    final tmp = await File('/tmp/_tdc_anon_script.sh')
-        .writeAsString('#!/bin/sh\n$script');
-    await Process.run('chmod', ['+x', tmp.path]);
-    final result = await _sudo(['sh', tmp.path], password);
-    await tmp.delete().catchError((_) => tmp);
-    return result;
   }
 
   static Future<List<String>> _getMacOSInterfaces() async {

@@ -141,8 +141,8 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
     }
   }
 
-  String? get _sudoPassword =>
-      _sudoCtrl.text.trim().isEmpty ? null : _sudoCtrl.text.trim();
+  // The password is passed as typed (spaces included).
+  String? get _sudoPassword => _sudoCtrl.text.isEmpty ? null : _sudoCtrl.text;
 
   Future<void> _saveBackupIfNeeded() async {
     if (_backupExists) return;
