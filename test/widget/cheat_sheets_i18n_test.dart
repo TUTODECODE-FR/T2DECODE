@@ -48,9 +48,11 @@ Map<String, dynamic> _merge(Map<String, dynamic> base, Map<String, dynamic> o) {
   return out;
 }
 
-void _useLocale(String lang) {
+/// [override] is merged last, e.g. marker values that must reach the UI.
+void _useLocale(String lang, {Map<String, dynamic>? override}) {
   final fr = _load('fr');
-  final tree = lang == 'fr' ? fr : _merge(fr, _load(lang));
+  var tree = lang == 'fr' ? fr : _merge(fr, _load(lang));
+  if (override != null) tree = _merge(tree, override);
   Localization.load(Locale(lang), translations: Translations(tree));
 }
 
@@ -201,6 +203,16 @@ int _criticalCount() {
   }
   return n;
 }
+
+/// Entries of both bundled cheat sheet assets.
+List<Map<String, dynamic>> _assetEntries() => [
+      for (final f in [
+        'assets/cheat_sheets.json',
+        'assets/netkit_cheat_sheets.json'
+      ])
+        ...(jsonDecode(File(f).readAsStringSync()) as List)
+            .cast<Map<String, dynamic>>()
+    ];
 
 int _totalCount() {
   var n = 0;
@@ -409,5 +421,128 @@ void main() {
         _expectFrench([..._frDetail, entry.value]);
       });
     }
+  });
+
+  // EN-011: texts spelled the same in FR and EN still go through a key, so
+  // that other locales can translate them.
+  group('same-spelled labels are keyed', () {
+    // Chip ids that were shown as is -> key under cheat_sheets.category.
+    const chipKeys = {
+      'LINUX': 'linux',
+      'WINDOWS': 'windows',
+      'DOCKER': 'docker',
+      'GIT': 'git',
+    };
+    // Category values of the bundled assets, shown raw in the card and
+    // detail pills before the fix -> key under cheat_sheets.category.
+    const assetKeys = {
+      'Admin Sys': 'sysadmin',
+      'Red Team': 'red_team',
+      'Blue Team': 'blue_team',
+      'Cloud': 'cloud',
+      'Securite': 'security_entry',
+      'Reseau': 'network_entry',
+      'Git': 'git_entry',
+      'Texte': 'text',
+      'Diagnostic': 'diagnostic',
+      'DIAGNOSTIC': 'diagnostic_caps',
+      'DNS': 'dns',
+      'Web': 'web',
+      'Wireless': 'wireless',
+      'WIRELESS': 'wireless_caps',
+      'INTERFACE': 'interface',
+      'ROUTING': 'routing',
+      'PORTS': 'ports',
+      'SCAN': 'scan',
+    };
+    final allKeys = {...chipKeys.values, ...assetKeys.values};
+    // Lower-case markers: they replace the label and cannot be confused
+    // with any category value.
+    final markers = <String, dynamic>{
+      'cheat_sheets': {
+        'category': {for (final k in allKeys) k: 'mk-$k'}
+      }
+    };
+
+    CheatSheetEntry withCategory(String category) => CheatSheetEntry(
+          command: 'ls -la',
+          description: 'Lister les fichiers',
+          category: category,
+        );
+
+    test('every asset category value is mapped', () {
+      expect(_assetEntries().map((e) => e['category'] as String).toSet(),
+          assetKeys.keys.toSet());
+    });
+
+    test('every key exists in fr and en; fr equals the old text', () {
+      for (final m in [chipKeys, assetKeys]) {
+        m.forEach((old, k) {
+          final key = 'cheat_sheets.category.$k';
+          expect(_at(_fr, key), old, reason: key);
+          expect(_at(_en, key), isA<String>(), reason: 'en.json lacks $key');
+        });
+      }
+    });
+
+    testWidgets('chips use the keys', (tester) async {
+      _useLocale('en', override: markers);
+      await _pumpList(tester);
+      chipKeys.forEach((id, k) {
+        expect(find.text('mk-$k'), findsOneWidget, reason: id);
+        expect(find.text(id), findsNothing, reason: id);
+      });
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('card pill uses the key', (tester) async {
+      _useLocale('en', override: markers);
+      await _pumpList(tester);
+      final command = _assetEntries()
+          .firstWhere((e) => e['category'] == 'Texte')['command'] as String;
+      await tester.enterText(find.byType(TextField), command);
+      await tester.pump();
+      expect(find.text('mk-text'), findsWidgets);
+      expect(find.text('Texte'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    assetKeys.forEach((value, k) {
+      testWidgets('detail pill "$value" uses the key', (tester) async {
+        _useLocale('en', override: markers);
+        await _pumpDetail(tester, withCategory(value));
+        expect(find.text('mk-$k'), findsOneWidget);
+        expect(find.text(value), findsNothing);
+      });
+
+      testWidgets('fr: detail pill "$value" is unchanged', (tester) async {
+        _useLocale('fr');
+        await _pumpDetail(tester, withCategory(value));
+        expect(find.text(value), findsOneWidget);
+      });
+    });
+
+    testWidgets('an unknown category is shown raw', (tester) async {
+      _useLocale('en', override: markers);
+      await _pumpDetail(tester, withCategory('Scénario perso'));
+      expect(find.text('Scénario perso'), findsOneWidget);
+    });
+
+    testWidgets('fr: chips and card pills are unchanged', (tester) async {
+      _useLocale('fr');
+      await _pumpList(tester);
+      for (final id in chipKeys.keys) {
+        expect(find.text(id), findsOneWidget, reason: id);
+      }
+      final command = _assetEntries()
+          .firstWhere((e) => e['category'] == 'Texte')['command'] as String;
+      await tester.enterText(find.byType(TextField), command);
+      await tester.pump();
+      expect(find.text('Texte'), findsWidgets);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
   });
 }

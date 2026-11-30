@@ -96,7 +96,7 @@ class _CheatSheetDetailScreenState extends State<CheatSheetDetailScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(e.category,
+                  Text(cheatSheetCategoryLabel(e.category),
                       style: const TextStyle(
                           color: TdcColors.textMuted,
                           fontSize: 13,

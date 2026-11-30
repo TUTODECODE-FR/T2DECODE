@@ -55,6 +55,67 @@ class CheatSheetEntry {
   }
 }
 
+/// Display label of a category: a chip id or an entry's category value.
+/// Ids and values stay the filter and data; unknown ones are shown raw.
+String cheatSheetCategoryLabel(String id) {
+  switch (id) {
+    case 'TOUT':
+      return 'cheat_sheets.category.all'.tr();
+    case 'Red Team':
+      return 'cheat_sheets.category.red_team'.tr();
+    case 'Blue Team':
+      return 'cheat_sheets.category.blue_team'.tr();
+    case 'Admin Sys':
+      return 'cheat_sheets.category.sysadmin'.tr();
+    case 'Cloud':
+      return 'cheat_sheets.category.cloud'.tr();
+    case 'SÉCURITÉ':
+      return 'cheat_sheets.category.security'.tr();
+    case 'RÉSEAU':
+      return 'cheat_sheets.category.network'.tr();
+    case 'LINUX':
+      return 'cheat_sheets.category.linux'.tr();
+    case 'WINDOWS':
+      return 'cheat_sheets.category.windows'.tr();
+    case 'DOCKER':
+      return 'cheat_sheets.category.docker'.tr();
+    case 'GIT':
+      return 'cheat_sheets.category.git'.tr();
+    // Category values of the bundled cheat sheet assets.
+    case 'Securite':
+      return 'cheat_sheets.category.security_entry'.tr();
+    case 'Reseau':
+      return 'cheat_sheets.category.network_entry'.tr();
+    case 'Git':
+      return 'cheat_sheets.category.git_entry'.tr();
+    case 'Texte':
+      return 'cheat_sheets.category.text'.tr();
+    case 'Diagnostic':
+      return 'cheat_sheets.category.diagnostic'.tr();
+    case 'DIAGNOSTIC':
+      return 'cheat_sheets.category.diagnostic_caps'.tr();
+    case 'DNS':
+      return 'cheat_sheets.category.dns'.tr();
+    case 'Web':
+      return 'cheat_sheets.category.web'.tr();
+    case 'Wireless':
+      return 'cheat_sheets.category.wireless'.tr();
+    case 'WIRELESS':
+      return 'cheat_sheets.category.wireless_caps'.tr();
+    case 'INTERFACE':
+      return 'cheat_sheets.category.interface'.tr();
+    case 'ROUTING':
+      return 'cheat_sheets.category.routing'.tr();
+    case 'PORTS':
+      return 'cheat_sheets.category.ports'.tr();
+    case 'SCAN':
+      return 'cheat_sheets.category.scan'.tr();
+    default:
+      // User entries saved from a simulator carry their scenario name.
+      return id;
+  }
+}
+
 class CheatSheetScreen extends StatefulWidget {
   const CheatSheetScreen({super.key});
   @override
@@ -262,7 +323,7 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: Text(_categoryLabel(cat),
+                    label: Text(cheatSheetCategoryLabel(cat),
                         style: const TextStyle(fontSize: 11)),
                     selected: isSel,
                     onSelected: (v) => setState(() => _selectedCategory = cat),
@@ -277,29 +338,6 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
         ],
       ),
     );
-  }
-
-  /// Display label of a category chip. The id stays the filter value.
-  String _categoryLabel(String id) {
-    switch (id) {
-      case 'TOUT':
-        return 'cheat_sheets.category.all'.tr();
-      case 'Red Team':
-        return 'cheat_sheets.category.red_team'.tr();
-      case 'Blue Team':
-        return 'cheat_sheets.category.blue_team'.tr();
-      case 'Admin Sys':
-        return 'cheat_sheets.category.sysadmin'.tr();
-      case 'Cloud':
-        return 'cheat_sheets.category.cloud'.tr();
-      case 'SÉCURITÉ':
-        return 'cheat_sheets.category.security'.tr();
-      case 'RÉSEAU':
-        return 'cheat_sheets.category.network'.tr();
-      default:
-        // LINUX, WINDOWS, DOCKER, GIT: product names, shown as is.
-        return id;
-    }
   }
 
   Widget _card(CheatSheetEntry e) {
@@ -446,7 +484,7 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
                           // Catégorie pill
                           const SizedBox(height: 6),
                           Text(
-                            e.category,
+                            cheatSheetCategoryLabel(e.category),
                             style: TextStyle(
                               color: color.withValues(alpha: 0.7),
                               fontSize: 10,
