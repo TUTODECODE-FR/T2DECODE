@@ -4,13 +4,15 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class ShellProvider extends ChangeNotifier {
-  String _title = 'T2DECODE';
+  // Null until a screen sets a title; resolved lazily so that no .tr() runs
+  // before localization is loaded.
+  String? _title;
   List<Widget>? _actions;
   bool _showBackButton = false;
   VoidCallback? _onBack;
   String _activeRoute = '/';
 
-  String get title => _title;
+  String get title => _title ?? 'app.title'.tr();
   List<Widget>? get actions => _actions;
   bool get showBackButton => _showBackButton;
   VoidCallback? get onBack => _onBack;

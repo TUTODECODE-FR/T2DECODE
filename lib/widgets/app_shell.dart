@@ -45,35 +45,45 @@ class _AppShellState extends State<AppShell> {
   // Note: Icônes harmonisées (smart_toy pour IA partout)
   List<_NavItem> get _navItems => [
         _NavItem(Icons.home_filled, _menuHome.tr(), '/',
-            subtitle: 'shell.nav.home'.tr()),
+            subtitle: 'shell.nav.home'.tr(),
+            sidebarLabel: 'shell.sidebar_label.home'.tr()),
         _NavItem(Icons.build, 'menu.tools'.tr(), '/tools',
-            subtitle: 'shell.nav.tools'.tr()),
+            subtitle: 'shell.nav.tools'.tr(),
+            sidebarLabel: 'shell.sidebar_label.tools'.tr()),
         _NavItem(Icons.description, 'menu.cheat_sheets'.tr(), '/cheat-sheets',
-            subtitle: 'shell.nav.cheat_sheets'.tr()),
+            subtitle: 'shell.nav.cheat_sheets'.tr(),
+            sidebarLabel: 'shell.sidebar_label.cheat_sheets'.tr()),
         _NavItem(Icons.network_check, 'menu.netkit'.tr(), '/netkit',
-            subtitle: 'shell.nav.netkit'.tr()),
+            subtitle: 'shell.nav.netkit'.tr(),
+            sidebarLabel: 'shell.sidebar_label.netkit'.tr()),
         _NavItem(
           Icons.smart_toy,
           'menu.ai_chat'.tr(),
           '/ai',
           subtitle: 'shell.nav.ai_chat'.tr(),
+          sidebarLabel: 'shell.sidebar_label.ai_chat'.tr(),
           trailing: Consumer<AiTutorProvider>(
             builder: (context, ai, _) => _aiDot(ai),
           ),
         ),
         _NavItem(Icons.settings, 'menu.settings'.tr(), '/settings',
-            subtitle: 'shell.nav.settings'.tr()),
+            subtitle: 'shell.nav.settings'.tr(),
+            sidebarLabel: 'shell.sidebar_label.settings'.tr()),
         _NavItem(Icons.map, 'menu.roadmap'.tr(), '/roadmap',
-            subtitle: 'shell.nav.roadmap'.tr()),
+            subtitle: 'shell.nav.roadmap'.tr(),
+            sidebarLabel: 'shell.sidebar_label.roadmap'.tr()),
         _NavItem(Icons.science, 'menu.lab'.tr(), '/lab',
-            subtitle: 'shell.nav.lab'.tr()),
+            subtitle: 'shell.nav.lab'.tr(),
+            sidebarLabel: 'shell.sidebar_label.lab'.tr()),
         _NavItem(Icons.wifi_tethering, 'menu.ghost_link'.tr(), '/ghost-link',
-            subtitle: 'shell.nav.ghost_link'.tr()),
+            subtitle: 'shell.nav.ghost_link'.tr(),
+            sidebarLabel: 'shell.sidebar_label.ghost_link'.tr()),
         _NavItem(
           Icons.terminal,
-          'T2C-Phantom',
+          'menu.phantom'.tr(),
           '/phantom',
           subtitle: 'shell.nav.phantom'.tr(),
+          sidebarLabel: 'shell.sidebar_label.phantom'.tr(),
           trailing: Consumer<PhantomProvider>(
             builder: (context, phantom, _) => _phantomDot(phantom),
           ),
@@ -304,8 +314,8 @@ class _AppShellState extends State<AppShell> {
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: TdcColors.border),
                   ),
-                  child: const Text('⌘K',
-                      style: TextStyle(
+                  child: Text('shell.search.shortcut'.tr(),
+                      style: const TextStyle(
                           color: TdcColors.textMuted,
                           fontSize: 9,
                           fontWeight: FontWeight.bold)),
@@ -566,8 +576,8 @@ class _AppShellState extends State<AppShell> {
                                 Image.asset('assets/logo.png',
                                     width: 32, height: 32),
                                 const SizedBox(width: TdcSpacing.sm),
-                                const Text('T2DECODE',
-                                    style: TextStyle(
+                                Text('app.title'.tr(),
+                                    style: const TextStyle(
                                       color: TdcColors.textPrimary,
                                       fontWeight: FontWeight.w900,
                                       fontSize: 14,
@@ -770,8 +780,11 @@ class _NavItem {
   final String route;
   final String? subtitle;
   final Widget? trailing;
+  // Sidebar text, written in capitals in each locale's value (no
+  // toUpperCase() on translated text).
+  final String sidebarLabel;
   const _NavItem(this.icon, this.label, this.route,
-      {this.subtitle, this.trailing});
+      {this.subtitle, this.trailing, required this.sidebarLabel});
 }
 
 class _HoverNavItem extends StatefulWidget {
@@ -845,7 +858,7 @@ class _HoverNavItemState extends State<_HoverNavItem> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          widget.item.label.toUpperCase(),
+                          widget.item.sidebarLabel,
                           style: TextStyle(
                             color: isActive
                                 ? TdcColors.accent
@@ -1060,6 +1073,20 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
     );
   }
 
+  // Search document kind id -> display label; unknown ids are shown raw.
+  String _kindLabel(String kind) {
+    switch (kind) {
+      case SearchDocKind.course:
+        return 'shell.search.kind_course'.tr();
+      case SearchDocKind.chapter:
+        return 'shell.search.kind_chapter'.tr();
+      case SearchDocKind.cheat:
+        return 'shell.search.kind_cheat'.tr();
+      default:
+        return kind.toUpperCase();
+    }
+  }
+
   Widget _buildDocRow(BuildContext context, SearchResult r,
       CoursesProvider courses, SearchProvider search) {
     final kind = r.doc.kind;
@@ -1078,7 +1105,7 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
       ),
       title: Text(r.doc.title,
           style: const TextStyle(color: TdcColors.textPrimary, fontSize: 14)),
-      subtitle: Text(kind.toUpperCase(),
+      subtitle: Text(_kindLabel(kind),
           style: const TextStyle(color: TdcColors.textMuted, fontSize: 11)),
       trailing: IconButton(
         tooltip: r.favorite

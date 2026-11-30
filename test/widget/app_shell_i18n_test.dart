@@ -75,6 +75,20 @@ String _enValue(String path) {
   return cur;
 }
 
+/// Reads a French value from fr.json; fails clearly if the key is missing.
+String _frValue(String path) {
+  Object? cur = _load('fr');
+  for (final part in path.split('.')) {
+    if (cur is Map && cur.containsKey(part)) {
+      cur = cur[part];
+    } else {
+      fail('fr.json has no key "$path"');
+    }
+  }
+  if (cur is! String) fail('fr.json "$path" is not a string');
+  return cur;
+}
+
 /// Mirrors ignorePluralRules: true (0 -> zero, 1 -> one, else other).
 String _enPlural(String path, int n) {
   final form = n == 0 ? 'zero' : (n == 1 ? 'one' : 'other');
@@ -723,6 +737,146 @@ void main() {
         ..setActiveRoute('/tools')
         ..setActiveRoute('/');
       expect(shell.title, 'Accueil');
+    });
+
+    testWidgets('same-spelled labels: sidebar caps, header, shortcut',
+        (tester) async {
+      await _pumpShell(tester, size: _wide);
+      for (final s in [
+        'ACCUEIL',
+        'OUTILS',
+        'CHEAT SHEETS',
+        'NETKIT',
+        'GHOST AI',
+        'PARAMÈTRES',
+        'ROADMAP',
+        'T2C LAB',
+        'GHOST LINK',
+        'T2C-PHANTOM',
+        'T2DECODE',
+        '⌘K',
+      ]) {
+        expect(find.text(s), findsOneWidget, reason: s);
+      }
+      expect(find.byTooltip('T2C-Phantom — Mises à jour de cours auto'),
+          findsOneWidget);
+      expect(ShellProvider().title, 'T2DECODE');
+    });
+
+    testWidgets(
+        'search dialog: result kinds',
+        (tester) => _tolerateListTileInkReport(() async {
+              await _pumpShell(tester,
+                  size: _wide, initSearch: true, courseTitle: 'Outils 101');
+              await tester.tap(find.text('Rechercher...'));
+              await tester.pumpAndSettle();
+              await _query(tester, 'outils');
+              expect(find.text('COURSE'), findsOneWidget);
+              expect(find.text('CHAPTER'), findsWidgets);
+            }));
+  });
+
+  // EN-011: texts spelled the same in FR and EN still go through a key, so
+  // that other locales can translate them.
+  group('same-spelled labels are keyed', () {
+    const navIds = [
+      'home',
+      'tools',
+      'cheat_sheets',
+      'netkit',
+      'ai_chat',
+      'settings',
+      'roadmap',
+      'lab',
+      'ghost_link',
+      'phantom',
+    ];
+    // French value of each new key = the text shown before the fix.
+    const frOld = {
+      'menu.phantom': 'T2C-Phantom',
+      'app.title': 'T2DECODE',
+      'shell.search.shortcut': '⌘K',
+      'shell.search.kind_course': 'COURSE',
+      'shell.search.kind_chapter': 'CHAPTER',
+      'shell.search.kind_cheat': 'CHEAT',
+      'shell.sidebar_label.home': 'ACCUEIL',
+      'shell.sidebar_label.tools': 'OUTILS',
+      'shell.sidebar_label.cheat_sheets': 'CHEAT SHEETS',
+      'shell.sidebar_label.netkit': 'NETKIT',
+      'shell.sidebar_label.ai_chat': 'GHOST AI',
+      'shell.sidebar_label.settings': 'PARAMÈTRES',
+      'shell.sidebar_label.roadmap': 'ROADMAP',
+      'shell.sidebar_label.lab': 'T2C LAB',
+      'shell.sidebar_label.ghost_link': 'GHOST LINK',
+      'shell.sidebar_label.phantom': 'T2C-PHANTOM',
+    };
+
+    test('every key exists in fr and en; fr equals the old text', () {
+      frOld.forEach((key, old) {
+        expect(_frValue(key), old, reason: key);
+        expect(_enValue(key), isNotEmpty, reason: key);
+      });
+    });
+
+    // Lower-case markers also prove that no .toUpperCase() is applied.
+    final override = <String, dynamic>{
+      'app': {'title': 'mk-app'},
+      'menu': {'phantom': 'mk-phantom'},
+      'shell': {
+        'search': {
+          'shortcut': 'mk-shortcut',
+          'kind_course': 'mk-course',
+          'kind_chapter': 'mk-chapter',
+        },
+        'sidebar_label': {for (final id in navIds) id: 'mk-$id'},
+      },
+    };
+
+    setUp(() => _useLocale('en', override: override));
+
+    testWidgets('sidebar labels, header and shortcut use the keys',
+        (tester) async {
+      await _pumpShell(tester, size: _wide);
+      for (final id in navIds) {
+        expect(find.text('mk-$id'), findsOneWidget, reason: id);
+      }
+      expect(find.byTooltip('mk-phantom — ${_enValue('shell.nav.phantom')}'),
+          findsOneWidget);
+      expect(find.text('mk-app'), findsOneWidget);
+      expect(find.text('mk-shortcut'), findsOneWidget);
+      for (final raw in ['T2C-Phantom', 'T2DECODE', '⌘K', 'T2C-PHANTOM']) {
+        expect(find.text(raw), findsNothing, reason: raw);
+      }
+    });
+
+    testWidgets(
+        'search results show the kind label, not the raw id',
+        (tester) => _tolerateListTileInkReport(() async {
+              await _pumpShell(tester,
+                  size: _wide,
+                  initSearch: true,
+                  courseTitle: '${_enValue('menu.tools')} 101');
+              await tester.tap(find.text(_enValue('shell.search.trigger')));
+              await tester.pumpAndSettle();
+              await _query(tester, _enValue('menu.tools').toLowerCase());
+              expect(find.text('mk-course'), findsOneWidget);
+              expect(find.text('mk-chapter'), findsWidgets);
+              expect(find.text('COURSE'), findsNothing);
+              expect(find.text('CHAPTER'), findsNothing);
+            }));
+
+    test('ShellProvider default title resolves lazily from app.title', () {
+      _useLocale('fr');
+      final shell = ShellProvider();
+      // Built under fr, read under the override: not frozen at construction.
+      _useLocale('en', override: override);
+      expect(shell.title, 'mk-app');
+      shell.updateShell(title: 'Custom');
+      expect(shell.title, 'Custom');
+      shell
+        ..setActiveRoute('/tools')
+        ..setActiveRoute('/');
+      expect(shell.title, _enValue('home.title'));
     });
   });
 }
