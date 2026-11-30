@@ -56,6 +56,67 @@
       "start_first_course": "Start your first course!"
     }
   },
+  "dashboard": {
+    "shell_title": "NOC Dashboard",
+    "eyebrow": "Network Operations Center",
+    "title": "Real-Time Diagnostics",
+    "stats": {
+      "cpu_load": "CPU Load",
+      "ram_usage": "RAM Usage",
+      "ai_models": "AI Models",
+      "models_active": {
+        "zero": "{} active",
+        "one": "{} active",
+        "other": "{} active"
+      }
+    },
+    "services": {
+      "title": "Service Status",
+      "ollama_api": "Ollama API",
+      "peers": {
+        "zero": "{} peers",
+        "one": "{} peer",
+        "other": "{} peers"
+      },
+      "inactive": "Inactive",
+      "local_storage": "Local Storage",
+      "ok": "OK",
+      "error": "ERR"
+    },
+    "recent": {
+      "title": "Recent Sessions",
+      "ghost_link_event": "Connection established",
+      "ollama": "Ollama",
+      "ollama_event": "Phi-3 generation",
+      "minutes_ago": {
+        "zero": "{}m",
+        "one": "{}m",
+        "other": "{}m"
+      }
+    },
+    "tools": {
+      "title": "Quick Tools",
+      "clean_tmp": "Clean /tmp",
+      "clean_tmp_done": "Simulation: /tmp directory cleaned.",
+      "system_logs": "System Logs",
+      "logs_title": "System Logs (Simulation)",
+      "close": "Close"
+    }
+  },
+  "admin": {
+    "shell_title": "Administration",
+    "eyebrow": "Network Controller Plan",
+    "title": "Admin panel",
+    "broadcast": {
+      "title": "Broadcast control (simulation)",
+      "subtitle": "Broadcast an emergency message to all nodes"
+    }
+  },
+  "widgets": {
+    "tool_header": {
+      "how_it_works": "HOW DOES IT WORK?"
+    }
+  },
   "common": {
     "continue": "Continue"
   }

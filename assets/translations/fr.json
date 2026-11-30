@@ -56,6 +56,67 @@
       "start_first_course": "Commencez votre premier cours !"
     }
   },
+  "dashboard": {
+    "shell_title": "NOC Dashboard",
+    "eyebrow": "Network Operations Center",
+    "title": "Diagnostic en Temps Réel",
+    "stats": {
+      "cpu_load": "CPU Load",
+      "ram_usage": "RAM Usage",
+      "ai_models": "AI Models",
+      "models_active": {
+        "zero": "{} actifs",
+        "one": "{} actifs",
+        "other": "{} actifs"
+      }
+    },
+    "services": {
+      "title": "États des Services",
+      "ollama_api": "Ollama API",
+      "peers": {
+        "zero": "{} pair(s)",
+        "one": "{} pair(s)",
+        "other": "{} pair(s)"
+      },
+      "inactive": "Inactif",
+      "local_storage": "Local Storage",
+      "ok": "OK",
+      "error": "ERR"
+    },
+    "recent": {
+      "title": "Sessions Récentes",
+      "ghost_link_event": "Connexion établie",
+      "ollama": "Ollama",
+      "ollama_event": "Génération Phi-3",
+      "minutes_ago": {
+        "zero": "{}m",
+        "one": "{}m",
+        "other": "{}m"
+      }
+    },
+    "tools": {
+      "title": "Outils Rapides",
+      "clean_tmp": "Nettoyer /tmp",
+      "clean_tmp_done": "Simulation: Nettoyage du répertoire /tmp effectué.",
+      "system_logs": "Logs Système",
+      "logs_title": "Logs Système (Simulation)",
+      "close": "Fermer"
+    }
+  },
+  "admin": {
+    "shell_title": "Administration",
+    "eyebrow": "Network Controller Plan",
+    "title": "Panneau d'administration",
+    "broadcast": {
+      "title": "Broadcast control (simulation)",
+      "subtitle": "Diffuser un message d'urgence sur tous les nœuds"
+    }
+  },
+  "widgets": {
+    "tool_header": {
+      "how_it_works": "COMMENT ÇA FONCTIONNE ?"
+    }
+  },
   "common": {
     "continue": "Continuer"
   }
