@@ -516,10 +516,13 @@ void main() {
       expect(flat(_en['tools'], 'tools'), flat(_fr['tools'], 'tools'));
     });
 
-    test('the tools group sits just before common', () {
+    test('the tools group exists and common stays last', () {
+      // Other branches add their own groups next to tools, so only the
+      // relation that matters is checked: common closes the file.
       for (final tree in [_fr, _en]) {
         final groups = tree.keys.toList();
-        expect(groups.indexOf('tools'), groups.indexOf('common') - 1);
+        expect(groups, contains('tools'));
+        expect(groups.last, 'common');
       }
     });
 
