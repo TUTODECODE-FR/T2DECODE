@@ -56,6 +56,240 @@
       "start_first_course": "Commencez votre premier cours !"
     }
   },
+  "tools": {
+    "toolbox": {
+      "title": "Boîte à Outils",
+      "subtitle": "Tous vos utilitaires IT, 100% hors-ligne. Aucune donnée ne quitte votre machine.",
+      "stat_tools": {
+        "zero": "outils",
+        "one": "outils",
+        "other": "outils"
+      },
+      "stat_simulators": {
+        "zero": "simulateurs",
+        "one": "simulateurs",
+        "other": "simulateurs"
+      },
+      "search_hint": "Rechercher un outil, une fonction...",
+      "filter_all": "Tous",
+      "filter_simulators": "Simulateurs",
+      "favorites_title": "Favoris",
+      "favorites_count": {
+        "zero": "Vos {} outil(s) épinglés",
+        "one": "Vos {} outil(s) épinglés",
+        "other": "Vos {} outil(s) épinglés"
+      },
+      "category_count": {
+        "zero": "{} outil(s)",
+        "one": "{} outil(s)",
+        "other": "{} outil(s)"
+      },
+      "search_results": "Résultats de recherche",
+      "found_count": {
+        "zero": "{} outil(s) trouvé(s)",
+        "one": "{} outil(s) trouvé(s)",
+        "other": "{} outil(s) trouvé(s)"
+      },
+      "simulators_title": "Simulateurs Interactifs",
+      "simulators_count": {
+        "zero": "{} simulation(s) disponible(s)",
+        "one": "{} simulation(s) disponible(s)",
+        "other": "{} simulation(s) disponible(s)"
+      },
+      "no_results_title": "Aucun résultat",
+      "no_results_body": "Aucun outil ou simulateur ne correspond à \"{query}\".",
+      "footer": "100% hors-ligne · Aucune donnée ne quitte votre appareil · Zéro tracking · Open Source GPL-3.0",
+      "sim_badge": "SIM",
+      "unfavorite": "Retirer des favoris",
+      "favorite": "Épingler en favori"
+    },
+    "category": {
+      "network": "Réseau & IP",
+      "security": "Sécurité & Crypto",
+      "system": "Système & OS",
+      "dev": "Dev & Code",
+      "reference": "Référence"
+    },
+    "ip_calc": {
+      "title": "Calculateur IP / CIDR",
+      "description": "Calculez vos sous-réseaux, masques et plages d'adresses IPv4 rapidement.",
+      "breadcrumb": "IP Calc"
+    },
+    "ports": {
+      "title": "Annuaire des Ports",
+      "description": "Référence rapide des ports TCP/UDP les plus courants par service.",
+      "breadcrumb": "Ports"
+    },
+    "dns": {
+      "title": "Référence DNS",
+      "description": "Types d'enregistrements DNS (A, MX, TXT, CNAME, PTR…) et leur utilité concrète.",
+      "breadcrumb": "DNS"
+    },
+    "bandwidth": {
+      "title": "Débit & Téléchargement",
+      "description": "Calculez le temps de transfert selon la vitesse réseau et la taille de fichier.",
+      "breadcrumb": "Débit"
+    },
+    "http_status": {
+      "title": "Codes HTTP",
+      "description": "Référentiel complet des codes d'état HTTP avec conseils de dépannage.",
+      "breadcrumb": "HTTP"
+    },
+    "raid": {
+      "title": "Calculateur RAID",
+      "description": "Capacité utile et tolérance aux pannes pour RAID 0, 1, 5, 6, 10.",
+      "breadcrumb": "RAID"
+    },
+    "password_gen": {
+      "title": "Générateur de Mot de Passe",
+      "description": "Créez des mots de passe forts avec entropie calculée. 100% local, rien n'est transmis.",
+      "breadcrumb": "MDP"
+    },
+    "hash": {
+      "title": "Générateur de Hash",
+      "description": "Calculez MD5, SHA-1 et SHA-256 d'un texte. Comprendre les empreintes cryptographiques.",
+      "breadcrumb": "Hash"
+    },
+    "anonymity": {
+      "title": "Identité Réseau & Confidentialité",
+      "description": "Informations réseau locales : hostname, MAC, utilisateur, IPv6/mDNS/TTL.",
+      "breadcrumb": "Identité réseau"
+    },
+    "ssh": {
+      "title": "Assistant SSH",
+      "description": "Guide complet ~/.ssh/config, clés Ed25519, bastion, bonnes pratiques de sécurité.",
+      "breadcrumb": "SSH"
+    },
+    "safe_tools": {
+      "title": "Multi-Tools Sécurisés",
+      "description": "Diagnostic réseau/système/stockage en sandbox — sans exécuter de commandes arbitraires.",
+      "breadcrumb": "Safe Tools",
+      "network_off": "Réseau désactivé",
+      "intro": "Outils whitelistés, sans exécution de commandes arbitraires. Tout fonctionne hors-ligne.",
+      "intro_web": "Web: certaines fonctions de stockage local sont limitées par le navigateur.",
+      "permissions": "Permissions (Sandbox)",
+      "perm_network": "Réseau (lecture seule)",
+      "perm_network_desc": "Affiche l’état radio et l’IP locale",
+      "perm_system": "Système (lecture seule)",
+      "perm_system_desc": "Affiche les informations de l’appareil",
+      "perm_system_desc_web": "Affiche les informations du navigateur",
+      "perm_storage": "Stockage (lecture seule)",
+      "perm_storage_desc": "Mesure l’espace utilisé par l’app",
+      "logs_cleared": "Logs outils effacés.",
+      "clear_logs": "Effacer les logs",
+      "net_diag": "Diagnostic Réseau",
+      "net_diag_desc": "Connectivité + IP/SSID (si dispo)",
+      "device_info": "Infos Système",
+      "device_info_desc": "Modèle, OS, version, etc.",
+      "device_info_desc_web": "Navigateur, plateforme",
+      "storage": "Stockage App",
+      "storage_desc": "Modules, backups, snapshots",
+      "run": "Lancer",
+      "close": "Fermer",
+      "connectivity": "Connectivité: {types}",
+      "wifi": "Wi‑Fi: {name}",
+      "ip": "IP: {ip}",
+      "size_modules": "Modules: {size}",
+      "size_backups": "Backups: {size}",
+      "size_snapshots": "Snapshots: {size}",
+      "unit_b": "B",
+      "unit_kb": "KB",
+      "unit_mb": "MB",
+      "unit_gb": "GB",
+      "conn_bluetooth": "bluetooth",
+      "conn_wifi": "wifi",
+      "conn_ethernet": "ethernet",
+      "conn_mobile": "mobile",
+      "conn_none": "none",
+      "conn_vpn": "vpn",
+      "conn_satellite": "satellite",
+      "conn_other": "other",
+      "field_browser": "browser",
+      "field_platform": "platform",
+      "field_model": "model",
+      "field_brand": "brand",
+      "field_sdk_int": "sdkInt",
+      "field_system": "system",
+      "field_version": "version",
+      "field_os": "os",
+      "field_arch": "arch",
+      "field_computer_name": "computerName",
+      "field_build_number": "buildNumber",
+      "field_name": "name",
+      "field_id": "id",
+      "field_user_agent": "userAgent"
+    },
+    "chmod": {
+      "title": "Calculateur Chmod",
+      "description": "Calculez et visualisez les permissions Unix (755 ↔ rwxr-xr-x) avec explication.",
+      "breadcrumb": "Chmod"
+    },
+    "cron": {
+      "title": "Expression Cron",
+      "description": "Décryptez et testez vos expressions de planification système (crontab).",
+      "breadcrumb": "Cron"
+    },
+    "syslog": {
+      "title": "Niveaux Syslog",
+      "description": "Référence des 8 sévérités RFC 5424 pour le filtrage et la compréhension des logs.",
+      "breadcrumb": "Syslog"
+    },
+    "archive": {
+      "title": "Aide-mémoire Archivage",
+      "description": "Commandes tar, rsync et zip avec exemples commentés pour la sauvegarde et le transfert.",
+      "breadcrumb": "Archivage"
+    },
+    "survival": {
+      "title": "Guides de Survie",
+      "description": "Fiches d'urgence pour résoudre les pannes critiques (Windows, Mac, Linux).",
+      "breadcrumb": "Survie"
+    },
+    "hardware": {
+      "title": "Référence Matérielle",
+      "description": "Codes de bips BIOS, ports communs, connectique et références hardware.",
+      "breadcrumb": "Matériel"
+    },
+    "json": {
+      "title": "Formateur JSON",
+      "description": "Validez, formatez et minifiez votre code JSON. Détection d'erreurs de syntaxe.",
+      "breadcrumb": "JSON"
+    },
+    "regex": {
+      "title": "Testeur Regex",
+      "description": "Testez vos expressions régulières avec coloration syntaxique et explication des groupes.",
+      "breadcrumb": "Regex"
+    },
+    "base64": {
+      "title": "Encodeur Base64",
+      "description": "Encodez et décodez vos textes/données en Base64. Comprendre l'encodage binaire-texte.",
+      "breadcrumb": "Base64"
+    },
+    "ascii": {
+      "title": "ASCII / Hex / Binaire",
+      "description": "Convertisseur entre texte, hexadécimal, binaire et décimal. Base de la représentation machine.",
+      "breadcrumb": "ASCII"
+    },
+    "cyber_converter": {
+      "title": "Cyber Convertisseur",
+      "description": "Conversion rapide entre ASCII, Hex, Base64, Binaire et URL-encoding.",
+      "breadcrumb": "Cyber Conv"
+    },
+    "scripts": {
+      "title": "Scripts Utiles",
+      "description": "Bibliothèque de scripts Batch, PowerShell et Bash commentés pour l'automatisation.",
+      "breadcrumb": "Scripts"
+    },
+    "glossary": {
+      "title": "Glossaire Tech",
+      "description": "Définitions claires du jargon informatique pour tous les niveaux.",
+      "breadcrumb": "Glossaire"
+    },
+    "data_converter": {
+      "title": "Convertisseur de Données",
+      "description": "Convertissez vos unités de stockage (Octets, Ko, Mo, Go, To) sans erreur.",
+      "breadcrumb": "Convertisseur"
+    }
+  },
   "common": {
     "continue": "Continuer"
   }

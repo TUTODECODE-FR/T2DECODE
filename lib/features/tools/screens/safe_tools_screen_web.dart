@@ -2,6 +2,7 @@
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:network_info_plus/network_info_plus.dart';
@@ -60,10 +61,10 @@ class _SafeToolsScreenState extends State<SafeToolsScreen> {
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Multi-Tools Sécurisés',
-                        style: TextStyle(
+                        'tools.safe_tools.title'.tr(),
+                        style: const TextStyle(
                             color: TdcColors.textPrimary,
                             fontSize: 26,
                             fontWeight: FontWeight.bold),
@@ -79,13 +80,13 @@ class _SafeToolsScreenState extends State<SafeToolsScreen> {
                           border: Border.all(
                               color: TdcColors.danger.withValues(alpha: 0.4)),
                         ),
-                        child: const Row(
+                        child: Row(
                           children: [
-                            Icon(Icons.wifi_off,
+                            const Icon(Icons.wifi_off,
                                 size: 14, color: TdcColors.danger),
-                            SizedBox(width: 6),
-                            Text('Réseau désactivé',
-                                style: TextStyle(
+                            const SizedBox(width: 6),
+                            Text('tools.safe_tools.network_off'.tr(),
+                                style: const TextStyle(
                                     color: TdcColors.danger,
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold)),
@@ -95,46 +96,52 @@ class _SafeToolsScreenState extends State<SafeToolsScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Web: certaines fonctions de stockage local sont limitées par le navigateur.',
-                  style:
-                      TextStyle(color: TdcColors.textSecondary, fontSize: 14),
+                Text(
+                  'tools.safe_tools.intro_web'.tr(),
+                  style: const TextStyle(
+                      color: TdcColors.textSecondary, fontSize: 14),
                 ),
                 const SizedBox(height: 20),
                 _section(
-                  title: 'Permissions (Sandbox)',
+                  title: 'tools.safe_tools.permissions'.tr(),
                   children: [
-                    _permSwitch('net_info', 'Réseau (lecture seule)',
-                        'Affiche l’état radio et l’IP locale', Icons.lan),
-                    _permSwitch('device_info', 'Système (lecture seule)',
-                        'Affiche les informations du navigateur', Icons.memory),
+                    _permSwitch(
+                        'net_info',
+                        'tools.safe_tools.perm_network'.tr(),
+                        'tools.safe_tools.perm_network_desc'.tr(),
+                        Icons.lan),
+                    _permSwitch(
+                        'device_info',
+                        'tools.safe_tools.perm_system'.tr(),
+                        'tools.safe_tools.perm_system_desc_web'.tr(),
+                        Icons.memory),
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
                       onPressed: () async {
                         await _logs.clear();
                         if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text('Logs outils effacés.')));
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content:
+                                Text('tools.safe_tools.logs_cleared'.tr())));
                       },
                       icon: const Icon(Icons.delete_outline, size: 18),
-                      label: const Text('Effacer les logs'),
+                      label: Text('tools.safe_tools.clear_logs'.tr()),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
                 _section(
-                  title: 'Outils',
+                  title: 'menu.tools'.tr(),
                   children: [
                     _toolTile(
-                      title: 'Diagnostic Réseau',
-                      subtitle: 'Connectivité + IP/SSID (si dispo)',
+                      title: 'tools.safe_tools.net_diag'.tr(),
+                      subtitle: 'tools.safe_tools.net_diag_desc'.tr(),
                       icon: Icons.network_check,
                       onRun: _allowed('net_info') ? _runNetworkDiag : null,
                     ),
                     _toolTile(
-                      title: 'Infos Système',
-                      subtitle: 'Navigateur, plateforme',
+                      title: 'tools.safe_tools.device_info'.tr(),
+                      subtitle: 'tools.safe_tools.device_info_desc_web'.tr(),
                       icon: Icons.info_outline,
                       onRun: _allowed('device_info') ? _runDeviceInfo : null,
                     ),
@@ -196,7 +203,8 @@ class _SafeToolsScreenState extends State<SafeToolsScreen> {
       title: Text(title, style: const TextStyle(color: TdcColors.textPrimary)),
       subtitle:
           Text(subtitle, style: const TextStyle(color: TdcColors.textMuted)),
-      trailing: ElevatedButton(onPressed: onRun, child: const Text('Lancer')),
+      trailing: ElevatedButton(
+          onPressed: onRun, child: Text('tools.safe_tools.run'.tr())),
     );
   }
 
@@ -216,18 +224,21 @@ class _SafeToolsScreenState extends State<SafeToolsScreen> {
       if (wifiName != null) 'wifiName': wifiName,
     });
     if (!mounted) return;
-    showDialog(
+    await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: TdcColors.surface,
-        title: const Text('Diagnostic Réseau',
-            style: TextStyle(color: TdcColors.textPrimary)),
-        content: Text('Connectivité: ${conn.map((e) => e.name).join(', ')}',
+        title: Text('tools.safe_tools.net_diag'.tr(),
+            style: const TextStyle(color: TdcColors.textPrimary)),
+        content: Text(
+            'tools.safe_tools.connectivity'.tr(namedArgs: {
+              'types': conn.map((e) => _connectivityLabel(e.name)).join(', ')
+            }),
             style: const TextStyle(color: TdcColors.textSecondary)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Fermer'))
+              child: Text('tools.safe_tools.close'.tr()))
         ],
       ),
     );
@@ -244,20 +255,46 @@ class _SafeToolsScreenState extends State<SafeToolsScreen> {
     };
     await _logs.log(toolId: 'device_info', action: 'result', meta: out);
     if (!mounted) return;
-    showDialog(
+    await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: TdcColors.surface,
-        title: const Text('Infos Système',
-            style: TextStyle(color: TdcColors.textPrimary)),
-        content: Text(out.entries.map((e) => '${e.key}: ${e.value}').join('\n'),
+        title: Text('tools.safe_tools.device_info'.tr(),
+            style: const TextStyle(color: TdcColors.textPrimary)),
+        content: Text(
+            out.entries
+                .map((e) => '${_fieldLabel(e.key)}: ${e.value}')
+                .join('\n'),
             style: const TextStyle(color: TdcColors.textSecondary)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Fermer'))
+              child: Text('tools.safe_tools.close'.tr()))
         ],
       ),
     );
   }
 }
+
+// Connectivity types and device-info fields are ids (also written to the tool
+// log); only their display labels are translated. Unknown ids are shown as is.
+const Map<String, String> _connectivityKeys = {
+  'bluetooth': 'tools.safe_tools.conn_bluetooth',
+  'wifi': 'tools.safe_tools.conn_wifi',
+  'ethernet': 'tools.safe_tools.conn_ethernet',
+  'mobile': 'tools.safe_tools.conn_mobile',
+  'none': 'tools.safe_tools.conn_none',
+  'vpn': 'tools.safe_tools.conn_vpn',
+  'satellite': 'tools.safe_tools.conn_satellite',
+  'other': 'tools.safe_tools.conn_other',
+};
+
+String _connectivityLabel(String id) => _connectivityKeys[id]?.tr() ?? id;
+
+const Map<String, String> _fieldKeys = {
+  'browser': 'tools.safe_tools.field_browser',
+  'platform': 'tools.safe_tools.field_platform',
+  'userAgent': 'tools.safe_tools.field_user_agent',
+};
+
+String _fieldLabel(String id) => _fieldKeys[id]?.tr() ?? id;
