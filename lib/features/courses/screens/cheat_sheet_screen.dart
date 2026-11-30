@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -137,8 +138,8 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
           _buildCriticalBanner(critical.length),
         Expanded(
           child: filtered.isEmpty
-              ? const TdcEmptyState(
-                  icon: Icons.search_off, title: 'Aucune commande trouvée')
+              ? TdcEmptyState(
+                  icon: Icons.search_off, title: 'cheat_sheets.empty'.tr())
               : ListView.builder(
                   padding: const EdgeInsets.all(24),
                   itemCount: filtered.length,
@@ -169,7 +170,7 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              '$count commandes marquées ⚠️ Critique dans cette liste — à maîtriser avant d\'exécuter.',
+              'cheat_sheets.critical_banner'.plural(count),
               style: const TextStyle(
                   color: Color(0xFFEF4444),
                   fontSize: 12,
@@ -225,28 +226,30 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
                     fontWeight: FontWeight.bold),
               ),
               Text(
-                ' / $totalEntries commandes',
+                'cheat_sheets.total'.plural(totalEntries),
                 style:
                     const TextStyle(color: TdcColors.textMuted, fontSize: 12),
               ),
               const Spacer(),
               // Légende danger level
-              const _DangerLegend(level: 1, label: 'Normal'),
+              _DangerLegend(level: 1, label: 'cheat_sheets.danger.normal'.tr()),
               const SizedBox(width: 10),
-              const _DangerLegend(level: 2, label: 'Prudence'),
+              _DangerLegend(
+                  level: 2, label: 'cheat_sheets.danger.caution'.tr()),
               const SizedBox(width: 10),
-              const _DangerLegend(level: 3, label: 'Critique'),
+              _DangerLegend(
+                  level: 3, label: 'cheat_sheets.danger.critical'.tr()),
             ],
           ),
           const SizedBox(height: 10),
           TextField(
             onChanged: (v) => setState(() => _filter = v),
-            decoration: const InputDecoration(
-              hintText: 'Rechercher une commande...',
-              prefixIcon: Icon(Icons.search, size: 18),
+            decoration: InputDecoration(
+              hintText: 'cheat_sheets.search_hint'.tr(),
+              prefixIcon: const Icon(Icons.search, size: 18),
               filled: true,
               fillColor: TdcColors.bg,
-              border: OutlineInputBorder(
+              border: const OutlineInputBorder(
                   borderRadius: TdcRadius.md, borderSide: BorderSide.none),
             ),
           ),
@@ -259,7 +262,8 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: Text(cat, style: const TextStyle(fontSize: 11)),
+                    label: Text(_categoryLabel(cat),
+                        style: const TextStyle(fontSize: 11)),
                     selected: isSel,
                     onSelected: (v) => setState(() => _selectedCategory = cat),
                     selectedColor: TdcColors.accent,
@@ -273,6 +277,29 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
         ],
       ),
     );
+  }
+
+  /// Display label of a category chip. The id stays the filter value.
+  String _categoryLabel(String id) {
+    switch (id) {
+      case 'TOUT':
+        return 'cheat_sheets.category.all'.tr();
+      case 'Red Team':
+        return 'cheat_sheets.category.red_team'.tr();
+      case 'Blue Team':
+        return 'cheat_sheets.category.blue_team'.tr();
+      case 'Admin Sys':
+        return 'cheat_sheets.category.sysadmin'.tr();
+      case 'Cloud':
+        return 'cheat_sheets.category.cloud'.tr();
+      case 'SÉCURITÉ':
+        return 'cheat_sheets.category.security'.tr();
+      case 'RÉSEAU':
+        return 'cheat_sheets.category.network'.tr();
+      default:
+        // LINUX, WINDOWS, DOCKER, GIT: product names, shown as is.
+        return id;
+    }
   }
 
   Widget _card(CheatSheetEntry e) {
@@ -367,8 +394,10 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
                                       const SizedBox(width: 3),
                                       Text(
                                         e.dangerLevel == 3
-                                            ? 'Critique'
-                                            : 'Prudence',
+                                            ? 'cheat_sheets.danger.critical'
+                                                .tr()
+                                            : 'cheat_sheets.danger.caution'
+                                                .tr(),
                                         style: TextStyle(
                                           color: dangerColor,
                                           fontSize: 10,
@@ -573,7 +602,7 @@ class _CopyButtonState extends State<_CopyButton> {
           if (mounted) setState(() => _copied = false);
         });
       },
-      tooltip: 'Copier la commande',
+      tooltip: 'cheat_sheets.copy'.tr(),
     );
   }
 }
