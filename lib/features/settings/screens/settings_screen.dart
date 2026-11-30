@@ -676,8 +676,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: TdcColors.textMuted,
                     fontSize: 11,
                     fontWeight: FontWeight.bold)),
-            const Text('T2DECODE',
-                style: TextStyle(
+            Text('app.title'.tr(),
+                style: const TextStyle(
                     color: TdcColors.textPrimary,
                     fontSize: 11,
                     fontWeight: FontWeight.bold)),
@@ -687,8 +687,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: TdcColors.textMuted,
                     fontSize: 11,
                     fontWeight: FontWeight.bold)),
-            const Text('GPL-3.0-only',
-                style: TextStyle(
+            Text('settings.about.license_id'.tr(),
+                style: const TextStyle(
                     color: TdcColors.textPrimary,
                     fontSize: 11,
                     fontWeight: FontWeight.bold)),

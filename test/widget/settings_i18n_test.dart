@@ -50,9 +50,11 @@ Map<String, dynamic> _merge(Map<String, dynamic> base, Map<String, dynamic> o) {
   return out;
 }
 
-void _useLocale(String lang) {
+/// [override] is merged last, e.g. marker values that must reach the UI.
+void _useLocale(String lang, {Map<String, dynamic>? override}) {
   final fr = _load('fr');
-  final tree = lang == 'fr' ? fr : _merge(fr, _load(lang));
+  var tree = lang == 'fr' ? fr : _merge(fr, _load(lang));
+  if (override != null) tree = _merge(tree, override);
   Localization.load(Locale(lang), translations: Translations(tree));
 }
 
@@ -510,6 +512,45 @@ void main() {
     testWidgets('security diagnostic screen', (tester) async {
       await _pumpDiagnostic(tester);
       _expectFrench(_frDiagnostic);
+    });
+
+    testWidgets('about: software name and licence id', (tester) async {
+      await _pumpSettings(tester);
+      _expectFrench(['T2DECODE', 'GPL-3.0-only']);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  // EN-011: texts spelled the same in FR and EN still go through a key, so
+  // that other locales can translate them.
+  group('same-spelled labels are keyed', () {
+    // French value of each key = the text shown before the fix.
+    const frOld = {
+      'app.title': 'T2DECODE',
+      'settings.about.license_id': 'GPL-3.0-only',
+    };
+
+    test('every key exists in fr and en; fr equals the old text', () {
+      frOld.forEach((key, old) {
+        expect(_at(_fr, key), old, reason: key);
+        expect(_at(_en, key), isA<String>(), reason: 'en.json lacks $key');
+      });
+    });
+
+    testWidgets('about: software name and licence id use the keys',
+        (tester) async {
+      _useLocale('en', override: {
+        'app': {'title': 'mk-app'},
+        'settings': {
+          'about': {'license_id': 'mk-licence'}
+        },
+      });
+      await _pumpSettings(tester);
+      expect(find.text('mk-app'), findsOneWidget);
+      expect(find.text('mk-licence'), findsOneWidget);
+      expect(find.text('T2DECODE'), findsNothing);
+      expect(find.text('GPL-3.0-only'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
     });
   });
 }
