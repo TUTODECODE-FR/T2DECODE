@@ -537,6 +537,23 @@ void main() {
       });
     });
 
+    // The licence id and the product name are facts, not wording: every
+    // bundled locale must keep them byte for byte.
+    test('every bundled locale keeps the licence id and the product name', () {
+      final langs = Directory(_dir)
+          .listSync()
+          .whereType<File>()
+          .map((f) => f.uri.pathSegments.last)
+          .where((n) => n.endsWith('.json'))
+          .map((n) => n.substring(0, n.length - 5));
+      for (final lang in langs) {
+        final merged = _merge(_fr, _load(lang));
+        expect(_at(merged, 'settings.about.license_id'), 'GPL-3.0-only',
+            reason: lang);
+        expect(_at(merged, 'app.title'), 'T2DECODE', reason: lang);
+      }
+    });
+
     testWidgets('about: software name and licence id use the keys',
         (tester) async {
       _useLocale('en', override: {
