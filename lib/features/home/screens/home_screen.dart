@@ -1548,6 +1548,12 @@ class _HomeScreenState extends State<HomeScreen> {
           const Color(0xFF8B9AA3),
           () => Navigator.pushNamed(context, '/tools')),
       _ToolItem(
+          Icons.co_present,
+          'Mode classe',
+          'QCM en classe, notes',
+          const Color(0xFF8E9B88),
+          () => Navigator.pushNamed(context, '/education')),
+      _ToolItem(
           Icons.network_check,
           'NetKit',
           'Outils Réseau Avançé',

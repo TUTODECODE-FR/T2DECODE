@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'core/theme/app_theme.dart';
 import 'features/education/providers/education_provider.dart';
-import 'features/education/student/screens/student_exam_screen.dart';
+import 'features/education/screens/education_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,14 +32,14 @@ class T2DecodeStudentApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => EducationProvider()),
       ],
       child: MaterialApp(
-        title: 'T2DECODE ÉTUDIANT (Examen & QCM)',
+        title: 'T2DECODE — Mode classe (élève)',
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
         darkTheme: buildAppTheme(),
         home: const Scaffold(
           backgroundColor: TdcColors.bg,
           body: SafeArea(
-            child: StudentExamScreen(),
+            child: EducationScreen(role: ClassroomRole.student),
           ),
         ),
       ),

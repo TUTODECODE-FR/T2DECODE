@@ -1,0 +1,359 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2024-2026 TUTODECODE Association <contact@tutodecode.org>
+
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:tutodecode/features/education/classroom/classroom_client.dart';
+import 'package:tutodecode/features/education/classroom/classroom_models.dart';
+import 'package:tutodecode/features/education/classroom/classroom_server.dart';
+import 'package:tutodecode/features/education/classroom/classroom_store.dart';
+import 'package:tutodecode/features/education/classroom/session_crypto.dart';
+
+ClassQuiz _quiz({bool reveal = false}) => ClassQuiz(
+      id: 'q1',
+      title: 'Réseaux',
+      revealScore: reveal,
+      questions: const [
+        ClassQuestion(
+            id: 'a',
+            text: 'Port SSH ?',
+            choices: ['21', '22', '80'],
+            correct: [1],
+            points: 2),
+        ClassQuestion(
+            id: 'b',
+            text: 'Protocoles chiffrés ?',
+            choices: ['HTTPS', 'Telnet', 'SSH'],
+            correct: [0, 2]),
+      ],
+    );
+
+void main() {
+  group('notation', () {
+    test('ensemble exact = juste, sinon 0 (pas de points partiels)', () {
+      final q = _quiz();
+      final s = scoreAnswers(q, {
+        'a': [1],
+        'b': [0],
+      });
+      expect(s.points, 2);
+      expect(s.total, 3);
+      expect(s.perQuestion, {'a': true, 'b': false});
+      expect(
+          scoreAnswers(q, {
+            'a': [1],
+            'b': [2, 0],
+          }).points,
+          3);
+      expect(
+          scoreAnswers(q, {
+            'b': [0, 1, 2]
+          }).points,
+          0);
+      expect(scoreAnswers(q, {}).outOf20, 0);
+      expect(
+          scoreAnswers(q, {
+            'a': [1],
+            'b': [0, 2]
+          }).outOf20,
+          20);
+    });
+
+    test('parseAnswers refuse les réponses mal formées', () {
+      final q = _quiz();
+      expect(parseAnswers(q, 'x'), isNull);
+      expect(
+          parseAnswers(q, {
+            'zz': [0]
+          }),
+          isNull);
+      expect(
+          parseAnswers(q, {
+            'a': [3]
+          }),
+          isNull);
+      expect(
+          parseAnswers(q, {
+            'a': ['1']
+          }),
+          isNull);
+      expect(
+          parseAnswers(q, {
+            'a': [0, 1]
+          }),
+          isNull,
+          reason: 'question à réponse unique');
+      expect(
+          parseAnswers(q, {
+            'b': [2, 0, 2]
+          }),
+          {
+            'b': [0, 2]
+          });
+    });
+
+    test('validation du QCM : total jamais nul', () {
+      expect(_quiz().validate(), isNull);
+      expect(const ClassQuiz(id: 'x', title: 'T', questions: []).validate(),
+          isNotNull);
+      final bad = _quiz().copyWith(questions: [
+        const ClassQuestion(
+            id: 'a', text: 'Q', choices: ['1', '2'], correct: [], points: 1),
+      ]);
+      expect(bad.validate(), contains('bonne réponse'));
+      final zero = _quiz().copyWith(questions: [
+        const ClassQuestion(
+            id: 'a', text: 'Q', choices: ['1', '2'], correct: [0], points: 0),
+      ]);
+      expect(zero.validate(), isNotNull);
+    });
+
+    test('noms d’élèves nettoyés', () {
+      expect(cleanStudentName('  Léa   Martin '), 'Léa Martin');
+      expect(cleanStudentName(''), isNull);
+      expect(cleanStudentName('a' * 61), isNull);
+      expect(cleanStudentName('x\u0000y'), isNull);
+      expect(cleanStudentName(42), isNull);
+    });
+
+    test('CSV : guillemets échappés et formules neutralisées', () {
+      expect(csvField('=HYPERLINK("x")'), '"\'=HYPERLINK(""x"")"');
+      expect(csvField('+1'), '"\'+1"');
+      expect(csvField('a;b\nc'), '"a;b c"');
+      final s = StudentRecord(
+          id: '1', name: '@evil', ip: '', joinedAt: DateTime(2026));
+      final csv = exportResultsCsv(_quiz(), [s]);
+      expect(csv, contains('"\'@evil";"ABS"'));
+    });
+  });
+
+  group('chiffrement de session', () {
+    test('aller-retour, mauvais code, altération, mauvais contexte', () async {
+      final code = SessionCrypto.newCode();
+      final a = await SessionCrypto.derive(code, 'sid1');
+      final b = await SessionCrypto.derive(
+          SessionCrypto.formatCode(code).toLowerCase(), 'sid1');
+      final env = await a.seal({'x': 1}, 'L');
+      expect(await b.open(env, 'L'), {'x': 1});
+
+      var other = SessionCrypto.newCode();
+      while (other == code) {
+        other = SessionCrypto.newCode();
+      }
+      final wrong = await SessionCrypto.derive(other, 'sid1');
+      expect(
+          () => wrong.open(env, 'L'), throwsA(isA<SessionCryptoException>()));
+      expect(() => b.open(env, 'M'), throwsA(isA<SessionCryptoException>()));
+
+      final bytes = base64.decode(env['c']!);
+      bytes[0] ^= 1;
+      final tampered = {...env, 'c': base64.encode(bytes)};
+      expect(
+          () => b.open(tampered, 'L'), throwsA(isA<SessionCryptoException>()));
+    });
+
+    test('normalisation du code saisi', () {
+      expect(SessionCrypto.normalizeCode('abcd-efgh-jkmn'), 'ABCDEFGHJKMN');
+      expect(SessionCrypto.normalizeCode('0OIL 1234 5678'), '001112345678');
+      expect(SessionCrypto.normalizeCode('ABCD'), isNull);
+      expect(SessionCrypto.normalizeCode('ABCD-EFGH-JKMU'), isNull);
+      expect(SessionCrypto.formatCode('ABCDEFGHJKMN'), 'ABCD-EFGH-JKMN');
+    });
+  });
+
+  group('adresses', () {
+    test('IPv4, port, IPv6, nom', () {
+      expect(ClassroomClient.parseAddress('192.168.1.5').toString(),
+          'http://192.168.1.5:${ClassProtocol.defaultPort}');
+      expect(ClassroomClient.parseAddress('192.168.1.5:5000')!.port, 5000);
+      expect(ClassroomClient.parseAddress('[fe80::1]:5000')!.host, 'fe80::1');
+      expect(ClassroomClient.parseAddress('fe80::1')!.host, 'fe80::1');
+      expect(ClassroomClient.parseAddress('prof.local')!.host, 'prof.local');
+      expect(ClassroomClient.parseAddress(''), isNull);
+      expect(ClassroomClient.parseAddress('h:80'), isNull);
+      expect(ClassroomClient.parseAddress('ftp://h'), isNull);
+    });
+  });
+
+  group('serveur', () {
+    late Directory dir;
+    late ClassroomServer server;
+    late Uri base;
+
+    Future<ClassSession> startWith(ClassQuiz q) async {
+      final s = await server.start(quiz: q, className: '2nde B', port: 0);
+      base = Uri.parse('http://127.0.0.1:${server.port}');
+      return s;
+    }
+
+    Future<ClassroomClient> joined(ClassSession s, String name) async {
+      final c = ClassroomClient(base);
+      await c.connect(s.code);
+      await c.join(name);
+      return c;
+    }
+
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('classe_test');
+      server = ClassroomServer(
+          store: ClassroomStore(dir), broadcast: false, rng: Random(1));
+    });
+
+    tearDown(() async {
+      await server.dispose();
+      await dir.delete(recursive: true);
+    });
+
+    test('parcours complet : note recalculée côté enseignant', () async {
+      final s = await startWith(_quiz());
+      final c = await joined(s, 'Léa');
+
+      var v = await c.fetch();
+      expect(v.state, ClassState.waiting);
+      expect(v.quiz, isNull, reason: 'QCM invisible avant le lancement');
+      await expectLater(c.submit('q1', {}), throwsA(isA<ClassroomException>()));
+
+      await server.setState(ClassState.open);
+      v = await c.fetch();
+      expect(v.quiz!.questions.length, 2);
+      expect(v.quiz!.questions[1].multiple, isTrue);
+
+      v = await c.submit('q1', {
+        'a': [1],
+        'b': [0, 2],
+      });
+      expect(v.submitted, isTrue);
+      expect(v.points, isNull, reason: 'note non révélée par défaut');
+
+      final st = server.session!.students.single;
+      expect(st.score!.points, 3);
+      expect(st.score!.outOf20, 20);
+
+      await expectLater(
+          c.submit('q1', {
+            'a': [1]
+          }),
+          throwsA(isA<ClassroomException>()
+              .having((e) => e.message, 'message', contains('déjà'))));
+      c.close();
+
+      final saved = jsonDecode(
+              await File('${dir.path}/sessions/${s.id}.json').readAsString())
+          as Map;
+      expect((saved['students'] as List).single['points'], 3);
+    });
+
+    test('le corrigé ne quitte jamais le poste enseignant', () async {
+      final s = await startWith(_quiz());
+      await server.setState(ClassState.open);
+      final crypto = await SessionCrypto.derive(s.code, s.id);
+      Future<Map<String, dynamic>> post(
+          String path, Map<String, dynamic> p) async {
+        final env = await crypto.seal(p, ClassProtocol.requestLabel(path));
+        final r = await http.post(base.resolve(path), body: jsonEncode(env));
+        return crypto.open(
+            jsonDecode(r.body), ClassProtocol.responseLabel(path),
+            bind: SessionCrypto.nonceOf(env));
+      }
+
+      final j = await post(ClassProtocol.join, {'name': 'Tom'});
+      final v = await post(ClassProtocol.quiz, {'token': j['token']});
+      expect(jsonEncode(v), isNot(contains('correct')));
+    });
+
+    test('note révélée si l’enseignant l’a choisi ; doublons de noms',
+        () async {
+      final s = await startWith(_quiz(reveal: true));
+      await server.setState(ClassState.open);
+      final c1 = await joined(s, 'Léa');
+      final c2 = await joined(s, 'Léa');
+      expect(c2.name, 'Léa (2)');
+      final v = await c1.submit('q1', {
+        'a': [0]
+      });
+      expect(v.points, 0);
+      expect(v.total, 3);
+      c1.close();
+      c2.close();
+    });
+
+    test('sans le code : 401, et blocage après trop d’échecs', () async {
+      final s = await startWith(_quiz());
+      var other = SessionCrypto.newCode();
+      while (other == s.code) {
+        other = SessionCrypto.newCode();
+      }
+      final c = ClassroomClient(base);
+      await c.connect(other);
+      await expectLater(
+          c.join('Intrus'),
+          throwsA(isA<ClassroomException>()
+              .having((e) => e.message, 'message', contains('incorrect'))));
+      for (var i = 0; i < 9; i++) {
+        await expectLater(c.join('Intrus'), throwsA(anything));
+      }
+      final r = await http.get(base.resolve(ClassProtocol.hello));
+      expect(r.statusCode, HttpStatus.tooManyRequests);
+      expect(server.session!.students, isEmpty);
+      c.close();
+    });
+
+    test('requêtes en clair, trop grosses ou inconnues refusées', () async {
+      await startWith(_quiz());
+      var r = await http.post(base.resolve(ClassProtocol.submit),
+          body: jsonEncode({'name': 'x', 'score': 20, 'total': 20}));
+      expect(r.statusCode, HttpStatus.unauthorized);
+      r = await http.post(base.resolve(ClassProtocol.join),
+          body: 'a' * (ClassProtocol.maxBodyBytes + 1));
+      expect(r.statusCode, HttpStatus.requestEntityTooLarge);
+      r = await http.get(base.resolve('/api/submit-score'));
+      expect(r.statusCode, HttpStatus.notFound);
+      r = await http.get(base.resolve(ClassProtocol.join));
+      expect(r.statusCode, HttpStatus.methodNotAllowed);
+      expect(r.headers['access-control-allow-origin'], isNull);
+    });
+
+    test('épreuve fermée : plus de copie acceptée', () async {
+      final s = await startWith(_quiz());
+      final c = await joined(s, 'Zoé');
+      await server.setState(ClassState.closed);
+      await expectLater(
+          c.submit('q1', {
+            'a': [1]
+          }),
+          throwsA(isA<ClassroomException>()
+              .having((e) => e.message, 'message', contains('ouverte'))));
+      c.close();
+    });
+
+    test('réponses invalides refusées, port invalide refusé', () async {
+      final s = await startWith(_quiz());
+      await server.setState(ClassState.open);
+      final c = await joined(s, 'Max');
+      await expectLater(
+          c.submit('q1', {
+            'a': [7]
+          }),
+          throwsA(isA<ClassroomException>()));
+      await expectLater(
+          c.submit('autre', {}), throwsA(isA<ClassroomException>()));
+      expect(server.session!.students.single.submitted, isFalse);
+      c.close();
+      expect(() => server.start(quiz: _quiz(), port: 80),
+          throwsA(isA<ArgumentError>()));
+    });
+
+    test('bibliothèque de QCM persistante', () async {
+      final store = ClassroomStore(dir);
+      await store.saveQuizzes([_quiz()]);
+      final back = await ClassroomStore(dir).loadQuizzes();
+      expect(back.single.toJson(), _quiz().toJson());
+      await store.saveConfig({'port': 5000});
+      expect((await store.loadConfig())['port'], 5000);
+    });
+  });
+}

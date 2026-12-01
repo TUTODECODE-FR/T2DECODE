@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'core/theme/app_theme.dart';
 import 'features/education/providers/education_provider.dart';
-import 'features/education/prof/screens/prof_dashboard_screen.dart';
+import 'features/education/screens/education_screen.dart';
 import 'core/providers/shell_provider.dart';
 
 void main() async {
@@ -34,14 +34,14 @@ class T2DecodeProfApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ShellProvider()),
       ],
       child: MaterialApp(
-        title: 'T2DECODE PROF (Gestion de Classe & LMS)',
+        title: 'T2DECODE — Mode classe (enseignant)',
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
         darkTheme: buildAppTheme(),
         home: const Scaffold(
           backgroundColor: TdcColors.bg,
           body: SafeArea(
-            child: ProfDashboardScreen(),
+            child: EducationScreen(role: ClassroomRole.teacher),
           ),
         ),
       ),
