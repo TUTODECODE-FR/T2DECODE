@@ -55,14 +55,15 @@ class _EducationScreenState extends State<EducationScreen> {
   Widget build(BuildContext context) {
     switch (widget.role) {
       case ClassroomRole.teacher:
-        return const TdcPageWrapper(child: _TeacherPanel());
+        return const TdcPageWrapper(child: _Ink(child: _TeacherPanel()));
       case ClassroomRole.student:
-        return const TdcPageWrapper(child: StudentClassroomView());
+        return const TdcPageWrapper(child: _Ink(child: StudentClassroomView()));
       case ClassroomRole.both:
         return const DefaultTabController(
           length: 2,
           child: TdcPageWrapper(
-            child: Column(
+            child: _Ink(
+                child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TabBar(tabs: [
@@ -77,11 +78,21 @@ class _EducationScreenState extends State<EducationScreen> {
                   ]),
                 ),
               ],
-            ),
+            )),
           ),
         );
     }
   }
+}
+
+/// Surface Material transparente sous le fond animé de la page : les tuiles
+/// et boutons y dessinent leurs effets d'appui (sinon masqués).
+class _Ink extends StatelessWidget {
+  final Widget child;
+  const _Ink({required this.child});
+  @override
+  Widget build(BuildContext context) =>
+      Material(type: MaterialType.transparency, child: child);
 }
 
 class _TeacherPanel extends StatelessWidget {
@@ -250,9 +261,11 @@ class _SettingsState extends State<_Settings> {
   @override
   Widget build(BuildContext context) {
     final edu = context.watch<EducationProvider>();
+    // Recopie les réglages chargés sans réécrire un texte identique (chaque
+    // affectation notifie le champ et relancerait une construction).
     if (!_dirty) {
-      _port.text = '${edu.port}';
-      _name.text = edu.className;
+      if (_port.text != '${edu.port}') _port.text = '${edu.port}';
+      if (_name.text != edu.className) _name.text = edu.className;
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text('Réglages', style: Theme.of(context).textTheme.titleMedium),

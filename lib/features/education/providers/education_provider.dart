@@ -100,14 +100,14 @@ class EducationProvider extends ChangeNotifier {
     } else {
       _quizzes.add(quiz);
     }
-    await _store?.saveQuizzes(_quizzes);
     notifyListeners();
+    await _store?.saveQuizzes(_quizzes);
   }
 
   Future<void> deleteQuiz(String id) async {
     _quizzes.removeWhere((q) => q.id == id);
-    await _store?.saveQuizzes(_quizzes);
     notifyListeners();
+    await _store?.saveQuizzes(_quizzes);
   }
 
   // ─── Session ───────────────────────────────────────────────────────────

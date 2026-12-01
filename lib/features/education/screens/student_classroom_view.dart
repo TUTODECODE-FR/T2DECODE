@@ -16,7 +16,12 @@ class StudentClassroomView extends StatefulWidget {
   State<StudentClassroomView> createState() => _StudentClassroomViewState();
 }
 
-class _StudentClassroomViewState extends State<StudentClassroomView> {
+class _StudentClassroomViewState extends State<StudentClassroomView>
+    with AutomaticKeepAliveClientMixin {
+  // Garde la session élève quand on change d'onglet.
+  @override
+  bool get wantKeepAlive => true;
+
   final _discovery = TeacherDiscovery();
   StreamSubscription<List<DiscoveredTeacher>>? _discSub;
   List<DiscoveredTeacher> _teachers = [];
@@ -141,6 +146,7 @@ class _StudentClassroomViewState extends State<StudentClassroomView> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final v = _view;
     Widget body;
     if (_client == null) {
