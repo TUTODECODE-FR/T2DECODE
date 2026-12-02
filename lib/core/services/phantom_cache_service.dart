@@ -4,6 +4,16 @@ import 'package:cryptography/cryptography.dart';
 import 'package:path/path.dart' as p;
 import 'package:tutodecode/core/security/phantom_trust_validator.dart';
 
+/// A cache file that cannot be trusted or decrypted for a reason other than
+/// a wrong passphrase (no key available, integrity check failed).
+class PhantomCacheException implements Exception {
+  const PhantomCacheException(this.message);
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class PhantomCacheService {
   final PhantomTrustValidator _trustValidator;
   String? customCachePath;
@@ -42,10 +52,13 @@ class PhantomCacheService {
           final keyBytes = await keyFile.readAsBytes();
           effectivePass = utf8.decode(keyBytes).trim();
         } catch (_) {
-          effectivePass = "fallback-hardcoded-salt-t2c-phantom";
+          effectivePass = '';
         }
-      } else {
-        effectivePass = "fallback-hardcoded-salt-t2c-phantom";
+      }
+      // No constant fallback key (GHSA-6pmq-c995-qp68).
+      if (effectivePass.isEmpty) {
+        throw const PhantomCacheException(
+            'Aucune clé : saisissez la clé du coffre T2C-Phantom.');
       }
     }
 
@@ -80,8 +93,9 @@ class PhantomCacheService {
     final key = await _deriveKey(passphrase);
     final aesGcm = AesGcm.with256bits();
 
+    final List<int> decrypted;
     try {
-      final decrypted = await aesGcm.decrypt(
+      decrypted = await aesGcm.decrypt(
         SecretBox(
           ciphertext,
           nonce: nonce,
@@ -89,16 +103,17 @@ class PhantomCacheService {
         ),
         secretKey: key,
       );
-
-      // Validation Zero-Trust
-      if (!await _trustValidator.verifyIntegrity(relativePath, decrypted)) {
-        throw Exception("Intégrité compromise pour le fichier $relativePath.");
-      }
-      return decrypted;
-    } catch (e) {
-      print("Erreur de déchiffrement Phantom: $e");
-      return null;
+    } catch (_) {
+      return null; // wrong passphrase or corrupted file
     }
+
+    // Zero-Trust: reported apart from a wrong passphrase.
+    if (!await _trustValidator.verifyIntegrity(relativePath, decrypted)) {
+      throw PhantomCacheException(_trustValidator.hasValidManifest
+          ? 'Intégrité compromise pour le fichier $relativePath.'
+          : 'Cache non vérifié : aucun manifeste signé par TUTODECODE.');
+    }
+    return decrypted;
   }
 
   /// Décode un fichier en String UTF-8.

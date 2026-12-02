@@ -175,9 +175,10 @@ class CoursesProvider with ChangeNotifier {
       );
       if (jsonStr != null) {
         final decoded = json.decode(jsonStr) as List;
-        final phantomCourses = decoded
-            .map((e) => Course.fromMap(e as Map<String, dynamic>))
-            .toList();
+        // Cache courses never inherit the association's author or signature
+        // (GHSA-6pmq-c995-qp68): they are shown as third-party content.
+        final phantomCourses =
+            decoded.map((e) => Course.fromMap(phantomCourseMap(e))).toList();
 
         // Fusion des cours existants avec les cours Phantom
         _courses = [..._courses, ...phantomCourses];
@@ -217,4 +218,19 @@ class CoursesProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+}
+
+/// Strips any claimed author or signature from a course read from the
+/// T2C-Phantom cache and marks it as third-party (`EXTERNAL`).
+@visibleForTesting
+Map<String, dynamic> phantomCourseMap(Object? raw) {
+  final m = Map<String, dynamic>.from(raw as Map);
+  m
+    ..remove('author')
+    ..remove('signedBy')
+    ..remove('signed_by');
+  final keywords = List<String>.from(m['keywords'] ?? const []);
+  if (!keywords.contains('EXTERNAL')) keywords.add('EXTERNAL');
+  m['keywords'] = keywords;
+  return m;
 }
