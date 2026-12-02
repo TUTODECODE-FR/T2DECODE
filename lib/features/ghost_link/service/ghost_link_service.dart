@@ -18,6 +18,7 @@ import 'package:network_info_plus/network_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cryptography/cryptography.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:tutodecode/core/security/network_policy.dart';
 
 const int _discoveryPort = 54321;
 const int _tcpPort = 54322;
@@ -114,7 +115,41 @@ class GhostMessage {
 class GhostLinkService extends ChangeNotifier {
   static final GhostLinkService _instance = GhostLinkService._();
   factory GhostLinkService() => _instance;
-  GhostLinkService._();
+  GhostLinkService._() {
+    NetworkPolicy.changes.addListener(_enforcePolicy);
+  }
+
+  // Cached Internet decision for the synchronous UDP handler; refreshed at
+  // start and on every setting change. Open by default: with no setting on,
+  // discovery behaves as before.
+  bool _internetAllowed = true;
+
+  Future<void> _refreshInternetAllowed() async {
+    _internetAllowed = (await NetworkPolicy.check(NetKind.internet)).allowed;
+  }
+
+  /// Whether an announce from [source] is accepted.
+  @visibleForTesting
+  static bool udpSourceAllowed(
+    InternetAddress source, {
+    required bool internetAllowed,
+  }) =>
+      internetAllowed || NetworkPolicy.kindForAddress(source) == NetKind.local;
+
+  /// Applies a changed network setting at once: Zero Network stops the
+  /// service; Offline mode closes the connections to Internet addresses.
+  Future<void> _enforcePolicy() async {
+    await _refreshInternetAllowed();
+    if (_running && !(await NetworkPolicy.check(NetKind.local)).allowed) {
+      await stop();
+      return;
+    }
+    for (final ip in _activeSockets.keys.toList()) {
+      if ((await _allowedAddress(ip)) == null) {
+        await _activeSockets.remove(ip)?.close();
+      }
+    }
+  }
 
   // State
   bool _running = false;
@@ -168,6 +203,12 @@ class GhostLinkService extends ChangeNotifier {
   Future<bool> start({String? name}) async {
     if (_running) return true;
     _lastStartError = null;
+    final policy = await NetworkPolicy.check(NetKind.local);
+    if (!policy.allowed) {
+      _lastStartError = policy.message;
+      return false;
+    }
+    await _refreshInternetAllowed();
     try {
       _localIp = await _resolveLocalIp();
       _localName = await _resolveLocalName(name);
@@ -216,7 +257,12 @@ class GhostLinkService extends ChangeNotifier {
       // Annoncer périodiquement
       _announce();
       _announceTimer = Timer.periodic(_announceInterval, (_) => _announce());
-      _cleanupTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      _cleanupTimer = Timer.periodic(const Duration(seconds: 5), (_) async {
+        // Fallback for _enforcePolicy: the settings may change without a signal.
+        if (!(await NetworkPolicy.check(NetKind.local)).allowed) {
+          await stop();
+          return;
+        }
         _cleanupPeers();
         _cleanupMessages();
       });
@@ -254,7 +300,7 @@ class GhostLinkService extends ChangeNotifier {
   Future<void> _savePeers() async {
     final prefs = await SharedPreferences.getInstance();
     final pinned = _peers.values
-        .where((p) => p.isPinned == true)
+        .where((p) => p.isPinned)
         .map((p) => jsonEncode(p.toMap()))
         .toList();
     await prefs.setStringList(_prefKey, pinned);
@@ -540,6 +586,10 @@ class GhostLinkService extends ChangeNotifier {
     // Limite de taille : un paquet de découverte ne dépasse pas 512 octets.
     if (dg.data.length > 512) return;
 
+    // A refused Internet class (Offline mode) drops announces from public sources.
+    if (!udpSourceAllowed(dg.address, internetAllowed: _internetAllowed)) {
+      return;
+    }
     final sourceIp = dg.address.address;
     // Rate-limiting : ignorer les IPs qui envoient trop de paquets.
     if (_isUdpRateLimited(sourceIp)) return;
@@ -599,12 +649,29 @@ class GhostLinkService extends ChangeNotifier {
     }
   }
 
+  /// The addresses to connect to for the peer [ip], or null when the policy
+  /// refuses it (or it cannot be resolved).
+  Future<List<InternetAddress>?> _allowedAddress(String ip) async {
+    try {
+      return await NetworkPolicy.resolve(ip);
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<bool> verifyPeerConnection(String ip) async {
     final id = 'manual_$ip';
     if (!_peers.containsKey(id)) return false;
 
+    final addrs = await _allowedAddress(ip);
+    if (addrs == null) {
+      _peers[id]!._isManualOnline = false;
+      notifyListeners();
+      return false;
+    }
+
     try {
-      final socket = await Socket.connect(ip, _tcpPort,
+      final socket = await NetworkPolicy.connect(addrs, _tcpPort,
           timeout: const Duration(seconds: 2));
       await socket.close();
       _peers[id]!._isManualOnline = true;
@@ -640,11 +707,15 @@ class GhostLinkService extends ChangeNotifier {
   }
 
   // ─── Messaging TCP ───────────────────────────────────────────
-  void _onNewTcpConnection(Socket socket) {
+  Future<void> _onNewTcpConnection(Socket socket) async {
+    if (!(await NetworkPolicy.checkPeer(socket.remoteAddress)).allowed) {
+      socket.destroy();
+      return;
+    }
     final remoteIp = socket.remoteAddress.address;
     _setupSocket(socket, remoteIp);
     // Send our handshake first
-    _sendHandshake(socket);
+    await _sendHandshake(socket);
   }
 
   void _setupSocket(Socket socket, String remoteIp) {
@@ -713,7 +784,8 @@ class GhostLinkService extends ChangeNotifier {
             // Send ACK
             final msgId = (jsonDecode(decrypted) as Map<String, dynamic>)['id'];
             if (msgId != null) {
-              _sendPacket(socket, {'type': 'ack', 'id': msgId}, encrypt: false);
+              unawaited(_sendPacket(socket, {'type': 'ack', 'id': msgId},
+                  encrypt: false));
             }
           }
           break;
@@ -852,6 +924,17 @@ class GhostLinkService extends ChangeNotifier {
 
   Future<void> _sendPacket(Socket socket, Map<String, dynamic> packet,
       {bool encrypt = true}) async {
+    // Never write on a socket the policy no longer allows.
+    final InternetAddress remote;
+    try {
+      remote = socket.remoteAddress;
+    } catch (_) {
+      return; // closed socket
+    }
+    if (!(await NetworkPolicy.checkPeer(remote)).allowed) {
+      socket.destroy();
+      return;
+    }
     if (encrypt) {
       final raw = jsonEncode(packet);
       final encrypted = await _encrypt(raw);
@@ -865,9 +948,11 @@ class GhostLinkService extends ChangeNotifier {
   Future<bool> sendMessage(GhostPeer peer, String text,
       {Duration? expiry}) async {
     try {
+      final addrs = await _allowedAddress(peer.ip);
+      if (addrs == null) return false;
       Socket? socket = _activeSockets[peer.ip];
       if (socket == null) {
-        socket = await Socket.connect(peer.ip, _tcpPort,
+        socket = await NetworkPolicy.connect(addrs, _tcpPort,
             timeout: const Duration(seconds: 4));
         _setupSocket(socket, peer.ip);
         await _sendHandshake(socket);

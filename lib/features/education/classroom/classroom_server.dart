@@ -10,6 +10,7 @@ import 'dart:typed_data';
 import 'classroom_models.dart';
 import 'classroom_store.dart';
 import 'session_crypto.dart';
+import 'package:tutodecode/core/security/network_policy.dart';
 
 /// Protocole du mode classe (v1).
 abstract class ClassProtocol {
@@ -99,6 +100,8 @@ class ClassroomServer {
       throw ArgumentError('Port invalide (1024 à 65535)');
     }
     await stop();
+    // Network settings (GHSA-hpf8-m9jq-89w4): Zero Network refuses the server.
+    await NetworkPolicy.ensure(NetKind.local);
     final code = SessionCrypto.newCode(_rng);
     final sid = SessionCrypto.newSessionId(_rng);
     final crypto = await SessionCrypto.derive(code, sid);
@@ -110,13 +113,21 @@ class ClassroomServer {
     _http = http;
     _session = s;
     http.listen(_handle, onError: (_) {});
+    NetworkPolicy.changes.addListener(_enforcePolicy);
     await _persist();
     if (broadcast) await _startBeacon();
     _changes.add(null);
     return s;
   }
 
+  /// Stops the session as soon as a network setting forbids the server.
+  Future<void> _enforcePolicy() async {
+    if (_http == null) return;
+    if (!(await NetworkPolicy.check(NetKind.local)).allowed) await stop();
+  }
+
   Future<void> stop() async {
+    NetworkPolicy.changes.removeListener(_enforcePolicy);
     _beacon?.cancel();
     _beacon = null;
     _udp?.close();
@@ -153,6 +164,7 @@ class ClassroomServer {
   // ─── Découverte (diffusion UDP sur le réseau local) ────────────────────
   Future<void> _startBeacon() async {
     try {
+      await NetworkPolicy.ensure(NetKind.local);
       final udp = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
       udp.broadcastEnabled = true;
       _udp = udp;
@@ -225,6 +237,12 @@ class ClassroomServer {
     // an Origin header comes from a web page (CSRF, DNS rebinding): refused.
     if (req.headers.value('origin') != null) {
       return _reply(res, HttpStatus.forbidden, {'error': 'origine refusée'});
+    }
+    // Offline mode: only loopback / local-network pupils.
+    final peer =
+        await NetworkPolicy.checkPeer(req.connectionInfo?.remoteAddress);
+    if (!peer.allowed) {
+      return _reply(res, HttpStatus.forbidden, {'error': peer.message});
     }
     final guard = _guards.putIfAbsent(ip, () => _IpGuard());
     if (_guards.length > 2000) _guards.clear();

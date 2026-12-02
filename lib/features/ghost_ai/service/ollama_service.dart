@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:tutodecode/core/security/network_policy.dart';
 import 'package:tutodecode/core/services/storage_service.dart';
 import 'package:tutodecode/features/courses/data/course_repository.dart';
 import 'package:tutodecode/features/ghost_ai/security/ai_safety_guard.dart';
@@ -71,6 +72,22 @@ class OllamaService {
     if (await storage.getZeroNetworkMode()) {
       throw Exception('Réseau désactivé (mode zéro réseau)');
     }
+    // Offline mode: Ollama runs on loopback or on the local network (see
+    // OllamaHost); check what its host resolves to, not only the typed name.
+    // The HTTP client resolves the name again: an answer that changes between
+    // the two lookups is not detected.
+    await NetworkPolicy.resolve(Uri.parse(await _base).host);
+  }
+
+  // GET without following redirects: a 3xx answer is reported as an error.
+  static Future<http.Response> _get(Uri uri) async {
+    final client = http.Client();
+    try {
+      final req = http.Request('GET', uri)..followRedirects = false;
+      return await http.Response.fromStream(await client.send(req));
+    } finally {
+      client.close();
+    }
   }
 
   // Vérifie si Ollama tourne
@@ -83,9 +100,8 @@ class OllamaService {
       await _ensureAllowed();
       final baseUrl = await _base;
       // Timeout plus long pour les réseaux distants/VPN
-      final res = await http
-          .get(Uri.parse('$baseUrl/api/version'))
-          .timeout(versionTimeout);
+      final res =
+          await _get(Uri.parse('$baseUrl/api/version')).timeout(versionTimeout);
 
       if (res.statusCode != 200) {
         return OllamaStatus(
@@ -100,7 +116,7 @@ class OllamaService {
       List<String> models = [];
       if (includeModels) {
         final mRes =
-            await http.get(Uri.parse('$baseUrl/api/tags')).timeout(tagsTimeout);
+            await _get(Uri.parse('$baseUrl/api/tags')).timeout(tagsTimeout);
         if (mRes.statusCode == 200) {
           final list =
               ((jsonDecode(mRes.body) as Map)['models'] as List?) ?? [];
@@ -174,6 +190,7 @@ L'utilisateur étudie ce contenu. Utilise ces informations pour répondre de man
     final baseUrl = await _base;
     final req = http.Request('POST', Uri.parse('$baseUrl/api/chat'));
     req.headers['Content-Type'] = 'application/json';
+    req.followRedirects = false;
     req.body = body;
 
     final client = http.Client();
@@ -224,14 +241,16 @@ L'utilisateur étudie ce contenu. Utilise ces informations pour répondre de man
               final tOpen = buf.indexOf('<think>');
               if (tOpen == -1) {
                 // Pas de balise — tout est réponse finale
-                if (buf.isNotEmpty)
+                if (buf.isNotEmpty) {
                   yield OllamaChunk(text: buf, isThinking: false);
+                }
                 buf = '';
               } else {
                 // Texte avant <think>
-                if (tOpen > 0)
+                if (tOpen > 0) {
                   yield OllamaChunk(
                       text: buf.substring(0, tOpen), isThinking: false);
+                }
                 inThink = true;
                 buf = buf.substring(tOpen + 7);
               }
@@ -244,9 +263,10 @@ L'utilisateur étudie ce contenu. Utilise ces informations pour répondre de man
                 buf = '';
               } else {
                 // Thinking jusqu'à </think>
-                if (tClose > 0)
+                if (tClose > 0) {
                   yield OllamaChunk(
                       text: buf.substring(0, tClose), isThinking: true);
+                }
                 inThink = false;
                 buf = buf.substring(tClose + 8);
               }
@@ -284,6 +304,7 @@ L'utilisateur étudie ce contenu. Utilise ces informations pour répondre de man
 
       final req = http.Request('POST', Uri.parse('$baseUrl/api/chat'));
       req.headers['Content-Type'] = 'application/json';
+      req.followRedirects = false;
       req.body = body;
 
       final client = http.Client();

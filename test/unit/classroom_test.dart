@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:tutodecode/features/education/classroom/classroom_client.dart';
 import 'package:tutodecode/features/education/classroom/classroom_models.dart';
@@ -33,6 +34,10 @@ ClassQuiz _quiz({bool reveal = false}) => ClassQuiz(
     );
 
 void main() {
+  // The class server and client read the network settings (no setting on).
+  TestWidgetsFlutterBinding.ensureInitialized();
+  HttpOverrides.global = null; // real loopback HTTP, as before the binding
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   group('notation', () {
     test('ensemble exact = juste, sinon 0 (pas de points partiels)', () {
       final q = _quiz();

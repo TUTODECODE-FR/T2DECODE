@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
 import 'package:tutodecode/features/education/providers/education_provider.dart';
 import 'package:tutodecode/features/education/screens/education_screen.dart';
@@ -56,6 +57,9 @@ Finder editorField(int i) => find
 Finder field(String label) => find.widgetWithText(TextField, label);
 
 void main() {
+  // The class server and client read the network settings (no setting on).
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   testWidgets('mode classe de bout en bout', (t) async {
     // Le harnais de test remplace HttpClient par un faux (réponses 400) :
     // on rétablit le vrai client pour un échange réseau réel.

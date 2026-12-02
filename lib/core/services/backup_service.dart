@@ -82,10 +82,12 @@ class BackupService {
 
     final header = decoded['header'];
     if (header is! Map) throw Exception('Fichier de sauvegarde invalide');
-    if (header['magic'] != _fileMagic)
+    if (header['magic'] != _fileMagic) {
       throw Exception('Fichier de sauvegarde invalide');
-    if (header['v'] != formatVersion)
+    }
+    if (header['v'] != formatVersion) {
       throw Exception('Version de sauvegarde non supportée');
+    }
 
     final salt =
         _decodeBase64Field(header, 'salt_b64', expectedLength: _saltBytes);
@@ -188,8 +190,11 @@ class BackupService {
   Future<void> _applyPayload(Map payload) async {
     final settings = payload['settings'];
     if (settings is Map) {
-      await _storage.setOfflineMode(settings['offlineMode'] == true);
-      await _storage.setZeroNetworkMode(settings['zeroNetworkMode'] == true);
+      // A restore never turns a network setting off: keep the stricter value.
+      await _storage.setOfflineMode(
+          settings['offlineMode'] == true || await _storage.getOfflineMode());
+      await _storage.setZeroNetworkMode(settings['zeroNetworkMode'] == true ||
+          await _storage.getZeroNetworkMode());
       if (settings.containsKey('securityUpdates')) {
         await _storage.setSecurityUpdates(settings['securityUpdates'] == true);
       }
@@ -230,9 +235,10 @@ class BackupService {
     final search = payload['search'];
     if (search is Map) {
       final fav = search['favorites'];
-      if (fav is List)
+      if (fav is List) {
         await _storage
             .setSearchFavorites(fav.map((e) => e.toString()).toList());
+      }
       final hist = search['history'];
       if (hist is List) {
         final prefs = await SharedPreferences.getInstance();

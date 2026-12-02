@@ -7,6 +7,8 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import 'package:tutodecode/core/security/network_policy.dart';
+
 import 'classroom_server.dart';
 import 'session_crypto.dart';
 
@@ -76,13 +78,12 @@ class ClassroomException implements Exception {
 /// Client élève : rejoint la session, récupère le QCM, envoie les réponses.
 class ClassroomClient {
   final Uri base;
-  final http.Client _http;
+  http.Client? _http;
   SessionCrypto? _crypto;
   String? _token;
   String? name;
 
-  ClassroomClient(this.base, {http.Client? client})
-      : _http = client ?? http.Client();
+  ClassroomClient(this.base, {http.Client? client}) : _http = client;
 
   bool get joined => _token != null;
 
@@ -115,7 +116,8 @@ class ClassroomClient {
       throw const ClassroomException(
           'Code de session invalide (12 caractères, ex. ABCD-EFGH-JKMN).');
     }
-    final r = await _send(() => _http.get(base.resolve(ClassProtocol.hello)));
+    await _allowed();
+    final r = await _send(() => _http!.get(base.resolve(ClassProtocol.hello)));
     final Object? m;
     try {
       m = jsonDecode(utf8.decode(r.bodyBytes));
@@ -152,7 +154,22 @@ class ClassroomClient {
     }));
   }
 
-  void close() => _http.close();
+  void close() => _http?.close();
+
+  /// Network settings (GHSA-hpf8-m9jq-89w4): Zero Network sends nothing,
+  /// Offline mode reaches only a teacher on loopback or the local network.
+  /// The HTTP client resolves a name again afterwards (same limit as Ollama).
+  Future<void> _allowed() async {
+    try {
+      await NetworkPolicy.resolve(base.host);
+      _http ??= http.Client(); // created only once the policy allows it
+    } on NetworkBlockedException catch (e) {
+      throw ClassroomException(e.decision.message);
+    } on SocketException {
+      throw const ClassroomException(
+          'Poste enseignant injoignable (même réseau ? adresse et port ?).');
+    }
+  }
 
   Future<http.Response> _send(Future<http.Response> Function() f) async {
     try {
@@ -172,7 +189,8 @@ class ClassroomClient {
     final c = _crypto;
     if (c == null) throw const ClassroomException('Pas connecté.');
     final env = await c.seal(payload, ClassProtocol.requestLabel(path));
-    final r = await _send(() => _http.post(
+    await _allowed();
+    final r = await _send(() => _http!.post(
           base.resolve(path),
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode(env),
@@ -235,6 +253,7 @@ class TeacherDiscovery {
   RawDatagramSocket? _sock;
   Timer? _prune;
   final Map<String, DiscoveredTeacher> _found = {};
+  bool _internetAllowed = true;
   final _changes = StreamController<List<DiscoveredTeacher>>.broadcast();
 
   TeacherDiscovery({this.port = ClassProtocol.discoveryPort});
@@ -245,6 +264,8 @@ class TeacherDiscovery {
   /// Renvoie false si l'écoute est impossible (port pris, plateforme).
   Future<bool> start() async {
     if (_sock != null) return true;
+    if (!(await NetworkPolicy.check(NetKind.local)).allowed) return false;
+    _internetAllowed = (await NetworkPolicy.check(NetKind.internet)).allowed;
     try {
       final s = await RawDatagramSocket.bind(InternetAddress.anyIPv4, port,
           reuseAddress: true);
@@ -282,6 +303,11 @@ class TeacherDiscovery {
         return s.length > 80 ? s.substring(0, 80) : s;
       }
 
+      // Offline mode: announces from public addresses are ignored.
+      if (!_internetAllowed &&
+          NetworkPolicy.kindForAddress(d.address) != NetKind.local) {
+        return;
+      }
       final host = d.address.address;
       final key = '$host:$p';
       final existing = _found[key];
