@@ -3,11 +3,12 @@ import 'package:crypto/crypto.dart' as pkg_crypto;
 import 'package:cryptography/cryptography.dart';
 
 class PhantomTrustValidator {
-  /// Clé publique de l'association TUTODECODE (Exemple).
-  /// Dans un environnement de prod, cette clé devrait être hardcodée
-  /// ou lue depuis un certificat embarqué sûr.
+  /// Root public key of TUTODECODE (same key as the signed `cours.tdc`).
   static const String rootPublicKeyHex =
-      'a1b2c3d4e5f6...'; // TODO: Remplacer par la vraie clé
+      '985c6d08ed885e08d69611f861595b7d4d6ae7a11a0cfc4c6a7f8267fa2d984f';
+
+  /// True once a manifest signed by [rootPublicKeyHex] has been loaded.
+  bool get hasValidManifest => _isManifestValid && _merkleTreeCache != null;
 
   Map<String, String>? _merkleTreeCache;
   bool _isManifestValid = false;
@@ -43,12 +44,9 @@ class PhantomTrustValidator {
 
   /// Vérifie l'intégrité d'un fichier déchiffré via le Merkle tree.
   Future<bool> verifyIntegrity(String relativePath, List<int> data) async {
-    // Si on est en phase de test ou que l'arbre n'est pas chargé,
-    // on peut autoriser ou rejeter selon la politique stricte.
-    if (!_isManifestValid || _merkleTreeCache == null) {
-      // Pour l'instant on retourne vrai en test. TODO: Retourner false en strict mode.
-      return true;
-    }
+    // Fail closed (GHSA-6pmq-c995-qp68): without a verified manifest,
+    // nothing is trusted.
+    if (!hasValidManifest) return false;
 
     final expectedHash = _merkleTreeCache![relativePath];
     if (expectedHash == null) {

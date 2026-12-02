@@ -42,8 +42,7 @@ class _PhantomDiagnosticScreenState extends State<PhantomDiagnosticScreen> {
   Future<void> _connectAndLoad() async {
     final passphrase = _passphraseController.text;
     if (passphrase.isEmpty) {
-      _log(
-          "Clé de coffre vide. Tentative de déchiffrement via la clé machine locale...");
+      _log("Clé de coffre vide. Tentative via la clé machine locale...");
     }
 
     setState(() {
@@ -57,7 +56,7 @@ class _PhantomDiagnosticScreenState extends State<PhantomDiagnosticScreen> {
 
       if (coursesProvider.errorMessage == null) {
         _log(
-            "Succès: Cache déchiffré et cours chargés avec succès (Zero-Trust validé).");
+            "Succès: cache déchiffré, manifeste signé vérifié, cours chargés (contenu tiers).");
       } else {
         _log("Échec: ${coursesProvider.errorMessage}");
       }
