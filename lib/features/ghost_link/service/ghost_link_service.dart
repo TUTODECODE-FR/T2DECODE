@@ -10,6 +10,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 import 'package:crypto/crypto.dart' as pkg_crypto;
 import 'package:flutter/foundation.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -25,6 +26,21 @@ const int _tcpPort = 54322;
 const String _broadcastAddr = '255.255.255.255';
 const Duration _announceInterval = Duration(seconds: 3);
 const Duration _peerTimeout = Duration(seconds: 10);
+
+// Max length of one incoming TCP line (a packet), about 1 MiB.
+const int _maxLineBytes = 1024 * 1024;
+
+// Receive-side limits (GHSA-gr75-ggjr-v7rj).
+/// Largest file accepted (and sent) over Ghost Link.
+const int maxGhostFileBytes = 20 * 1024 * 1024;
+const int _maxConcurrentTransfers = 4;
+const Duration _transferIdleTimeout = Duration(seconds: 60);
+const int _maxPeers = 64;
+const int _maxConnections = 32;
+const int _maxNameLength = 64;
+const int _maxIdLength = 80;
+// Nonces of accepted encrypted packets, remembered to reject replays.
+const int _maxSeenNonces = 8192;
 
 // Rate-limiting UDP discovery : max paquets par IP sur 10 s.
 const int _maxUdpPacketsPerWindow = 15;
@@ -185,9 +201,13 @@ class GhostLinkService extends ChangeNotifier {
   double getFileProgress(String msgId) => _fileProgress[msgId] ?? 0.0;
 
   // Buffers de réception pour les fichiers (clé = msgId)
-  final Map<String, List<int>> _fileBuffers = {};
-  final Map<String, int> _fileExpectedSizes = {};
-  final Map<String, String> _fileNames = {};
+  final Map<String, _IncomingFile> _incomingFiles = {};
+
+  // Nonces of encrypted packets already accepted (replay protection).
+  final Set<String> _seenNonces = <String>{};
+
+  @visibleForTesting
+  int get incomingTransferCount => _incomingFiles.length;
 
   // Sockets
   RawDatagramSocket? _udpSocket;
@@ -249,7 +269,7 @@ class GhostLinkService extends ChangeNotifier {
 
       // Serveur TCP pour recevoir les messages
       _tcpServer = await ServerSocket.bind(InternetAddress.anyIPv4, _tcpPort);
-      _tcpServer!.listen(_onNewTcpConnection);
+      _tcpServer!.listen(_onNewTcpConnection, onError: (_) {});
 
       _running = true;
       notifyListeners();
@@ -265,6 +285,7 @@ class GhostLinkService extends ChangeNotifier {
         }
         _cleanupPeers();
         _cleanupMessages();
+        _cleanupTransfers();
       });
 
       if (kDebugMode) {
@@ -289,6 +310,7 @@ class GhostLinkService extends ChangeNotifier {
       await s.close();
     }
     _activeSockets.clear();
+    _incomingFiles.clear();
     _peers.removeWhere((key, value) => !value.isPinned); // Keep pinned peers
     _running = false;
     notifyListeners();
@@ -404,6 +426,7 @@ class GhostLinkService extends ChangeNotifier {
         password.trim().isEmpty ? _generateSecureId('room') : password.trim();
     _roomPassword = p;
     _derivedKey = null; // Invalider le cache
+    _seenNonces.clear(); // Nonces are per key
     _roomHash = _computeRoomHash(p);
     await _persistRoomPassword(p);
     notifyListeners();
@@ -545,6 +568,13 @@ class GhostLinkService extends ChangeNotifier {
         mac: Mac(base64Decode(macB64)),
       );
       final decrypted = await _cipher.decrypt(secretBox, secretKey: key);
+      // Replay protection: a nonce is accepted once per key. Checked after
+      // authentication, so forged packets cannot fill the set.
+      final nonceId = base64Encode(secretBox.nonce);
+      if (!_seenNonces.add(nonceId)) return null;
+      if (_seenNonces.length > _maxSeenNonces) {
+        _seenNonces.remove(_seenNonces.first);
+      }
       return utf8.decode(decrypted);
     } catch (_) {
       // Échec silencieux : peut indiquer un message de mauvaise salle ou falsifié.
@@ -599,20 +629,18 @@ class GhostLinkService extends ChangeNotifier {
       final data = jsonDecode(raw) as Map<String, dynamic>;
       if (data['type'] != 'announce') return;
       // Filtrer les pairs qui ne sont pas dans la même salle.
-      final peerRoom = data['room'] as String?;
-      if (peerRoom != null && peerRoom != _roomHash) return;
-      final id = data['id'] as String?;
-      final name = data['name'] as String?;
-      final ip = data['ip'] as String?;
-      if (id == null || id.isEmpty || ip == null || ip.isEmpty) return;
-      if (id == _localId) return; // Ignorer soi-même
-      if (_peers.containsKey(id)) {
-        _peers[id]!.lastSeen = DateTime.now();
-      } else {
-        _peers[id] = GhostPeer(
-            id: id, name: name ?? 'Inconnu', ip: ip, lastSeen: DateTime.now());
+      // The room field is required: an announce without it is ignored.
+      if (data['room'] != _roomHash) return;
+      final id = data['id'];
+      final name = data['name'];
+      // The address is the datagram's source, never a field of the payload.
+      if (_registerNetworkPeer(
+        id is String ? id : null,
+        name is String ? name : null,
+        sourceIp,
+      )) {
+        notifyListeners();
       }
-      notifyListeners();
     } catch (_) {}
   }
 
@@ -707,41 +735,94 @@ class GhostLinkService extends ChangeNotifier {
   }
 
   // ─── Messaging TCP ───────────────────────────────────────────
+  /// Adds a peer seen on the network (UDP announce or TCP handshake).
+  /// Returns true when the peer list changed.
+  ///
+  /// These packets are not authenticated, so they never overwrite an entry:
+  /// an existing id only refreshes `lastSeen` when it comes from the same
+  /// address. `manual_` ids belong to the user, and the list is capped.
+  bool _registerNetworkPeer(String? id, String? name, String ip,
+      {int version = 1}) {
+    if (id == null || id.isEmpty || id.length > _maxIdLength) return false;
+    if (id == _localId || id.startsWith('manual_')) return false;
+    final existing = _peers[id];
+    if (existing != null) {
+      if (existing.ip == ip) existing.lastSeen = DateTime.now();
+      return false;
+    }
+    if (_peers.length >= _maxPeers) return false;
+    var display = (name == null || name.trim().isEmpty) ? 'Inconnu' : name;
+    if (display.length > _maxNameLength) {
+      display = display.substring(0, _maxNameLength);
+    }
+    _peers[id] = GhostPeer(
+      id: id,
+      name: display,
+      ip: ip,
+      lastSeen: DateTime.now(),
+      protocolVersion: version,
+    );
+    return true;
+  }
+
   Future<void> _onNewTcpConnection(Socket socket) async {
     if (!(await NetworkPolicy.checkPeer(socket.remoteAddress)).allowed) {
       socket.destroy();
       return;
     }
     final remoteIp = socket.remoteAddress.address;
+    if (_activeSockets.length >= _maxConnections &&
+        !_activeSockets.containsKey(remoteIp)) {
+      socket.destroy();
+      return;
+    }
     _setupSocket(socket, remoteIp);
     // Send our handshake first
     await _sendHandshake(socket);
   }
 
   void _setupSocket(Socket socket, String remoteIp) {
+    // One connection per address: close the one it replaces.
+    final previous = _activeSockets[remoteIp];
+    if (previous != null && !identical(previous, socket)) previous.destroy();
     _activeSockets[remoteIp] = socket;
-    final buffer = StringBuffer();
-    socket.listen(
-      (bytes) async {
-        buffer.write(utf8.decode(bytes));
-        final raw = buffer.toString();
-        if (raw.contains('\n')) {
-          final lines = raw.split('\n');
-          for (var i = 0; i < lines.length - 1; i++) {
-            await _handleIncomingPacket(lines[i], remoteIp, socket);
-          }
-          buffer.clear();
-          if (lines.last.isNotEmpty) buffer.write(lines.last);
-        }
-      },
-      onDone: () {
-        _activeSockets.remove(remoteIp);
-      },
-      onError: (_) {
-        _activeSockets.remove(remoteIp);
-      },
-      cancelOnError: false,
-    );
+    // Write errors (peer reset) must not surface as unhandled errors.
+    unawaited(socket.done.then((_) {}, onError: (_) {}));
+    // Bytes since the last newline: a peer must not make us buffer an
+    // unbounded line (the largest normal one is a 64 KB file chunk, encrypted
+    // and base64-encoded, i.e. ~120 KB). Checked per read, so the
+    // cap is about 1 MiB.
+    var lineBytes = 0;
+    socket
+        .cast<List<int>>()
+        .map((bytes) {
+          final nl = bytes.lastIndexOf(0x0A);
+          lineBytes =
+              nl == -1 ? lineBytes + bytes.length : bytes.length - nl - 1;
+          if (lineBytes <= _maxLineBytes) return bytes;
+          socket.destroy();
+          return const <int>[];
+        })
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        // asyncMap handles one line at a time, in order.
+        .asyncMap((line) => _handleIncomingPacket(line, remoteIp, socket))
+        .listen(
+          null,
+          onDone: () {
+            if (identical(_activeSockets[remoteIp], socket)) {
+              _activeSockets.remove(remoteIp);
+            }
+          },
+          onError: (_) {
+            // Socket error or invalid UTF-8: drop the connection.
+            if (identical(_activeSockets[remoteIp], socket)) {
+              _activeSockets.remove(remoteIp);
+            }
+            socket.destroy();
+          },
+          cancelOnError: false,
+        );
   }
 
   Future<void> _sendHandshake(Socket socket) async {
@@ -751,7 +832,7 @@ class GhostLinkService extends ChangeNotifier {
       'name': _localName,
       'v': 2, // Protocol version 2 (Hardened)
     };
-    socket.write('${jsonEncode(packet)}\\n');
+    socket.write('${jsonEncode(packet)}\n');
   }
 
   Future<void> _handleIncomingPacket(
@@ -762,16 +843,17 @@ class GhostLinkService extends ChangeNotifier {
 
       switch (type) {
         case 'handshake':
-          final id = data['id'] as String;
-          final name = data['name'] as String;
-          final version = data['v'] as int? ?? 1;
-          if (id != _localId) {
-            _peers[id] = GhostPeer(
-                id: id,
-                name: name,
-                ip: senderIp,
-                lastSeen: DateTime.now(),
-                protocolVersion: version);
+          // Unauthenticated: it may add a new peer, never change an existing
+          // one (address, manual or pinned flags).
+          final id = data['id'];
+          final name = data['name'];
+          final version = data['v'];
+          if (_registerNetworkPeer(
+            id is String ? id : null,
+            name is String ? name : null,
+            senderIp,
+            version: version is int ? version : 1,
+          )) {
             notifyListeners();
           }
           break;
@@ -780,12 +862,33 @@ class GhostLinkService extends ChangeNotifier {
           if (encrypted == null || encrypted.isEmpty) break;
           final decrypted = await _decrypt(encrypted);
           if (decrypted != null && decrypted.isNotEmpty) {
-            _handleDecryptedMessage(decrypted, senderIp);
-            // Send ACK
-            final msgId = (jsonDecode(decrypted) as Map<String, dynamic>)['id'];
-            if (msgId != null) {
-              unawaited(_sendPacket(socket, {'type': 'ack', 'id': msgId},
-                  encrypt: false));
+            final inner = jsonDecode(decrypted) as Map<String, dynamic>;
+            // File packets are always sent encrypted: handle them only from
+            // the decrypted payload. They are not ACKed (the sender never
+            // waits for one). Other inner types are ignored.
+            switch (inner['type']) {
+              case 'file_meta':
+                _handleFileMeta(inner, senderIp);
+                break;
+              case 'file_chunk':
+                _handleFileChunk(inner, senderIp);
+                break;
+              // System info: only between room members (key required).
+              case 'req_info':
+                _sendSystemInfo(socket);
+                break;
+              case 'info_res':
+                _handleSystemInfoResponse(inner['data'], senderIp);
+                break;
+              case null:
+                _handleDecryptedMessage(decrypted, senderIp);
+                // Send ACK
+                final msgId = inner['id'];
+                if (msgId != null) {
+                  unawaited(_sendPacket(socket, {'type': 'ack', 'id': msgId},
+                      encrypt: false));
+                }
+                break;
             }
           }
           break;
@@ -793,18 +896,6 @@ class GhostLinkService extends ChangeNotifier {
           if (kDebugMode) {
             debugPrint('[GhostLink] ACK received for msg ${data['id']}');
           }
-          break;
-        case 'req_info':
-          _sendSystemInfo(socket);
-          break;
-        case 'info_res':
-          _handleSystemInfoResponse(data['data'], senderIp);
-          break;
-        case 'file_meta':
-          _handleFileMeta(data, senderIp);
-          break;
-        case 'file_chunk':
-          _handleFileChunk(data, senderIp);
           break;
       }
     } catch (e) {
@@ -829,44 +920,63 @@ class GhostLinkService extends ChangeNotifier {
   }
 
   void _handleFileMeta(Map<String, dynamic> data, String senderIp) {
-    final msgId = data['id'] as String;
-    final size = data['size'] as int;
-    final fileName = data['name'] as String;
+    final msgId = data['id'];
+    final size = data['size'];
+    final fileName = data['name'];
+    if (msgId is! String || msgId.isEmpty || msgId.length > _maxIdLength) {
+      return;
+    }
+    if (size is! int || size < 0 || size > maxGhostFileBytes) return;
+    if (fileName is! String || fileName.isEmpty) return;
+    // A known id is never reset (replayed or duplicated meta).
+    final conv = _conversations.putIfAbsent(senderIp, () => []);
+    if (_incomingFiles.containsKey(msgId) || conv.any((m) => m.id == msgId)) {
+      return;
+    }
+    if (_incomingFiles.length >= _maxConcurrentTransfers) return;
 
-    _fileExpectedSizes[msgId] = size;
-    _fileBuffers[msgId] = [];
-    _fileNames[msgId] = fileName;
+    final name = fileName.length > 128 ? fileName.substring(0, 128) : fileName;
+    final fromName = data['fromName'];
+    final fromId = data['fromId'];
+    _incomingFiles[msgId] = _IncomingFile(senderIp, size);
     _fileProgress[msgId] = 0.0;
 
-    _conversations.putIfAbsent(senderIp, () => []).add(GhostMessage(
-          id: msgId,
-          fromId: data['fromId'],
-          fromName: data['fromName'],
-          peerIp: senderIp,
-          text:
-              'Fichier entrant : $fileName (${(size / 1024).toStringAsFixed(1)} KB)',
-          timestamp: DateTime.now(),
-          isOwn: false,
-          fileName: fileName,
-        ));
+    conv.add(GhostMessage(
+      id: msgId,
+      fromId: fromId is String ? fromId : '',
+      fromName: fromName is String ? fromName : 'Inconnu',
+      peerIp: senderIp,
+      text: 'Fichier entrant : $name (${(size / 1024).toStringAsFixed(1)} KB)',
+      timestamp: DateTime.now(),
+      isOwn: false,
+      fileName: name,
+    ));
     notifyListeners();
   }
 
   void _handleFileChunk(Map<String, dynamic> data, String senderIp) {
-    final msgId = data['id'] as String;
-    final chunkB64 = data['data'] as String;
-    final isDone = data['done'] as bool? ?? false;
+    final msgId = data['id'];
+    final chunkB64 = data['data'];
+    final isDone = data['done'] == true;
+    if (msgId is! String || chunkB64 is! String) return;
 
-    if (!_fileBuffers.containsKey(msgId)) return;
+    final transfer = _incomingFiles[msgId];
+    // Chunks only count from the address that announced the transfer.
+    if (transfer == null || transfer.senderIp != senderIp) return;
 
     final bytes = base64Decode(chunkB64);
-    _fileBuffers[msgId]!.addAll(bytes);
+    if (transfer.bytes.length + bytes.length > transfer.expected) {
+      _dropTransfer(msgId, senderIp); // more data than announced
+      return;
+    }
+    transfer.bytes.add(bytes);
+    transfer.lastActivity = DateTime.now();
 
-    final expected = _fileExpectedSizes[msgId] ?? 1;
-    _fileProgress[msgId] = _fileBuffers[msgId]!.length / expected;
+    final expected = transfer.expected == 0 ? 1 : transfer.expected;
+    _fileProgress[msgId] = transfer.bytes.length / expected;
     notifyListeners();
 
-    if (isDone || _fileBuffers[msgId]!.length >= expected) {
+    if (isDone || transfer.bytes.length >= transfer.expected) {
       if (kDebugMode) debugPrint('[GhostLink] File transfer complete: $msgId');
 
       // Trouver le message et lui attacher les bytes
@@ -884,16 +994,34 @@ class GhostLinkService extends ChangeNotifier {
             timestamp: oldMsg.timestamp,
             isOwn: oldMsg.isOwn,
             fileName: oldMsg.fileName,
-            fileData: Uint8List.fromList(_fileBuffers[msgId]!),
+            fileData: transfer.bytes.takeBytes(),
           );
         }
       }
 
-      // Cleanup
-      _fileBuffers.remove(msgId);
-      _fileExpectedSizes.remove(msgId);
-      _fileNames.remove(msgId);
+      _incomingFiles.remove(msgId);
       notifyListeners();
+    }
+  }
+
+  /// Abandons an incoming transfer and removes its pending entry.
+  void _dropTransfer(String msgId, String senderIp) {
+    _incomingFiles.remove(msgId);
+    _fileProgress.remove(msgId);
+    _conversations[senderIp]
+        ?.removeWhere((m) => m.id == msgId && !m.isOwn && m.fileData == null);
+    notifyListeners();
+  }
+
+  /// Drops transfers that stopped sending data.
+  void _cleanupTransfers() {
+    final now = DateTime.now();
+    final stale = _incomingFiles.entries
+        .where(
+            (e) => now.difference(e.value.lastActivity) > _transferIdleTimeout)
+        .toList();
+    for (final e in stale) {
+      _dropTransfer(e.key, e.value.senderIp);
     }
   }
 
@@ -939,9 +1067,9 @@ class GhostLinkService extends ChangeNotifier {
       final raw = jsonEncode(packet);
       final encrypted = await _encrypt(raw);
       socket
-          .write('${jsonEncode({'type': 'secure_msg', 'data': encrypted})}\\n');
+          .write('${jsonEncode({'type': 'secure_msg', 'data': encrypted})}\n');
     } else {
-      socket.write('${jsonEncode(packet)}\\n');
+      socket.write('${jsonEncode(packet)}\n');
     }
   }
 
@@ -1019,6 +1147,8 @@ class GhostLinkService extends ChangeNotifier {
 
     final fileBytes = file.bytes!;
     final fileSize = fileBytes.length;
+    // The receiver refuses larger files (GHSA-gr75-ggjr-v7rj).
+    if (fileSize > maxGhostFileBytes) return;
 
     // Ajouter le message en local
     _conversations.putIfAbsent(peer.ip, () => []).add(GhostMessage(
@@ -1071,4 +1201,14 @@ class GhostLinkService extends ChangeNotifier {
       await Future.delayed(const Duration(milliseconds: 50));
     }
   }
+}
+
+/// State of one file being received (GHSA-gr75-ggjr-v7rj limits).
+class _IncomingFile {
+  _IncomingFile(this.senderIp, this.expected);
+
+  final String senderIp;
+  final int expected;
+  final BytesBuilder bytes = BytesBuilder(copy: false);
+  DateTime lastActivity = DateTime.now();
 }
