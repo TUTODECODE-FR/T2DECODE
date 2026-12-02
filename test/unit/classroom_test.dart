@@ -254,7 +254,9 @@ void main() {
       Future<Map<String, dynamic>> post(
           String path, Map<String, dynamic> p) async {
         final env = await crypto.seal(p, ClassProtocol.requestLabel(path));
-        final r = await http.post(base.resolve(path), body: jsonEncode(env));
+        final r = await http.post(base.resolve(path),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode(env));
         return crypto.open(
             jsonDecode(r.body), ClassProtocol.responseLabel(path),
             bind: SessionCrypto.nonceOf(env));
@@ -304,16 +306,38 @@ void main() {
 
     test('requêtes en clair, trop grosses ou inconnues refusées', () async {
       await startWith(_quiz());
+      const json = {'Content-Type': 'application/json'};
       var r = await http.post(base.resolve(ClassProtocol.submit),
+          headers: json,
           body: jsonEncode({'name': 'x', 'score': 20, 'total': 20}));
       expect(r.statusCode, HttpStatus.unauthorized);
       r = await http.post(base.resolve(ClassProtocol.join),
-          body: 'a' * (ClassProtocol.maxBodyBytes + 1));
+          headers: json, body: 'a' * (ClassProtocol.maxBodyBytes + 1));
       expect(r.statusCode, HttpStatus.requestEntityTooLarge);
       r = await http.get(base.resolve('/api/submit-score'));
       expect(r.statusCode, HttpStatus.notFound);
       r = await http.get(base.resolve(ClassProtocol.join));
       expect(r.statusCode, HttpStatus.methodNotAllowed);
+      expect(r.headers['access-control-allow-origin'], isNull);
+    });
+
+    test('requêtes de navigateur refusées (Origin, text/plain)', () async {
+      await startWith(_quiz());
+      // A web page: Origin header, on any route (GHSA-cq26-3p98-r366).
+      var r = await http.get(base.resolve(ClassProtocol.hello),
+          headers: {'Origin': 'http://evil.example'});
+      expect(r.statusCode, HttpStatus.forbidden);
+      r = await http.post(base.resolve(ClassProtocol.join),
+          headers: {
+            'Origin': 'http://evil.example',
+            'Content-Type': 'application/json'
+          },
+          body: '{}');
+      expect(r.statusCode, HttpStatus.forbidden);
+      // A "simple" cross-site POST (no preflight): text/plain is refused.
+      r = await http.post(base.resolve(ClassProtocol.join),
+          headers: {'Content-Type': 'text/plain'}, body: '{}');
+      expect(r.statusCode, HttpStatus.unsupportedMediaType);
       expect(r.headers['access-control-allow-origin'], isNull);
     });
 

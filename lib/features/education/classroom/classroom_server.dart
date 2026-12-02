@@ -221,6 +221,11 @@ class ClassroomServer {
     if (s == null) {
       return _reply(res, HttpStatus.serviceUnavailable, {'error': 'fermé'});
     }
+    // GHSA-cq26-3p98-r366: the pupils' app is not a browser. A request with
+    // an Origin header comes from a web page (CSRF, DNS rebinding): refused.
+    if (req.headers.value('origin') != null) {
+      return _reply(res, HttpStatus.forbidden, {'error': 'origine refusée'});
+    }
     final guard = _guards.putIfAbsent(ip, () => _IpGuard());
     if (_guards.length > 2000) _guards.clear();
     if (!guard.allow()) {
@@ -245,6 +250,10 @@ class ClassroomServer {
     }
     if (req.method != 'POST') {
       return _reply(res, HttpStatus.methodNotAllowed, {'error': 'méthode'});
+    }
+    // Only JSON: no "simple" cross-site form or text/plain POST.
+    if (req.headers.contentType?.mimeType != ContentType.json.mimeType) {
+      return _reply(res, HttpStatus.unsupportedMediaType, {'error': 'type'});
     }
     final body = await _readBody(req);
     if (body == null) {
