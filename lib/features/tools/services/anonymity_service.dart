@@ -655,14 +655,16 @@ if (\$adapter) {
   static Future<AnonResult> _disableIPv6Linux(String? pass) async {
     final rAll =
         await _sudo(['sysctl', '-w', 'net.ipv6.conf.all.disable_ipv6=1'], pass);
-    final rDefault = await _sudo(
-        ['sysctl', '-w', 'net.ipv6.conf.default.disable_ipv6=1'], pass);
-    final failed = [rAll, rDefault].where((r) => r.exitCode != 0);
-    final ok = failed.isEmpty;
+    // Stop after the first failure, so a rejected password is tried once.
+    final r = rAll.exitCode == 0
+        ? await _sudo(
+            ['sysctl', '-w', 'net.ipv6.conf.default.disable_ipv6=1'], pass)
+        : rAll;
+    final ok = r.exitCode == 0;
     return AnonResult(
         success: ok,
         message: ok ? 'IPv6 désactivé (jusqu\'au prochain reboot)' : 'Échec',
-        error: ok ? null : failed.first.stderr as String);
+        error: ok ? null : r.stderr as String);
   }
 
   static Future<AnonResult> _disableIPv6MacOS(String? pass) async {
@@ -794,6 +796,11 @@ if (\$adapter) {
   }
 
   // ── Helpers sudo ──────────────────────────────────────────
+
+  /// Maps the sudo password field to the password to use: `null` when the
+  /// field is empty or blank, otherwise the text exactly as typed.
+  static String? sudoPasswordFromInput(String text) =>
+      text.trim().isEmpty ? null : text;
 
   /// Runs a privileged command as argv (no shell script, no temporary file).
   static Future<ProcessResult> _sudo(List<String> cmd, String? password) =>

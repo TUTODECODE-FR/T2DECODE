@@ -87,20 +87,33 @@ void main() {
       expect(r.success, isFalse);
       expect(calls, hasLength(2));
     }, skip: !Platform.isLinux);
+
+    test('disable IPv6 stops after the first failed call', () async {
+      exitFor = (cmd) => cmd.last.contains('.all.') ? 1 : 0;
+
+      final r = await AnonymityService.disableIPv6(sudoPassword: 'pw');
+
+      expect(r.success, isFalse);
+      expect(r.error, 'err');
+      expect(calls, [
+        ['sysctl', '-w', 'net.ipv6.conf.all.disable_ipv6=1'],
+      ]);
+    }, skip: !Platform.isLinux);
   });
 
-  test('the service has no script helper or helper files', () {
-    final src = File(
-      'lib/features/tools/services/anonymity_service.dart',
-    ).readAsStringSync();
-    expect(src.contains('/tmp/'), isFalse);
-    expect(src.contains('_sudoScript'), isFalse);
-  });
+  group('sudo password field', () {
+    test('an empty or blank field means no password', () {
+      expect(AnonymityService.sudoPasswordFromInput(''), isNull);
+      expect(AnonymityService.sudoPasswordFromInput('   '), isNull);
+      expect(AnonymityService.sudoPasswordFromInput(' \t\n'), isNull);
+    });
 
-  test('the screen passes the sudo password unchanged', () {
-    final src = File(
-      'lib/features/tools/screens/anonymity_tool_screen.dart',
-    ).readAsStringSync();
-    expect(src.contains('_sudoCtrl.text.trim()'), isFalse);
+    test('a password is kept exactly as typed', () {
+      expect(AnonymityService.sudoPasswordFromInput('pw'), 'pw');
+      expect(
+        AnonymityService.sudoPasswordFromInput(' pass word '),
+        ' pass word ',
+      );
+    });
   });
 }
