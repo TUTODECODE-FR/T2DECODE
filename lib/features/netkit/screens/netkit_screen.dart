@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:tutodecode/core/security/network_policy.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
 import 'package:tutodecode/core/providers/settings_provider.dart';
@@ -20,6 +21,17 @@ const _eightEightEightEight = '8.' '8.' '8.' '8';
 const _openDns = '208.' '67.' '222.' '222';
 const _ipLocalhost = '127.' '0.' '0.' '1';
 const _ipLocalDns = '127.' '0.' '0.' '53';
+
+/// Applies the network settings to a NetKit probe aimed at [kind]; shows the
+/// refusal and returns false when it is not allowed.
+Future<bool> _probeAllowed(BuildContext context, NetKind kind) async {
+  final policy = await NetworkPolicy.check(kind);
+  if (!policy.allowed && context.mounted) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(policy.message)));
+  }
+  return policy.allowed;
+}
 
 class NetKitScreen extends StatefulWidget {
   const NetKitScreen({super.key});
@@ -191,7 +203,7 @@ class _SysInfoTabState extends State<_SysInfoTab> {
 
   Future<void> _addDnsLines(List<TermLine> lines) async {
     try {
-      final result = await InternetAddress.lookup('localhost');
+      final result = await NetworkPolicy.resolve('localhost');
       if (result.isNotEmpty) {
         lines
             .add(const TermLine('# DNS resolution is working', TermColor.gray));
@@ -376,10 +388,10 @@ class _PortScannerTabState extends State<_PortScannerTab> {
     return ports.toList()..sort();
   }
 
-  Future<_PortState> _probePort(String host, int port) async {
+  Future<_PortState> _probePort(List<InternetAddress> addrs, int port) async {
     try {
-      final socket =
-          await Socket.connect(host, port, timeout: const Duration(seconds: 2));
+      final socket = await NetworkPolicy.connect(addrs, port,
+          timeout: const Duration(seconds: 2));
       socket.destroy();
       return _PortState.open;
     } on SocketException {
@@ -424,6 +436,19 @@ class _PortScannerTabState extends State<_PortScannerTab> {
       return;
     }
 
+    // Resolve once and scan the address that was checked.
+    var addrs = <InternetAddress>[];
+    try {
+      addrs = await NetworkPolicy.resolve(host);
+    } on NetworkBlockedException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.decision.message)));
+      }
+      return;
+    } catch (_) {}
+    if (!mounted) return;
+
     setState(() => _scanning = true);
     final term = _termKey.currentState;
     if (term == null) {
@@ -447,9 +472,20 @@ class _PortScannerTabState extends State<_PortScannerTab> {
     int openCount = 0;
     int closedCount = 0;
 
+    final kind =
+        addrs.every((a) => NetworkPolicy.kindForAddress(a) == NetKind.local)
+            ? NetKind.local
+            : NetKind.internet;
+
     for (final port in ports) {
       if (!mounted) break;
-      final state = await _probePort(host, port);
+      // A setting turned on during the scan stops it.
+      final policy = await NetworkPolicy.check(kind);
+      if (!policy.allowed) {
+        term.addLine(TermLine(policy.message, TermColor.red));
+        break;
+      }
+      final state = await _probePort(addrs, port);
       if (state == _PortState.open) {
         openCount++;
       } else {
@@ -596,6 +632,12 @@ class _DnsTabState extends State<_DnsTab> {
   Future<void> _lookup() async {
     final domain = _ctrl.text.trim();
     if (domain.isEmpty || _loading) return;
+    // Only `localhost` is answered without leaving the machine.
+    final kind = domain.toLowerCase() == 'localhost'
+        ? NetKind.local
+        : NetworkPolicy.kindForHost(domain);
+    if (!await _probeAllowed(context, kind)) return;
+    if (!mounted) return;
     setState(() => _loading = true);
     final term = _termKey.currentState;
     if (term == null) {
@@ -676,6 +718,8 @@ class _DnsTabState extends State<_DnsTab> {
 
   Future<void> _batchLookup() async {
     if (_loading) return;
+    if (!await _probeAllowed(context, NetKind.internet)) return;
+    if (!mounted) return;
     setState(() => _loading = true);
     final term = _termKey.currentState;
     if (term == null) {
@@ -702,6 +746,12 @@ class _DnsTabState extends State<_DnsTab> {
 
     for (final domain in domains) {
       if (!mounted) break;
+      // A setting turned on during the batch stops it.
+      final policy = await NetworkPolicy.check(NetKind.internet);
+      if (!policy.allowed) {
+        term.addLine(TermLine(policy.message, TermColor.red));
+        break;
+      }
       final sw = Stopwatch()..start();
       try {
         final addrs = await InternetAddress.lookup(domain,
@@ -1058,8 +1108,7 @@ class _DiagnosticTabState extends State<_DiagnosticTab> {
     await _diagInterfaces(term);
     term.addLine(const TermLine('', TermColor.white));
 
-    final settings = context.read<SettingsProvider>();
-    if (settings.offlineMode || settings.zeroNetworkMode) {
+    if (!(await NetworkPolicy.check(NetKind.internet)).allowed) {
       term.addLine(const TermLine(
           '[Zero-Network / Offline Mode Active]', TermColor.yellow));
       term.addLine(const TermLine(
@@ -1132,8 +1181,7 @@ class _DiagnosticTabState extends State<_DiagnosticTab> {
     term.addLine(const TermLine(
         'PING $_oneOneOneOne ($_oneOneOneOne): TCP port 443', TermColor.white));
 
-    final settings = context.read<SettingsProvider>();
-    if (settings.offlineMode || settings.zeroNetworkMode) {
+    if (!(await NetworkPolicy.check(NetKind.internet)).allowed) {
       term.addLine(const TermLine('', TermColor.white));
       term.addLine(const TermLine(
           'ping: Option disabled because Offline / Zero-Network Mode is active.',

@@ -177,6 +177,7 @@ class _EducationScreenState extends State<EducationScreen>
                   children: [
                     Expanded(
                       child: DropdownButtonFormField<String>(
+                        // ignore: deprecated_member_use
                         value: _selectedLevel,
                         dropdownColor: TdcColors.surfaceAlt,
                         style: const TextStyle(color: TdcColors.textPrimary),
@@ -195,6 +196,7 @@ class _EducationScreenState extends State<EducationScreen>
                     const SizedBox(width: 16),
                     Expanded(
                       child: DropdownButtonFormField<String>(
+                        // ignore: deprecated_member_use
                         value: edu.selectedModel,
                         dropdownColor: TdcColors.surfaceAlt,
                         style: const TextStyle(color: TdcColors.textPrimary),
@@ -394,8 +396,16 @@ class _EducationScreenState extends State<EducationScreen>
                     ),
                     Switch(
                       value: edu.isServerRunning,
+                      // ignore: deprecated_member_use
                       activeColor: TdcColors.accent,
-                      onChanged: (v) => edu.toggleServer(port: edu.port),
+                      onChanged: (v) async {
+                        await edu.toggleServer(port: edu.port);
+                        final why = edu.lastStartError;
+                        if (!edu.isServerRunning && why != null && mounted) {
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(SnackBar(content: Text(why)));
+                        }
+                      },
                     ),
                   ],
                 ),
@@ -499,12 +509,12 @@ class _EducationScreenState extends State<EducationScreen>
           if (edu.submissions.isEmpty)
             Container(
               width: double.infinity,
-              padding: EdgeInsets.all(32),
-              decoration: BoxDecoration(
+              padding: const EdgeInsets.all(32),
+              decoration: const BoxDecoration(
                 color: TdcColors.surface,
                 borderRadius: TdcRadius.md,
               ),
-              child: Center(
+              child: const Center(
                 child: Text(
                   'Aucune note soumise pour l\'instant. Lancez le serveur et demandez à vos élèves de vous envoyer leurs résultats !',
                   style: TextStyle(color: TdcColors.textMuted, fontSize: 13),

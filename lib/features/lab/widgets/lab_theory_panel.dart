@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/utils/markdown_sanitizer.dart';
+import 'package:tutodecode/widgets/blocked_markdown_image.dart';
 
 class LabTheoryPanel extends StatelessWidget {
   final String title;
@@ -103,6 +104,7 @@ class LabTheoryPanel extends StatelessWidget {
             child: Markdown(
               data: MarkdownSanitizer.sanitize(markdownContent),
               selectable: true,
+              imageBuilder: blockedMarkdownImage,
               styleSheet: MarkdownStyleSheet(
                 p: const TextStyle(
                     color: TdcColors.textSecondary, fontSize: 15, height: 1.6),

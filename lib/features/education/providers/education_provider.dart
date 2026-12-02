@@ -3,6 +3,7 @@
 
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'package:tutodecode/core/security/network_policy.dart';
 import 'package:tutodecode/features/education/services/education_server_service.dart';
 import 'package:tutodecode/features/ghost_ai/service/ollama_service.dart';
 import 'package:tutodecode/features/courses/data/course_repository.dart';
@@ -28,7 +29,16 @@ class EducationProvider extends ChangeNotifier {
     _subSubscription = _serverService.onSubmission.listen((_) {
       notifyListeners();
     });
+    NetworkPolicy.changes.addListener(_onPolicyChanged);
   }
+
+  Future<void> _onPolicyChanged() async {
+    await _serverService.enforcePolicy();
+    notifyListeners();
+  }
+
+  /// Why the server could not be started (null when it was not refused).
+  String? get lastStartError => _serverService.lastRefusal?.message;
 
   bool get isServerRunning => _serverService.isRunning;
   List<String> get localIps => _localIps;
@@ -172,6 +182,7 @@ Ne renvoie RIEN d'autre que du JSON valide.''',
 
   @override
   void dispose() {
+    NetworkPolicy.changes.removeListener(_onPolicyChanged);
     _subSubscription?.cancel();
     _serverService.dispose();
     super.dispose();

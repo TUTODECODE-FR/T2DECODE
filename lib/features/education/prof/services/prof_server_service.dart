@@ -4,6 +4,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:tutodecode/core/security/network_policy.dart';
 
 class StudentSubmission {
   final String id;
@@ -89,6 +90,7 @@ class ProfServerService {
   /// Démarre le serveur local HTTP Professeur
   Future<bool> startServer({int port = 8080}) async {
     if (_server != null) return true;
+    if (!(await NetworkPolicy.check(NetKind.local)).allowed) return false;
     try {
       await _loadPersistentSubmissions();
       _server = await HttpServer.bind(InternetAddress.anyIPv4, port);
@@ -117,6 +119,16 @@ class ProfServerService {
   }
 
   void _handleRequest(HttpRequest request) async {
+    // Refuse a client the network settings do not allow.
+    final remote = request.connectionInfo?.remoteAddress;
+    if (!(await NetworkPolicy.checkPeer(remote)).allowed) {
+      request.response.statusCode = HttpStatus.forbidden;
+      await request.response.close();
+      if (!(await NetworkPolicy.check(NetKind.local)).allowed) {
+        await stopServer();
+      }
+      return;
+    }
     request.response.headers.add('Access-Control-Allow-Origin', '*');
     request.response.headers
         .add('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -150,7 +162,7 @@ class ProfServerService {
 
         final sub = StudentSubmission.fromJson(json);
         _submissions.insert(0, sub);
-        _savePersistentSubmissions();
+        unawaited(_savePersistentSubmissions());
         _submissionController.add(sub);
 
         _jsonResponse(request, {

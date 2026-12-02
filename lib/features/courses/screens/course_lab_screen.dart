@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/features/lab/services/virtual_shell.dart';
+import 'package:tutodecode/widgets/blocked_markdown_image.dart';
 import '../data/course_lab.dart';
 
 class CourseLabScreen extends StatefulWidget {
@@ -146,6 +147,7 @@ class _CourseLabScreenState extends State<CourseLabScreen> {
   Widget _markdown(String data) => MarkdownBody(
         data: data,
         selectable: true,
+        imageBuilder: blockedMarkdownImage,
         styleSheet: MarkdownStyleSheet(
           p: const TextStyle(
               color: TdcColors.textPrimary, fontSize: 15, height: 1.5),

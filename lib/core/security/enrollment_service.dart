@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:tutodecode/core/security/network_policy.dart';
 
 /// Token d'initialisation fourni au client pour s'enrôler auprès d'un LXC.
 class EnrollmentToken {
@@ -123,6 +124,8 @@ class EnrollmentService {
 
     try {
       final uri = Uri.parse('${token.lxcUrl}/api/v1/enroll');
+      // Refused by the network settings: handled like an unreachable server.
+      await NetworkPolicy.resolve(uri.host);
       final response = await http
           .post(
             uri,

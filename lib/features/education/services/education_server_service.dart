@@ -4,6 +4,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:tutodecode/core/security/network_policy.dart';
 
 class StudentSubmission {
   final String id;
@@ -69,6 +70,9 @@ class EducationServerService {
       List.unmodifiable(_publishedCourses);
   bool get isRunning => _server != null;
 
+  /// Why the last [startServer] was refused (null when it was not).
+  NetDecision? lastRefusal;
+
   /// Obtient les adresses IP locales de la machine
   static Future<List<String>> getLocalIpAddresses() async {
     final ips = <String>[];
@@ -92,9 +96,16 @@ class EducationServerService {
   /// Démarre le serveur local HTTP pour la classe
   Future<bool> startServer({int port = 8080}) async {
     if (_server != null) return true;
+    lastRefusal = null;
+    final policy = await NetworkPolicy.check(NetKind.local);
+    if (!policy.allowed) {
+      lastRefusal = policy;
+      return false;
+    }
     try {
       _server = await HttpServer.bind(InternetAddress.anyIPv4, port);
       _server!.listen(_handleRequest);
+      NetworkPolicy.changes.addListener(enforcePolicy);
       return true;
     } catch (e) {
       _server = null;
@@ -104,8 +115,17 @@ class EducationServerService {
 
   /// Arrête le serveur HTTP
   Future<void> stopServer() async {
+    NetworkPolicy.changes.removeListener(enforcePolicy);
     await _server?.close(force: true);
     _server = null;
+  }
+
+  /// Stops the server as soon as a network setting forbids it.
+  Future<void> enforcePolicy() async {
+    if (_server == null) return;
+    if (!(await NetworkPolicy.check(NetKind.local)).allowed) {
+      await stopServer();
+    }
   }
 
   /// Publie un cours généré sur le serveur local
@@ -120,6 +140,16 @@ class EducationServerService {
   }
 
   void _handleRequest(HttpRequest request) async {
+    // Refuse a client the policy does not allow (and stop when a setting
+    // forbids the server altogether).
+    final policy =
+        await NetworkPolicy.checkPeer(request.connectionInfo?.remoteAddress);
+    if (!policy.allowed) {
+      request.response.statusCode = HttpStatus.forbidden;
+      await request.response.close();
+      await enforcePolicy();
+      return;
+    }
     // CORS headers pour autoriser le réseau LAN
     request.response.headers.add('Access-Control-Allow-Origin', '*');
     request.response.headers
@@ -186,16 +216,27 @@ class EducationServerService {
     required int score,
     required int total,
   }) async {
+    final cleanIp = teacherIp
+        .replaceAll('http://', '')
+        .replaceAll('https://', '')
+        .split(':')[0]
+        .trim();
+    final List<InternetAddress> addrs;
+    try {
+      addrs = await NetworkPolicy.resolve(cleanIp);
+    } on NetworkBlockedException catch (e) {
+      return {'success': false, 'error': e.decision.message};
+    } catch (e) {
+      return {
+        'success': false,
+        'error': 'Impossible de joindre le serveur du Professeur ($e)'
+      };
+    }
     final client = HttpClient();
     client.connectionTimeout = const Duration(seconds: 5);
     try {
-      final cleanIp = teacherIp
-          .replaceAll('http://', '')
-          .replaceAll('https://', '')
-          .split(':')[0]
-          .trim();
-      final uri = Uri.parse('http://$cleanIp:$port/api/submit-score');
-      final request = await client.postUrl(uri);
+      final request =
+          await NetworkPolicy.post(client, addrs, port, '/api/submit-score');
       request.headers.contentType = ContentType.json;
       request.write(jsonEncode({
         'studentName': studentName,

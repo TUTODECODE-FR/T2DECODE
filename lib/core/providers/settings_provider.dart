@@ -2,6 +2,7 @@
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
 import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
+import '../security/network_policy.dart';
 import '../security/ollama_host.dart';
 
 class SettingsProvider with ChangeNotifier {
@@ -61,6 +62,7 @@ class SettingsProvider with ChangeNotifier {
     _terminalFontSize = await _storage.getTerminalFontSize();
     _terminalTheme = await _storage.getTerminalTheme();
     _appTheme = await _storage.getAppTheme();
+    NetworkPolicy.notifyChanged(); // also after a backup restore
     notifyListeners();
   }
 
@@ -68,6 +70,7 @@ class SettingsProvider with ChangeNotifier {
   Future<void> setOfflineMode(bool value) async {
     _offlineMode = value;
     await _storage.setOfflineMode(value);
+    NetworkPolicy.notifyChanged();
     notifyListeners();
   }
 
@@ -80,6 +83,7 @@ class SettingsProvider with ChangeNotifier {
   Future<void> setZeroNetworkMode(bool value) async {
     _zeroNetworkMode = value;
     await _storage.setZeroNetworkMode(value);
+    NetworkPolicy.notifyChanged();
     notifyListeners();
   }
 

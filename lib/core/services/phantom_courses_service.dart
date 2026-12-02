@@ -19,6 +19,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter/material.dart';
 
 import '../navigation/nav_keys.dart';
+import '../security/network_policy.dart';
 import 'module_service.dart';
 import 'storage_service.dart';
 import 'tdc_parser.dart';
@@ -53,6 +54,7 @@ class PhantomCoursesService {
   /// Installe la nouvelle version vérifiée ; null si rien de nouveau.
   static Future<CoursUpdate?> checkForUpdates(
       {int proxyPort = defaultProxyPort}) async {
+    await NetworkPolicy.ensure(NetKind.internet);
     final client = HttpClient()
       ..findProxy = ((_) => 'PROXY 127.0.0.1:$proxyPort')
       ..connectionTimeout = const Duration(seconds: 3);
@@ -71,8 +73,9 @@ class PhantomCoursesService {
       final modules = ModuleService();
       final dir = await modules.getModulesDirectory();
       final current = await _installedVersion(dir);
-      if (issued <= current)
+      if (issued <= current) {
         return null; // déjà à jour, ou retour arrière refusé
+      }
       if (size <= 0 || size > (16 << 20)) return null;
 
       final data = await _get(client, Uri.parse(fileUrl), size);
@@ -146,8 +149,9 @@ class PhantomCoursesService {
     final out = <int>[];
     await for (final chunk in resp.timeout(const Duration(seconds: 60))) {
       out.addAll(chunk);
-      if (out.length > max)
+      if (out.length > max) {
         throw const HttpException('réponse trop volumineuse');
+      }
     }
     return out;
   }

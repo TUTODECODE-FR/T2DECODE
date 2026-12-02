@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/services.dart';
+import 'package:tutodecode/core/security/network_policy.dart';
 
 class StudentExamService {
   bool _isKioskActive = false;
@@ -46,16 +47,25 @@ class StudentExamService {
     required int total,
     required int focusLostCount,
   }) async {
+    final cleanIp = teacherIp
+        .replaceAll('http://', '')
+        .replaceAll('https://', '')
+        .split(':')[0]
+        .trim();
+    final List<InternetAddress> addrs;
+    try {
+      addrs = await NetworkPolicy.resolve(cleanIp);
+    } catch (e) {
+      return {
+        'success': false,
+        'error': 'Serveur du professeur injoignable ($e)'
+      };
+    }
     final client = HttpClient();
     client.connectionTimeout = const Duration(seconds: 5);
     try {
-      final cleanIp = teacherIp
-          .replaceAll('http://', '')
-          .replaceAll('https://', '')
-          .split(':')[0]
-          .trim();
-      final uri = Uri.parse('http://$cleanIp:$port/api/submit-score');
-      final request = await client.postUrl(uri);
+      final request =
+          await NetworkPolicy.post(client, addrs, port, '/api/submit-score');
       request.headers.contentType = ContentType.json;
 
       final payload = {

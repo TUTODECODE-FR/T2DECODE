@@ -4,8 +4,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
+import '../security/network_policy.dart';
 import './module_service.dart';
-import './storage_service.dart';
 
 class GithubService {
   final String repoOwner = 'TUTODECODE-FR';
@@ -239,15 +239,8 @@ class GithubService {
     }
   }
 
-  Future<void> _ensureNetworkAllowed() async {
-    final storage = StorageService();
-    if (await storage.getZeroNetworkMode()) {
-      throw Exception('Réseau désactivé (mode zéro réseau)');
-    }
-    if (await storage.getOfflineMode()) {
-      throw Exception('Mode hors-ligne activé');
-    }
-  }
+  Future<void> _ensureNetworkAllowed() =>
+      NetworkPolicy.ensure(NetKind.internet);
 
   /// Vérifie la version actuelle de l'application sur le dépôt officiel (GitHub)
   /// L'URL est encodée en base64 (Anti-ScriptKiddie) pour éviter un simple rechercher-remplacer par un fork malveillant.
@@ -342,8 +335,9 @@ class ModuleDiff {
     Map<String, dynamic>? local;
     Map<String, dynamic>? remote;
     try {
-      if (localJson != null)
+      if (localJson != null) {
         local = json.decode(localJson) as Map<String, dynamic>;
+      }
     } catch (_) {}
     try {
       remote = json.decode(remoteJson) as Map<String, dynamic>;

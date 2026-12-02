@@ -9,6 +9,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/features/courses/data/course_repository.dart';
 import 'package:tutodecode/utils/markdown_sanitizer.dart';
+import 'package:tutodecode/widgets/blocked_markdown_image.dart';
 import 'lesson_interactive.dart';
 
 /// Comfortable measure for a lesson column (about 70 characters at 16px).
@@ -609,7 +610,7 @@ class _LessonMarkdown extends StatelessWidget {
     return MarkdownBody(
       data: data,
       selectable: true,
-      imageBuilder: _blockedImage,
+      imageBuilder: blockedMarkdownImage,
       builders: proseOnly
           ? const {}
           : {
@@ -708,38 +709,6 @@ class _LessonMarkdown extends StatelessWidget {
       ),
     );
   }
-}
-
-Widget _blockedImage(Uri uri, String? title, String? alt) {
-  return Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: const Color(0xFF101010),
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: TdcColors.accent.withValues(alpha: 0.2)),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(
-          Icons.image_not_supported,
-          size: 16,
-          color: TdcColors.textMuted,
-        ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            'Image bloquée par sécurité${alt == null || alt.isEmpty ? '' : ' : $alt'}',
-            style: const TextStyle(
-              fontSize: 12,
-              color: TdcColors.textMuted,
-              fontFamily: 'Aileron',
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 class _HeadingBuilder extends MarkdownElementBuilder {
