@@ -314,4 +314,145 @@ void main() {
     await client.socket.flush();
     await client.closed.timeout(_timeout);
   });
+
+  // ── GHSA-gr75-ggjr-v7rj ────────────────────────────────────────────────
+  group('GHSA-gr75: unauthenticated input', () {
+    test('a handshake never overwrites an existing peer', () async {
+      client.send({'type': 'handshake', 'id': 'ghost_fix_1', 'name': 'First'});
+      await _until(() => service.peers.any((p) => p.id == 'ghost_fix_1'));
+      await service.togglePin('ghost_fix_1');
+      client.send({'type': 'handshake', 'id': 'ghost_fix_1', 'name': 'Evil'});
+      // An ACK for a later packet proves the handshake was processed.
+      await client.sendSecure({
+        ...fromMe,
+        'id': 'm-after-hs',
+        'text': 'x',
+        'ts': DateTime.now().millisecondsSinceEpoch,
+      });
+      expect((await client.next('ack'))['id'], 'm-after-hs');
+      final p = service.peers.firstWhere((p) => p.id == 'ghost_fix_1');
+      expect(p.name, 'First');
+      expect(p.isPinned, isTrue);
+      await service.togglePin('ghost_fix_1');
+    });
+
+    test('manual_ ids and oversized ids from the network are ignored',
+        () async {
+      client.send({'type': 'handshake', 'id': 'manual_10.0.0.9', 'name': 'M'});
+      client.send({'type': 'handshake', 'id': 'g' * 200, 'name': 'Long'});
+      await client.sendSecure({
+        ...fromMe,
+        'id': 'm-after-manual',
+        'text': 'x',
+        'ts': DateTime.now().millisecondsSinceEpoch,
+      });
+      expect((await client.next('ack'))['id'], 'm-after-manual');
+      expect(service.peers.any((p) => p.id == 'manual_10.0.0.9'), isFalse);
+      expect(service.peers.any((p) => p.id.length > 80), isFalse);
+    });
+
+    test('a replayed encrypted packet is rejected', () async {
+      final line = jsonEncode({
+        'type': 'secure_msg',
+        'data': await _encrypt({
+          ...fromMe,
+          'id': 'm-replay',
+          'text': 'once',
+          'ts': DateTime.now().millisecondsSinceEpoch,
+        }),
+      });
+      client.socket.write('$line\n');
+      expect((await client.next('ack'))['id'], 'm-replay');
+      client.socket.write('$line\n');
+      await expectLater(
+        client.next('ack', timeout: const Duration(seconds: 1)),
+        throwsA(isA<TimeoutException>()),
+      );
+    });
+
+    test('cleartext req_info gets no answer', () async {
+      client.send({'type': 'req_info'});
+      await expectLater(
+        client.next('secure_msg', timeout: const Duration(seconds: 1)),
+        throwsA(isA<TimeoutException>()),
+      );
+    });
+  });
+
+  group('GHSA-gr75: file limits', () {
+    Future<void> meta(String id, int size) => client.sendSecure({
+          ...fromMe,
+          'type': 'file_meta',
+          'id': id,
+          'name': '$id.bin',
+          'size': size,
+        });
+
+    Future<void> barrier(String id) async {
+      await client.sendSecure({
+        ...fromMe,
+        'id': id,
+        'text': 'x',
+        'ts': DateTime.now().millisecondsSinceEpoch,
+      });
+      expect((await client.next('ack'))['id'], id);
+    }
+
+    test('a file larger than the cap is refused', () async {
+      await meta('f-huge', maxGhostFileBytes + 1);
+      await barrier('m-after-huge');
+      expect(service.getConversation(peerIp).any((m) => m.id == 'f-huge'),
+          isFalse);
+      expect(service.incomingTransferCount, 0);
+    });
+
+    test('more data than announced drops the transfer', () async {
+      await meta('f-over', 4);
+      await _until(() => service.incomingTransferCount == 1);
+      await client.sendSecure({
+        'type': 'file_chunk',
+        'id': 'f-over',
+        'data': base64Encode(List<int>.filled(16, 1)),
+        'done': false,
+      });
+      await barrier('m-after-over');
+      expect(service.incomingTransferCount, 0);
+      expect(service.getConversation(peerIp).any((m) => m.id == 'f-over'),
+          isFalse);
+    });
+
+    test('a replayed or duplicate file_meta does not reset a transfer',
+        () async {
+      await meta('f-dup', 8);
+      await client.sendSecure({
+        'type': 'file_chunk',
+        'id': 'f-dup',
+        'data': base64Encode([1, 2, 3, 4]),
+        'done': false,
+      });
+      await meta('f-dup', 8); // same id, new nonce
+      await client.sendSecure({
+        'type': 'file_chunk',
+        'id': 'f-dup',
+        'data': base64Encode([5, 6, 7, 8]),
+        'done': true,
+      });
+      await _until(() => service
+          .getConversation(peerIp)
+          .any((m) => m.id == 'f-dup' && m.fileData != null));
+      final msg =
+          service.getConversation(peerIp).firstWhere((m) => m.id == 'f-dup');
+      expect(msg.fileData, [1, 2, 3, 4, 5, 6, 7, 8]);
+      expect(service.getConversation(peerIp).where((m) => m.id == 'f-dup'),
+          hasLength(1));
+    });
+
+    test('concurrent transfers are capped', () async {
+      for (var i = 0; i < 6; i++) {
+        await meta('f-c$i', 10);
+      }
+      await barrier('m-after-cap');
+      expect(service.incomingTransferCount, 4);
+    });
+  });
 }
