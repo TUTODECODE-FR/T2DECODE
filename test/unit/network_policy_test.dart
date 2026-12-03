@@ -51,11 +51,18 @@ class _Net extends IOOverrides {
   final connects = <String>[];
   final servers = <_FakeServerSocket>[];
 
+  /// Addresses that never answer: a connection to one waits for its timeout,
+  /// like a host that drops packets.
+  final silent = <String>{};
+
   Future<T> _refuse<T>(Object host, int port) =>
       Future<T>.error(const SocketException('no network in tests'));
 
+  static String _host(Object host) =>
+      host is InternetAddress ? host.address : '$host';
+
   bool _record(Object host, int port) {
-    connects.add('$host:$port');
+    connects.add('${_host(host)}:$port');
     return _isLoopback(host);
   }
 
@@ -66,10 +73,20 @@ class _Net extends IOOverrides {
     sourceAddress,
     int sourcePort = 0,
     Duration? timeout,
-  }) =>
-      _record(host, port)
-          ? super.socketConnect(host, port, timeout: timeout)
-          : _refuse(host, port);
+  }) {
+    if (silent.contains(_host(host))) {
+      connects.add('${_host(host)}:$port');
+      final never = Completer<Socket>().future;
+      return timeout == null
+          ? never
+          : never.timeout(timeout,
+              onTimeout: () =>
+                  throw const SocketException('Connection timed out'));
+    }
+    return _record(host, port)
+        ? super.socketConnect(host, port, timeout: timeout)
+        : _refuse(host, port);
+  }
 
   @override
   Future<ConnectionTask<Socket>> socketStartConnect(
@@ -299,6 +316,21 @@ void _settings({bool zero = false, bool offline = false}) =>
 
 Future<void> _settle([int ms = 200]) =>
     Future<void>.delayed(Duration(milliseconds: ms));
+
+/// Name of the loopback interface (a zone id that exists on this machine).
+Future<String> _loopbackInterface() async => (await NetworkInterface.list(
+      includeLoopback: true,
+      type: InternetAddressType.any,
+    ))
+        .firstWhere((i) => i.addresses.any((a) => a.isLoopback))
+        .name;
+
+/// Sends a GET to [uri] with [client] and returns the status code.
+Future<int> _getStatus(HttpClient client, Uri uri) async {
+  final res = await (await client.getUrl(uri)).close();
+  await res.drain<void>();
+  return res.statusCode;
+}
 
 GhostPeer _peer(InternetAddress ip) => GhostPeer(
       id: 'p_${ip.address}',
@@ -570,6 +602,15 @@ void main() {
         throwsA(isA<SocketException>()),
       );
     });
+
+    test('a zone id escaped in a URI host is kept', () async {
+      final lo = await _loopbackInterface();
+      final host = Uri.parse('http://[fe80::1%25$lo]:5000').host;
+      final r = await NetworkPolicy.resolve(host, lookup: lookup(['1.1.1.1']));
+      expect(r.single.address, 'fe80::1%$lo');
+      expect(NetworkPolicy.kindForHost(host), NetKind.local);
+      expect(calls, isEmpty);
+    });
   });
 
   group('every checked address is tried', () {
@@ -607,6 +648,132 @@ void main() {
       // The listener is not a teacher post: only the request counts here.
       await expectLater(
           c.connect('ABCD-EFGH-JKMN'), throwsA(isA<ClassroomException>()));
+      expect(l.hits, 1);
+    });
+
+    test('the class client connects to the address it checked', () async {
+      final l = await _Listener.start(_answer);
+      addTearDown(l.close);
+      _settings(offline: true);
+      final c = ClassroomClient(Uri.parse('http://localhost:${l.server.port}'));
+      addTearDown(c.close);
+      await expectLater(
+          c.connect('ABCD-EFGH-JKMN'), throwsA(isA<ClassroomException>()));
+      expect(l.hits, 1);
+      // The name is looked up once, by the policy: the request goes to an
+      // address literal, never to the name again.
+      expect(_net.connects, isNotEmpty);
+      for (final target in _net.connects) {
+        final host = target.substring(0, target.lastIndexOf(':'));
+        expect(InternetAddress.tryParse(host)?.isLoopback, isTrue,
+            reason: target);
+      }
+    });
+
+    test('the HTTP client connects to the given addresses only', () async {
+      String? host;
+      final l = await _Listener.start((req) {
+        host = req.headers.value('host');
+        _answer(req);
+      });
+      addTearDown(l.close);
+      final port = l.server.port;
+      final client =
+          NetworkPolicy.httpClient(() => [InternetAddress.loopbackIPv4]);
+      addTearDown(() => client.close(force: true));
+      // The name in the URI is never looked up: it is only sent as Host.
+      final status =
+          await _getStatus(client, Uri.parse('http://teacher.test:$port/'));
+      expect(status, 200);
+      expect(l.hits, 1);
+      expect(host, 'teacher.test:$port');
+      expect(_net.connects, ['127.0.0.1:$port']);
+    });
+
+    test('the HTTP client falls through to the next address', () async {
+      final l = await _Listener.start(_answer); // 127.0.0.1 only
+      addTearDown(l.close);
+      final port = l.server.port;
+      final client = NetworkPolicy.httpClient(
+        () => [InternetAddress.loopbackIPv6, InternetAddress.loopbackIPv4],
+      );
+      addTearDown(() => client.close(force: true));
+      final status =
+          await _getStatus(client, Uri.parse('http://localhost:$port/'));
+      expect(status, 200);
+      expect(l.hits, 1);
+      expect(_net.connects, ['::1:$port', '127.0.0.1:$port']);
+    });
+
+    test('the HTTP client moves on from an address that does not answer',
+        () async {
+      final l = await _Listener.start(_answer);
+      addTearDown(l.close);
+      final port = l.server.port;
+      _net.silent.add(_lan.address);
+      final client = NetworkPolicy.httpClient(
+        () => [_lan, InternetAddress.loopbackIPv4],
+      );
+      addTearDown(() => client.close(force: true));
+      final watch = Stopwatch()..start();
+      final status =
+          await _getStatus(client, Uri.parse('http://teacher.local:$port/'));
+      expect(status, 200);
+      expect(l.hits, 1);
+      expect(_net.connects, ['${_lan.address}:$port', '127.0.0.1:$port']);
+      // Each address has its own connect timeout, well inside the class
+      // client's 8 s answer time.
+      expect(watch.elapsed, lessThan(const Duration(seconds: 6)));
+    });
+
+    test('the HTTP client speaks TLS to an https URI', () async {
+      final l = await _Listener.start(_answer); // plain HTTP only
+      addTearDown(l.close);
+      final client =
+          NetworkPolicy.httpClient(() => [InternetAddress.loopbackIPv4]);
+      addTearDown(() => client.close(force: true));
+      await expectLater(
+        _getStatus(client, Uri.parse('https://localhost:${l.server.port}/')),
+        throwsA(isA<TlsException>()),
+      );
+      expect(l.hits, 0);
+    });
+
+    test('a failed TLS handshake closes the connection', () async {
+      final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(server.close);
+      final closed = Completer<void>();
+      server.listen((s) {
+        addTearDown(s.destroy);
+        s.listen(
+          (_) => s.write('HTTP/1.1 400 Bad Request\r\n\r\n'),
+          onDone: () => closed.isCompleted ? null : closed.complete(),
+          onError: (_) => closed.isCompleted ? null : closed.complete(),
+        );
+      });
+      final client =
+          NetworkPolicy.httpClient(() => [InternetAddress.loopbackIPv4]);
+      addTearDown(() => client.close(force: true));
+      await expectLater(
+        _getStatus(client, Uri.parse('https://localhost:${server.port}/')),
+        throwsA(isA<TlsException>()),
+      );
+      await closed.future.timeout(const Duration(seconds: 2));
+    });
+
+    test('the HTTP client reads the addresses at each connection', () async {
+      final l = await _Listener.start(_answer);
+      addTearDown(l.close);
+      final port = l.server.port;
+      var addrs = [InternetAddress('127.0.0.2')];
+      final client = NetworkPolicy.httpClient(() => addrs);
+      addTearDown(() => client.close(force: true));
+      final uri = Uri.parse('http://teacher.local:$port/');
+      // 127.0.0.2 has no listener on this port: the connection is refused.
+      await expectLater(
+          _getStatus(client, uri), throwsA(isA<SocketException>()));
+      addrs = [InternetAddress.loopbackIPv4];
+      expect(await _getStatus(client, uri), 200);
       expect(l.hits, 1);
     });
   });
@@ -911,6 +1078,33 @@ void main() {
       expect(status.running, isFalse);
       expect(first.hits, 1);
       expect(target.hits, 0);
+    });
+
+    test('requests go to the address the policy returned', () async {
+      final hosts = <String?>[];
+      final l = await _Listener.start((req) {
+        hosts.add(req.headers.value('host'));
+        _answer(req);
+      });
+      addTearDown(l.close);
+      final port = l.server.port;
+      _secureStorage(ollamaHost: 'http://localhost:$port');
+      _settings(offline: true);
+
+      expect((await OllamaService.checkStatus()).running, isTrue); // 2
+      await OllamaService.stream('m', [
+        {'role': 'user', 'content': 'hi'},
+      ]).toList(); // 1
+      await OllamaService.generateQcm('m', 'text'); // 1
+      expect(l.hits, 4);
+      // The name is looked up once, by the policy; it stays in Host.
+      expect(hosts, everyElement('localhost:$port'));
+      expect(_net.connects, isNotEmpty);
+      for (final target in _net.connects) {
+        final host = target.substring(0, target.lastIndexOf(':'));
+        expect(InternetAddress.tryParse(host)?.isLoopback, isTrue,
+            reason: target);
+      }
     });
   });
 

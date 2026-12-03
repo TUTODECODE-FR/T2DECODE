@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart' as http;
 
 import 'package:tutodecode/core/security/network_policy.dart';
 
@@ -79,6 +80,7 @@ class ClassroomException implements Exception {
 class ClassroomClient {
   final Uri base;
   http.Client? _http;
+  List<InternetAddress> _addrs = const [];
   SessionCrypto? _crypto;
   String? _token;
   String? name;
@@ -116,8 +118,7 @@ class ClassroomClient {
       throw const ClassroomException(
           'Code de session invalide (12 caractères, ex. ABCD-EFGH-JKMN).');
     }
-    await _allowed();
-    final r = await _send(() => _http!.get(base.resolve(ClassProtocol.hello)));
+    final r = await _request('GET', ClassProtocol.hello);
     final Object? m;
     try {
       m = jsonDecode(utf8.decode(r.bodyBytes));
@@ -158,17 +159,38 @@ class ClassroomClient {
 
   /// Network settings (GHSA-hpf8-m9jq-89w4): Zero Network sends nothing,
   /// Offline mode reaches only a teacher on loopback or the local network.
-  /// The HTTP client resolves a name again afterwards (same limit as Ollama).
+  /// Requests go to the checked addresses ([_addrs]), so a name is not
+  /// looked up a second time.
   Future<void> _allowed() async {
     try {
-      await NetworkPolicy.resolve(base.host);
-      _http ??= http.Client(); // created only once the policy allows it
+      _addrs = await NetworkPolicy.resolve(base.host);
+      // created only once the policy allows it
+      _http ??= http.IOClient(NetworkPolicy.httpClient(() => _addrs));
     } on NetworkBlockedException catch (e) {
       throw ClassroomException(e.decision.message);
     } on SocketException {
       throw const ClassroomException(
           'Poste enseignant injoignable (même réseau ? adresse et port ?).');
     }
+  }
+
+  /// Sends a [method] request for [path] to the teacher's machine, with [body]
+  /// as JSON if given. Redirects are not followed: a 3xx answer is an error.
+  Future<http.Response> _request(String method, String path,
+      {String? body}) async {
+    await _allowed();
+    final req = http.Request(method, base.resolve(path))
+      ..followRedirects = false;
+    if (body != null) {
+      req.headers['Content-Type'] = 'application/json';
+      req.body = body;
+    }
+    final r = await _send(
+        () async => http.Response.fromStream(await _http!.send(req)));
+    if (r.statusCode >= 300 && r.statusCode < 400) {
+      throw const ClassroomException('Réponse inattendue de l’enseignant.');
+    }
+    return r;
   }
 
   Future<http.Response> _send(Future<http.Response> Function() f) async {
@@ -189,12 +211,7 @@ class ClassroomClient {
     final c = _crypto;
     if (c == null) throw const ClassroomException('Pas connecté.');
     final env = await c.seal(payload, ClassProtocol.requestLabel(path));
-    await _allowed();
-    final r = await _send(() => _http!.post(
-          base.resolve(path),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode(env),
-        ));
+    final r = await _request('POST', path, body: jsonEncode(env));
     if (r.bodyBytes.length > 2 * 1024 * 1024) {
       throw const ClassroomException('Réponse trop volumineuse.');
     }

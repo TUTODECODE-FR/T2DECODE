@@ -17,8 +17,8 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The policy itself: resolve() checks before its lookup; connect() and
-/// post() only take addresses returned by resolve().
+/// The policy itself: resolve() checks before its lookup; connect(), post()
+/// and httpClient() only take addresses returned by resolve().
 const _policyFile = 'lib/core/security/network_policy.dart';
 
 /// Process calls: local system commands only, no network tool.
@@ -59,7 +59,7 @@ final _rawNetwork = RegExp(
   r'WebSocket\s*\.\s*connect|'
   r'http\s*\.\s*(get|post|put|patch|delete|head|read|readBytes|send|Client\s*\(|Request\s*\()|'
   r'IOClient\s*\(|HttpClient\s*\(|'
-  r'NetworkPolicy\s*\.\s*(connect|post)\s*\(|'
+  r'NetworkPolicy\s*\.\s*(connect|post|httpClient)\s*\(|'
   r'Image\s*\.\s*network|NetworkImage\s*\(|'
   r'CachedNetworkImage(Provider)?\s*\(|'
   r'FadeInImage\s*\.\s*(network|assetNetwork)|'

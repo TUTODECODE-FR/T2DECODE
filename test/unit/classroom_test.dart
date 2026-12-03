@@ -33,6 +33,88 @@ ClassQuiz _quiz({bool reveal = false}) => ClassQuiz(
       ],
     );
 
+/// Loopback HTTP server that answers with [handler] and records the requests
+/// it receives (their number and `Host` headers).
+class _Post {
+  _Post(this.server, this.handler) {
+    server.listen((req) {
+      hits++;
+      hosts.add(req.headers.value('host'));
+      handler(req);
+    });
+  }
+  final HttpServer server;
+  final void Function(HttpRequest) handler;
+  int hits = 0;
+  final hosts = <String?>[];
+  String get base => 'http://127.0.0.1:${server.port}';
+
+  static Future<_Post> start(void Function(HttpRequest) handler) async =>
+      _Post(await HttpServer.bind(InternetAddress.loopbackIPv4, 0), handler);
+
+  Future<void> close() => server.close(force: true);
+}
+
+void _json(HttpRequest req, int status, Object body) {
+  req.response
+    ..statusCode = status
+    ..headers.contentType = ContentType.json
+    ..write(jsonEncode(body));
+  req.response.close();
+}
+
+/// What a teacher's post answers to `hello`.
+void _hello(HttpRequest req) => _json(req, HttpStatus.ok, {
+      'app': ClassProtocol.app,
+      'v': ClassProtocol.version,
+      'sid': 's1',
+      'name': 'c',
+    });
+
+/// Answers [status] with a `Location` on [to], same path.
+void Function(HttpRequest) _moved(int status, String to) => (req) {
+      req.response
+        ..statusCode = status
+        ..headers.set('location', '$to${req.uri.path}');
+      req.response.close();
+    };
+
+/// Records the hosts the app connects to and refuses every connection that
+/// is not loopback, so no test reaches another machine.
+class _Connects extends IOOverrides {
+  final hosts = <String>[];
+
+  bool _record(Object host) {
+    hosts.add(host is InternetAddress ? host.address : '$host');
+    return host is InternetAddress
+        ? host.isLoopback
+        : (InternetAddress.tryParse('$host')?.isLoopback ?? false);
+  }
+
+  @override
+  Future<Socket> socketConnect(
+    host,
+    int port, {
+    sourceAddress,
+    int sourcePort = 0,
+    Duration? timeout,
+  }) =>
+      _record(host)
+          ? super.socketConnect(host, port, timeout: timeout)
+          : Future.error(const SocketException('no network in tests'));
+
+  @override
+  Future<ConnectionTask<Socket>> socketStartConnect(
+    host,
+    int port, {
+    sourceAddress,
+    int sourcePort = 0,
+  }) =>
+      _record(host)
+          ? super.socketStartConnect(host, port)
+          : Future.error(const SocketException('no network in tests'));
+}
+
 void main() {
   // The class server and client read the network settings (no setting on).
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -181,6 +263,73 @@ void main() {
       expect(ClassroomClient.parseAddress(''), isNull);
       expect(ClassroomClient.parseAddress('h:80'), isNull);
       expect(ClassroomClient.parseAddress('ftp://h'), isNull);
+    });
+  });
+
+  group('class client requests', () {
+    for (final status in [301, 302, 303, 307, 308]) {
+      test('connect does not follow a $status answer', () async {
+        final other = await _Post.start(_hello);
+        addTearDown(other.close);
+        final first = await _Post.start(_moved(status, other.base));
+        addTearDown(first.close);
+        final c = ClassroomClient(Uri.parse(first.base));
+        addTearDown(c.close);
+        await expectLater(
+            c.connect('ABCD-EFGH-JKMN'), throwsA(isA<ClassroomException>()));
+        expect(first.hits, 1);
+        expect(other.hits, 0);
+      });
+    }
+
+    // A POST answered with 303 is the redirect an HTTP client would follow.
+    final posts = <String, Future<Object?> Function(ClassroomClient)>{
+      'join': (c) => c.join('Lea'),
+      'fetch': (c) => c.fetch(),
+      'submit': (c) => c.submit('q1', const {}),
+    };
+    for (final call in posts.entries) {
+      test('${call.key} does not follow a 303 answer', () async {
+        final other = await _Post.start((req) => _json(req, HttpStatus.ok, {}));
+        addTearDown(other.close);
+        final first = await _Post.start((req) => req.method == 'GET'
+            ? _hello(req)
+            : _moved(HttpStatus.seeOther, other.base)(req));
+        addTearDown(first.close);
+        final c = ClassroomClient(Uri.parse(first.base));
+        addTearDown(c.close);
+        await c.connect('ABCD-EFGH-JKMN');
+        await expectLater(call.value(c), throwsA(isA<ClassroomException>()));
+        expect(first.hits, 2);
+        expect(other.hits, 0);
+      });
+    }
+
+    test('requests carry the host name the pupil typed', () async {
+      final teacher = await _Post.start(_hello);
+      addTearDown(teacher.close);
+      final port = teacher.server.port;
+      final c = ClassroomClient(Uri.parse('http://localhost:$port'));
+      addTearDown(c.close);
+      await c.connect('ABCD-EFGH-JKMN');
+      expect(teacher.hosts, ['localhost:$port']);
+    });
+
+    test('a link-local teacher address keeps its zone id', () async {
+      final lo = (await NetworkInterface.list(
+              includeLoopback: true, type: InternetAddressType.any))
+          .firstWhere((i) => i.addresses.any((a) => a.isLoopback))
+          .name;
+      final net = _Connects();
+      IOOverrides.global = net;
+      addTearDown(() => IOOverrides.global = null);
+      final c = ClassroomClient(Uri.parse('http://[fe80::1%25$lo]:5000'));
+      addTearDown(c.close);
+      // Refused by the test (not loopback): only the target counts here.
+      await expectLater(
+          c.connect('ABCD-EFGH-JKMN'), throwsA(isA<ClassroomException>()));
+      expect(net.hosts, isNotEmpty);
+      expect(net.hosts, everyElement('fe80::1%$lo'));
     });
   });
 
