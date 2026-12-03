@@ -5,6 +5,7 @@
 // Hover, animations, motion
 // ============================================================
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/app_theme.dart';
@@ -412,9 +413,9 @@ class TdcToolHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'COMMENT ÇA FONCTIONNE ?',
-                  style: TextStyle(
+                Text(
+                  'widgets.tool_header.how_it_works'.tr(),
+                  style: const TextStyle(
                     color: TdcColors.textMuted,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,

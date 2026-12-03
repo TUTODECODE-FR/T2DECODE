@@ -2,6 +2,7 @@
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
 import 'dart:async';
 import 'dart:math';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
@@ -31,7 +32,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _startSim();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ShellProvider>().updateShell(
-        title: 'NOC Dashboard',
+        title: 'dashboard.shell_title'.tr(),
         showBackButton: false,
         actions: [
           IconButton(icon: const Icon(Icons.refresh), onPressed: _checkStatus),
@@ -67,15 +68,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return TdcPageWrapper(
       child: ListView(
         children: [
-          const Text('Network Operations Center',
-              style: TextStyle(
+          Text('dashboard.eyebrow'.tr(),
+              style: const TextStyle(
                   color: TdcColors.accent,
                   fontWeight: FontWeight.bold,
                   fontSize: 10,
                   letterSpacing: 1.2)),
           const SizedBox(height: 8),
-          const Text('Diagnostic en Temps Réel',
-              style: TextStyle(
+          Text('dashboard.title'.tr(),
+              style: const TextStyle(
                   color: TdcColors.textPrimary,
                   fontSize: 24,
                   fontWeight: FontWeight.bold)),
@@ -84,13 +85,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
             spacing: 16,
             runSpacing: 16,
             children: [
-              _stat('CPU Load', '${(_cpuLoad * 100).toInt()}%', _cpuLoad,
-                  Icons.memory, TdcColors.accent),
-              _stat('RAM Usage', '${(_ramUsage * 100).toInt()}%', _ramUsage,
-                  Icons.speed, const Color(0xFF8B5CF6)),
               _stat(
-                  'AI Models',
-                  '${_aiStatus?.models.length ?? 0} actifs',
+                  'dashboard.stats.cpu_load'.tr(),
+                  '${(_cpuLoad * 100).toInt()}%',
+                  _cpuLoad,
+                  Icons.memory,
+                  TdcColors.accent),
+              _stat(
+                  'dashboard.stats.ram_usage'.tr(),
+                  '${(_ramUsage * 100).toInt()}%',
+                  _ramUsage,
+                  Icons.speed,
+                  const Color(0xFF8B5CF6)),
+              _stat(
+                  'dashboard.stats.ai_models'.tr(),
+                  'dashboard.stats.models_active'
+                      .plural(_aiStatus?.models.length ?? 0),
                   (_aiStatus?.models.length ?? 0) / 10,
                   Icons.smart_toy,
                   TdcColors.success),
@@ -105,8 +115,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Expanded(
                   flex: isDesktop ? 2 : 1,
                   child: Column(children: [
-                    _section('États des Services', [
-                      _service('Ollama API', _aiStatus?.running ?? false),
+                    _section('dashboard.services.title'.tr(), [
+                      _service('dashboard.services.ollama_api'.tr(),
+                          _aiStatus?.running ?? false),
                       Consumer<GhostLinkService>(
                         builder: (context, gl, _) => InkWell(
                           onTap: () =>
@@ -123,15 +134,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                             ? TdcColors.success
                                             : TdcColors.textMuted)),
                                 const SizedBox(width: 12),
-                                const Expanded(
-                                    child: Text('Ghost Link',
-                                        style: TextStyle(
+                                Expanded(
+                                    child: Text('menu.ghost_link'.tr(),
+                                        style: const TextStyle(
                                             color: TdcColors.textSecondary,
                                             fontSize: 13))),
                                 Text(
                                     gl.isRunning
-                                        ? '${gl.peers.length} pair(s)'
-                                        : 'Inactif',
+                                        ? 'dashboard.services.peers'
+                                            .plural(gl.peers.length)
+                                        : 'dashboard.services.inactive'.tr(),
                                     style: TextStyle(
                                         color: gl.isRunning
                                             ? TdcColors.success
@@ -144,7 +156,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ])),
                         ),
                       ),
-                      _service('Local Storage', true),
+                      _service('dashboard.services.local_storage'.tr(), true),
                     ]),
                     const SizedBox(height: 16),
                     _recent(),
@@ -233,7 +245,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Text(name,
                   style: const TextStyle(
                       color: TdcColors.textSecondary, fontSize: 13))),
-          Text(status ? 'OK' : 'ERR',
+          Text(
+              status
+                  ? 'dashboard.services.ok'.tr()
+                  : 'dashboard.services.error'.tr(),
               style: TextStyle(
                   color: status ? TdcColors.success : TdcColors.danger,
                   fontSize: 10,
@@ -242,9 +257,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _recent() {
-    return _section('Sessions Récentes', [
-      _tile('Ghost Link', 'Connexion établie', '2m', Icons.link),
-      _tile('Ollama', 'Génération Phi-3', '15m', Icons.auto_awesome),
+    return _section('dashboard.recent.title'.tr(), [
+      _tile('menu.ghost_link'.tr(), 'dashboard.recent.ghost_link_event'.tr(),
+          'dashboard.recent.minutes_ago'.plural(2), Icons.link),
+      _tile(
+          'dashboard.recent.ollama'.tr(),
+          'dashboard.recent.ollama_event'.tr(),
+          'dashboard.recent.minutes_ago'.plural(15),
+          Icons.auto_awesome),
     ]);
   }
 
@@ -278,16 +298,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _tools() {
-    return _section('Outils Rapides', [
-      _btn('Nettoyer /tmp', Icons.cleaning_services, onTap: _cleanTmp),
-      _btn('Logs Système', Icons.terminal, onTap: _showLogs),
+    return _section('dashboard.tools.title'.tr(), [
+      _btn('dashboard.tools.clean_tmp'.tr(), Icons.cleaning_services,
+          onTap: _cleanTmp),
+      _btn('dashboard.tools.system_logs'.tr(), Icons.terminal,
+          onTap: _showLogs),
     ]);
   }
 
   void _cleanTmp() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-          content: Text('Simulation: Nettoyage du répertoire /tmp effectué.')),
+      SnackBar(content: Text('dashboard.tools.clean_tmp_done'.tr())),
     );
   }
 
@@ -296,8 +317,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: TdcColors.surface,
-        title: const Text('Logs Système (Simulation)',
-            style: TextStyle(color: TdcColors.textPrimary)),
+        title: Text('dashboard.tools.logs_title'.tr(),
+            style: const TextStyle(color: TdcColors.textPrimary)),
         content: Container(
           width: 500,
           height: 300,
@@ -317,7 +338,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Fermer')),
+              child: Text('dashboard.tools.close'.tr())),
         ],
       ),
     );
