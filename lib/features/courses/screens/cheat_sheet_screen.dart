@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -73,7 +74,7 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context
           .read<ShellProvider>()
-          .updateShell(title: 'Cheat Sheets', showBackButton: false);
+          .updateShell(title: 'menu.cheat_sheets'.tr(), showBackButton: false);
     });
   }
 
@@ -120,8 +121,9 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
 
     // Tri : commandes critiques (dangerLevel=3) en tête, puis par description
     filtered.sort((a, b) {
-      if (b.dangerLevel != a.dangerLevel)
+      if (b.dangerLevel != a.dangerLevel) {
         return b.dangerLevel.compareTo(a.dangerLevel);
+      }
       return a.description.compareTo(b.description);
     });
 
@@ -230,11 +232,11 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
               ),
               const Spacer(),
               // Légende danger level
-              _DangerLegend(level: 1, label: 'Normal'),
+              const _DangerLegend(level: 1, label: 'Normal'),
               const SizedBox(width: 10),
-              _DangerLegend(level: 2, label: 'Prudence'),
+              const _DangerLegend(level: 2, label: 'Prudence'),
               const SizedBox(width: 10),
-              _DangerLegend(level: 3, label: 'Critique'),
+              const _DangerLegend(level: 3, label: 'Critique'),
             ],
           ),
           const SizedBox(height: 10),
