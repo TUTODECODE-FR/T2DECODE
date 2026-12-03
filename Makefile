@@ -11,7 +11,7 @@ ifeq ($(TUTODECODE_OFFICIAL_BUILD),true)
 endif
 
 
-.PHONY: help setup get build-android build-android-fdroid build-ios build-macos build-windows build-linux build-all clean clean-macos test
+.PHONY: help setup get build-android build-android-fdroid build-ios build-macos build-windows build-linux build-all clean clean-macos test screenshots
 
 help:
 	@echo "Usage: make [target]"
@@ -43,6 +43,10 @@ get: $(PUBSTAMP)
 
 test: $(PUBSTAMP)
 	$(FLUTTER) test --no-pub
+
+# Regenerate docs/images/screenshots/ (see docs/CAPTURES.md)
+screenshots: $(PUBSTAMP)
+	T2D_SCREENSHOTS=1 $(FLUTTER) test --no-pub test/screenshots/
 
 build-android: $(PUBSTAMP)
 	$(FLUTTER) build apk --release $(DART_DEFINES) $(OBFUSCATE_FLAGS) --no-pub
