@@ -203,6 +203,7 @@ ThemeData buildAppTheme() {
       elevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
+        fontFamily: 'Aileron',
         color: TdcColors.textPrimary,
         fontSize: 16,
         fontWeight: FontWeight.bold,
@@ -234,6 +235,7 @@ ThemeData buildAppTheme() {
         padding: const EdgeInsets.symmetric(
             horizontal: TdcSpacing.xl, vertical: TdcSpacing.md),
         textStyle: const TextStyle(
+          fontFamily: 'Aileron',
           fontWeight: FontWeight.w900,
           fontSize: 14,
           letterSpacing: 1.2,
@@ -248,6 +250,7 @@ ThemeData buildAppTheme() {
         padding: const EdgeInsets.symmetric(
             horizontal: TdcSpacing.lg, vertical: TdcSpacing.md),
         textStyle: const TextStyle(
+          fontFamily: 'Aileron',
           fontWeight: FontWeight.w700,
           fontSize: 13,
           letterSpacing: 1.1,
@@ -292,7 +295,8 @@ ThemeData buildAppTheme() {
     ),
     chipTheme: const ChipThemeData(
       backgroundColor: TdcColors.bg,
-      labelStyle: TextStyle(color: TdcColors.textSecondary, fontSize: 12),
+      labelStyle: TextStyle(
+          fontFamily: 'Aileron', color: TdcColors.textSecondary, fontSize: 12),
       side: BorderSide(color: TdcColors.border),
       shape: RoundedRectangleBorder(borderRadius: TdcRadius.sm),
       padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),

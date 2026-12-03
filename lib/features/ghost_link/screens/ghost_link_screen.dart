@@ -128,57 +128,63 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
         backgroundColor: TdcColors.surface,
         title: const Text('Mot de passe du salon',
             style: TextStyle(color: TdcColors.textPrimary)),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Les appareils doivent avoir le même mot de passe pour '
-                'échanger des messages. Scannez ce QR avec l\'appareil photo '
-                'de l\'autre appareil, puis collez le texte ci-dessous.',
-                style: TextStyle(color: TdcColors.textSecondary, fontSize: 13),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                color: Colors.white,
-                padding: const EdgeInsets.all(8),
-                child: QrImageView(data: gl.roomPassword, size: 180),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: SelectableText(gl.roomPassword,
-                        style: const TextStyle(
-                            color: TdcColors.textPrimary,
-                            fontFamily: 'monospace',
-                            fontSize: 12)),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.copy, size: 18),
-                    tooltip: 'Copier',
-                    onPressed: () async {
-                      await Clipboard.setData(
-                          ClipboardData(text: gl.roomPassword));
-                      if (dialogContext.mounted) {
-                        ScaffoldMessenger.of(dialogContext).showSnackBar(
-                            const SnackBar(
-                                content: Text('Mot de passe copié')));
-                      }
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: controller,
-                decoration: const InputDecoration(
-                  labelText: 'Rejoindre un salon',
-                  hintText: 'Collez le mot de passe de l\'autre appareil',
+        // Fixed width: QrImageView uses a LayoutBuilder, which cannot report
+        // the intrinsic width AlertDialog asks for.
+        content: SizedBox(
+          width: 340,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Les appareils doivent avoir le même mot de passe pour '
+                  'échanger des messages. Scannez ce QR avec l\'appareil photo '
+                  'de l\'autre appareil, puis collez le texte ci-dessous.',
+                  style:
+                      TextStyle(color: TdcColors.textSecondary, fontSize: 13),
                 ),
-                style: const TextStyle(color: TdcColors.textPrimary),
-              ),
-            ],
+                const SizedBox(height: 16),
+                Container(
+                  color: Colors.white,
+                  padding: const EdgeInsets.all(8),
+                  child: QrImageView(data: gl.roomPassword, size: 180),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SelectableText(gl.roomPassword,
+                          style: const TextStyle(
+                              color: TdcColors.textPrimary,
+                              fontFamily: 'monospace',
+                              fontSize: 12)),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.copy, size: 18),
+                      tooltip: 'Copier',
+                      onPressed: () async {
+                        await Clipboard.setData(
+                            ClipboardData(text: gl.roomPassword));
+                        if (dialogContext.mounted) {
+                          ScaffoldMessenger.of(dialogContext).showSnackBar(
+                              const SnackBar(
+                                  content: Text('Mot de passe copié')));
+                        }
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: controller,
+                  decoration: const InputDecoration(
+                    labelText: 'Rejoindre un salon',
+                    hintText: 'Collez le mot de passe de l\'autre appareil',
+                  ),
+                  style: const TextStyle(color: TdcColors.textPrimary),
+                ),
+              ],
+            ),
           ),
         ),
         actions: [
@@ -205,7 +211,8 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
         ],
       ),
     );
-    controller.dispose();
+    // Not disposed here: the dialog still rebuilds the TextField during its
+    // closing animation. The controller holds no native resource.
   }
 
   Future<void> _toggle(GhostLinkService gl) async {
@@ -386,7 +393,7 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
                   fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           const Text(
-              'Démarrez Ghost Link pour découvrir\\n'
+              'Démarrez Ghost Link pour découvrir\n'
               'les appareils sur votre réseau local.',
               textAlign: TextAlign.center,
               style: TextStyle(
