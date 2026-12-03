@@ -4,7 +4,9 @@
 // GhostLinkScreen — Liste des pairs P2P découverts
 // ============================================================
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
 import 'package:tutodecode/core/widgets/tdc_widgets.dart';
@@ -28,6 +30,17 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
         title: 'Ghost Link',
         showBackButton: true,
         actions: [
+          Consumer<GhostLinkService>(
+            builder: (context, gl, _) => IconButton(
+              icon: Icon(Icons.key,
+                  color: gl.isRunning ? _color : TdcColors.textMuted),
+              tooltip: gl.isRunning
+                  ? 'Mot de passe du salon'
+                  : 'Démarrez Ghost Link pour gérer le salon',
+              onPressed:
+                  gl.isRunning ? () => _showRoomPasswordDialog(context) : null,
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.add_link, color: _color),
             tooltip: 'Ajouter une IP manuellement',
@@ -101,6 +114,98 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
         ],
       ),
     );
+  }
+
+  // Both devices must use the same room password: it is the encryption key.
+  // Share it by QR (read with the other device's camera app) or by copy/paste.
+  Future<void> _showRoomPasswordDialog(BuildContext context) async {
+    final gl = context.read<GhostLinkService>();
+    final controller = TextEditingController();
+
+    await showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: TdcColors.surface,
+        title: const Text('Mot de passe du salon',
+            style: TextStyle(color: TdcColors.textPrimary)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Les appareils doivent avoir le même mot de passe pour '
+                'échanger des messages. Scannez ce QR avec l\'appareil photo '
+                'de l\'autre appareil, puis collez le texte ci-dessous.',
+                style: TextStyle(color: TdcColors.textSecondary, fontSize: 13),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                color: Colors.white,
+                padding: const EdgeInsets.all(8),
+                child: QrImageView(data: gl.roomPassword, size: 180),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: SelectableText(gl.roomPassword,
+                        style: const TextStyle(
+                            color: TdcColors.textPrimary,
+                            fontFamily: 'monospace',
+                            fontSize: 12)),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.copy, size: 18),
+                    tooltip: 'Copier',
+                    onPressed: () async {
+                      await Clipboard.setData(
+                          ClipboardData(text: gl.roomPassword));
+                      if (dialogContext.mounted) {
+                        ScaffoldMessenger.of(dialogContext).showSnackBar(
+                            const SnackBar(
+                                content: Text('Mot de passe copié')));
+                      }
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: controller,
+                decoration: const InputDecoration(
+                  labelText: 'Rejoindre un salon',
+                  hintText: 'Collez le mot de passe de l\'autre appareil',
+                ),
+                style: const TextStyle(color: TdcColors.textPrimary),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              await gl.setRoomPassword('');
+              if (dialogContext.mounted) Navigator.pop(dialogContext);
+            },
+            child: const Text('Nouveau salon'),
+          ),
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Fermer')),
+          ElevatedButton(
+            onPressed: () async {
+              final value = controller.text.trim();
+              if (value.isEmpty) return;
+              await gl.setRoomPassword(value);
+              if (dialogContext.mounted) Navigator.pop(dialogContext);
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: _color),
+            child: const Text('Rejoindre'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
   }
 
   Future<void> _toggle(GhostLinkService gl) async {
