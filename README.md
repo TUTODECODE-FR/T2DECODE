@@ -26,6 +26,8 @@ Fonctionne entièrement hors ligne, sans compte et sans collecte de données.</p
 
 <p align="center"><img src="docs/images/screenshots/app-accueil.jpg" width="820" alt="T2DECODE : écran d'accueil"></p>
 
+<p align="center"><a href="docs/CAPTURES.md"><strong>Voir toutes les captures d'écran</strong></a></p>
+
 ## Ce que fait T2DECODE
 
 T2DECODE réunit dans une seule application de quoi apprendre et s'entraîner en informatique technique, y compris dans une salle sans accès à Internet.
