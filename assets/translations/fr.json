@@ -56,6 +56,66 @@
       "start_first_course": "Commencez votre premier cours !"
     }
   },
+  "cheat_sheets": {
+    "empty": "Aucune commande trouvée",
+    "critical_banner": {
+      "zero": "{} commandes marquées ⚠️ Critique dans cette liste — à maîtriser avant d'exécuter.",
+      "one": "{} commandes marquées ⚠️ Critique dans cette liste — à maîtriser avant d'exécuter.",
+      "other": "{} commandes marquées ⚠️ Critique dans cette liste — à maîtriser avant d'exécuter."
+    },
+    "total": {
+      "zero": " / {} commandes",
+      "one": " / {} commandes",
+      "other": " / {} commandes"
+    },
+    "danger": {
+      "normal": "Normal",
+      "caution": "Prudence",
+      "critical": "Critique"
+    },
+    "search_hint": "Rechercher une commande...",
+    "copy": "Copier la commande",
+    "category": {
+      "all": "TOUT",
+      "red_team": "Red Team",
+      "blue_team": "Blue Team",
+      "sysadmin": "Admin Sys",
+      "cloud": "Cloud",
+      "security": "SÉCURITÉ",
+      "network": "RÉSEAU",
+      "linux": "LINUX",
+      "windows": "WINDOWS",
+      "docker": "DOCKER",
+      "git": "GIT",
+      "security_entry": "Securite",
+      "network_entry": "Reseau",
+      "git_entry": "Git",
+      "text": "Texte",
+      "diagnostic": "Diagnostic",
+      "diagnostic_caps": "DIAGNOSTIC",
+      "dns": "DNS",
+      "web": "Web",
+      "wireless": "Wireless",
+      "wireless_caps": "WIRELESS",
+      "interface": "INTERFACE",
+      "routing": "ROUTING",
+      "ports": "PORTS",
+      "scan": "SCAN"
+    },
+    "detail": {
+      "title": "Détails Commande",
+      "description": "DESCRIPTION",
+      "common_options": "OPTIONS COMMUNES",
+      "examples": "EXEMPLES D'USAGE",
+      "reference": "RÉFÉRENCE TECHNIQUE",
+      "terminal": "terminal — bash",
+      "table_argument": "Argument",
+      "table_description": "Description",
+      "level_safe": "SÉCURISÉ",
+      "level_caution": "PRUDENCE",
+      "level_critical": "CRITIQUE"
+    }
+  },
   "common": {
     "continue": "Continuer"
   }

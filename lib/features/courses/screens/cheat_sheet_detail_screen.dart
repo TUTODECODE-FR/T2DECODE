@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -21,7 +22,7 @@ class _CheatSheetDetailScreenState extends State<CheatSheetDetailScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ShellProvider>().updateShell(
-            title: 'Détails Commande',
+            title: 'cheat_sheets.detail.title'.tr(),
             showBackButton: true,
           );
     });
@@ -44,7 +45,7 @@ class _CheatSheetDetailScreenState extends State<CheatSheetDetailScreen> {
               _buildTerminalBlock(e),
               const SizedBox(height: 32),
               if (e.detailedExplanation != null) ...[
-                const TdcSectionTitle('DESCRIPTION'),
+                TdcSectionTitle('cheat_sheets.detail.description'.tr()),
                 const SizedBox(height: 12),
                 Text(e.detailedExplanation!,
                     style: const TextStyle(
@@ -54,19 +55,19 @@ class _CheatSheetDetailScreenState extends State<CheatSheetDetailScreen> {
                 const SizedBox(height: 32),
               ],
               if (e.options != null && e.options!.isNotEmpty) ...[
-                const TdcSectionTitle('OPTIONS COMMUNES'),
+                TdcSectionTitle('cheat_sheets.detail.common_options'.tr()),
                 const SizedBox(height: 12),
                 _buildList(e.options!),
                 const SizedBox(height: 32),
               ],
               if (e.examples != null && e.examples!.isNotEmpty) ...[
-                const TdcSectionTitle('EXEMPLES D\'USAGE'),
+                TdcSectionTitle('cheat_sheets.detail.examples'.tr()),
                 const SizedBox(height: 12),
                 _buildExamples(e.examples!),
                 const SizedBox(height: 32),
               ],
               if (e.tableData != null) ...[
-                const TdcSectionTitle('RÉFÉRENCE TECHNIQUE'),
+                TdcSectionTitle('cheat_sheets.detail.reference'.tr()),
                 const SizedBox(height: 16),
                 _buildTable(e),
               ],
@@ -95,7 +96,7 @@ class _CheatSheetDetailScreenState extends State<CheatSheetDetailScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(e.category,
+                  Text(cheatSheetCategoryLabel(e.category),
                       style: const TextStyle(
                           color: TdcColors.textMuted,
                           fontSize: 13,
@@ -145,8 +146,8 @@ class _CheatSheetDetailScreenState extends State<CheatSheetDetailScreen> {
                 const SizedBox(width: 6),
                 _dot(Colors.green),
                 const Spacer(),
-                const Text('terminal — bash',
-                    style: TextStyle(
+                Text('cheat_sheets.detail.terminal'.tr(),
+                    style: const TextStyle(
                         color: TdcColors.textMuted,
                         fontSize: 11,
                         fontFamily: 'monospace')),
@@ -255,7 +256,11 @@ class _CheatSheetDetailScreenState extends State<CheatSheetDetailScreen> {
             decoration: const BoxDecoration(
                 color: TdcColors.surfaceAlt,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(12))),
-            children: (e.tableHeaders ?? ['Argument', 'Description'])
+            children: (e.tableHeaders ??
+                    [
+                      'cheat_sheets.detail.table_argument'.tr(),
+                      'cheat_sheets.detail.table_description'.tr()
+                    ])
                 .map((h) => Padding(
                       padding: const EdgeInsets.all(12),
                       child: Text(h,
@@ -357,13 +362,13 @@ class _CheatSheetDetailScreenState extends State<CheatSheetDetailScreen> {
 
   Widget _buildDangerLevel(int level) {
     Color color = Colors.green;
-    String label = 'SÉCURISÉ';
+    String label = 'cheat_sheets.detail.level_safe'.tr();
     if (level == 2) {
       color = Colors.orange;
-      label = 'PRUDENCE';
+      label = 'cheat_sheets.detail.level_caution'.tr();
     } else if (level >= 3) {
       color = Colors.red;
-      label = 'CRITIQUE';
+      label = 'cheat_sheets.detail.level_critical'.tr();
     }
 
     return Container(
