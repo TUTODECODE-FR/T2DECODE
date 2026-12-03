@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart' as http;
 import 'package:tutodecode/core/security/network_policy.dart';
 import 'package:tutodecode/core/services/storage_service.dart';
 import 'package:tutodecode/features/courses/data/course_repository.dart';
@@ -67,21 +68,26 @@ class OllamaService {
   static Future<String> get _base async =>
       await StorageService().getOllamaHost();
 
-  static Future<void> _ensureAllowed() async {
+  static Future<List<InternetAddress>> _ensureAllowed() async {
     final storage = StorageService();
     if (await storage.getZeroNetworkMode()) {
       throw Exception('Réseau désactivé (mode zéro réseau)');
     }
     // Offline mode: Ollama runs on loopback or on the local network (see
     // OllamaHost); check what its host resolves to, not only the typed name.
-    // The HTTP client resolves the name again: an answer that changes between
-    // the two lookups is not detected.
-    await NetworkPolicy.resolve(Uri.parse(await _base).host);
+    // Requests go to the addresses returned here, so the name is not looked
+    // up a second time.
+    return NetworkPolicy.resolve(Uri.parse(await _base).host);
   }
 
+  // An HTTP client that connects only to [addrs] (from _ensureAllowed).
+  static http.Client _client(List<InternetAddress> addrs) =>
+      http.IOClient(NetworkPolicy.httpClient(() => addrs));
+
   // GET without following redirects: a 3xx answer is reported as an error.
-  static Future<http.Response> _get(Uri uri) async {
-    final client = http.Client();
+  static Future<http.Response> _get(
+      Uri uri, List<InternetAddress> addrs) async {
+    final client = _client(addrs);
     try {
       final req = http.Request('GET', uri)..followRedirects = false;
       return await http.Response.fromStream(await client.send(req));
@@ -97,11 +103,11 @@ class OllamaService {
     Duration tagsTimeout = const Duration(seconds: 7),
   }) async {
     try {
-      await _ensureAllowed();
+      final addrs = await _ensureAllowed();
       final baseUrl = await _base;
       // Timeout plus long pour les réseaux distants/VPN
-      final res =
-          await _get(Uri.parse('$baseUrl/api/version')).timeout(versionTimeout);
+      final res = await _get(Uri.parse('$baseUrl/api/version'), addrs)
+          .timeout(versionTimeout);
 
       if (res.statusCode != 200) {
         return OllamaStatus(
@@ -115,8 +121,8 @@ class OllamaService {
 
       List<String> models = [];
       if (includeModels) {
-        final mRes =
-            await _get(Uri.parse('$baseUrl/api/tags')).timeout(tagsTimeout);
+        final mRes = await _get(Uri.parse('$baseUrl/api/tags'), addrs)
+            .timeout(tagsTimeout);
         if (mRes.statusCode == 200) {
           final list =
               ((jsonDecode(mRes.body) as Map)['models'] as List?) ?? [];
@@ -152,7 +158,7 @@ class OllamaService {
     String system = '',
     String? context,
   }) async* {
-    await _ensureAllowed();
+    final addrs = await _ensureAllowed();
     final msgs = <Map<String, String>>[];
     String fullSystem = system;
     if (context != null && context.isNotEmpty) {
@@ -193,7 +199,7 @@ L'utilisateur étudie ce contenu. Utilise ces informations pour répondre de man
     req.followRedirects = false;
     req.body = body;
 
-    final client = http.Client();
+    final client = _client(addrs);
     try {
       // Timeout étendu à 60s pour permettre le chargement du modèle en RAM la première fois
       final response = await client.send(req).timeout(
@@ -284,7 +290,7 @@ L'utilisateur étudie ce contenu. Utilise ces informations pour répondre de man
   static Future<List<QuizQuestion>?> generateQcm(
       String model, String content) async {
     try {
-      await _ensureAllowed();
+      final addrs = await _ensureAllowed();
       final baseUrl = await _base;
       final body = jsonEncode({
         'model': model,
@@ -307,7 +313,7 @@ L'utilisateur étudie ce contenu. Utilise ces informations pour répondre de man
       req.followRedirects = false;
       req.body = body;
 
-      final client = http.Client();
+      final client = _client(addrs);
       try {
         final res = await client.send(req).timeout(const Duration(seconds: 30));
         final str = await res.stream.bytesToString();

@@ -92,12 +92,15 @@ class NetworkPolicy {
 
   static void notifyChanged() => changes.value++;
 
-  /// Removes brackets, a trailing dot and surrounding spaces from a host.
+  /// Removes brackets, a trailing dot and surrounding spaces from a host, and
+  /// unescapes the zone id of an IPv6 address taken from a URI
+  /// (`fe80::1%25eth0` -> `fe80::1%eth0`).
   static String _normalizeHost(String host) {
     var h = host.trim().toLowerCase();
     if (h.startsWith('[') && h.endsWith(']')) {
       h = h.substring(1, h.length - 1);
     }
+    if (h.contains(':')) h = h.replaceFirst('%25', '%');
     if (h.endsWith('.')) h = h.substring(0, h.length - 1);
     return h;
   }
@@ -200,6 +203,37 @@ class NetworkPolicy {
     }
     throw last ?? const SocketException('No address to connect to');
   }
+
+  /// An HTTP client whose connections go only to the addresses [addrs]
+  /// returns when the connection is opened (pass the result of [resolve]):
+  /// the first that answers, each tried for at most [connectTimeout]. The
+  /// request URI keeps its host: it is sent in the `Host` header and, for
+  /// https, the certificate is checked against it. No proxy is used.
+  static HttpClient httpClient(
+    List<InternetAddress> Function() addrs, {
+    Duration connectTimeout = const Duration(seconds: 3),
+  }) =>
+      HttpClient()
+        ..findProxy = ((_) => 'DIRECT')
+        ..connectionFactory = (uri, proxyHost, proxyPort) async {
+          var cancelled = false;
+          final socket = connect(addrs(), uri.port, timeout: connectTimeout)
+              .then<Socket>((s) {
+            if (cancelled) {
+              s.destroy();
+              throw const SocketException('Connection cancelled');
+            }
+            if (uri.isScheme('https')) {
+              return SecureSocket.secure(s, host: uri.host);
+            }
+            return s;
+          });
+          // HttpClient listens to the socket only after this returns: an
+          // error that comes at once must not count as unhandled meanwhile.
+          // HttpClient still receives it.
+          socket.ignore();
+          return ConnectionTask.fromSocket(socket, () => cancelled = true);
+        };
 
   /// Opens an HTTP POST to [path] on the first of [addrs] that accepts a
   /// connection. Pass the result of [resolve].
