@@ -35,8 +35,21 @@ class PhantomCoursesService {
   static const String _versionFile = '.t2c-cours-version.json';
   static final RegExp _idRe = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$');
 
-  /// Appelée par main() : uniquement si l'option est active et le réseau permis.
+  static const Duration recheckInterval = Duration(minutes: 10);
+  static Timer? _timer;
+  static bool _running = false;
+
+  /// Appelée par main() : vérifie au lancement, puis toutes les 10 minutes,
+  /// pour récupérer les cours même si T2C Phantom est lancé après T2DECODE.
+  /// Chaque passage relit l'option et le mode hors ligne.
   static Future<void> checkAtLaunch() async {
+    _timer ??= Timer.periodic(recheckInterval, (_) => _check());
+    await _check();
+  }
+
+  static Future<void> _check() async {
+    if (_running) return;
+    _running = true;
     try {
       final storage = StorageService();
       if (!await storage.getPhantomCourses() ||
@@ -45,9 +58,15 @@ class PhantomCoursesService {
         return;
       }
       final r = await checkForUpdates();
-      if (r != null) _askRestart(r);
+      if (r != null) {
+        _timer?.cancel(); // one restart prompt is enough
+        _askRestart(r);
+      }
     } catch (e) {
+      // Phantom not running yet: retry at the next tick.
       debugPrint('Cours T2C Phantom : $e');
+    } finally {
+      _running = false;
     }
   }
 
