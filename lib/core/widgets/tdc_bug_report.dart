@@ -131,7 +131,7 @@ Future<void> showTdcBugReportSheet(BuildContext context, TdcBugReport report) {
               ),
               child: Container(
                 width: double.infinity,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: TdcColors.bg,
                   border: Border.fromBorderSide(TdcBorder.idle),
                 ),
