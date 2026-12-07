@@ -268,8 +268,8 @@ class GhostLinkService extends ChangeNotifier {
 
       // Annoncer périodiquement
       unawaited(_announce());
-      _announceTimer = Timer.periodic(
-          _announceInterval, (_) => unawaited(_announce()));
+      _announceTimer =
+          Timer.periodic(_announceInterval, (_) => unawaited(_announce()));
       _cleanupTimer = Timer.periodic(const Duration(seconds: 5), (_) async {
         // Fallback for _enforcePolicy: the settings may change without a signal.
         if (!(await NetworkPolicy.check(NetKind.local)).allowed) {
@@ -783,16 +783,6 @@ class GhostLinkService extends ChangeNotifier {
             if (kDebugMode) {
               debugPrint('[GhostLink] Packet rejected: ${result.rejection}');
             }
-          }
-          break;
-        case 'ack':
-          if (kDebugMode) {
-            debugPrint('[GhostLink] ACK received for msg ${data['id']}');
-          }
-          break;
-      }
-    } catch (e) {
-      if (kDebugMode) debugPrint('[GhostLink] Packet error: $e');
             break;
           }
           // The sender id comes from the verified key, never from the body.
@@ -805,11 +795,8 @@ class GhostLinkService extends ChangeNotifier {
             case 'handshake':
               final name = inner['name'];
               if (_registerNetworkPeer(
-                opened.senderId,
-                name is String ? name : null,
-                senderIp,
-                version: ghostLinkProtocolVersion,
-              )) {
+                  opened.senderId, name is String ? name : null, senderIp,
+                  version: ghostLinkProtocolVersion)) {
                 notifyListeners();
               }
               break;
@@ -831,17 +818,20 @@ class GhostLinkService extends ChangeNotifier {
               _handleDecryptedMessage(inner, senderIp);
               final msgId = inner['id'];
               if (msgId is String) {
-                unawaited(
-                  _sendPacket(
-                      socket,
-                      {
-                        'type': 'ack',
-                        'id': msgId,
-                      },
-                      encrypt: false),
-                );
+                unawaited(_sendPacket(socket, {'type': 'ack', 'id': msgId},
+                    encrypt: false));
               }
               break;
+          }
+          break;
+        case 'ack':
+          if (kDebugMode) {
+            debugPrint('[GhostLink] ACK received for msg ${data['id']}');
+          }
+          break;
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('[GhostLink] Packet error: $e');
     }
   }
 
