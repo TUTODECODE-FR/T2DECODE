@@ -167,7 +167,7 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              '$count commandes marquées ⚠️ Critique dans cette liste — à maîtriser avant d\'exécuter.',
+              '$count commandes à bien comprendre avant de les lancer (repérées « Critique »).',
               style: const TextStyle(
                   color: TdcColors.warning,
                   fontSize: 12,
@@ -260,9 +260,6 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
                     label: Text(cat, style: const TextStyle(fontSize: 11)),
                     selected: isSel,
                     onSelected: (v) => setState(() => _selectedCategory = cat),
-                    selectedColor: TdcColors.accent,
-                    labelStyle: TextStyle(
-                        color: isSel ? Colors.white : TdcColors.textSecondary),
                   ),
                 );
               }).toList(),
@@ -278,7 +275,7 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
     final dangerColor = e.dangerLevel == 3
         ? TdcColors.warning
         : e.dangerLevel == 2
-            ? TdcColors.warning
+            ? TdcColors.info
             : null;
 
     return Padding(
@@ -523,7 +520,7 @@ class _DangerLegend extends StatelessWidget {
       case 3:
         return TdcColors.warning;
       case 2:
-        return TdcColors.warning;
+        return TdcColors.info;
       default:
         return TdcColors.textMuted;
     }

@@ -548,11 +548,11 @@ class _AIConfigScreenState extends State<AIConfigScreen> {
       selected: isSelected,
       onSelected: (v) => setState(() => _selectedOS = index),
       avatar: Icon(icon,
-          size: 16, color: isSelected ? Colors.white : TdcColors.textMuted),
+          size: 16, color: isSelected ? TdcColors.bg : TdcColors.textMuted),
       backgroundColor: TdcColors.surfaceAlt,
       selectedColor: TdcColors.accent,
       labelStyle: TextStyle(
-        color: isSelected ? Colors.white : TdcColors.textSecondary,
+        color: isSelected ? TdcColors.bg : TdcColors.textSecondary,
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
       ),
       side: BorderSide(color: isSelected ? TdcColors.accent : TdcColors.border),
