@@ -808,21 +808,21 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: isSel
                           ? (isIncident ? Colors.black : Colors.black)
                           : (isIncident
-                              ? Colors.greenAccent
+                              ? TdcColors.success
                               : TdcColors.textSecondary),
                     ),
                   ),
                   selected: isSel,
                   selectedColor:
-                      isIncident ? Colors.greenAccent : TdcColors.accent,
+                      isIncident ? TdcColors.success : TdcColors.accent,
                   backgroundColor: isIncident
-                      ? Colors.greenAccent.withValues(alpha: 0.1)
+                      ? TdcColors.success.withValues(alpha: 0.1)
                       : TdcColors.surface,
                   side: BorderSide(
                     color: isSel
-                        ? (isIncident ? Colors.greenAccent : TdcColors.accent)
+                        ? (isIncident ? TdcColors.success : TdcColors.accent)
                         : (isIncident
-                            ? Colors.greenAccent.withValues(alpha: 0.3)
+                            ? TdcColors.success.withValues(alpha: 0.3)
                             : TdcColors.border),
                   ),
                   onSelected: (selected) {

@@ -142,11 +142,11 @@ class _InteractiveTerminalState extends State<InteractiveTerminal> {
             ),
             child: Row(
               children: [
-                _dot(Colors.redAccent),
+                _dot(TdcColors.warning),
                 const SizedBox(width: 8),
-                _dot(Colors.orangeAccent),
+                _dot(TdcColors.warning),
                 const SizedBox(width: 8),
-                _dot(Colors.greenAccent),
+                _dot(TdcColors.success),
                 const Spacer(),
                 Text(
                   '${_shell.user}@${_shell.hostname}: ${_shell.cwd}',
@@ -189,7 +189,7 @@ class _InteractiveTerminalState extends State<InteractiveTerminal> {
                         Text(
                           _shell.prompt,
                           style: const TextStyle(
-                            color: Color(0xFF4ADE80),
+                            color: TdcColors.success,
                             fontSize: 13,
                             fontFamily: 'monospace',
                             fontWeight: FontWeight.bold,
@@ -248,13 +248,13 @@ class _TermLine {
   Color get color {
     switch (type) {
       case _TermLineType.prompt:
-        return const Color(0xFF4ADE80);
+        return TdcColors.success;
       case _TermLineType.output:
         return const Color(0xFFE0E0E0);
       case _TermLineType.system:
-        return const Color(0xFF60A5FA);
+        return TdcColors.info;
       case _TermLineType.error:
-        return const Color(0xFFF87171);
+        return TdcColors.warning;
     }
   }
 }

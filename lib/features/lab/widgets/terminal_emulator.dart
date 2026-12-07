@@ -109,13 +109,13 @@ class TerminalEmulatorState extends State<TerminalEmulator> {
       case TermColor.white:
         return const Color(0xFFE0E0E0);
       case TermColor.green:
-        return const Color(0xFF4ADE80);
+        return TdcColors.success;
       case TermColor.yellow:
-        return const Color(0xFFFBBF24);
+        return TdcColors.warning;
       case TermColor.red:
-        return const Color(0xFFF87171);
+        return TdcColors.warning;
       case TermColor.blue:
-        return const Color(0xFF60A5FA);
+        return TdcColors.info;
       case TermColor.cyan:
         return const Color(0xFF22D3EE);
       case TermColor.gray:
@@ -149,9 +149,9 @@ class TerminalEmulatorState extends State<TerminalEmulator> {
             ),
             child: Row(
               children: [
-                _dot(const Color(0xFFFF5F56)),
+                _dot(TdcColors.warning),
                 const SizedBox(width: 6),
-                _dot(const Color(0xFFFFBD2E)),
+                _dot(TdcColors.warning),
                 const SizedBox(width: 6),
                 _dot(const Color(0xFF27C93F)),
                 const Spacer(),

@@ -66,18 +66,18 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
               gradient: LinearGradient(
                 colors: [
                   _analysis?.isAuthentic == true
-                      ? Colors.green.withValues(alpha: 0.1)
-                      : Colors.red.withValues(alpha: 0.1),
+                      ? TdcColors.success.withValues(alpha: 0.1)
+                      : TdcColors.warning.withValues(alpha: 0.1),
                   _analysis?.isAuthentic == true
-                      ? Colors.green.withValues(alpha: 0.05)
-                      : Colors.red.withValues(alpha: 0.05),
+                      ? TdcColors.success.withValues(alpha: 0.05)
+                      : TdcColors.warning.withValues(alpha: 0.05),
                 ],
               ),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: _analysis?.isAuthentic == true
-                    ? Colors.green.withValues(alpha: 0.3)
-                    : Colors.red.withValues(alpha: 0.3),
+                    ? TdcColors.success.withValues(alpha: 0.3)
+                    : TdcColors.warning.withValues(alpha: 0.3),
               ),
             ),
             child: Column(
@@ -87,8 +87,8 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
                       ? Icons.plagiarism
                       : Icons.plagiarism_outlined,
                   color: _analysis?.isAuthentic == true
-                      ? Colors.green
-                      : Colors.red,
+                      ? TdcColors.success
+                      : TdcColors.warning,
                   size: 48,
                 ),
                 const SizedBox(height: 16),
@@ -98,8 +98,8 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
                       : 'Plagiat Détecté',
                   style: TextStyle(
                     color: _analysis?.isAuthentic == true
-                        ? Colors.green
-                        : Colors.red,
+                        ? TdcColors.success
+                        : TdcColors.warning,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
@@ -274,13 +274,13 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: analysis.isOriginal
-            ? Colors.green.withValues(alpha: 0.1)
-            : Colors.red.withValues(alpha: 0.1),
+            ? TdcColors.success.withValues(alpha: 0.1)
+            : TdcColors.warning.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: analysis.isOriginal
-              ? Colors.green.withValues(alpha: 0.3)
-              : Colors.red.withValues(alpha: 0.3),
+              ? TdcColors.success.withValues(alpha: 0.3)
+              : TdcColors.warning.withValues(alpha: 0.3),
         ),
       ),
       child: Column(
@@ -290,7 +290,7 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
             children: [
               Icon(
                 analysis.isOriginal ? Icons.check_circle : Icons.error,
-                color: analysis.isOriginal ? Colors.green : Colors.red,
+                color: analysis.isOriginal ? TdcColors.success : TdcColors.warning,
                 size: 20,
               ),
               const SizedBox(width: 8),
@@ -306,7 +306,7 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
               Text(
                 '${analysis.originalityScore.toStringAsFixed(1)}%',
                 style: TextStyle(
-                  color: analysis.isOriginal ? Colors.green : Colors.red,
+                  color: analysis.isOriginal ? TdcColors.success : TdcColors.warning,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -332,9 +332,9 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
 
   Widget _buildIssuesSection(ProjectPlagiarismAnalysis analysis) {
     return Card(
-      color: Colors.red.withValues(alpha: 0.1),
+      color: TdcColors.warning.withValues(alpha: 0.1),
       shape: RoundedRectangleBorder(
-        side: BorderSide(color: Colors.red.withValues(alpha: 0.3)),
+        side: BorderSide(color: TdcColors.warning.withValues(alpha: 0.3)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
@@ -344,12 +344,12 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
           children: [
             const Row(
               children: [
-                Icon(Icons.warning, color: Colors.red, size: 24),
+                Icon(Icons.warning, color: TdcColors.warning, size: 24),
                 SizedBox(width: 12),
                 Text(
                   'Problèmes Détectés',
                   style: TextStyle(
-                    color: Colors.red,
+                    color: TdcColors.warning,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
@@ -363,7 +363,7 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Icon(Icons.error_outline,
-                          color: Colors.red, size: 16),
+                          color: TdcColors.warning, size: 16),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -486,13 +486,13 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: _analysis?.isAuthentic == true
-                ? Colors.green.withValues(alpha: 0.1)
-                : Colors.red.withValues(alpha: 0.1),
+                ? TdcColors.success.withValues(alpha: 0.1)
+                : TdcColors.warning.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: _analysis?.isAuthentic == true
-                  ? Colors.green.withValues(alpha: 0.3)
-                  : Colors.red.withValues(alpha: 0.3),
+                  ? TdcColors.success.withValues(alpha: 0.3)
+                  : TdcColors.warning.withValues(alpha: 0.3),
             ),
           ),
           child: Row(
@@ -502,7 +502,7 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
                     ? Icons.check_circle
                     : Icons.warning,
                 color:
-                    _analysis?.isAuthentic == true ? Colors.green : Colors.red,
+                    _analysis?.isAuthentic == true ? TdcColors.success : TdcColors.warning,
                 size: 20,
               ),
               const SizedBox(width: 12),
@@ -513,8 +513,8 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
                       : '❌ Plagiat détecté - Risque légal et de sécurité',
                   style: TextStyle(
                     color: _analysis?.isAuthentic == true
-                        ? Colors.green
-                        : Colors.red,
+                        ? TdcColors.success
+                        : TdcColors.warning,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -531,7 +531,7 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
                 icon: const Icon(Icons.copy),
                 label: const Text('Copier le Rapport'),
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue.shade700),
+                    backgroundColor: TdcColors.info),
               ),
             ),
             const SizedBox(width: 12),
@@ -551,7 +551,7 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
                 icon: const Icon(Icons.share),
                 label: const Text('Partager'),
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple.shade700),
+                    backgroundColor: TdcColors.cosmos),
               ),
             ),
           ],
@@ -561,9 +561,9 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
   }
 
   Color _getScoreColor(double score) {
-    if (score >= 80) return Colors.green;
-    if (score >= 60) return Colors.orange;
-    return Colors.red;
+    if (score >= 80) return TdcColors.success;
+    if (score >= 60) return TdcColors.warning;
+    return TdcColors.warning;
   }
 
   String _getScoreLabel(double score) {

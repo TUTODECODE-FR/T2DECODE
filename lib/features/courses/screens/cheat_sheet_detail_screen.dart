@@ -139,11 +139,11 @@ class _CheatSheetDetailScreenState extends State<CheatSheetDetailScreen> {
             ),
             child: Row(
               children: [
-                _dot(Colors.red),
+                _dot(TdcColors.warning),
                 const SizedBox(width: 6),
-                _dot(Colors.amber),
+                _dot(TdcColors.warning),
                 const SizedBox(width: 6),
-                _dot(Colors.green),
+                _dot(TdcColors.success),
                 const Spacer(),
                 const Text('terminal — bash',
                     style: TextStyle(
@@ -169,7 +169,7 @@ class _CheatSheetDetailScreenState extends State<CheatSheetDetailScreen> {
               children: [
                 const Text('\$ ',
                     style: TextStyle(
-                        color: Colors.greenAccent,
+                        color: TdcColors.success,
                         fontSize: 16,
                         fontFamily: 'monospace',
                         fontWeight: FontWeight.bold)),
@@ -290,19 +290,19 @@ class _CheatSheetDetailScreenState extends State<CheatSheetDetailScreen> {
     }
     switch (e.category) {
       case 'WINDOWS':
-        return const Color(0xFF00A4EF);
+        return TdcColors.info;
       case 'MAC':
         return const Color(0xFF999999);
       case 'LINUX':
-        return const Color(0xFFFCC624);
+        return TdcColors.warning;
       case 'DOCKER':
-        return const Color(0xFF2496ED);
+        return TdcColors.info;
       case 'RÉSEAU':
-        return const Color(0xFF10B981);
+        return TdcColors.success;
       case 'GIT':
-        return const Color(0xFFF05032);
+        return TdcColors.warning;
       case 'SÉCURITÉ':
-        return const Color(0xFFEF4444);
+        return TdcColors.warning;
       default:
         return TdcColors.accent;
     }
@@ -356,13 +356,13 @@ class _CheatSheetDetailScreenState extends State<CheatSheetDetailScreen> {
   }
 
   Widget _buildDangerLevel(int level) {
-    Color color = Colors.green;
+    Color color = TdcColors.success;
     String label = 'SÉCURISÉ';
     if (level == 2) {
-      color = Colors.orange;
+      color = TdcColors.warning;
       label = 'PRUDENCE';
     } else if (level >= 3) {
-      color = Colors.red;
+      color = TdcColors.warning;
       label = 'CRITIQUE';
     }
 

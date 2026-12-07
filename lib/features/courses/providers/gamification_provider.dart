@@ -4,6 +4,7 @@
 // Gamification Provider — Gestion de la progression avancée
 // ============================================================
 import 'package:flutter/material.dart';
+import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/core/services/storage_service.dart';
 import 'package:tutodecode/features/courses/models/gamification_models.dart';
 
@@ -85,7 +86,7 @@ class GamificationProvider with ChangeNotifier {
         title: 'Explorateur Linux',
         description: 'Complétez votre premier chapitre Linux',
         icon: Icons.terminal,
-        color: Colors.green,
+        color: TdcColors.success,
         points: 50,
         category: 'linux',
         requirements: ['linux-basics:intro'],
@@ -95,7 +96,7 @@ class GamificationProvider with ChangeNotifier {
         title: 'Maître du Terminal',
         description: 'Complétez tous les chapitres Linux de base',
         icon: Icons.computer,
-        color: Colors.green.shade700,
+        color: TdcColors.success,
         points: 500,
         category: 'linux',
         requirements: [
@@ -110,7 +111,7 @@ class GamificationProvider with ChangeNotifier {
         title: 'Script Kiddie',
         description: 'Écrivez votre premier script Bash fonctionnel',
         icon: Icons.code,
-        color: Colors.orange,
+        color: TdcColors.warning,
         points: 150,
         category: 'linux',
         isSecret: true,
@@ -122,7 +123,7 @@ class GamificationProvider with ChangeNotifier {
         title: 'Explorateur Réseau',
         description: 'Maîtrisez les bases du réseau',
         icon: Icons.router,
-        color: Colors.blue,
+        color: TdcColors.info,
         points: 300,
         category: 'network',
         requirements: [
@@ -137,7 +138,7 @@ class GamificationProvider with ChangeNotifier {
         title: 'Chasseur de Paquets',
         description: 'Analysez 100 paquets réseau dans le labo',
         icon: Icons.radar,
-        color: Colors.blue.shade700,
+        color: TdcColors.info,
         points: 400,
         category: 'network',
         isSecret: true,
@@ -149,7 +150,7 @@ class GamificationProvider with ChangeNotifier {
         title: 'Gardien de la Sécurité',
         description: 'Complétez le module de sécurité de base',
         icon: Icons.security,
-        color: Colors.red,
+        color: TdcColors.warning,
         points: 600,
         category: 'security',
         requirements: ['security-basics:owasp', 'security-basics:encryption'],
@@ -159,7 +160,7 @@ class GamificationProvider with ChangeNotifier {
         title: 'Hackeur Éthique',
         description: 'Maîtrisez les techniques de pentesting',
         icon: Icons.bug_report,
-        color: Colors.red.shade700,
+        color: TdcColors.warning,
         points: 1000,
         category: 'security',
         requirements: [
@@ -175,7 +176,7 @@ class GamificationProvider with ChangeNotifier {
         title: 'Guerrier du Code',
         description: 'Écrivez 1000 lignes de code dans les labos',
         icon: Icons.code,
-        color: Colors.purple,
+        color: TdcColors.cosmos,
         points: 800,
         category: 'development',
         isSecret: true,
@@ -187,7 +188,7 @@ class GamificationProvider with ChangeNotifier {
         title: 'Apprentissage Rapide',
         description: 'Complétez 5 chapitres en une journée',
         icon: Icons.speed,
-        color: Colors.yellow,
+        color: TdcColors.warning,
         points: 200,
         category: 'special',
         isSecret: true,
@@ -197,7 +198,7 @@ class GamificationProvider with ChangeNotifier {
         title: 'Perfectionniste',
         description: 'Obtenez 100% dans tous les quiz',
         icon: Icons.star,
-        color: Colors.amber,
+        color: TdcColors.warning,
         points: 750,
         category: 'special',
         isSecret: true,
@@ -212,7 +213,7 @@ class GamificationProvider with ChangeNotifier {
         title: 'Maîtrise Linux',
         description: 'De novice à administrateur système',
         icon: Icons.computer,
-        color: Colors.green,
+        color: TdcColors.success,
         nodes: [
           SkillNode(
             id: 'linux_basics',
@@ -257,7 +258,7 @@ class GamificationProvider with ChangeNotifier {
         title: 'Expert Réseau',
         description: 'TCP/IP, DNS et au-delà',
         icon: Icons.router,
-        color: Colors.blue,
+        color: TdcColors.info,
         nodes: [
           SkillNode(
             id: 'network_basics',

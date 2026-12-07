@@ -365,13 +365,28 @@ ThemeData buildAppTheme() {
       textColor: TdcColors.textPrimary,
       iconColor: TdcColors.textSecondary,
     ),
-    chipTheme: const ChipThemeData(
+    // Selected chips: beige fill, black label and check (readable on beige).
+    chipTheme: ChipThemeData(
+      color: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected)
+              ? TdcColors.accent
+              : TdcColors.bg),
       backgroundColor: TdcColors.bg,
+      selectedColor: TdcColors.accent,
+      checkmarkColor: TdcColors.bg,
       labelStyle: TextStyle(
-          fontFamily: 'Aileron', color: TdcColors.textSecondary, fontSize: 12),
-      side: BorderSide(color: TdcColors.border),
-      shape: RoundedRectangleBorder(borderRadius: TdcRadius.sm),
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        fontFamily: 'Aileron',
+        fontSize: 12,
+        color: WidgetStateColor.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? TdcColors.bg
+                : TdcColors.textSecondary),
+      ),
+      secondaryLabelStyle: const TextStyle(
+          fontFamily: 'Aileron', color: TdcColors.bg, fontSize: 12),
+      side: const BorderSide(color: TdcColors.border),
+      shape: const RoundedRectangleBorder(borderRadius: TdcRadius.sm),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((states) {

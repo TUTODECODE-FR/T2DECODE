@@ -234,7 +234,7 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
               icon: Icons.star_rounded,
               title: 'Favoris',
               subtitle: 'Vos ${favoriteTools.length} outil(s) épinglés',
-              color: const Color(0xFFF59E0B),
+              color: TdcColors.warning,
             ),
             const SizedBox(height: 14),
             GridView.builder(
@@ -505,7 +505,7 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
               icon: Icon(
                 isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
                 color:
-                    isFavorite ? const Color(0xFFF59E0B) : TdcColors.textMuted,
+                    isFavorite ? TdcColors.warning : TdcColors.textMuted,
                 size: 20,
               ),
             ),

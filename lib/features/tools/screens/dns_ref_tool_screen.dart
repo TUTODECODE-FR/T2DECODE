@@ -20,49 +20,49 @@ class _DnsRefToolScreenState extends State<DnsRefToolScreen> {
         'Address',
         'Pointe un nom de domaine vers une adresse IPv4.',
         'example.com -> 93.184.216.34',
-        Colors.blue),
+        TdcColors.info),
     DnsRecordType(
         'AAAA',
         'IPv6 Address',
         'Pointe un nom de domaine vers une adresse IPv6.',
         'example.com -> 2606:2800:220:1:248:1893:25c8:1946',
-        Colors.indigo),
+        TdcColors.info),
     DnsRecordType(
         'CNAME',
         'Canonical Name',
         'Alias d\'un nom vers un autre (nom canonique).',
         'www.example.com -> example.com',
-        Colors.purple),
+        TdcColors.cosmos),
     DnsRecordType(
         'MX',
         'Mail Exchange',
         'Désigne les serveurs de messagerie pour le domaine.',
         'example.com -> mail.example.com (Priorité 10)',
-        Colors.orange),
+        TdcColors.warning),
     DnsRecordType(
         'TXT',
         'Text',
         'Contient des infos textuelles (SPF, DKIM, Validation).',
         'v=spf1 include:_spf.google.com ~all',
-        Colors.green),
+        TdcColors.success),
     DnsRecordType(
         'NS',
         'Name Server',
         'Définit les serveurs DNS autoritaires pour la zone.',
         'ns1.provider.com, ns2.provider.com',
-        Colors.red),
+        TdcColors.warning),
     DnsRecordType(
         'PTR',
         'Pointer',
         'Utilisé pour la résolution inverse (IP vers Nom).',
         '34.216.184.93.in-addr.arpa -> example.com',
-        Colors.teal),
+        TdcColors.success),
     DnsRecordType(
         'SRV',
         'Service',
         'Définit l\'emplacement de services spécifiques (SIP, LDAP).',
         '_sip._tcp.example.com -> 10 60 5060 sipserver.example.com',
-        Colors.pink),
+        TdcColors.warning),
   ];
 
   @override

@@ -493,7 +493,7 @@ if __name__ == "__main__":
           ),
           child: Row(
             children: [
-              Icon(Icons.code, color: Colors.purple.shade700, size: 28),
+              Icon(Icons.code, color: TdcColors.cosmos, size: 28),
               const SizedBox(width: 12),
               const Text(
                 'Générateur de Scripts & Automation',
@@ -507,15 +507,15 @@ if __name__ == "__main__":
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.purple.withValues(alpha: 0.1),
+                  color: TdcColors.cosmos.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                   border:
-                      Border.all(color: Colors.purple.withValues(alpha: 0.3)),
+                      Border.all(color: TdcColors.cosmos.withValues(alpha: 0.3)),
                 ),
                 child: Text(
                   '${_generatedScripts.length} scripts générés',
                   style: const TextStyle(
-                    color: Colors.purple,
+                    color: TdcColors.cosmos,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -528,8 +528,8 @@ if __name__ == "__main__":
           color: TdcColors.surfaceAlt.withValues(alpha: 0.3),
           child: TabBar(
             controller: _tabController,
-            indicatorColor: Colors.purple.shade700,
-            labelColor: Colors.purple.shade700,
+            indicatorColor: TdcColors.cosmos,
+            labelColor: TdcColors.cosmos,
             unselectedLabelColor: TdcColors.textMuted,
             tabs: const [
               Tab(text: 'Générateur'),
@@ -638,7 +638,7 @@ if __name__ == "__main__":
                       ? 'Ghost AI génère…'
                       : 'Générer avec Ghost AI'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple.shade700,
+                    backgroundColor: TdcColors.cosmos,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
@@ -653,7 +653,7 @@ if __name__ == "__main__":
                     setState(() => _isGenerating = false);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red.shade700,
+                    backgroundColor: TdcColors.warning,
                     padding: const EdgeInsets.symmetric(
                         vertical: 16, horizontal: 16),
                     shape: RoundedRectangleBorder(
@@ -698,12 +698,12 @@ if __name__ == "__main__":
                     child: Row(
                       children: [
                         Icon(Icons.code,
-                            color: Colors.purple.shade700, size: 20),
+                            color: TdcColors.cosmos, size: 20),
                         const SizedBox(width: 8),
                         Text(
                           _selectedLanguage.name.toUpperCase(),
                           style: TextStyle(
-                            color: Colors.purple.shade700,
+                            color: TdcColors.cosmos,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -961,7 +961,7 @@ if __name__ == "__main__":
                 icon: const Icon(Icons.add),
                 label: const Text('Ajouter'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.purple.shade700,
+                  backgroundColor: TdcColors.cosmos,
                 ),
               ),
             ],
@@ -1015,7 +1015,7 @@ if __name__ == "__main__":
               children: [
                 Icon(
                   task.isEnabled ? Icons.play_circle : Icons.pause_circle,
-                  color: task.isEnabled ? Colors.green : Colors.grey,
+                  color: task.isEnabled ? TdcColors.success : Colors.grey,
                   size: 20,
                 ),
                 const SizedBox(width: 8),
@@ -1031,7 +1031,7 @@ if __name__ == "__main__":
                 Switch(
                   value: task.isEnabled,
                   onChanged: (value) => _toggleTask(task.id, value),
-                  activeThumbColor: Colors.purple.shade700,
+                  activeThumbColor: TdcColors.cosmos,
                 ),
               ],
             ),
@@ -1222,7 +1222,7 @@ if __name__ == "__main__":
                           value: 'delete',
                           child: Row(
                             children: [
-                              Icon(Icons.delete, color: Colors.red, size: 16),
+                              Icon(Icons.delete, color: TdcColors.warning, size: 16),
                               SizedBox(width: 8),
                               Text('Supprimer'),
                             ],
@@ -1469,7 +1469,7 @@ exit 0''';
                     icon: const Icon(Icons.copy),
                     label: const Text('Copier'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purple.shade700,
+                      backgroundColor: TdcColors.cosmos,
                     ),
                   ),
                   const Spacer(),
@@ -1573,7 +1573,7 @@ exit 0''';
                     icon: const Icon(Icons.copy),
                     label: const Text('Copier'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purple.shade700,
+                      backgroundColor: TdcColors.cosmos,
                     ),
                   ),
                   const Spacer(),
@@ -1743,7 +1743,7 @@ class _AddTaskDialogState extends State<_AddTaskDialog> {
                         }
                       : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple.shade700,
+                    backgroundColor: TdcColors.cosmos,
                   ),
                   child: const Text('Ajouter'),
                 ),
@@ -1857,10 +1857,10 @@ class AutomationTask {
 }
 
 enum ScriptLanguage {
-  bash('Bash', Icons.terminal, Colors.green),
-  python('Python', Icons.code, Colors.blue),
-  powershell('PowerShell', Icons.desktop_windows, Colors.purple),
-  javascript('JavaScript', Icons.javascript, Colors.yellow);
+  bash('Bash', Icons.terminal, TdcColors.success),
+  python('Python', Icons.code, TdcColors.info),
+  powershell('PowerShell', Icons.desktop_windows, TdcColors.cosmos),
+  javascript('JavaScript', Icons.javascript, TdcColors.warning);
 
   const ScriptLanguage(this.name, this.icon, this.color);
   final String name;
@@ -1869,13 +1869,13 @@ enum ScriptLanguage {
 }
 
 enum ScriptCategory {
-  system('Système', Icons.computer, Colors.blue),
-  network('Réseau', Icons.router, Colors.green),
-  security('Sécurité', Icons.security, Colors.red),
-  database('Base de données', Icons.storage, Colors.orange),
-  web('Web', Icons.language, Colors.purple),
-  monitoring('Monitoring', Icons.monitor, Colors.teal),
-  automation('Automation', Icons.autorenew, Colors.indigo);
+  system('Système', Icons.computer, TdcColors.info),
+  network('Réseau', Icons.router, TdcColors.success),
+  security('Sécurité', Icons.security, TdcColors.warning),
+  database('Base de données', Icons.storage, TdcColors.warning),
+  web('Web', Icons.language, TdcColors.cosmos),
+  monitoring('Monitoring', Icons.monitor, TdcColors.success),
+  automation('Automation', Icons.autorenew, TdcColors.info);
 
   const ScriptCategory(this.name, this.icon, this.color);
   final String name;

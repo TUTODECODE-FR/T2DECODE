@@ -148,18 +148,18 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
                 end: Alignment.bottomRight,
                 colors: [
                   _verificationResult?.isOfficial == true
-                      ? Colors.green.withValues(alpha: 0.1)
-                      : Colors.orange.withValues(alpha: 0.1),
+                      ? TdcColors.success.withValues(alpha: 0.1)
+                      : TdcColors.warning.withValues(alpha: 0.1),
                   _verificationResult?.isOfficial == true
-                      ? Colors.green.withValues(alpha: 0.05)
-                      : Colors.orange.withValues(alpha: 0.05),
+                      ? TdcColors.success.withValues(alpha: 0.05)
+                      : TdcColors.warning.withValues(alpha: 0.05),
                 ],
               ),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: _verificationResult?.isOfficial == true
-                    ? Colors.green.withValues(alpha: 0.3)
-                    : Colors.orange.withValues(alpha: 0.3),
+                    ? TdcColors.success.withValues(alpha: 0.3)
+                    : TdcColors.warning.withValues(alpha: 0.3),
               ),
             ),
             child: Column(
@@ -169,8 +169,8 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
                       ? Icons.verified
                       : Icons.build_circle,
                   color: _verificationResult?.isOfficial == true
-                      ? Colors.green
-                      : Colors.orange,
+                      ? TdcColors.success
+                      : TdcColors.warning,
                   size: 48,
                 ),
                 const SizedBox(height: 16),
@@ -180,8 +180,8 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
                       : 'Build Non Officiel Détecté',
                   style: TextStyle(
                     color: _verificationResult?.isOfficial == true
-                        ? Colors.green
-                        : Colors.orange,
+                        ? TdcColors.success
+                        : TdcColors.warning,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
@@ -305,7 +305,7 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
             child: Text(
               value,
               style: TextStyle(
-                color: isWarning ? Colors.orange : TdcColors.textPrimary,
+                color: isWarning ? TdcColors.warning : TdcColors.textPrimary,
                 fontSize: 14,
                 fontWeight: isWarning ? FontWeight.bold : FontWeight.w500,
                 fontFamily: 'monospace',
@@ -364,7 +364,7 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
         children: [
           Icon(
             passed ? Icons.check_circle : Icons.error,
-            color: passed ? Colors.green : Colors.red,
+            color: passed ? TdcColors.success : TdcColors.warning,
             size: 20,
           ),
           const SizedBox(width: 12),
@@ -393,7 +393,7 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: passed ? Colors.green : Colors.red,
+              color: passed ? TdcColors.success : TdcColors.warning,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -448,9 +448,9 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
 
   Widget _buildReasonsSection(List<String> reasons) {
     return Card(
-      color: Colors.orange.withValues(alpha: 0.1),
+      color: TdcColors.warning.withValues(alpha: 0.1),
       shape: RoundedRectangleBorder(
-        side: BorderSide(color: Colors.orange.withValues(alpha: 0.3)),
+        side: BorderSide(color: TdcColors.warning.withValues(alpha: 0.3)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
@@ -460,12 +460,12 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
           children: [
             const Row(
               children: [
-                Icon(Icons.warning, color: Colors.orange, size: 24),
+                Icon(Icons.warning, color: TdcColors.warning, size: 24),
                 SizedBox(width: 12),
                 Text(
                   'Alertes de Sécurité',
                   style: TextStyle(
-                    color: Colors.orange,
+                    color: TdcColors.warning,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
@@ -479,7 +479,7 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Icon(Icons.error_outline,
-                          color: Colors.orange, size: 16),
+                          color: TdcColors.warning, size: 16),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -618,13 +618,13 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: _verificationResult?.isOfficial == true
-                ? Colors.green.withValues(alpha: 0.1)
-                : Colors.orange.withValues(alpha: 0.1),
+                ? TdcColors.success.withValues(alpha: 0.1)
+                : TdcColors.warning.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: _verificationResult?.isOfficial == true
-                  ? Colors.green.withValues(alpha: 0.3)
-                  : Colors.orange.withValues(alpha: 0.3),
+                  ? TdcColors.success.withValues(alpha: 0.3)
+                  : TdcColors.warning.withValues(alpha: 0.3),
             ),
           ),
           child: Row(
@@ -634,8 +634,8 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
                     ? Icons.check_circle
                     : Icons.info,
                 color: _verificationResult?.isOfficial == true
-                    ? Colors.green
-                    : Colors.orange,
+                    ? TdcColors.success
+                    : TdcColors.warning,
                 size: 20,
               ),
               const SizedBox(width: 12),
@@ -646,8 +646,8 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
                       : '⚠️ Build non officiel - Téléchargez la version officielle depuis tutodecode.org',
                   style: TextStyle(
                     color: _verificationResult?.isOfficial == true
-                        ? Colors.green
-                        : Colors.orange,
+                        ? TdcColors.success
+                        : TdcColors.warning,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -668,7 +668,7 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
                 icon: const Icon(Icons.copy),
                 label: const Text('Copier le Rapport'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue.shade700,
+                  backgroundColor: TdcColors.info,
                 ),
               ),
             ),
@@ -690,7 +690,7 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
                 icon: const Icon(Icons.share),
                 label: const Text('Partager'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.purple.shade700,
+                  backgroundColor: TdcColors.cosmos,
                 ),
               ),
             ),
@@ -706,7 +706,7 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
               icon: const Icon(Icons.download),
               label: const Text('Télécharger la Version Officielle'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
+                backgroundColor: TdcColors.success,
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
             ),

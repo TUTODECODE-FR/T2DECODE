@@ -162,7 +162,7 @@ class _HashToolScreenState extends State<HashToolScreen> {
                     if (deprecated)
                       const Text('⚠ obsolète',
                           style:
-                              TextStyle(color: Color(0xFFEF4444), fontSize: 9)),
+                              TextStyle(color: TdcColors.warning, fontSize: 9)),
                   ],
                 ),
               ),
@@ -174,15 +174,15 @@ class _HashToolScreenState extends State<HashToolScreen> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFFEF4444).withValues(alpha: 0.1),
+              color: TdcColors.warning.withValues(alpha: 0.1),
               borderRadius: TdcRadius.sm,
               border: Border.all(
-                  color: const Color(0xFFEF4444).withValues(alpha: 0.4)),
+                  color: TdcColors.warning.withValues(alpha: 0.4)),
             ),
             child: Row(
               children: [
                 const Icon(Icons.warning_amber_rounded,
-                    color: Color(0xFFEF4444), size: 14),
+                    color: TdcColors.warning, size: 14),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -190,7 +190,7 @@ class _HashToolScreenState extends State<HashToolScreen> {
                         ? 'MD5 est cryptographiquement cassé. Ne pas utiliser pour la sécurité — collisions triviales connues depuis 2004.'
                         : 'SHA-1 est cryptographiquement cassé. Attaque SHAttered démontrée en 2017. Utiliser SHA-256 ou supérieur.',
                     style:
-                        const TextStyle(color: Color(0xFFEF4444), fontSize: 11),
+                        const TextStyle(color: TdcColors.warning, fontSize: 11),
                   ),
                 ),
               ],

@@ -156,21 +156,21 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
       margin: const EdgeInsets.fromLTRB(24, 16, 24, 0),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFEF4444).withValues(alpha: 0.08),
+        color: TdcColors.warning.withValues(alpha: 0.08),
         borderRadius: TdcRadius.md,
         border:
-            Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
+            Border.all(color: TdcColors.warning.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
           const Icon(Icons.warning_amber_rounded,
-              color: Color(0xFFEF4444), size: 18),
+              color: TdcColors.warning, size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               '$count commandes marquées ⚠️ Critique dans cette liste — à maîtriser avant d\'exécuter.',
               style: const TextStyle(
-                  color: Color(0xFFEF4444),
+                  color: TdcColors.warning,
                   fontSize: 12,
                   fontWeight: FontWeight.w600),
             ),
@@ -277,9 +277,9 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
   Widget _card(CheatSheetEntry e) {
     final color = _getColor(e);
     final dangerColor = e.dangerLevel == 3
-        ? const Color(0xFFEF4444)
+        ? TdcColors.warning
         : e.dangerLevel == 2
-            ? const Color(0xFFF59E0B)
+            ? TdcColors.warning
             : null;
 
     return Padding(
@@ -448,19 +448,19 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
     }
     switch (e.category) {
       case 'WINDOWS':
-        return const Color(0xFF00A4EF);
+        return TdcColors.info;
       case 'MAC':
         return const Color(0xFF999999);
       case 'LINUX':
-        return const Color(0xFFFCC624);
+        return TdcColors.warning;
       case 'DOCKER':
-        return const Color(0xFF2496ED);
+        return TdcColors.info;
       case 'RÉSEAU':
-        return const Color(0xFF10B981);
+        return TdcColors.success;
       case 'GIT':
-        return const Color(0xFFF05032);
+        return TdcColors.warning;
       case 'SÉCURITÉ':
-        return const Color(0xFFEF4444);
+        return TdcColors.warning;
       default:
         return TdcColors.accent;
     }
@@ -522,9 +522,9 @@ class _DangerLegend extends StatelessWidget {
   Color get _color {
     switch (level) {
       case 3:
-        return const Color(0xFFEF4444);
+        return TdcColors.warning;
       case 2:
-        return const Color(0xFFF59E0B);
+        return TdcColors.warning;
       default:
         return TdcColors.textMuted;
     }
@@ -564,7 +564,7 @@ class _CopyButtonState extends State<_CopyButton> {
   Widget build(BuildContext context) {
     return IconButton(
       icon: Icon(_copied ? Icons.check : Icons.copy_rounded,
-          size: 18, color: _copied ? Colors.green : TdcColors.textMuted),
+          size: 18, color: _copied ? TdcColors.success : TdcColors.textMuted),
       onPressed: () {
         Clipboard.setData(ClipboardData(text: widget.text));
         setState(() => _copied = true);

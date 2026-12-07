@@ -136,11 +136,11 @@ class _JsonToolScreenState extends State<JsonToolScreen> {
         padding: const EdgeInsets.all(12),
         width: double.infinity,
         decoration: BoxDecoration(
-            color: Colors.red.withValues(alpha: 0.1),
+            color: TdcColors.warning.withValues(alpha: 0.1),
             borderRadius: TdcRadius.sm,
-            border: Border.all(color: Colors.red)),
+            border: Border.all(color: TdcColors.warning)),
         child: Text(_error,
-            style: const TextStyle(color: Colors.red, fontSize: 12)),
+            style: const TextStyle(color: TdcColors.warning, fontSize: 12)),
       );
 
   Widget _buildOutputCard() {

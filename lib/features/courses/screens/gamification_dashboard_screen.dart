@@ -916,7 +916,7 @@ class _GamificationDashboardScreenState
             height: 32,
             decoration: BoxDecoration(
               color: rank == 1
-                  ? Colors.amber
+                  ? TdcColors.warning
                   : rank == 2
                       ? Colors.blueGrey
                       : rank == 3
@@ -993,21 +993,21 @@ class _GamificationDashboardScreenState
         return {
           'title': 'Linux',
           'icon': Icons.computer,
-          'color': Colors.green
+          'color': TdcColors.success
         };
       case 'network':
-        return {'title': 'Réseau', 'icon': Icons.router, 'color': Colors.blue};
+        return {'title': 'Réseau', 'icon': Icons.router, 'color': TdcColors.info};
       case 'security':
         return {
           'title': 'Sécurité',
           'icon': Icons.security,
-          'color': Colors.red
+          'color': TdcColors.warning
         };
       case 'development':
         return {
           'title': 'Développement',
           'icon': Icons.code,
-          'color': Colors.purple
+          'color': TdcColors.cosmos
         };
       default:
         return {'title': category, 'icon': Icons.help, 'color': Colors.grey};
@@ -1018,16 +1018,16 @@ class _GamificationDashboardScreenState
     switch (rank) {
       case 'Fantôme':
       case 'Légende':
-        return Colors.purpleAccent;
+        return TdcColors.cosmos;
       case 'Root':
       case 'Master':
-        return Colors.redAccent;
+        return TdcColors.warning;
       case 'Sysadmin':
       case 'Expert':
-        return Colors.blueAccent;
+        return TdcColors.info;
       case 'Opérateur':
       case 'Apprenti':
-        return Colors.greenAccent;
+        return TdcColors.success;
       default:
         return TdcColors.accent;
     }
@@ -1036,15 +1036,15 @@ class _GamificationDashboardScreenState
   Color _getDifficultyColor(int difficulty) {
     switch (difficulty) {
       case 1:
-        return Colors.green;
+        return TdcColors.success;
       case 2:
-        return Colors.blue;
+        return TdcColors.info;
       case 3:
-        return Colors.orange;
+        return TdcColors.warning;
       case 4:
-        return Colors.red;
+        return TdcColors.warning;
       case 5:
-        return Colors.purple;
+        return TdcColors.cosmos;
       default:
         return Colors.grey;
     }

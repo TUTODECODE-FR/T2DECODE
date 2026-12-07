@@ -70,10 +70,10 @@ class _PasswordToolScreenState extends State<PasswordToolScreen> {
   }
 
   Color _getStrengthColor(double entropy) {
-    if (entropy < 40) return Colors.red;
-    if (entropy < 60) return Colors.orange;
-    if (entropy < 80) return Colors.yellow.shade700;
-    return Colors.green;
+    if (entropy < 40) return TdcColors.warning;
+    if (entropy < 60) return TdcColors.warning;
+    if (entropy < 80) return TdcColors.warning;
+    return TdcColors.success;
   }
 
   String _getStrengthText(double entropy) {

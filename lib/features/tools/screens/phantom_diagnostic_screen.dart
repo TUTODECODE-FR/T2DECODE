@@ -144,7 +144,7 @@ class _PhantomDiagnosticScreenState extends State<PhantomDiagnosticScreen> {
             children: [
               Icon(
                 cacheExists ? Icons.check_circle : Icons.error,
-                color: cacheExists ? Colors.green : Colors.red,
+                color: cacheExists ? TdcColors.success : TdcColors.warning,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -215,7 +215,7 @@ class _PhantomDiagnosticScreenState extends State<PhantomDiagnosticScreen> {
                   _statusLog,
                   style: const TextStyle(
                     fontFamily: 'Courier',
-                    color: Colors.greenAccent,
+                    color: TdcColors.success,
                     fontSize: 13,
                   ),
                 ),

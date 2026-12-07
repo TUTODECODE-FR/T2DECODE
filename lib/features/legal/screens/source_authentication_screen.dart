@@ -70,18 +70,18 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
                 end: Alignment.bottomRight,
                 colors: [
                   _authResult?.isAuthentic == true
-                      ? Colors.green.withValues(alpha: 0.1)
-                      : Colors.red.withValues(alpha: 0.1),
+                      ? TdcColors.success.withValues(alpha: 0.1)
+                      : TdcColors.warning.withValues(alpha: 0.1),
                   _authResult?.isAuthentic == true
-                      ? Colors.green.withValues(alpha: 0.05)
-                      : Colors.red.withValues(alpha: 0.05),
+                      ? TdcColors.success.withValues(alpha: 0.05)
+                      : TdcColors.warning.withValues(alpha: 0.05),
                 ],
               ),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: _authResult?.isAuthentic == true
-                    ? Colors.green.withValues(alpha: 0.3)
-                    : Colors.red.withValues(alpha: 0.3),
+                    ? TdcColors.success.withValues(alpha: 0.3)
+                    : TdcColors.warning.withValues(alpha: 0.3),
               ),
             ),
             child: Column(
@@ -91,8 +91,8 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
                       ? Icons.code
                       : Icons.code_off,
                   color: _authResult?.isAuthentic == true
-                      ? Colors.green
-                      : Colors.red,
+                      ? TdcColors.success
+                      : TdcColors.warning,
                   size: 48,
                 ),
                 const SizedBox(height: 16),
@@ -102,8 +102,8 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
                       : 'Code Source Non Authentifié',
                   style: TextStyle(
                     color: _authResult?.isAuthentic == true
-                        ? Colors.green
-                        : Colors.red,
+                        ? TdcColors.success
+                        : TdcColors.warning,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
@@ -303,7 +303,7 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
         children: [
           Icon(
             passed ? Icons.check_circle : Icons.error,
-            color: passed ? Colors.green : Colors.red,
+            color: passed ? TdcColors.success : TdcColors.warning,
             size: 20,
           ),
           const SizedBox(width: 12),
@@ -332,7 +332,7 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: passed ? Colors.green : Colors.red,
+              color: passed ? TdcColors.success : TdcColors.warning,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -446,7 +446,7 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
           Text(
             value,
             style: TextStyle(
-              color: isWarning ? Colors.orange : TdcColors.textPrimary,
+              color: isWarning ? TdcColors.warning : TdcColors.textPrimary,
               fontSize: 12,
               fontWeight: isWarning ? FontWeight.bold : FontWeight.w500,
             ),
@@ -458,9 +458,9 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
 
   Widget _buildIssuesSection(SourceAuthResult result) {
     return Card(
-      color: Colors.red.withValues(alpha: 0.1),
+      color: TdcColors.warning.withValues(alpha: 0.1),
       shape: RoundedRectangleBorder(
-        side: BorderSide(color: Colors.red.withValues(alpha: 0.3)),
+        side: BorderSide(color: TdcColors.warning.withValues(alpha: 0.3)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
@@ -470,12 +470,12 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
           children: [
             const Row(
               children: [
-                Icon(Icons.warning, color: Colors.red, size: 24),
+                Icon(Icons.warning, color: TdcColors.warning, size: 24),
                 SizedBox(width: 12),
                 Text(
                   'Problèmes de Sécurité Détectés',
                   style: TextStyle(
-                    color: Colors.red,
+                    color: TdcColors.warning,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
@@ -502,18 +502,18 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.red.withValues(alpha: 0.1),
+                color: TdcColors.warning.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.info, color: Colors.red, size: 16),
+                  Icon(Icons.info, color: TdcColors.warning, size: 16),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Ce code source présente des problèmes de sécurité. Téléchargez la version officielle depuis le dépôt GitHub officiel.',
                       style: TextStyle(
-                        color: Colors.red,
+                        color: TdcColors.warning,
                         fontSize: 12,
                       ),
                     ),
@@ -533,12 +533,12 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
       children: [
         Row(
           children: [
-            Icon(icon, color: Colors.red, size: 20),
+            Icon(icon, color: TdcColors.warning, size: 20),
             const SizedBox(width: 8),
             Text(
               title,
               style: const TextStyle(
-                color: Colors.red,
+                color: TdcColors.warning,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
@@ -711,21 +711,21 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.blue.withValues(alpha: 0.1),
+                color: TdcColors.info.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
+                border: Border.all(color: TdcColors.info.withValues(alpha: 0.3)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.info, color: Colors.blue, size: 20),
+                      Icon(Icons.info, color: TdcColors.info, size: 20),
                       SizedBox(width: 8),
                       Text(
                         'Watermark unique intégré dans le code source',
                         style: TextStyle(
-                          color: Colors.blue,
+                          color: TdcColors.info,
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                         ),
@@ -752,7 +752,7 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
                       child: SelectableText(
                         _codeSignature!.watermark,
                         style: const TextStyle(
-                          color: Colors.green,
+                          color: TdcColors.success,
                           fontSize: 10,
                           fontFamily: 'monospace',
                         ),
@@ -777,13 +777,13 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: _authResult?.isAuthentic == true
-                ? Colors.green.withValues(alpha: 0.1)
-                : Colors.red.withValues(alpha: 0.1),
+                ? TdcColors.success.withValues(alpha: 0.1)
+                : TdcColors.warning.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: _authResult?.isAuthentic == true
-                  ? Colors.green.withValues(alpha: 0.3)
-                  : Colors.red.withValues(alpha: 0.3),
+                  ? TdcColors.success.withValues(alpha: 0.3)
+                  : TdcColors.warning.withValues(alpha: 0.3),
             ),
           ),
           child: Row(
@@ -793,8 +793,8 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
                     ? Icons.check_circle
                     : Icons.warning,
                 color: _authResult?.isAuthentic == true
-                    ? Colors.green
-                    : Colors.red,
+                    ? TdcColors.success
+                    : TdcColors.warning,
                 size: 20,
               ),
               const SizedBox(width: 12),
@@ -805,8 +805,8 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
                       : '❌ Code source non officiel - Risque de sécurité élevé',
                   style: TextStyle(
                     color: _authResult?.isAuthentic == true
-                        ? Colors.green
-                        : Colors.red,
+                        ? TdcColors.success
+                        : TdcColors.warning,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -827,7 +827,7 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
                 icon: const Icon(Icons.copy),
                 label: const Text('Copier le Rapport'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue.shade700,
+                  backgroundColor: TdcColors.info,
                 ),
               ),
             ),
@@ -849,7 +849,7 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
                 icon: const Icon(Icons.share),
                 label: const Text('Partager'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.purple.shade700,
+                  backgroundColor: TdcColors.cosmos,
                 ),
               ),
             ),
@@ -865,7 +865,7 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
               icon: const Icon(Icons.code),
               label: const Text('Télécharger le Code Source Officiel'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
+                backgroundColor: TdcColors.success,
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
             ),
