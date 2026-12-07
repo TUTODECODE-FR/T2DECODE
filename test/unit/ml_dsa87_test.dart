@@ -27,8 +27,8 @@ void main() {
   const ctx = 't2c/hybrid/ed25519+mldsa87/v1';
 
   test('SHAKE128 / SHAKE256 match hashlib', () {
-    expect(_hex(debugShake(168, utf8.encode('abc'), 200)),
-        v['shake128_abc_200']);
+    expect(
+        _hex(debugShake(168, utf8.encode('abc'), 200)), v['shake128_abc_200']);
     final long = [for (var r = 0; r < 3; r++) ...List.generate(256, (i) => i)];
     expect(_hex(debugShake(136, long, 300)), v['shake256_long_300']);
   });
@@ -63,7 +63,7 @@ void main() {
   test('malformed sizes are rejected without throwing', () {
     expect(mlDsa87Verify(pk, msg, sigPq.sublist(1)), isFalse);
     expect(mlDsa87Verify(pk.sublist(1), msg, sigPq), isFalse);
-    expect(mlDsa87Verify(pk, msg, sigPq, context: List.filled(256, 0)),
-        isFalse);
+    expect(
+        mlDsa87Verify(pk, msg, sigPq, context: List.filled(256, 0)), isFalse);
   });
 }

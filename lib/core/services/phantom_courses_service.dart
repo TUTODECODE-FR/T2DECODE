@@ -30,6 +30,7 @@ class PhantomCoursesService {
   /// Clé publique racine de TUTODECODE (la même que T2C Phantom).
   static const String rootPublicKeyHex =
       '985c6d08ed885e08d69611f861595b7d4d6ae7a11a0cfc4c6a7f8267fa2d984f';
+
   /// Clé publique ML-DSA-87 de la racine (hex, 2592 octets), identique à
   /// RootPQPubKeyHex de T2C Phantom. Vide tant que l'association n'a pas
   /// créé sa clé racine post-quantique : « sig_pq » est alors ignorée.
