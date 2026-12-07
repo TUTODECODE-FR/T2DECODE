@@ -8,51 +8,29 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tutodecode/features/ghost_link/service/ghost_link_protocol.dart';
 import 'package:tutodecode/features/ghost_link/service/ghost_link_service.dart';
 
 const _password = 'framing-test-password';
 const _timeout = Duration(seconds: 10);
 
-// Same derivation as GhostLinkService._getKey (PBKDF2-HMAC-SHA256, 100k).
-final _salt = [...utf8.encode('TUTODECODE_GHOSTLINK_V2_SALT'), 0, 0, 0, 0];
+// Same derivation as the service (protocol v3). Derived once: PBKDF2 is
+// slow and every test needs the keys.
+final Future<GhostRoomKeys> _keys = GhostRoomKeys.derive(_password);
 
-// Derived once: the derivation is slow and every test needs the key.
-final Future<SecretKey> _keyFuture = Pbkdf2(
-  macAlgorithm: Hmac.sha256(),
-  iterations: 100000,
-  bits: 256,
-).deriveKey(secretKey: SecretKey(utf8.encode(_password)), nonce: _salt);
+// The test peer's own Ed25519 identity (its id is the key fingerprint).
+final Future<GhostDeviceIdentity> _identity =
+    GhostDeviceIdentity.fromSeed(List<int>.generate(32, (i) => i + 1));
 
-Future<SecretKey> _key() => _keyFuture;
+final Future<GhostLinkCodec> _codec = (() async =>
+    GhostLinkCodec(keys: await _keys, identity: await _identity))();
 
-Future<String> _encrypt(Map<String, dynamic> inner) async {
-  final box = await AesGcm.with256bits().encrypt(
-    utf8.encode(jsonEncode(inner)),
-    secretKey: await _key(),
-  );
-  return jsonEncode({
-    'iv': base64Encode(box.nonce),
-    'mac': base64Encode(box.mac.bytes),
-    'ct': base64Encode(box.cipherText),
-  });
-}
-
-Future<Map<String, dynamic>> _decrypt(String raw) async {
-  final d = jsonDecode(raw) as Map<String, dynamic>;
-  final box = SecretBox(
-    base64Decode(d['ct'] as String),
-    nonce: base64Decode(d['iv'] as String),
-    mac: Mac(base64Decode(d['mac'] as String)),
-  );
-  final clear = await AesGcm.with256bits().decrypt(
-    box,
-    secretKey: await _key(),
-  );
-  return jsonDecode(utf8.decode(clear)) as Map<String, dynamic>;
-}
+/// Seals [inner] with an arbitrary codec (another room, another clock...).
+Future<String> _sealWith(
+        GhostLinkCodec codec, Map<String, dynamic> inner) async =>
+    (await codec.seal(inner)).wire;
 
 /// A raw TCP client that reads newline-terminated JSON packets.
 class _Client {
@@ -101,7 +79,20 @@ class _Client {
       socket.write('${jsonEncode(packet)}\n');
 
   Future<void> sendSecure(Map<String, dynamic> inner) async =>
-      send({'type': 'secure_msg', 'data': await _encrypt(inner)});
+      socket.write('${await _sealWith(await _codec, inner)}\n');
+
+  /// Body of the next sealed packet whose inner type is [innerType] (null
+  /// for a text message). Opening also checks the service's signature.
+  Future<Map<String, dynamic>> nextSecure(String? innerType,
+      {Duration timeout = _timeout}) async {
+    final codec = await _codec;
+    while (true) {
+      final packet = await next('secure_msg', timeout: timeout);
+      final opened = (await codec.open(packet)).message;
+      expect(opened, isNotNull, reason: 'service packet must open');
+      if (opened!.body['type'] == innerType) return opened.body;
+    }
+  }
 
   Future<void> close() async {
     await socket.close();
@@ -148,19 +139,33 @@ void main() {
   const peerIp = '127.0.0.1';
   final fromMe = {'fromId': 'ghost_peer', 'fromName': 'Peer'};
 
-  test('handshake is terminated by a real newline', () async {
-    final hs = await client.next('handshake');
-    expect(hs['v'], 2);
+  test('handshake is sealed, signed and newline-terminated', () async {
+    final hs = await client.nextSecure('handshake');
     expect(hs['name'], 'Receiver');
   });
 
-  test(
-    'receiver registers a peer from a newline-terminated handshake',
-    () async {
-      client.send({'type': 'handshake', 'id': 'ghost_peer_a', 'name': 'Alice'});
-      await _until(() => service.peers.any((p) => p.id == 'ghost_peer_a'));
-    },
-  );
+  test('receiver registers a peer from a sealed handshake', () async {
+    final id = (await _identity).deviceId;
+    await client.sendSecure({'type': 'handshake', 'name': 'Alice'});
+    await _until(() => service.peers.any((p) => p.id == id));
+    expect(service.peers.firstWhere((p) => p.id == id).protocolVersion,
+        ghostLinkProtocolVersion);
+  });
+
+  test('the sender id comes from the key, not from the body', () async {
+    await client.sendSecure({
+      'fromId': 'ghost_spoofed',
+      'fromName': 'Peer',
+      'id': 'm-spoof',
+      'text': 'hi',
+    });
+    await _until(
+      () => service.getConversation(peerIp).any((m) => m.id == 'm-spoof'),
+    );
+    final m =
+        service.getConversation(peerIp).firstWhere((m) => m.id == 'm-spoof');
+    expect(m.fromId, (await _identity).deviceId);
+  });
 
   test(
     'encrypted text message is stored and ACKed with a real newline',
@@ -180,7 +185,7 @@ void main() {
   );
 
   test('sendMessage writes a newline-terminated secure_msg', () async {
-    await client.next('handshake'); // registers the connection as active
+    await client.nextSecure('handshake'); // the connection is active
     final ok = await service.sendMessage(
       GhostPeer(
         id: 'ghost_peer',
@@ -191,8 +196,7 @@ void main() {
       'from the service',
     );
     expect(ok, isTrue);
-    final packet = await client.next('secure_msg');
-    final inner = await _decrypt(packet['data'] as String);
+    final inner = await client.nextSecure(null);
     expect(inner['text'], 'from the service');
   });
 
@@ -252,13 +256,13 @@ void main() {
   test(
     'multi-byte UTF-8 character split across TCP reads is not corrupted',
     () async {
-      final line = utf8.encode(
-        '${jsonEncode({
-              'type': 'handshake',
-              'id': 'ghost_peer_u',
-              'name': 'Jérôme'
-            })}\n',
-      );
+      // Unknown fields are ignored: "pad" carries the multi-byte character.
+      final packet = jsonDecode(await _sealWith(await _codec, {
+        ...fromMe,
+        'id': 'm-utf8',
+        'text': 'Jérôme',
+      })) as Map<String, dynamic>;
+      final line = utf8.encode('${jsonEncode({...packet, 'pad': 'é'})}\n');
       final cut = line.indexOf(0xC3) + 1; // between the two bytes of "é"
       client.socket.add(line.sublist(0, cut));
       await client.socket.flush();
@@ -266,21 +270,17 @@ void main() {
       client.socket.add(line.sublist(cut));
       await client.socket.flush();
       await _until(
-        () => service.peers.any(
-          (p) => p.id == 'ghost_peer_u' && p.name == 'Jérôme',
-        ),
+        () => service
+            .getConversation(peerIp)
+            .any((m) => m.id == 'm-utf8' && m.text == 'Jérôme'),
       );
     },
   );
 
-  test('back-to-back packets during key derivation are handled once', () async {
-    // Reset the cached key so the first secure_msg runs the slow derivation.
-    await service.setRoomPassword(_password);
+  test('back-to-back packets are handled once, in order', () async {
     final ts = DateTime.now().millisecondsSinceEpoch;
     await client
         .sendSecure({...fromMe, 'id': 'm-seq-1', 'text': 'one', 'ts': ts});
-    // Let the service start deriving, then send the next packet at once.
-    await Future<void>.delayed(const Duration(milliseconds: 50));
     await client
         .sendSecure({...fromMe, 'id': 'm-seq-2', 'text': 'two', 'ts': ts});
     expect((await client.next('ack'))['id'], 'm-seq-1');
@@ -317,49 +317,62 @@ void main() {
 
   // ── GHSA-gr75-ggjr-v7rj ────────────────────────────────────────────────
   group('GHSA-gr75: unauthenticated input', () {
-    test('a handshake never overwrites an existing peer', () async {
-      client.send({'type': 'handshake', 'id': 'ghost_fix_1', 'name': 'First'});
-      await _until(() => service.peers.any((p) => p.id == 'ghost_fix_1'));
-      await service.togglePin('ghost_fix_1');
-      client.send({'type': 'handshake', 'id': 'ghost_fix_1', 'name': 'Evil'});
-      // An ACK for a later packet proves the handshake was processed.
-      await client.sendSecure({
-        ...fromMe,
-        'id': 'm-after-hs',
-        'text': 'x',
-        'ts': DateTime.now().millisecondsSinceEpoch,
-      });
-      expect((await client.next('ack'))['id'], 'm-after-hs');
-      final p = service.peers.firstWhere((p) => p.id == 'ghost_fix_1');
-      expect(p.name, 'First');
-      expect(p.isPinned, isTrue);
-      await service.togglePin('ghost_fix_1');
+    Future<void> barrierAck(String id) async {
+      await client.sendSecure({...fromMe, 'id': id, 'text': 'x'});
+      expect((await client.next('ack'))['id'], id);
+    }
+
+    test('cleartext handshakes are ignored', () async {
+      client.send({'type': 'handshake', 'id': 'ghost_clear', 'name': 'Evil'});
+      await barrierAck('m-after-clear-hs');
+      expect(service.peers.any((p) => p.id == 'ghost_clear'), isFalse);
     });
 
-    test('manual_ ids and oversized ids from the network are ignored',
-        () async {
-      client.send({'type': 'handshake', 'id': 'manual_10.0.0.9', 'name': 'M'});
-      client.send({'type': 'handshake', 'id': 'g' * 200, 'name': 'Long'});
-      await client.sendSecure({
-        ...fromMe,
-        'id': 'm-after-manual',
-        'text': 'x',
-        'ts': DateTime.now().millisecondsSinceEpoch,
-      });
-      expect((await client.next('ack'))['id'], 'm-after-manual');
-      expect(service.peers.any((p) => p.id == 'manual_10.0.0.9'), isFalse);
-      expect(service.peers.any((p) => p.id.length > 80), isFalse);
+    test('a known peer is never renamed by a later handshake', () async {
+      final id = (await _identity).deviceId;
+      await client.sendSecure({'type': 'handshake', 'name': 'First'});
+      await _until(() => service.peers.any((p) => p.id == id));
+      final before = service.peers.firstWhere((p) => p.id == id).name;
+      await client.sendSecure({'type': 'handshake', 'name': 'Evil'});
+      await barrierAck('m-after-rename');
+      expect(service.peers.firstWhere((p) => p.id == id).name, before);
+    });
+
+    test('a packet sealed for another room is rejected', () async {
+      final other = GhostLinkCodec(
+        keys: await GhostRoomKeys.derive('another-room', iterations: 1000),
+        identity: await _identity,
+      );
+      client.socket.write('${await _sealWith(other, {
+            ...fromMe,
+            'id': 'm-other',
+            'text': 'x'
+          })}\n');
+      await expectLater(
+        client.next('ack', timeout: const Duration(seconds: 1)),
+        throwsA(isA<TimeoutException>()),
+      );
+    });
+
+    test('a stale packet (outside the replay window) is rejected', () async {
+      final old = GhostLinkCodec(
+        keys: await _keys,
+        identity: await _identity,
+        now: () => DateTime.now().subtract(const Duration(minutes: 10)),
+      );
+      client.socket.write(
+          '${await _sealWith(old, {...fromMe, 'id': 'm-old', 'text': 'x'})}\n');
+      await expectLater(
+        client.next('ack', timeout: const Duration(seconds: 1)),
+        throwsA(isA<TimeoutException>()),
+      );
     });
 
     test('a replayed encrypted packet is rejected', () async {
-      final line = jsonEncode({
-        'type': 'secure_msg',
-        'data': await _encrypt({
-          ...fromMe,
-          'id': 'm-replay',
-          'text': 'once',
-          'ts': DateTime.now().millisecondsSinceEpoch,
-        }),
+      final line = await _sealWith(await _codec, {
+        ...fromMe,
+        'id': 'm-replay',
+        'text': 'once',
       });
       client.socket.write('$line\n');
       expect((await client.next('ack'))['id'], 'm-replay');
@@ -373,7 +386,7 @@ void main() {
     test('cleartext req_info gets no answer', () async {
       client.send({'type': 'req_info'});
       await expectLater(
-        client.next('secure_msg', timeout: const Duration(seconds: 1)),
+        client.nextSecure('info_res', timeout: const Duration(seconds: 1)),
         throwsA(isA<TimeoutException>()),
       );
     });
@@ -430,7 +443,7 @@ void main() {
         'data': base64Encode([1, 2, 3, 4]),
         'done': false,
       });
-      await meta('f-dup', 8); // same id, new nonce
+      await meta('f-dup', 8); // same id, new message id
       await client.sendSecure({
         'type': 'file_chunk',
         'id': 'f-dup',
