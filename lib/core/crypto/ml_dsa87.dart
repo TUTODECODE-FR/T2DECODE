@@ -44,15 +44,14 @@ bool mlDsa87Verify(
     return false;
   }
   final mPrime = <int>[0, context.length, ...context, ...message];
-  return _verifyInternal(Uint8List.fromList(publicKey), mPrime,
-      Uint8List.fromList(signature));
+  return _verifyInternal(
+      Uint8List.fromList(publicKey), mPrime, Uint8List.fromList(signature));
 }
 
 /// Convenience overload for a UTF-8 context string.
 bool mlDsa87VerifyWithContext(List<int> publicKey, List<int> message,
         List<int> signature, String context) =>
-    mlDsa87Verify(publicKey, message, signature,
-        context: utf8.encode(context));
+    mlDsa87Verify(publicKey, message, signature, context: utf8.encode(context));
 
 // dart2js represents ints as doubles: 1.0 and 1 are identical there.
 final bool _isWeb = identical(1.0, 1);
@@ -60,8 +59,8 @@ final bool _isWeb = identical(1.0, 1);
 bool _verifyInternal(Uint8List pk, List<int> mPrime, Uint8List sig) {
   // pkDecode
   final rho = pk.sublist(0, 32);
-  final t1 = List<Int64List>.generate(
-      _k, (i) => _unpackBits(pk, 32 + i * 320, 10));
+  final t1 =
+      List<Int64List>.generate(_k, (i) => _unpackBits(pk, 32 + i * 320, 10));
 
   // sigDecode
   final cTilde = sig.sublist(0, _cTildeBytes);

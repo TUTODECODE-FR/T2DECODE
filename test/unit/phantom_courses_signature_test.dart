@@ -38,8 +38,8 @@ void main() {
     final h = s['sig_pq'] as String;
     s['sig_pq'] = (h.startsWith('00') ? 'ff' : '00') + h.substring(2);
     await expectLater(check(s, pqKey: pq), throwsFormatException);
-    await expectLater(check({...sig(), 'sig_pq': 42}, pqKey: pq),
-        throwsFormatException);
+    await expectLater(
+        check({...sig(), 'sig_pq': 42}, pqKey: pq), throwsFormatException);
   });
 
   test('requirePQ refuses a stripped sig_pq', () async {
@@ -52,8 +52,8 @@ void main() {
   test('Ed25519 still mandatory and bound to the version', () async {
     await expectLater(
         check({...sig(), 'sig': 'abcd'}, pqKey: pq), throwsFormatException);
-    await expectLater(check(sig(), pqKey: pq, at: issued + 1),
-        throwsFormatException);
+    await expectLater(
+        check(sig(), pqKey: pq, at: issued + 1), throwsFormatException);
   });
 
   test('production key constants are well-formed', () {
