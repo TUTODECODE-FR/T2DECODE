@@ -175,13 +175,13 @@ void main() {
 
   testWidgets('skeleton and stagger stay still with reduced motion', (t) async {
     await t.pumpWidget(
-      MaterialApp(
+      const MaterialApp(
         home: MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
+          data: MediaQueryData(disableAnimations: true),
           child: Column(
             children: [
-              const TdcSkeleton(width: 100),
-              TdcStaggered(index: 3, child: const Text('item')),
+              TdcSkeleton(width: 100),
+              TdcStaggered(index: 3, child: Text('item')),
             ],
           ),
         ),
@@ -206,7 +206,8 @@ void main() {
   testWidgets('page route slides in and settles', (t) async {
     final key = GlobalKey<NavigatorState>();
     await t.pumpWidget(MaterialApp(navigatorKey: key, home: const Text('a')));
-    key.currentState!.push(TdcPageRoute<void>(builder: (_) => const Text('b')));
+    unawaited(key.currentState!
+        .push(TdcPageRoute<void>(builder: (_) => const Text('b'))));
     await t.pump();
     await t.pump(TdcMotion.base);
     expect(find.text('b'), findsOneWidget);
