@@ -1002,11 +1002,12 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
         : const <SearchResult>[];
 
     return Dialog(
-      backgroundColor: Colors.transparent,
+      // The Material behind the result rows, so their ink stays visible.
+      backgroundColor: TdcColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: TdcRadius.lg),
       child: Container(
         width: 600,
         decoration: BoxDecoration(
-          color: TdcColors.surface,
           borderRadius: TdcRadius.lg,
           border: Border.all(color: TdcColors.borderAccent),
         ),
