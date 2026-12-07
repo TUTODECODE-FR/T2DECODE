@@ -298,8 +298,31 @@ class _AIChatScreenState extends State<AIChatScreen>
     );
   }
 
+  /// Icon only on narrow screens (tooltip keeps the label).
+  Widget _headerAction(
+      IconData icon, String label, VoidCallback onPressed, bool compact) {
+    if (compact) {
+      return IconButton(
+        onPressed: onPressed,
+        tooltip: label,
+        icon: Icon(icon, size: 16),
+        visualDensity: VisualDensity.compact,
+        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+        padding: EdgeInsets.zero,
+      );
+    }
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 14),
+      label: Text(label, style: const TextStyle(fontSize: 11)),
+      style: TextButton.styleFrom(
+          padding: EdgeInsets.zero, minimumSize: Size.zero),
+    );
+  }
+
   Widget _buildStatusHeader(AiTutorProvider aiTutor) {
     final running = aiTutor.isConnected;
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
@@ -317,36 +340,25 @@ class _AIChatScreenState extends State<AIChatScreen>
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          running
-              ? 'IA locale disponible'
-              : 'IA locale en attente d’Ollama (optionnelle)',
-          style: TextStyle(
-            color: running ? TdcColors.info : TdcColors.textSecondary,
-            fontSize: 10,
-            fontWeight: FontWeight.bold,
+        Expanded(
+          child: Text(
+            running
+                ? 'IA locale disponible'
+                : 'IA locale en attente d’Ollama (optionnelle)',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: running ? TdcColors.info : TdcColors.textSecondary,
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
         if (!running && !aiTutor.isCheckingOllama) ...[
-          const Spacer(),
-          TextButton.icon(
-            onPressed: _detect,
-            icon: const Icon(TdcIcons.retry, size: 14),
-            label:
-                const Text('Détecter Ollama', style: TextStyle(fontSize: 11)),
-            style: TextButton.styleFrom(
-                padding: EdgeInsets.zero, minimumSize: Size.zero),
-          ),
-        ],
-        if (!running && !aiTutor.isCheckingOllama) ...[
+          _headerAction(TdcIcons.retry, 'Détecter Ollama', _detect, compact),
           const SizedBox(width: 8),
-          TextButton.icon(
-            onPressed: () => Navigator.pushNamed(context, '/ai-config'),
-            icon: const Icon(HeroiconsOutline.adjustmentsHorizontal, size: 14),
-            label: const Text('Configurer', style: TextStyle(fontSize: 11)),
-            style: TextButton.styleFrom(
-                padding: EdgeInsets.zero, minimumSize: Size.zero),
-          ),
+          _headerAction(HeroiconsOutline.adjustmentsHorizontal, 'Configurer',
+              () => Navigator.pushNamed(context, '/ai-config'), compact),
         ],
       ]),
     );
