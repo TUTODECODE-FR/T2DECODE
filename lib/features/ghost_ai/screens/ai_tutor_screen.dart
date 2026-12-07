@@ -610,7 +610,8 @@ class _AiTutorScreenState extends State<AiTutorScreen>
                   onPressed: () => _showClearSessionsDialog(provider),
                   icon: const Icon(Icons.clear_all, size: 16),
                   label: const Text('Tout effacer'),
-                  style: TextButton.styleFrom(foregroundColor: TdcColors.warning),
+                  style:
+                      TextButton.styleFrom(foregroundColor: TdcColors.warning),
                 ),
             ],
           ),
@@ -694,7 +695,8 @@ class _AiTutorScreenState extends State<AiTutorScreen>
                         value: 'delete',
                         child: Row(
                           children: [
-                            Icon(Icons.delete, color: TdcColors.warning, size: 16),
+                            Icon(Icons.delete,
+                                color: TdcColors.warning, size: 16),
                             SizedBox(width: 8),
                             Text('Supprimer'),
                           ],

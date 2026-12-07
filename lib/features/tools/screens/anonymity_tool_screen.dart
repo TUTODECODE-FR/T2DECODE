@@ -235,8 +235,7 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
       decoration: BoxDecoration(
         color: TdcColors.warning.withValues(alpha: 0.09),
         borderRadius: TdcRadius.md,
-        border:
-            Border.all(color: TdcColors.warning.withValues(alpha: 0.4)),
+        border: Border.all(color: TdcColors.warning.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -276,8 +275,7 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
       decoration: BoxDecoration(
         color: TdcColors.info.withValues(alpha: 0.08),
         borderRadius: TdcRadius.md,
-        border:
-            Border.all(color: TdcColors.info.withValues(alpha: 0.35)),
+        border: Border.all(color: TdcColors.info.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -798,8 +796,7 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
       decoration: BoxDecoration(
         color: TdcColors.success.withValues(alpha: 0.07),
         borderRadius: TdcRadius.md,
-        border:
-            Border.all(color: TdcColors.success.withValues(alpha: 0.35)),
+        border: Border.all(color: TdcColors.success.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -903,9 +900,7 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
             : TdcColors.warning.withValues(alpha: 0.07),
         borderRadius: TdcRadius.sm,
         border: Border.all(
-            color: (log.success
-                    ? TdcColors.success
-                    : TdcColors.warning)
+            color: (log.success ? TdcColors.success : TdcColors.warning)
                 .withValues(alpha: 0.3)),
       ),
       child: Column(
@@ -914,9 +909,7 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
           Row(children: [
             Icon(log.success ? Icons.check_circle : Icons.error,
                 size: 14,
-                color: log.success
-                    ? TdcColors.success
-                    : TdcColors.warning),
+                color: log.success ? TdcColors.success : TdcColors.warning),
             const SizedBox(width: 6),
             Expanded(
                 child: Text(log.title,

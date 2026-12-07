@@ -504,8 +504,7 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
               onPressed: () => _toggleFavorite(tool.route),
               icon: Icon(
                 isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                color:
-                    isFavorite ? TdcColors.warning : TdcColors.textMuted,
+                color: isFavorite ? TdcColors.warning : TdcColors.textMuted,
                 size: 20,
               ),
             ),

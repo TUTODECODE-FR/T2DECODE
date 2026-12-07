@@ -176,11 +176,13 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.error, color: TdcColors.warning, size: 48),
+                          const Icon(Icons.error,
+                              color: TdcColors.warning, size: 48),
                           const SizedBox(height: 16),
                           const Text(
                             'Erreur de vérification',
-                            style: TextStyle(color: TdcColors.warning, fontSize: 18),
+                            style: TextStyle(
+                                color: TdcColors.warning, fontSize: 18),
                           ),
                           const SizedBox(height: 8),
                           ElevatedButton(
@@ -230,7 +232,9 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
               children: [
                 Icon(
                   result.isAuthentic ? Icons.verified : Icons.gpp_bad,
-                  color: result.isAuthentic ? TdcColors.success : TdcColors.warning,
+                  color: result.isAuthentic
+                      ? TdcColors.success
+                      : TdcColors.warning,
                   size: 48,
                 ),
                 const SizedBox(height: 16),
@@ -239,7 +243,9 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
                       ? 'Application Authentifiée'
                       : 'Application Non Authentifiée',
                   style: TextStyle(
-                    color: result.isAuthentic ? TdcColors.success : TdcColors.warning,
+                    color: result.isAuthentic
+                        ? TdcColors.success
+                        : TdcColors.warning,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
@@ -355,8 +361,7 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
           children: [
             Row(
               children: [
-                Icon(Icons.account_balance,
-                    color: TdcColors.info, size: 24),
+                Icon(Icons.account_balance, color: TdcColors.info, size: 24),
                 const SizedBox(width: 12),
                 const Text(
                   'Association TUTODECODE',
@@ -553,8 +558,7 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
                 ],
               ),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                  color: TdcColors.info.withValues(alpha: 0.3)),
+              border: Border.all(color: TdcColors.info.withValues(alpha: 0.3)),
             ),
             child: Column(
               children: [
@@ -750,8 +754,8 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
                 ],
               ),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                  color: TdcColors.cosmos.withValues(alpha: 0.3)),
+              border:
+                  Border.all(color: TdcColors.cosmos.withValues(alpha: 0.3)),
             ),
             child: Column(
               children: [
@@ -863,7 +867,8 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
                   SizedBox(height: 16),
                   Row(
                     children: [
-                      Icon(Icons.check_circle, color: TdcColors.success, size: 20),
+                      Icon(Icons.check_circle,
+                          color: TdcColors.success, size: 20),
                       SizedBox(width: 12),
                       Text(
                         'Sceau valide et authentique',

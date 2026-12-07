@@ -996,7 +996,11 @@ class _GamificationDashboardScreenState
           'color': TdcColors.success
         };
       case 'network':
-        return {'title': 'Réseau', 'icon': Icons.router, 'color': TdcColors.info};
+        return {
+          'title': 'Réseau',
+          'icon': Icons.router,
+          'color': TdcColors.info
+        };
       case 'security':
         return {
           'title': 'Sécurité',

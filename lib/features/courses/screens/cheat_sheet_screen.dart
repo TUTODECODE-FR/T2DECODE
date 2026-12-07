@@ -158,8 +158,7 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
       decoration: BoxDecoration(
         color: TdcColors.warning.withValues(alpha: 0.08),
         borderRadius: TdcRadius.md,
-        border:
-            Border.all(color: TdcColors.warning.withValues(alpha: 0.3)),
+        border: Border.all(color: TdcColors.warning.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [

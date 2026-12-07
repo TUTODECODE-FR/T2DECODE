@@ -509,8 +509,8 @@ if __name__ == "__main__":
                 decoration: BoxDecoration(
                   color: TdcColors.cosmos.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
-                  border:
-                      Border.all(color: TdcColors.cosmos.withValues(alpha: 0.3)),
+                  border: Border.all(
+                      color: TdcColors.cosmos.withValues(alpha: 0.3)),
                 ),
                 child: Text(
                   '${_generatedScripts.length} scripts générés',
@@ -697,8 +697,7 @@ if __name__ == "__main__":
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.code,
-                            color: TdcColors.cosmos, size: 20),
+                        Icon(Icons.code, color: TdcColors.cosmos, size: 20),
                         const SizedBox(width: 8),
                         Text(
                           _selectedLanguage.name.toUpperCase(),
@@ -1222,7 +1221,8 @@ if __name__ == "__main__":
                           value: 'delete',
                           child: Row(
                             children: [
-                              Icon(Icons.delete, color: TdcColors.warning, size: 16),
+                              Icon(Icons.delete,
+                                  color: TdcColors.warning, size: 16),
                               SizedBox(width: 8),
                               Text('Supprimer'),
                             ],

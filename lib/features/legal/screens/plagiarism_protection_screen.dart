@@ -290,7 +290,8 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
             children: [
               Icon(
                 analysis.isOriginal ? Icons.check_circle : Icons.error,
-                color: analysis.isOriginal ? TdcColors.success : TdcColors.warning,
+                color:
+                    analysis.isOriginal ? TdcColors.success : TdcColors.warning,
                 size: 20,
               ),
               const SizedBox(width: 8),
@@ -306,7 +307,9 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
               Text(
                 '${analysis.originalityScore.toStringAsFixed(1)}%',
                 style: TextStyle(
-                  color: analysis.isOriginal ? TdcColors.success : TdcColors.warning,
+                  color: analysis.isOriginal
+                      ? TdcColors.success
+                      : TdcColors.warning,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -501,8 +504,9 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
                 _analysis?.isAuthentic == true
                     ? Icons.check_circle
                     : Icons.warning,
-                color:
-                    _analysis?.isAuthentic == true ? TdcColors.success : TdcColors.warning,
+                color: _analysis?.isAuthentic == true
+                    ? TdcColors.success
+                    : TdcColors.warning,
                 size: 20,
               ),
               const SizedBox(width: 12),
@@ -530,8 +534,8 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
                 onPressed: _copyReport,
                 icon: const Icon(Icons.copy),
                 label: const Text('Copier le Rapport'),
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: TdcColors.info),
+                style:
+                    ElevatedButton.styleFrom(backgroundColor: TdcColors.info),
               ),
             ),
             const SizedBox(width: 12),
@@ -550,8 +554,8 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
                 onPressed: _shareAnalysis,
                 icon: const Icon(Icons.share),
                 label: const Text('Partager'),
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: TdcColors.cosmos),
+                style:
+                    ElevatedButton.styleFrom(backgroundColor: TdcColors.cosmos),
               ),
             ),
           ],

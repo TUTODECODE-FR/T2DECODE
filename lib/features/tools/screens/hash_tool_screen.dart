@@ -176,8 +176,8 @@ class _HashToolScreenState extends State<HashToolScreen> {
             decoration: BoxDecoration(
               color: TdcColors.warning.withValues(alpha: 0.1),
               borderRadius: TdcRadius.sm,
-              border: Border.all(
-                  color: TdcColors.warning.withValues(alpha: 0.4)),
+              border:
+                  Border.all(color: TdcColors.warning.withValues(alpha: 0.4)),
             ),
             child: Row(
               children: [

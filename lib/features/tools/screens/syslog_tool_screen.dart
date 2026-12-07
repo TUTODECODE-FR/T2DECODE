@@ -41,12 +41,8 @@ class _SyslogToolScreenState extends State<SyslogToolScreen> {
         TdcColors.warning),
     SyslogLevel(4, 'Warning', 'warning conditions',
         'Disque à 90%, utilisation CPU inhabituelle.', TdcColors.warning),
-    SyslogLevel(
-        5,
-        'Notice',
-        'normal but significant condition',
-        'Redémarrage service, changement de configuration.',
-        TdcColors.info),
+    SyslogLevel(5, 'Notice', 'normal but significant condition',
+        'Redémarrage service, changement de configuration.', TdcColors.info),
     SyslogLevel(
         6,
         'Informational',

@@ -713,7 +713,8 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
               decoration: BoxDecoration(
                 color: TdcColors.info.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: TdcColors.info.withValues(alpha: 0.3)),
+                border:
+                    Border.all(color: TdcColors.info.withValues(alpha: 0.3)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

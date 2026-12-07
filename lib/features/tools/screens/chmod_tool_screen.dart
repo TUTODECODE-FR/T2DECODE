@@ -70,8 +70,7 @@ class _ChmodToolScreenState extends State<ChmodToolScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-            colors: [TdcColors.info, TdcColors.info]),
+        gradient: LinearGradient(colors: [TdcColors.info, TdcColors.info]),
         borderRadius: TdcRadius.md,
       ),
       child: Column(
@@ -219,8 +218,8 @@ class _ChmodToolScreenState extends State<ChmodToolScreen> {
               border:
                   Border.all(color: active ? TdcColors.info : TdcColors.border),
             ),
-            child:
-                Icon(active ? Icons.check : null, color: TdcColors.info, size: 20),
+            child: Icon(active ? Icons.check : null,
+                color: TdcColors.info, size: 20),
           ),
         ),
       ),
@@ -266,7 +265,9 @@ class _ChmodToolScreenState extends State<ChmodToolScreen> {
           Icon(
               color == TdcColors.warning
                   ? Icons.gpp_maybe
-                  : (color == TdcColors.success ? Icons.verified_user : Icons.info),
+                  : (color == TdcColors.success
+                      ? Icons.verified_user
+                      : Icons.info),
               color: color),
           const SizedBox(width: 16),
           Expanded(
