@@ -910,8 +910,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: Text(c.title, style: const TextStyle(fontSize: 13)),
             subtitle: Text('ID: ${c.id}', style: const TextStyle(fontSize: 11)),
             trailing: IconButton(
+              tooltip: 'Supprimer le module',
               icon: const Icon(HeroiconsOutline.trash,
-                  size: 20, color: TdcColors.danger),
+                  size: 20, color: TdcColors.textMuted),
               onPressed: () async {
                 final ok = await _showConfirmDialog(
                     'Supprimer le module ${c.title} ?');
