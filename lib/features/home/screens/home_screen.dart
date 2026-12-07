@@ -13,6 +13,11 @@ import '../../courses/data/course_repository.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/core/responsive/responsive.dart';
 import 'package:tutodecode/core/widgets/tdc_widgets.dart';
+import 'package:tutodecode/core/theme/tdc_icons.dart';
+import 'package:tutodecode/core/widgets/tdc_feedback.dart';
+import 'package:tutodecode/core/widgets/tdc_mascot.dart';
+import 'package:tutodecode/core/widgets/tdc_states.dart';
+import 'package:tutodecode/core/widgets/tdc_transitions.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../ghost_ai/service/ollama_service.dart';
 import '../../ghost_link/service/ghost_link_service.dart';
@@ -66,12 +71,8 @@ class _HomeScreenState extends State<HomeScreen> {
       final mismatched = await AssetIntegrityService().verify();
       if (!mounted) return;
       if (mismatched.isNotEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('home.integrity_alert'.tr()),
-            backgroundColor: TdcColors.danger,
-          ),
-        );
+        TdcToast.show(context, 'home.integrity_alert'.tr(),
+            icon: TdcIcons.warning, duration: const Duration(seconds: 8));
       }
     } catch (_) {}
   }
@@ -84,34 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Consumer<CoursesProvider>(builder: (context, prov, _) {
-      if (!prov.loaded) {
-        return Container(
-          color: TdcColors.bg,
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: CircularProgressIndicator(
-                      color: TdcColors.accent, strokeWidth: 2.5),
-                ).animate(onPlay: (c) => c.repeat()).shimmer(
-                    duration: 1400.ms,
-                    color: TdcColors.accent.withValues(alpha: 0.35)),
-                const SizedBox(height: 20),
-                const Text(
-                  'Chargement…',
-                  style: TextStyle(
-                      color: TdcColors.textMuted,
-                      fontSize: 13,
-                      letterSpacing: 0.8),
-                ).animate().fadeIn(delay: 200.ms),
-              ],
-            ),
-          ),
-        );
-      }
+      if (!prov.loaded) return const _HomeSkeleton();
 
       final search = context.watch<SearchProvider>();
       if (!search.ready) {
@@ -890,14 +864,14 @@ class _HomeScreenState extends State<HomeScreen> {
       return Container(
         padding: const EdgeInsets.all(32),
         alignment: Alignment.center,
-        child: Column(
-          children: [
-            const Icon(Icons.search_off, size: 40, color: TdcColors.textMuted),
-            const SizedBox(height: 12),
-            Text(
-              'Aucun parcours dans la catégorie $_selectedCategory',
-              style: const TextStyle(color: TdcColors.textMuted, fontSize: 13),
-            ),
+        child: TdcEmptyState(
+          pose: TdcMascotPose.idle,
+          title:
+              'Aucun parcours dans la catégorie $_selectedCategory pour l’instant',
+          subtitle: 'Les autres catégories ont de quoi commencer.',
+          suggestions: [
+            TdcSuggestion('Voir tous les parcours',
+                () => setState(() => _selectedCategory = 'TOUS')),
           ],
         ),
       );
@@ -913,19 +887,14 @@ class _HomeScreenState extends State<HomeScreen> {
         mainAxisSpacing: TdcAdaptive.space(context, 12),
       ),
       itemCount: courses.length,
-      itemBuilder: (context, i) =>
-          _buildCourseCard(context, courses[i], i, prov, crossAxisCount == 1)
-              .animate(delay: Duration(milliseconds: 80 + (i * 42)))
-              .fadeIn(duration: 450.ms, curve: Curves.easeOutCubic)
-              .slideY(
-                  begin: 0.12,
-                  end: 0,
-                  duration: 480.ms,
-                  curve: Curves.easeOutCubic)
-              .scale(
-                  begin: const Offset(0.92, 0.92),
-                  duration: 480.ms,
-                  curve: Curves.easeOutBack),
+      itemBuilder: (context, i) => TdcStaggered(
+        key: ValueKey('${_selectedCategory}_${courses[i].id}'),
+        index: i,
+        child: TdcPressable(
+          child: _buildCourseCard(
+              context, courses[i], i, prov, crossAxisCount == 1),
+        ),
+      ),
     );
   }
 
@@ -1843,4 +1812,38 @@ class _ToolItem {
   final Color color;
   final VoidCallback onTap;
   const _ToolItem(this.icon, this.label, this.sub, this.color, this.onTap);
+}
+
+/// Placeholder layout while courses load (no raw spinner).
+class _HomeSkeleton extends StatelessWidget {
+  const _HomeSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: TdcColors.bg,
+      padding: const EdgeInsets.all(TdcSpacing.lg),
+      alignment: Alignment.topLeft,
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const TdcSkeleton(width: 240, height: TdcSpacing.lg),
+            const SizedBox(height: TdcSpacing.sm),
+            const TdcSkeleton(width: 360, height: TdcSpacing.md),
+            const SizedBox(height: TdcSpacing.xl),
+            Wrap(
+              spacing: TdcSpacing.ms,
+              runSpacing: TdcSpacing.ms,
+              children: [
+                for (var i = 0; i < 6; i++)
+                  const TdcSkeleton(width: 260, height: 120),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
