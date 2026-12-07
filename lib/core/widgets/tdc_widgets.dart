@@ -42,9 +42,8 @@ class _TdcCardState extends State<TdcCard> {
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
-      cursor: widget.onTap != null
-          ? SystemMouseCursors.click
-          : MouseCursor.defer,
+      cursor:
+          widget.onTap != null ? SystemMouseCursors.click : MouseCursor.defer,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
@@ -68,14 +67,13 @@ class _TdcCardState extends State<TdcCard> {
                 color: _hovered && widget.onTap != null
                     ? TdcColors.surfaceAlt
                     : TdcColors.bg,
-                borderRadius: BorderRadius.all(
-                  Radius.circular(widget.borderRadius),
-                ),
+                borderRadius:
+                    BorderRadius.all(Radius.circular(widget.borderRadius)),
                 border: Border.all(
                   color:
                       _hovered && widget.showHoverBorder && widget.onTap != null
-                      ? TdcColors.borderAccent
-                      : TdcColors.border,
+                          ? TdcColors.borderAccent
+                          : TdcColors.border,
                   width: 1,
                 ),
                 boxShadow: const [],
@@ -128,12 +126,8 @@ class TdcStatusBadge extends StatelessWidget {
   final Color color;
   final IconData? icon;
 
-  const TdcStatusBadge({
-    super.key,
-    required this.label,
-    required this.color,
-    this.icon,
-  });
+  const TdcStatusBadge(
+      {super.key, required this.label, required this.color, this.icon});
 
   @override
   Widget build(BuildContext context) {
@@ -151,14 +145,9 @@ class TdcStatusBadge extends StatelessWidget {
             Icon(icon, size: 10, color: color),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          Text(label,
+              style: TextStyle(
+                  color: color, fontSize: 11, fontWeight: FontWeight.bold)),
         ],
       ),
     );
@@ -174,13 +163,12 @@ class TdcInfoRow extends StatelessWidget {
   final IconData? icon;
   final bool copyable;
 
-  const TdcInfoRow({
-    super.key,
-    required this.label,
-    required this.value,
-    this.icon,
-    this.copyable = false,
-  });
+  const TdcInfoRow(
+      {super.key,
+      required this.label,
+      required this.value,
+      this.icon,
+      this.copyable = false});
 
   @override
   Widget build(BuildContext context) {
@@ -194,10 +182,9 @@ class TdcInfoRow extends StatelessWidget {
           ],
           Expanded(
             flex: 2,
-            child: Text(
-              label,
-              style: const TextStyle(color: TdcColors.textMuted, fontSize: 13),
-            ),
+            child: Text(label,
+                style:
+                    const TextStyle(color: TdcColors.textMuted, fontSize: 13)),
           ),
           Flexible(
             flex: 3,
@@ -245,16 +232,14 @@ class TdcFadeSlide extends StatelessWidget {
         .animate(delay: delay)
         .fadeIn(duration: 380.ms, curve: Curves.easeOutCubic)
         .slideY(
-          begin: offsetY / 100,
-          end: 0,
-          duration: 380.ms,
-          curve: Curves.easeOutCubic,
-        )
+            begin: offsetY / 100,
+            end: 0,
+            duration: 380.ms,
+            curve: Curves.easeOutCubic)
         .scale(
-          begin: const Offset(0.96, 0.96),
-          duration: 400.ms,
-          curve: Curves.easeOutCubic,
-        );
+            begin: const Offset(0.96, 0.96),
+            duration: 400.ms,
+            curve: Curves.easeOutCubic);
   }
 }
 
@@ -376,14 +361,11 @@ class TdcKeyboardShortcut extends StatelessWidget {
         borderRadius: TdcRadius.sm,
         border: Border.all(color: TdcColors.border),
       ),
-      child: Text(
-        keys,
-        style: const TextStyle(
-          color: TdcColors.textMuted,
-          fontSize: 10,
-          fontFamily: 'monospace',
-        ),
-      ),
+      child: Text(keys,
+          style: const TextStyle(
+              color: TdcColors.textMuted,
+              fontSize: 10,
+              fontFamily: 'monospace')),
     );
   }
 }
@@ -447,9 +429,8 @@ class TdcToolHeader extends StatelessWidget {
             decoration: BoxDecoration(
               color: TdcColors.bg,
               borderRadius: TdcRadius.md,
-              border: Border.all(
-                color: TdcColors.border.withValues(alpha: 0.5),
-              ),
+              border:
+                  Border.all(color: TdcColors.border.withValues(alpha: 0.5)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
