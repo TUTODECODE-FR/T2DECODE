@@ -138,7 +138,10 @@ class TdcErrorState extends StatelessWidget {
                   label: const Text('Signaler ce bug à l’équipe'),
                   style: TextButton.styleFrom(
                     foregroundColor: TdcColors.textMuted,
-                    textStyle: const TextStyle(fontSize: TdcType.xs),
+                    textStyle: Theme.of(context)
+                        .textTheme
+                        .labelSmall
+                        ?.copyWith(fontSize: TdcType.xs),
                   ),
                 ),
               ],
