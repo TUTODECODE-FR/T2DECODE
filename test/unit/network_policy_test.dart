@@ -913,7 +913,8 @@ void main() {
       expect(public.destroyed, isTrue);
       expect(public.written, isEmpty);
       expect(lan.destroyed, isFalse);
-      expect(lan.written, contains('handshake'));
+      // The handshake is sealed (protocol v3): only its envelope is visible.
+      expect(lan.written, contains('secure_msg'));
     });
 
     test('a packet is not sent once the settings refuse its peer', () async {

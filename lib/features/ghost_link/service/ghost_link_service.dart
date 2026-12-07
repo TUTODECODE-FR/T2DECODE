@@ -365,8 +365,10 @@ class GhostLinkService extends ChangeNotifier {
   /// Derives the room keys and resets the codecs (and their replay guards:
   /// ids are per key).
   Future<void> _applyRoomPassword(String password) async {
-    final keys = await GhostRoomKeys.derive(password);
     _roomPassword = password;
+    final keys = await GhostRoomKeys.derive(password);
+    // A newer password was set while deriving: keep its keys.
+    if (_roomPassword != password) return;
     _keys = keys;
     _codec = GhostLinkCodec(keys: keys, identity: _identity!);
     _announceCodec = GhostAnnounceCodec(keys: keys);
@@ -404,9 +406,14 @@ class GhostLinkService extends ChangeNotifier {
   Future<void> setRoomPassword(String password) async {
     final p =
         password.trim().isEmpty ? _generateSecureId('room') : password.trim();
-    if (_identity != null) await _applyRoomPassword(p);
     _roomPassword = p;
+    // No packet goes out with the old room keys while the new ones derive.
+    _keys = null;
+    _codec = null;
+    _announceCodec = null;
+    notifyListeners();
     await _persistRoomPassword(p);
+    if (_identity != null) await _applyRoomPassword(p);
     notifyListeners();
   }
 
