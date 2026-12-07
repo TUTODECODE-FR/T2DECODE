@@ -182,6 +182,7 @@ class TdcMascotPainter extends CustomPainter {
           ),
           Paint()..color = TdcColors.accent,
         );
+        break;
       case TdcMascotPose.offline:
         final dash = Paint()
           ..color = TdcColors.textMuted
@@ -194,11 +195,13 @@ class TdcMascotPainter extends CustomPainter {
             dash,
           );
         }
+        break;
       case TdcMascotPose.error:
         canvas.drawRect(
           Rect.fromCenter(center: visor.center, width: 4 * u, height: 0.75 * u),
           Paint()..color = TdcColors.info,
         );
+        break;
       case TdcMascotPose.idle:
       case TdcMascotPose.network:
         for (final dx in [-2 * u, 2 * u]) {

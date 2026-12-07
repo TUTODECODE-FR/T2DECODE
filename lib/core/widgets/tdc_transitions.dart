@@ -13,13 +13,13 @@ import '../theme/app_theme.dart';
 /// Slide + fade page route, [TdcMotion.slow] with [TdcMotion.curve].
 class TdcPageRoute<T> extends PageRouteBuilder<T> {
   TdcPageRoute({required WidgetBuilder builder, super.settings})
-    : super(
-        transitionDuration: TdcMotion.slow,
-        reverseTransitionDuration: TdcMotion.base,
-        pageBuilder: (context, _, __) => builder(context),
-        transitionsBuilder: (context, animation, _, child) =>
-            TdcSlideFade(animation: animation, child: child),
-      );
+      : super(
+          transitionDuration: TdcMotion.slow,
+          reverseTransitionDuration: TdcMotion.base,
+          pageBuilder: (context, _, __) => builder(context),
+          transitionsBuilder: (context, animation, _, child) =>
+              TdcSlideFade(animation: animation, child: child),
+        );
 }
 
 /// Theme-level builder so `MaterialPageRoute` gets the same motion.
@@ -33,7 +33,8 @@ class TdcPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => TdcSlideFade(animation: animation, child: child);
+  ) =>
+      TdcSlideFade(animation: animation, child: child);
 }
 
 class TdcSlideFade extends StatelessWidget {
@@ -124,17 +125,17 @@ class TdcSkeleton extends StatefulWidget {
 
   /// A few text-like lines, last one shorter.
   static Widget lines({int count = 3}) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      for (var i = 0; i < count; i++) ...[
-        FractionallySizedBox(
-          widthFactor: i == count - 1 ? 0.6 : 1,
-          child: const TdcSkeleton(height: TdcSpacing.ms),
-        ),
-        if (i < count - 1) const SizedBox(height: TdcSpacing.sm),
-      ],
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < count; i++) ...[
+            FractionallySizedBox(
+              widthFactor: i == count - 1 ? 0.6 : 1,
+              child: const TdcSkeleton(height: TdcSpacing.ms),
+            ),
+            if (i < count - 1) const SizedBox(height: TdcSpacing.sm),
+          ],
+        ],
+      );
 
   @override
   State<TdcSkeleton> createState() => _TdcSkeletonState();

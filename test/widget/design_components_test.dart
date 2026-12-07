@@ -11,8 +11,8 @@ import 'package:tutodecode/core/widgets/tdc_transitions.dart';
 import 'package:tutodecode/core/widgets/tdc_widgets.dart';
 
 Widget _app(Widget child) => MaterialApp(
-  home: Scaffold(body: Center(child: child)),
-);
+      home: Scaffold(body: Center(child: child)),
+    );
 
 void main() {
   testWidgets('action button: loading, then "Copié", then back', (t) async {
@@ -104,8 +104,7 @@ void main() {
     const r = TdcBugReport(
       where: 'Chat IA',
       summary: 'Ollama ne répond pas',
-      details:
-          'GET http://192.168.1.20:11434 failed for jean@example.org '
+      details: 'GET http://192.168.1.20:11434 failed for jean@example.org '
           'in /Users/jean/Library mac aa:bb:cc:dd:ee:ff '
           'key 0123456789abcdef0123456789abcdef at 12:30:45',
     );

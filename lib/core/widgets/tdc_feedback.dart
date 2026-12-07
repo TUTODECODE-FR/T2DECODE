@@ -128,11 +128,14 @@ class _TdcActionButtonState extends State<TdcActionButton> {
     final fg = widget.primary ? TdcColors.bg : TdcColors.textPrimary;
     final enabled = widget.onPressed != null;
 
-    final Widget content = switch (_phase) {
-      _ActionPhase.idle => _row(widget.icon, widget.label, fg, 'idle'),
-      _ActionPhase.loading => _row(null, widget.label, fg, 'loading'),
-      _ActionPhase.done => _row(TdcIcons.done, widget.doneLabel, fg, 'done'),
-    };
+    final Widget content;
+    if (_phase == _ActionPhase.loading) {
+      content = _row(null, widget.label, fg, 'loading');
+    } else if (_phase == _ActionPhase.done) {
+      content = _row(TdcIcons.done, widget.doneLabel, fg, 'done');
+    } else {
+      content = _row(widget.icon, widget.label, fg, 'idle');
+    }
 
     final style = ButtonStyle(
       shape: const WidgetStatePropertyAll(
@@ -236,8 +239,7 @@ abstract class TdcToast {
         icon: icon,
         actionLabel: actionLabel,
         onAction: onAction,
-        duration:
-            duration ??
+        duration: duration ??
             (actionLabel != null ? TdcMotion.undo : TdcMotion.toast),
         onClosed: () {
           if (_current == entry) _current = null;
