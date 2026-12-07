@@ -625,8 +625,8 @@ class _AppShellState extends State<AppShell> {
                                     ]),
                                     style: TextStyle(
                                       fontWeight: FontWeight.w800,
-                                      fontSize: 12,
-                                      letterSpacing: 1.0,
+                                      fontSize: 11,
+                                      letterSpacing: 0.4,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
