@@ -2,25 +2,31 @@
 
 <div align="center">
 
+<a href="https://tutodecode.org"><img src="assets/TDC.png" width="112" height="112" alt="T2DECODE"></a>
+
+<h1>TUTODECODE / T2DECODE</h1>
+
 <p><strong>Français</strong> · <a href="README_EN.md">English</a></p>
 
-<a href="https://tutodecode.org"><img src="assets/TDC.png" width="128" height="128" alt="Logo T2DECODE"></a>
-
-<h1>T2DECODE</h1>
+<p><strong>Apprendre. Construire. Comprendre.</strong></p>
 
 <p>Application libre pour apprendre les réseaux, Linux et la cybersécurité.<br>
 Fonctionne entièrement hors ligne, sans compte et sans collecte de données.</p>
 
 <p>
-<a href="https://github.com/TUTODECODE-FR/T2DECODE/releases/latest"><img src="https://img.shields.io/github/v/release/TUTODECODE-FR/T2DECODE?style=flat-square" alt="Dernière version"></a>
-<a href="https://github.com/TUTODECODE-FR/T2DECODE/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/TUTODECODE-FR/T2DECODE/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
-<a href="LICENSE"><img src="https://img.shields.io/github/license/TUTODECODE-FR/T2DECODE?style=flat-square" alt="Licence"></a>
-<a href="https://f-droid.org/packages/org.t2decode.app/"><img src="https://img.shields.io/f-droid/v/org.t2decode.app?style=flat-square" alt="F-Droid"></a>
-<a href="https://snapcraft.io/t2decode"><img src="https://img.shields.io/snapcraft/v/t2decode/latest/stable?style=flat-square" alt="Snap"></a>
-<a href="https://securityscorecards.dev/viewer/?uri=github.com/TUTODECODE-FR/T2DECODE"><img src="https://api.securityscorecards.dev/projects/github.com/TUTODECODE-FR/T2DECODE/badge?style=flat-square" alt="OpenSSF Scorecard"></a>
+<a href="https://github.com/TUTODECODE-FR/T2DECODE/releases/latest"><img src="https://img.shields.io/github/v/release/TUTODECODE-FR/T2DECODE?style=flat-square&labelColor=000000&color=F5EBDA" alt="Dernière version"></a>
+<a href="https://github.com/TUTODECODE-FR/T2DECODE/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/TUTODECODE-FR/T2DECODE/ci.yml?branch=main&style=flat-square&label=CI&labelColor=000000&color=F5EBDA" alt="CI"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/TUTODECODE-FR/T2DECODE?style=flat-square&labelColor=000000&color=F5EBDA" alt="Licence"></a>
+<a href="https://securityscorecards.dev/viewer/?uri=github.com/TUTODECODE-FR/T2DECODE"><img src="https://api.securityscorecards.dev/projects/github.com/TUTODECODE-FR/T2DECODE/badge?style=flat-square&labelColor=000000&color=F5EBDA" alt="OpenSSF Scorecard"></a>
 </p>
 
-<p><a href="https://tutodecode.org/telecharger/"><strong>Télécharger</strong></a> · <a href="https://tutodecode.org/t2decode/">Présentation</a> · <a href="https://tutodecode.org/etablissements/">Établissements</a> · <a href="#contribuer">Contribuer</a></p>
+<p>
+<a href="https://tutodecode.org">tutodecode.org</a> ·
+<a href="https://tutodecode.org/telecharger/">Télécharger</a> ·
+<a href="https://tutodecode.org/t2decode/">Présentation</a> ·
+<a href="docs/architecture.md">Documentation</a> ·
+<a href="SECURITY.md">Sécurité</a>
+</p>
 
 </div>
 
@@ -139,6 +145,16 @@ Signalements, idées et contributions sont bienvenus.
 - **Cours, quiz, labs et fiches** : [CC BY-NC-SA 4.0](LICENCE-CONTENU.md) (partage et adaptation non commerciaux, en citant T2DECODE).
 - **Nom et logo** : réservés à l'association, voir [MARQUE.md](MARQUE.md). Une version modifiée doit changer de nom.
 
-Édité par l'association TUTODECODE (loi 1901, SIREN 102 763 133, RNA W134011896, Saint-Victoret), présidée par Maxime MARTIN CIVET. Site : [tutodecode.org](https://tutodecode.org) · Contact : [tutodecode.org/contact](https://tutodecode.org/contact/) · Mastodon : [@TUTODECODE](https://mastodon.social/@TUTODECODE)
+Contact : [tutodecode.org/contact](https://tutodecode.org/contact/) · Mastodon : [@TUTODECODE](https://mastodon.social/@TUTODECODE)
 
 Dépôt principal : GitHub. Miroirs : [GitLab](https://gitlab.com/tutodecode-org/T2DECODE), [SourceForge](https://sourceforge.net/projects/t2decode/).
+
+---
+
+<div align="center">
+<sub>
+© 2026 Association TUTODECODE · loi 1901 · SIREN 102 763 133 · RNA W134011896 · Saint-Victoret (13)<br>
+Fondée et présidée par Maxime MARTIN CIVET · <a href="https://tutodecode.org">tutodecode.org</a> · <a href="https://github.com/TUTODECODE-FR">GitHub</a><br>
+<strong>Apprendre. Construire. Comprendre.</strong>
+</sub>
+</div>
