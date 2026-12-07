@@ -231,13 +231,14 @@ class _PhantomDiagnosticScreenState extends State<PhantomDiagnosticScreen> {
                       label: 'Chercher de nouveaux cours',
                       doneLabel: 'Terminé',
                       confirm: false,
-                      onPressed: installed && !_isLoading ? _connectAndLoad : null,
+                      onPressed:
+                          installed && !_isLoading ? _connectAndLoad : null,
                     ),
                     if (!_showPassphrase)
                       TextButton(
-                        onPressed: () =>
-                            setState(() => _showPassphrase = true),
-                        child: const Text('J’ai protégé le coffre par une phrase secrète'),
+                        onPressed: () => setState(() => _showPassphrase = true),
+                        child: const Text(
+                            'J’ai protégé le coffre par une phrase secrète'),
                       ),
                   ],
                 ),
