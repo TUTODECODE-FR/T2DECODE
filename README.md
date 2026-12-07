@@ -41,6 +41,7 @@ T2DECODE réunit dans une seule application de quoi apprendre et s'entraîner en
 | Cryptographie | AES, RSA et fonctions de hachage, pas à pas. |
 | Assistant local | Optionnel : si [Ollama](https://ollama.com) est installé sur l'ordinateur, il répond à partir des cours. Rien ne sort de la machine. |
 | Vos cours | Cours personnalisés au format `.tdc`, écrits avec [TDC Studio](https://github.com/TUTODECODE-FR/tdc-sdk). |
+| Cours via T2C Phantom | Optionnel (Réglages → « Cours T2C Phantom ») : si [T2C Phantom](https://github.com/TUTODECODE-FR/T2C-Phantom) tourne sur l'ordinateur, T2DECODE récupère les nouveaux cours sur `cours.t2c`, au lancement puis toutes les 10 minutes. Le fichier n'est installé que si la signature de TUTODECODE est valide et qu'il est plus récent que celui installé. Aucune requête ne part ailleurs que vers T2C Phantom, sur l'ordinateur. |
 
 Pas de compte, pas de télémétrie, pas de publicité. Interface en français.
 
