@@ -73,7 +73,7 @@ void main() {
       ),
     );
     await t.tap(find.text('go'));
-    await t.pumpAndSettle();
+    await t.pump(const Duration(milliseconds: 300));
     expect(find.text('Module supprimé'), findsOneWidget);
     await t.tap(find.text('Annuler'));
     await t.pumpAndSettle();
@@ -207,6 +207,7 @@ void main() {
     final key = GlobalKey<NavigatorState>();
     await t.pumpWidget(MaterialApp(navigatorKey: key, home: const Text('a')));
     key.currentState!.push(TdcPageRoute<void>(builder: (_) => const Text('b')));
+    await t.pump();
     await t.pump(TdcMotion.base);
     expect(find.text('b'), findsOneWidget);
     await t.pumpAndSettle();

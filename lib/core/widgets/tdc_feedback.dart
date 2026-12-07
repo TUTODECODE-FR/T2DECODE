@@ -318,7 +318,7 @@ class _TdcToastViewState extends State<_TdcToastView>
     if (_closing) return;
     _closing = true;
     _life.stop();
-    await _enter.reverse();
+    await _enter.animateBack(0);
     widget.onClosed();
   }
 
