@@ -26,9 +26,10 @@ class _TdcAnimatedPageScrimState extends State<TdcAnimatedPageScrim>
   @override
   void initState() {
     super.initState();
-    _ctrl =
-        AnimationController(vsync: this, duration: const Duration(seconds: 22))
-          ..repeat();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 22),
+    )..repeat();
   }
 
   @override
@@ -77,9 +78,10 @@ class _TdcAnimatedGradientBorderState extends State<TdcAnimatedGradientBorder>
   @override
   void initState() {
     super.initState();
-    _ctrl =
-        AnimationController(vsync: this, duration: const Duration(seconds: 10))
-          ..repeat();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 10),
+    )..repeat();
   }
 
   @override
@@ -138,7 +140,8 @@ class _TdcAnimatedGradientBorderState extends State<TdcAnimatedGradientBorder>
                   padding: EdgeInsets.all(widget.stroke),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(
-                        widget.borderRadius - widget.stroke),
+                      widget.borderRadius - widget.stroke,
+                    ),
                     child: ColoredBox(
                       color: TdcColors.surface,
                       child: widget.child,
@@ -182,7 +185,9 @@ class TdcSoftGlow extends StatelessWidget {
             decoration: BoxDecoration(
               boxShadow: [
                 BoxShadow(
-                    color: color.withValues(alpha: 0.12), blurRadius: blur)
+                  color: color.withValues(alpha: 0.12),
+                  blurRadius: blur,
+                ),
               ],
             ),
           ),
@@ -205,9 +210,10 @@ extension TdcMotionExt on Widget {
   }
 
   /// Oscillation verticale très douce.
-  Widget tdcFloatY(
-      {double amount = 5,
-      Duration period = const Duration(milliseconds: 4000)}) {
+  Widget tdcFloatY({
+    double amount = 5,
+    Duration period = const Duration(milliseconds: 4000),
+  }) {
     return animate(onPlay: (c) => c.repeat(reverse: true)).moveY(
       duration: period,
       begin: -amount,

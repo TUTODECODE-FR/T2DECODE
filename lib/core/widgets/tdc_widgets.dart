@@ -8,7 +8,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/app_theme.dart';
+import 'tdc_mascot.dart';
 import 'tdc_motion.dart';
+import 'tdc_states.dart';
 
 // ─────────────────────────────────────────────────────────────
 // TdcCard — Carte avec hover, scale au clic, ombre dynamique
@@ -40,8 +42,9 @@ class _TdcCardState extends State<TdcCard> {
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
-      cursor:
-          widget.onTap != null ? SystemMouseCursors.click : MouseCursor.defer,
+      cursor: widget.onTap != null
+          ? SystemMouseCursors.click
+          : MouseCursor.defer,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
@@ -65,13 +68,14 @@ class _TdcCardState extends State<TdcCard> {
                 color: _hovered && widget.onTap != null
                     ? TdcColors.surfaceAlt
                     : TdcColors.bg,
-                borderRadius:
-                    BorderRadius.all(Radius.circular(widget.borderRadius)),
+                borderRadius: BorderRadius.all(
+                  Radius.circular(widget.borderRadius),
+                ),
                 border: Border.all(
                   color:
                       _hovered && widget.showHoverBorder && widget.onTap != null
-                          ? TdcColors.borderAccent
-                          : TdcColors.border,
+                      ? TdcColors.borderAccent
+                      : TdcColors.border,
                   width: 1,
                 ),
                 boxShadow: const [],
@@ -124,8 +128,12 @@ class TdcStatusBadge extends StatelessWidget {
   final Color color;
   final IconData? icon;
 
-  const TdcStatusBadge(
-      {super.key, required this.label, required this.color, this.icon});
+  const TdcStatusBadge({
+    super.key,
+    required this.label,
+    required this.color,
+    this.icon,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -143,9 +151,14 @@ class TdcStatusBadge extends StatelessWidget {
             Icon(icon, size: 10, color: color),
             const SizedBox(width: 4),
           ],
-          Text(label,
-              style: TextStyle(
-                  color: color, fontSize: 11, fontWeight: FontWeight.bold)),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ],
       ),
     );
@@ -161,12 +174,13 @@ class TdcInfoRow extends StatelessWidget {
   final IconData? icon;
   final bool copyable;
 
-  const TdcInfoRow(
-      {super.key,
-      required this.label,
-      required this.value,
-      this.icon,
-      this.copyable = false});
+  const TdcInfoRow({
+    super.key,
+    required this.label,
+    required this.value,
+    this.icon,
+    this.copyable = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -180,9 +194,10 @@ class TdcInfoRow extends StatelessWidget {
           ],
           Expanded(
             flex: 2,
-            child: Text(label,
-                style:
-                    const TextStyle(color: TdcColors.textMuted, fontSize: 13)),
+            child: Text(
+              label,
+              style: const TextStyle(color: TdcColors.textMuted, fontSize: 13),
+            ),
           ),
           Flexible(
             flex: 3,
@@ -230,14 +245,16 @@ class TdcFadeSlide extends StatelessWidget {
         .animate(delay: delay)
         .fadeIn(duration: 380.ms, curve: Curves.easeOutCubic)
         .slideY(
-            begin: offsetY / 100,
-            end: 0,
-            duration: 380.ms,
-            curve: Curves.easeOutCubic)
+          begin: offsetY / 100,
+          end: 0,
+          duration: 380.ms,
+          curve: Curves.easeOutCubic,
+        )
         .scale(
-            begin: const Offset(0.96, 0.96),
-            duration: 400.ms,
-            curve: Curves.easeOutCubic);
+          begin: const Offset(0.96, 0.96),
+          duration: 400.ms,
+          curve: Curves.easeOutCubic,
+        );
   }
 }
 
@@ -245,17 +262,26 @@ class TdcFadeSlide extends StatelessWidget {
 // TdcEmptyState — État vide standardisé
 // ─────────────────────────────────────────────────────────────
 class TdcEmptyState extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
   final String title;
   final String? subtitle;
   final Widget? action;
 
-  const TdcEmptyState(
-      {super.key,
-      required this.icon,
-      required this.title,
-      this.subtitle,
-      this.action});
+  /// When set, shows the mascot instead of [icon].
+  final TdcMascotPose? pose;
+
+  /// Clickable next steps (e.g. search suggestions).
+  final List<TdcSuggestion> suggestions;
+
+  const TdcEmptyState({
+    super.key,
+    this.icon,
+    required this.title,
+    this.subtitle,
+    this.action,
+    this.pose,
+    this.suggestions = const [],
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -263,26 +289,38 @@ class TdcEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              color: TdcColors.surfaceAlt,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 32, color: TdcColors.textMuted),
-          ).tdcFloatY(amount: 4, period: 3500.ms),
+          if (pose != null)
+            TdcMascot(pose: pose!, size: 88)
+          else if (icon != null)
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: const BoxDecoration(
+                color: TdcColors.surfaceAlt,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 32, color: TdcColors.textMuted),
+            ).tdcFloatY(amount: 4, period: 3500.ms),
           const SizedBox(height: 16),
-          Text(title,
-              style: const TextStyle(
-                  color: TdcColors.textSecondary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold)),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: TdcColors.textSecondary,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           if (subtitle != null) ...[
             const SizedBox(height: 6),
-            Text(subtitle!,
-                style:
-                    const TextStyle(color: TdcColors.textMuted, fontSize: 13),
-                textAlign: TextAlign.center),
+            Text(
+              subtitle!,
+              style: const TextStyle(color: TdcColors.textMuted, fontSize: 13),
+              textAlign: TextAlign.center,
+            ),
+          ],
+          if (suggestions.isNotEmpty) ...[
+            const SizedBox(height: TdcSpacing.md),
+            TdcSuggestionChips(suggestions: suggestions),
           ],
           if (action != null) ...[const SizedBox(height: 20), action!],
         ],
@@ -338,11 +376,14 @@ class TdcKeyboardShortcut extends StatelessWidget {
         borderRadius: TdcRadius.sm,
         border: Border.all(color: TdcColors.border),
       ),
-      child: Text(keys,
-          style: const TextStyle(
-              color: TdcColors.textMuted,
-              fontSize: 10,
-              fontFamily: 'monospace')),
+      child: Text(
+        keys,
+        style: const TextStyle(
+          color: TdcColors.textMuted,
+          fontSize: 10,
+          fontFamily: 'monospace',
+        ),
+      ),
     );
   }
 }
@@ -406,8 +447,9 @@ class TdcToolHeader extends StatelessWidget {
             decoration: BoxDecoration(
               color: TdcColors.bg,
               borderRadius: TdcRadius.md,
-              border:
-                  Border.all(color: TdcColors.border.withValues(alpha: 0.5)),
+              border: Border.all(
+                color: TdcColors.border.withValues(alpha: 0.5),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
