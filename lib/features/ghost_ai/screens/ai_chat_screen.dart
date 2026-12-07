@@ -8,7 +8,13 @@ import 'package:tutodecode/features/ghost_ai/service/ollama_service.dart';
 import 'package:tutodecode/features/courses/service/rag_service.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:heroicons_flutter/heroicons_flutter.dart';
+import 'package:tutodecode/core/theme/tdc_icons.dart';
+import 'package:tutodecode/core/widgets/tdc_bug_report.dart';
+import 'package:tutodecode/core/widgets/tdc_mascot.dart';
+import 'package:tutodecode/core/widgets/tdc_states.dart';
+import 'package:tutodecode/core/widgets/tdc_transitions.dart';
+import 'package:tutodecode/core/widgets/tdc_widgets.dart';
 
 // ─── Prompt système ──────────────────────────────────────────────────────────
 const _kSystem =
@@ -77,8 +83,8 @@ class _AIChatScreenState extends State<AIChatScreen>
           _buildModelPicker(context, aiTutor),
         if (_msgs.isNotEmpty)
           IconButton(
-            icon: const Icon(Icons.delete_sweep_outlined,
-                color: TdcColors.textMuted),
+            icon: const Icon(HeroiconsOutline.trash,
+                color: TdcColors.textMuted, size: TdcIconSize.active),
             onPressed: () => _clear(aiTutor),
             tooltip: 'Effacer la conversation',
           ),
@@ -117,10 +123,9 @@ class _AIChatScreenState extends State<AIChatScreen>
       _msgs.add(_Msg(role: 'user', text: text));
       _msgs.add(const _Msg(
         role: 'assistant',
-        text: 'Bonjour ! Je suis Ghost AI. 🤖\n\n'
-            'Il semble que l\'IA locale (Ollama) ne soit pas encore configurée ou active. '
-            'Pour une réponse complète et intelligente, allez dans **Paramètres > IA** pour l\'activer, '
-            'ou lancez `ollama serve` sur votre Mac.',
+        text: 'Ghost AI a besoin d’Ollama, l’IA locale, pour répondre. '
+            'Lancez « ollama serve » sur cet appareil ou ouvrez la configuration. '
+            'Le reste de T2DECODE fonctionne sans IA.',
       ));
     });
     _scrollBottom();
@@ -160,9 +165,9 @@ class _AIChatScreenState extends State<AIChatScreen>
     setState(() {
       _msgs[_msgs.length - 1] = _Msg(
         role: 'error',
-        text: "⚠️ **Erreur IA:**\n\n${e.toString()}\n\n"
-            "Vérifiez qu'Ollama est bien installé et en cours d'exécution sur votre Mac.\n"
-            "_Commande : `ollama serve`_",
+        text: 'Ghost AI a perdu le fil avec Ollama. '
+            'Vérifiez qu’il tourne (ollama serve), puis réessayez.',
+        detail: e.toString(),
       );
       _streaming = false;
     });
@@ -195,8 +200,9 @@ class _AIChatScreenState extends State<AIChatScreen>
       setState(() {
         _msgs[_msgs.length - 1] = _Msg(
           role: 'error',
-          text: "⚠️ **Erreur IA:**\n\n${e.toString()}\n\n"
-              "Vérifiez qu'Ollama est bien installé et en cours d'exécution sur votre Mac.",
+          text: 'Ghost AI n’a pas pu démarrer la réponse. '
+              'Vérifiez qu’Ollama tourne, puis réessayez.',
+          detail: e.toString(),
         );
         _streaming = false;
       });
@@ -232,6 +238,20 @@ class _AIChatScreenState extends State<AIChatScreen>
     _updateShell(aiTutor);
 
     await _startOllamaStream(text, modelSelected, aiTutor);
+  }
+
+  void _retryLast(AiTutorProvider aiTutor) {
+    final last = _msgs.lastWhere((m) => m.role == 'user',
+        orElse: () => const _Msg(role: 'user', text: ''));
+    if (last.text.isEmpty) return;
+    setState(() {
+      while (_msgs.isNotEmpty && _msgs.last.role != 'user') {
+        _msgs.removeLast();
+      }
+      if (_msgs.isNotEmpty) _msgs.removeLast();
+    });
+    _inputCtrl.text = last.text;
+    _send(aiTutor);
   }
 
   void _stop() {
@@ -298,7 +318,9 @@ class _AIChatScreenState extends State<AIChatScreen>
         ),
         const SizedBox(width: 8),
         Text(
-          running ? 'IA locale disponible' : 'IA locale indisponible (Ollama)',
+          running
+              ? 'IA locale disponible'
+              : 'IA locale en attente d’Ollama (optionnelle)',
           style: TextStyle(
             color: running ? TdcColors.info : TdcColors.textSecondary,
             fontSize: 10,
@@ -309,8 +331,9 @@ class _AIChatScreenState extends State<AIChatScreen>
           const Spacer(),
           TextButton.icon(
             onPressed: _detect,
-            icon: const Icon(Icons.refresh, size: 14),
-            label: const Text('Réessayer', style: TextStyle(fontSize: 10)),
+            icon: const Icon(TdcIcons.retry, size: 14),
+            label:
+                const Text('Détecter Ollama', style: TextStyle(fontSize: 11)),
             style: TextButton.styleFrom(
                 padding: EdgeInsets.zero, minimumSize: Size.zero),
           ),
@@ -319,8 +342,8 @@ class _AIChatScreenState extends State<AIChatScreen>
           const SizedBox(width: 8),
           TextButton.icon(
             onPressed: () => Navigator.pushNamed(context, '/ai-config'),
-            icon: const Icon(Icons.tune, size: 14),
-            label: const Text('Configurer', style: TextStyle(fontSize: 10)),
+            icon: const Icon(HeroiconsOutline.adjustmentsHorizontal, size: 14),
+            label: const Text('Configurer', style: TextStyle(fontSize: 11)),
             style: TextButton.styleFrom(
                 padding: EdgeInsets.zero, minimumSize: Size.zero),
           ),
@@ -356,7 +379,7 @@ class _AIChatScreenState extends State<AIChatScreen>
                       value: m,
                       child: Text(m.split(':').first,
                           style: const TextStyle(
-                              color: Colors.white, fontSize: 12)),
+                              color: TdcColors.textPrimary, fontSize: 12)),
                     ))
                 .toList(),
             onChanged: (v) {
@@ -366,7 +389,7 @@ class _AIChatScreenState extends State<AIChatScreen>
               }
             },
             dropdownColor: TdcColors.surface,
-            icon: const Icon(Icons.keyboard_arrow_down, size: 16),
+            icon: const Icon(HeroiconsMini.chevronDown, size: 16),
           ),
         ),
       ),
@@ -379,7 +402,8 @@ class _AIChatScreenState extends State<AIChatScreen>
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       color: TdcColors.accent.withValues(alpha: 0.1),
       child: Row(children: [
-        const Icon(Icons.auto_stories, size: 14, color: TdcColors.accent),
+        const Icon(HeroiconsOutline.bookOpen,
+            size: 14, color: TdcColors.accent),
         const SizedBox(width: 8),
         const Text('FOCUS : ',
             style: TextStyle(
@@ -388,98 +412,55 @@ class _AIChatScreenState extends State<AIChatScreen>
                 fontWeight: FontWeight.bold)),
         Expanded(
             child: Text(title,
-                style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.7), fontSize: 10),
+                style: TextStyle(color: TdcColors.textSecondary, fontSize: 10),
                 overflow: TextOverflow.ellipsis)),
       ]),
     );
   }
 
+  static const _starters = [
+    'Explique chmod 755 en une phrase',
+    'Qu’est-ce qu’un masque /24 ?',
+    'Comment fonctionne une clé SSH ?',
+  ];
+
   Widget _buildEmpty(AiTutorProvider aiTutor) {
-    return Center(
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        const Icon(Icons.auto_awesome, color: TdcColors.accent, size: 64)
-            .animate(onPlay: (c) => c.repeat())
-            .shimmer(duration: 3.seconds),
-        const SizedBox(height: 24),
-        const Text('Ghost AI',
-            style: TextStyle(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.bold)),
-        const SizedBox(height: 8),
-        Text(
-          aiTutor.isConnected
-              ? 'Prêt à vous aider (IA 100% locale).'
-              : 'Ollama est optionnel. Sans lui, l’application reste 100% utilisable.',
-          style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.4), fontSize: 14),
-        ),
-        if (!aiTutor.isConnected) ...[
-          const SizedBox(height: 20),
-          Container(
-            constraints: const BoxConstraints(maxWidth: 520),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: TdcColors.surfaceAlt,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: TdcColors.border),
-            ),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Row(children: [
-                Icon(Icons.info_outline, size: 16, color: TdcColors.info),
-                SizedBox(width: 8),
-                Text('IA locale (optionnelle)',
-                    style: TextStyle(
-                        color: TdcColors.textPrimary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13)),
-              ]),
-              const SizedBox(height: 8),
-              Text(
-                'Activez Ollama pour débloquer le chat IA. Sinon, ignorez cette section: rien n’est bloquant.',
-                style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.55),
-                    fontSize: 12,
-                    height: 1.4),
-              ),
-              if ((aiTutor.errorMessage ?? '').isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  'Détail: ${aiTutor.errorMessage}',
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.35),
-                      fontSize: 11,
-                      height: 1.3),
-                ),
-              ],
-              const SizedBox(height: 12),
-              Row(children: [
-                OutlinedButton.icon(
-                  onPressed: _detect,
-                  icon: const Icon(Icons.refresh, size: 16),
-                  label: const Text('Détecter'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: TdcColors.textPrimary,
-                    side: const BorderSide(color: TdcColors.border),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                OutlinedButton.icon(
-                  onPressed: () => Navigator.pushNamed(context, '/ai-config'),
-                  icon: const Icon(Icons.tune, size: 16),
-                  label: const Text('Configurer'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: TdcColors.textPrimary,
-                    side: const BorderSide(color: TdcColors.border),
-                  ),
-                ),
-              ]),
-            ]),
-          ),
-        ],
-      ]),
+    if (aiTutor.isCheckingOllama && !aiTutor.hasCheckedOllama) {
+      return Center(
+        child: SizedBox(width: 420, child: TdcSkeleton.lines(count: 3)),
+      );
+    }
+    if (!aiTutor.isConnected) {
+      return TdcErrorState(
+        pose: TdcMascotPose.offline,
+        title: 'Ghost AI attend Ollama',
+        message: 'L’IA locale est optionnelle : tout le reste de T2DECODE '
+            'fonctionne sans elle. Lancez « ollama serve » puis détectez-le.',
+        primary: TdcStateAction(
+            icon: TdcIcons.retry, label: 'Détecter Ollama', onPressed: _detect),
+        secondary: TdcStateAction(
+            icon: HeroiconsOutline.adjustmentsHorizontal,
+            label: 'Configurer l’IA',
+            onPressed: () => Navigator.pushNamed(context, '/ai-config')),
+        report: (aiTutor.errorMessage ?? '').isEmpty
+            ? null
+            : TdcBugReport(
+                where: 'Chat IA',
+                summary: 'Ollama non détecté',
+                details: aiTutor.errorMessage),
+      );
+    }
+    return TdcEmptyState(
+      pose: TdcMascotPose.idle,
+      title: 'Ghost AI est prêt',
+      subtitle: 'IA 100 % locale. Posez une question ou partez d’une piste.',
+      suggestions: [
+        for (final q in _starters)
+          TdcSuggestion(q, () {
+            _inputCtrl.text = q;
+            _send(aiTutor);
+          }),
+      ],
     );
   }
 
@@ -488,7 +469,11 @@ class _AIChatScreenState extends State<AIChatScreen>
       controller: _scrollCtrl,
       padding: const EdgeInsets.all(20),
       itemCount: _msgs.length,
-      itemBuilder: (_, i) => _buildMessage(context, _msgs[i]),
+      itemBuilder: (_, i) => TdcStaggered(
+        key: ValueKey('msg_$i'),
+        index: 0,
+        child: _buildMessage(context, _msgs[i]),
+      ),
     );
   }
 
@@ -507,11 +492,13 @@ class _AIChatScreenState extends State<AIChatScreen>
           color: isUser
               ? TdcColors.accent.withValues(alpha: 0.1)
               : TdcColors.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: TdcRadius.md,
           border: Border.all(
               color: isUser
                   ? TdcColors.accent.withValues(alpha: 0.3)
-                  : TdcColors.border),
+                  : isError
+                      ? TdcColors.info.withValues(alpha: 0.4)
+                      : TdcColors.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -524,16 +511,53 @@ class _AIChatScreenState extends State<AIChatScreen>
                       fontStyle: FontStyle.italic)),
               const SizedBox(height: 4),
               Text(msg.thinking,
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.3),
-                      fontSize: 12)),
+                  style: const TextStyle(
+                      color: TdcColors.textMuted, fontSize: 12)),
               const Divider(height: 16),
             ],
-            Text(msg.text,
-                style: TextStyle(
-                    color: isError ? TdcColors.info : Colors.white,
-                    fontSize: 14,
-                    height: 1.5)),
+            if (msg.text.isEmpty && !isUser)
+              SizedBox(width: 240, child: TdcSkeleton.lines(count: 2))
+            else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isError) ...[
+                    const Icon(TdcIcons.info,
+                        size: TdcIconSize.active, color: TdcColors.info),
+                    const SizedBox(width: TdcSpacing.sm),
+                  ],
+                  Flexible(
+                    child: Text(msg.text,
+                        style: const TextStyle(
+                            color: TdcColors.textPrimary,
+                            fontSize: 14,
+                            height: 1.5)),
+                  ),
+                ],
+              ),
+            if (isError) ...[
+              const SizedBox(height: TdcSpacing.ms),
+              Wrap(spacing: TdcSpacing.sm, children: [
+                TextButton.icon(
+                  onPressed: () => _retryLast(context.read<AiTutorProvider>()),
+                  icon: const Icon(TdcIcons.retry, size: TdcIconSize.badge),
+                  label: const Text('Réessayer'),
+                ),
+                TextButton.icon(
+                  onPressed: () => showTdcBugReportSheet(
+                      context,
+                      TdcBugReport(
+                          where: 'Chat IA',
+                          summary: msg.text,
+                          details: msg.detail)),
+                  icon: const Icon(TdcIcons.reportBug, size: TdcIconSize.badge),
+                  label: const Text('Signaler ce bug à l’équipe'),
+                  style: TextButton.styleFrom(
+                      foregroundColor: TdcColors.textMuted),
+                ),
+              ]),
+            ],
           ],
         ),
       ),
@@ -545,13 +569,18 @@ class _AIChatScreenState extends State<AIChatScreen>
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       color: TdcColors.surface,
       child: Row(children: [
-        const Text('Ghost AI génère...',
+        const TdcMascot(pose: TdcMascotPose.scan, size: 20),
+        const SizedBox(width: TdcSpacing.sm),
+        const Text('Ghost AI rédige…',
             style: TextStyle(color: TdcColors.textMuted, fontSize: 12)),
         const Spacer(),
-        TextButton(
+        TextButton.icon(
             onPressed: _stop,
-            child: const Text('Arrêter',
-                style: TextStyle(color: TdcColors.danger, fontSize: 12))),
+            icon: const Icon(HeroiconsOutline.stop, size: TdcIconSize.badge),
+            label: const Text('Arrêter la réponse',
+                style: TextStyle(fontSize: 12)),
+            style:
+                TextButton.styleFrom(foregroundColor: TdcColors.textSecondary)),
       ]),
     );
   }
@@ -575,12 +604,12 @@ class _AIChatScreenState extends State<AIChatScreen>
               onSubmitted: (_) => _send(aiTutor),
               onTap: _requestInputFocus, // Forcer le focus au clic
               onTapOutside: (_) => FocusScope.of(context).unfocus(),
-              style: const TextStyle(color: Colors.white, fontSize: 14),
+              style:
+                  const TextStyle(color: TdcColors.textPrimary, fontSize: 14),
               cursorColor: TdcColors.accent,
               decoration: InputDecoration(
                 hintText: 'Posez une question...',
-                hintStyle:
-                    TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+                hintStyle: const TextStyle(color: TdcColors.textMuted),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 8),
@@ -590,7 +619,8 @@ class _AIChatScreenState extends State<AIChatScreen>
         ),
         IconButton(
           onPressed: _streaming ? null : () => _send(aiTutor),
-          icon: Icon(Icons.send,
+          tooltip: 'Envoyer',
+          icon: Icon(HeroiconsOutline.paperAirplane,
               color: _streaming ? TdcColors.textMuted : TdcColors.accent),
         ),
       ]),
@@ -600,7 +630,14 @@ class _AIChatScreenState extends State<AIChatScreen>
 
 class _Msg {
   final String role, text, thinking;
-  const _Msg({required this.role, required this.text, this.thinking = ''});
+
+  /// Raw technical detail of an error, only shown in the local bug report.
+  final String? detail;
+  const _Msg(
+      {required this.role,
+      required this.text,
+      this.thinking = '',
+      this.detail});
   _Msg withText(String t) => _Msg(role: role, text: t, thinking: thinking);
   _Msg withThinking(String t) => _Msg(role: role, text: text, thinking: t);
 }
