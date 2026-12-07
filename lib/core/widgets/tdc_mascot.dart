@@ -44,9 +44,12 @@ class TdcMascot extends StatefulWidget {
   State<TdcMascot> createState() => _TdcMascotState();
 }
 
-class _TdcMascotState extends State<TdcMascot>
-    with SingleTickerProviderStateMixin {
+class _TdcMascotState extends State<TdcMascot> with TickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this);
+
+  /// Entrance of a pose: nodes light up one after another (40 ms each).
+  late final AnimationController _intro = AnimationController(
+      vsync: this, duration: TdcMotion.stagger * 6 + TdcMotion.fast);
 
   @override
   void didChangeDependencies() {
@@ -65,8 +68,10 @@ class _TdcMascotState extends State<TdcMascot>
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (reduced) {
       _c.value = widget.pose == TdcMascotPose.scan ? 0.5 : 0;
+      _intro.value = 1;
       return;
     }
+    _intro.forward(from: 0);
     switch (widget.pose) {
       case TdcMascotPose.scan:
         _c.duration = const Duration(milliseconds: 1600);
@@ -88,6 +93,7 @@ class _TdcMascotState extends State<TdcMascot>
   @override
   void dispose() {
     _c.dispose();
+    _intro.dispose();
     super.dispose();
   }
 
@@ -98,19 +104,35 @@ class _TdcMascotState extends State<TdcMascot>
       label: 'Mascotte TUTODECODE',
       child: SizedBox.square(
         dimension: widget.size,
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (_, __) {
-            final t = _c.value;
-            final scan = widget.pose == TdcMascotPose.scan;
-            return CustomPaint(
-              painter: TdcMascotPainter(
-                pose: widget.pose,
-                sweep: scan ? TdcMotion.curve.transform(t) : 0.5,
-                blink: !scan && t > 0.96,
-              ),
-            );
-          },
+        child: AnimatedSwitcher(
+          duration: TdcMotion.of(context, TdcMotion.base),
+          switchInCurve: TdcMotion.curve,
+          transitionBuilder: (child, a) => FadeTransition(
+            opacity: a,
+            child: ScaleTransition(
+                scale: Tween(begin: TdcMotion.pressScale, end: 1.0).animate(a),
+                child: child),
+          ),
+          child: AnimatedBuilder(
+            key: ValueKey(widget.pose),
+            animation: Listenable.merge([_c, _intro]),
+            builder: (_, __) {
+              final t = _c.value;
+              final scan = widget.pose == TdcMascotPose.scan;
+              return CustomPaint(
+                size: Size.square(widget.size),
+                painter: TdcMascotPainter(
+                  pose: widget.pose,
+                  sweep: scan ? TdcMotion.curve.transform(t) : 0.5,
+                  blink: !scan && t > 0.96,
+                  lit: TdcMotion.curve.transform(_intro.value),
+                  pulse: widget.pose == TdcMascotPose.network
+                      ? (math.sin(t * 4 * math.pi) + 1) / 2
+                      : 0,
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -127,7 +149,19 @@ class TdcMascotPainter extends CustomPainter {
   /// Eyes closed for one moment of the idle cycle.
   final bool blink;
 
-  TdcMascotPainter({required this.pose, this.sweep = 0.5, this.blink = false});
+  /// 0..1 entrance progress: solid nodes light up in turn.
+  final double lit;
+
+  /// 0..1 pulse of the linked nodes (network pose).
+  final double pulse;
+
+  TdcMascotPainter({
+    required this.pose,
+    this.sweep = 0.5,
+    this.blink = false,
+    this.lit = 1,
+    this.pulse = 0,
+  });
 
   static const _hex = [
     Offset(250, 72),
@@ -199,7 +233,10 @@ class TdcMascotPainter extends CustomPainter {
     _face(canvas);
 
     for (var i = 0; i < 6; i++) {
-      _node(canvas, _hex[i], solid[i], colors[i]);
+      // Clockwise from the top, each solid node fills in after the last.
+      final on = solid[i] && lit * 6 > i;
+      final grow = colors[i] == TdcColors.info ? 4 * pulse : 0.0;
+      _node(canvas, _hex[i], on, colors[i], 22 + grow);
     }
     canvas.restore();
   }
@@ -285,15 +322,15 @@ class TdcMascotPainter extends CustomPainter {
     }
   }
 
-  void _node(Canvas canvas, Offset c, bool solid, Color color) {
+  void _node(Canvas canvas, Offset c, bool solid, Color color, double r) {
     if (solid) {
-      canvas.drawCircle(c, 22, Paint()..color = color);
+      canvas.drawCircle(c, r, Paint()..color = color);
       return;
     }
-    canvas.drawCircle(c, 22, Paint()..color = TdcColors.bg);
+    canvas.drawCircle(c, r, Paint()..color = TdcColors.bg);
     canvas.drawCircle(
         c,
-        22,
+        r,
         Paint()
           ..color = color
           ..style = PaintingStyle.stroke
@@ -314,5 +351,9 @@ class TdcMascotPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(TdcMascotPainter old) =>
-      old.pose != pose || old.sweep != sweep || old.blink != blink;
+      old.pose != pose ||
+      old.sweep != sweep ||
+      old.blink != blink ||
+      old.lit != lit ||
+      old.pulse != pulse;
 }
