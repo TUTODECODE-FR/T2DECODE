@@ -1,31 +1,37 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2024-2026 TUTODECODE Association <contact@tutodecode.org>
 //
-// "Probe": the TUTODECODE mascot. An original geometric unit drawn in
-// code (no asset): square body, horizontal visor, antenna node.
-// Used only for empty states, search, P2P network state and offline mode.
+// The TUTODECODE mascot: the TDC logo come to life. Same hexagon, same six
+// nodes (hollow / solid as in TDC.svg), same stroke weights; the face takes
+// the place of the "TDC" letters and uses their square stroke.
+// Drawn in code on the logo's 500-unit grid, no asset.
+// Used for empty states, search, P2P network state, offline mode and success.
 
 import 'dart:math' as math;
+import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
 enum TdcMascotPose {
-  /// Calm, waiting (empty screens).
+  /// Calm, blinks now and then (empty screens).
   idle,
 
-  /// Visor sweep (search in progress or search suggestions).
+  /// Eyes to the side, a beam sweeps the hexagon (search).
   scan,
 
-  /// Antenna linked to two peers (P2P network).
+  /// Upper nodes linked to two peers (P2P network).
   network,
 
-  /// Antenna cut, visor dimmed (offline mode).
+  /// Dashed hexagon, eyes closed, muted (offline mode).
   offline,
 
-  /// Visor lowered, info tone, never red (recoverable error).
+  /// One eye squints, info-blue tone, never red (recoverable error).
   error,
+
+  /// Square smiling eyes, every node lit (success, progress).
+  happy,
 }
 
 class TdcMascot extends StatefulWidget {
@@ -40,36 +46,48 @@ class TdcMascot extends StatefulWidget {
 
 class _TdcMascotState extends State<TdcMascot>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _sweep = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  );
+  late final AnimationController _c = AnimationController(vsync: this);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _syncAnimation();
+    _sync();
   }
 
   @override
   void didUpdateWidget(covariant TdcMascot oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _syncAnimation();
+    if (oldWidget.pose != widget.pose) _sync();
   }
 
-  void _syncAnimation() {
+  void _sync() {
+    _c.stop();
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (widget.pose == TdcMascotPose.scan && !reduced) {
-      if (!_sweep.isAnimating) _sweep.repeat(reverse: true);
-    } else {
-      _sweep.stop();
-      _sweep.value = 0.5;
+    if (reduced) {
+      _c.value = widget.pose == TdcMascotPose.scan ? 0.5 : 0;
+      return;
+    }
+    switch (widget.pose) {
+      case TdcMascotPose.scan:
+        _c.duration = const Duration(milliseconds: 1600);
+        _c.repeat(reverse: true);
+        break;
+      case TdcMascotPose.idle:
+      case TdcMascotPose.network:
+      case TdcMascotPose.happy:
+        // A blink near the end of every 4 s cycle.
+        _c.duration = const Duration(seconds: 4);
+        _c.repeat();
+        break;
+      case TdcMascotPose.offline:
+      case TdcMascotPose.error:
+        _c.value = 0;
     }
   }
 
   @override
   void dispose() {
-    _sweep.dispose();
+    _c.dispose();
     super.dispose();
   }
 
@@ -81,152 +99,220 @@ class _TdcMascotState extends State<TdcMascot>
       child: SizedBox.square(
         dimension: widget.size,
         child: AnimatedBuilder(
-          animation: _sweep,
-          builder: (_, __) => CustomPaint(
-            painter: TdcMascotPainter(
-              pose: widget.pose,
-              sweep: TdcMotion.curve.transform(_sweep.value),
-            ),
-          ),
+          animation: _c,
+          builder: (_, __) {
+            final t = _c.value;
+            final scan = widget.pose == TdcMascotPose.scan;
+            return CustomPaint(
+              painter: TdcMascotPainter(
+                pose: widget.pose,
+                sweep: scan ? TdcMotion.curve.transform(t) : 0.5,
+                blink: !scan && t > 0.96,
+              ),
+            );
+          },
         ),
       ),
     );
   }
 }
 
-/// Painter exposed for golden or unit tests.
+/// Painter on the 500-unit grid of TDC.svg. Exposed for tests.
 class TdcMascotPainter extends CustomPainter {
   final TdcMascotPose pose;
 
-  /// 0..1 position of the scan beam inside the visor.
+  /// 0..1 position of the scan beam.
   final double sweep;
 
-  TdcMascotPainter({required this.pose, this.sweep = 0.5});
+  /// Eyes closed for one moment of the idle cycle.
+  final bool blink;
+
+  TdcMascotPainter({required this.pose, this.sweep = 0.5, this.blink = false});
+
+  static const _hex = [
+    Offset(250, 72),
+    Offset(404, 161),
+    Offset(404, 339),
+    Offset(250, 428),
+    Offset(96, 339),
+    Offset(96, 161),
+  ];
+
+  /// Hollow / solid pattern of the official logo.
+  static const _logoSolid = [false, true, false, true, false, true];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final u = size.width / 24; // 24-unit grid, like the icon set
-    final dimmed = pose == TdcMascotPose.offline;
-    final line = dimmed ? TdcColors.textMuted : TdcColors.accent;
-    final tone = pose == TdcMascotPose.error || pose == TdcMascotPose.network
-        ? TdcColors.info
-        : TdcColors.accent;
+    final s = size.shortestSide / 500;
+    canvas.save();
+    canvas.translate((size.width - 500 * s) / 2, (size.height - 500 * s) / 2);
+    canvas.scale(s);
 
-    final stroke = Paint()
-      ..color = line
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(1, u * 0.75)
-      ..strokeJoin = StrokeJoin.miter;
-    final fill = Paint()..color = line;
-
-    // Body: square with chamfered top corners.
-    final body = Path()
-      ..moveTo(5 * u, 10 * u)
-      ..lineTo(7 * u, 8 * u)
-      ..lineTo(17 * u, 8 * u)
-      ..lineTo(19 * u, 10 * u)
-      ..lineTo(19 * u, 21 * u)
-      ..lineTo(5 * u, 21 * u)
-      ..close();
-    canvas.drawPath(body, Paint()..color = TdcColors.surfaceAlt);
-    canvas.drawPath(body, stroke);
-
-    // Feet.
-    canvas.drawLine(Offset(8 * u, 21 * u), Offset(8 * u, 22.5 * u), stroke);
-    canvas.drawLine(Offset(16 * u, 21 * u), Offset(16 * u, 22.5 * u), stroke);
-
-    // Antenna.
-    final antennaTop = Offset(12 * u, 3.5 * u);
-    if (pose == TdcMascotPose.offline) {
-      canvas.drawLine(Offset(12 * u, 8 * u), Offset(12 * u, 6.5 * u), stroke);
-      canvas.drawLine(Offset(12 * u, 5 * u), antennaTop, stroke);
-      canvas.drawLine(
-        Offset(10.5 * u, 6.5 * u),
-        Offset(13.5 * u, 4.5 * u),
-        stroke,
-      );
-    } else {
-      canvas.drawLine(Offset(12 * u, 8 * u), antennaTop, stroke);
-    }
-    canvas.drawCircle(antennaTop, u * 1.1, Paint()..color = tone);
-
-    // Network peers linked to the antenna node.
-    if (pose == TdcMascotPose.network) {
-      final link = Paint()
-        ..color = TdcColors.info
-        ..strokeWidth = math.max(1, u * 0.5);
-      for (final peer in [Offset(3 * u, 4.5 * u), Offset(21 * u, 4.5 * u)]) {
-        canvas.drawLine(antennaTop, peer, link);
-        canvas.drawRect(
-          Rect.fromCenter(center: peer, width: 2 * u, height: 2 * u),
-          Paint()..color = TdcColors.info,
-        );
-      }
-    }
-
-    // Visor.
-    final visorTop = pose == TdcMascotPose.error ? 12.5 * u : 11.5 * u;
-    final visorHeight = pose == TdcMascotPose.error ? 2 * u : 3 * u;
-    final visor = Rect.fromLTWH(8 * u, visorTop, 8 * u, visorHeight);
-    canvas.drawRect(visor, Paint()..color = TdcColors.bg);
-    canvas.drawRect(visor, stroke);
-
+    final offline = pose == TdcMascotPose.offline;
+    final line = offline ? TdcColors.textMuted : TdcColors.accent;
+    final solid = List<bool>.of(_logoSolid);
+    final colors = List<Color>.filled(6, line);
     switch (pose) {
-      case TdcMascotPose.scan:
-        final x = visor.left + u + (visor.width - 2 * u) * sweep;
-        canvas.drawRect(
-          Rect.fromCenter(
-            center: Offset(x, visor.center.dy),
-            width: 1.5 * u,
-            height: visor.height - u,
-          ),
-          Paint()..color = TdcColors.accent,
-        );
-        break;
       case TdcMascotPose.offline:
-        final dash = Paint()
-          ..color = TdcColors.textMuted
-          ..strokeWidth = math.max(1, u * 0.5);
-        for (var i = 0; i < 3; i++) {
-          final x = visor.left + 1.5 * u + i * 2.5 * u;
-          canvas.drawLine(
-            Offset(x, visor.center.dy),
-            Offset(x + 1.2 * u, visor.center.dy),
-            dash,
-          );
+        solid.fillRange(0, 6, false);
+        break;
+      case TdcMascotPose.network:
+        for (final i in [0, 1, 5]) {
+          solid[i] = true;
+          colors[i] = TdcColors.info;
         }
         break;
       case TdcMascotPose.error:
-        canvas.drawRect(
-          Rect.fromCenter(center: visor.center, width: 4 * u, height: 0.75 * u),
-          Paint()..color = TdcColors.info,
-        );
+        solid[0] = true;
+        colors[0] = TdcColors.info;
+        break;
+      case TdcMascotPose.happy:
+        solid.fillRange(0, 6, true);
         break;
       case TdcMascotPose.idle:
-      case TdcMascotPose.network:
-        for (final dx in [-2 * u, 2 * u]) {
-          canvas.drawRect(
-            Rect.fromCenter(
-              center: visor.center.translate(dx, 0),
-              width: 1.25 * u,
-              height: 1.25 * u,
-            ),
-            fill,
-          );
-        }
+      case TdcMascotPose.scan:
+        break;
     }
 
-    // Chest status line.
-    canvas.drawLine(
-      Offset(9 * u, 18 * u),
-      Offset(15 * u, 18 * u),
-      Paint()
-        ..color = tone.withValues(alpha: dimmed ? 0.3 : 0.6)
-        ..strokeWidth = math.max(1, u * 0.5),
-    );
+    if (pose == TdcMascotPose.network) _peers(canvas);
+
+    final hex = Path()..addPolygon(_hex, true);
+    canvas.drawPath(hex, Paint()..color = TdcColors.surfaceAlt);
+    final edge = Paint()
+      ..color = line
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 16
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawPath(offline ? _dashed(hex, 34, 26) : hex, edge);
+
+    if (pose == TdcMascotPose.scan) {
+      canvas.save();
+      canvas.clipPath(hex);
+      final x = 110 + 280 * sweep;
+      canvas.drawRect(Rect.fromLTWH(x - 44, 60, 44, 380),
+          Paint()..color = TdcColors.accent.withValues(alpha: 0.16));
+      canvas.drawRect(Rect.fromLTWH(x - 4, 60, 6, 380),
+          Paint()..color = TdcColors.accent.withValues(alpha: 0.6));
+      canvas.restore();
+    }
+
+    _face(canvas);
+
+    for (var i = 0; i < 6; i++) {
+      _node(canvas, _hex[i], solid[i], colors[i]);
+    }
+    canvas.restore();
+  }
+
+  void _face(Canvas canvas) {
+    final eye = Paint()..color = TdcColors.accent;
+    void bar(double x, double y, double w, double h, [Paint? p]) =>
+        canvas.drawRect(Rect.fromLTWH(x, y, w, h), p ?? eye);
+
+    switch (pose) {
+      case TdcMascotPose.idle:
+      case TdcMascotPose.network:
+        if (blink) {
+          bar(184, 244, 40, 14);
+          bar(276, 244, 40, 14);
+        } else {
+          bar(190, 208, 24, 80);
+          bar(286, 208, 24, 80);
+        }
+        break;
+      case TdcMascotPose.scan:
+        bar(214, 208, 24, 80);
+        bar(310, 208, 24, 80);
+        break;
+      case TdcMascotPose.offline:
+        final muted = Paint()..color = TdcColors.textMuted;
+        bar(172, 250, 60, 22, muted);
+        bar(268, 250, 60, 22, muted);
+        break;
+      case TdcMascotPose.error:
+        bar(190, 214, 24, 72);
+        bar(268, 240, 64, 22);
+        bar(216, 322, 68, 16, Paint()..color = TdcColors.info);
+        break;
+      case TdcMascotPose.happy:
+        for (final x in [172.0, 268.0]) {
+          canvas.drawPath(
+            Path()
+              ..moveTo(x, 290)
+              ..lineTo(x, 224)
+              ..lineTo(x + 60, 224)
+              ..lineTo(x + 60, 290)
+              ..lineTo(x + 38, 290)
+              ..lineTo(x + 38, 246)
+              ..lineTo(x + 22, 246)
+              ..lineTo(x + 22, 290)
+              ..close(),
+            eye,
+          );
+        }
+        canvas.drawPath(
+          Path()
+            ..moveTo(214, 318)
+            ..lineTo(214, 340)
+            ..lineTo(286, 340)
+            ..lineTo(286, 318),
+          Paint()
+            ..color = TdcColors.accent
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 16,
+        );
+        break;
+    }
+  }
+
+  void _peers(Canvas canvas) {
+    final link = Paint()
+      ..color = TdcColors.info
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 10;
+    const pairs = [
+      [Offset(60, 40), Offset(96, 161)],
+      [Offset(440, 40), Offset(404, 161)],
+    ];
+    for (final pair in pairs) {
+      final path = Path()
+        ..moveTo(pair[1].dx, pair[1].dy)
+        ..lineTo(pair[0].dx, pair[0].dy);
+      canvas.drawPath(_dashed(path, 16, 14), link);
+      final r = Rect.fromCenter(center: pair[0], width: 44, height: 44);
+      canvas.drawRect(r, Paint()..color = TdcColors.bg);
+      canvas.drawRect(r, link);
+    }
+  }
+
+  void _node(Canvas canvas, Offset c, bool solid, Color color) {
+    if (solid) {
+      canvas.drawCircle(c, 22, Paint()..color = color);
+      return;
+    }
+    canvas.drawCircle(c, 22, Paint()..color = TdcColors.bg);
+    canvas.drawCircle(
+        c,
+        22,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 12);
+  }
+
+  static Path _dashed(Path source, double on, double off) {
+    final out = Path();
+    for (final PathMetric m in source.computeMetrics()) {
+      var d = 0.0;
+      while (d < m.length) {
+        out.addPath(m.extractPath(d, math.min(d + on, m.length)), Offset.zero);
+        d += on + off;
+      }
+    }
+    return out;
   }
 
   @override
   bool shouldRepaint(TdcMascotPainter old) =>
-      old.pose != pose || old.sweep != sweep;
+      old.pose != pose || old.sweep != sweep || old.blink != blink;
 }
