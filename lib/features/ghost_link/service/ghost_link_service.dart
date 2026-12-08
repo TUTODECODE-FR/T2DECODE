@@ -4,14 +4,15 @@
 // GhostLink — Découverte LAN + messagerie chiffrée pair-à-pair
 // Découverte : broadcast UDP port 54321
 // Messages   : TCP socket     port 54322
-// Chiffrement : AES-256-GCM, clé dérivée via PBKDF2-HMAC-SHA256
+// Protocole v3 (ghost_link_protocol.dart) : AES-256-GCM (clé PBKDF2 → HKDF,
+// AAD liée à la salle), identité Ed25519 par appareil, anti-rejeu par
+// horodatage + identifiants vus, annonces UDP authentifiées (HMAC).
 // ============================================================
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
-import 'package:crypto/crypto.dart' as pkg_crypto;
 import 'package:flutter/foundation.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -20,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cryptography/cryptography.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:tutodecode/core/security/network_policy.dart';
+import 'ghost_link_protocol.dart';
 
 const int _discoveryPort = 54321;
 const int _tcpPort = 54322;
@@ -39,8 +41,6 @@ const int _maxPeers = 64;
 const int _maxConnections = 32;
 const int _maxNameLength = 64;
 const int _maxIdLength = 80;
-// Nonces of accepted encrypted packets, remembered to reject replays.
-const int _maxSeenNonces = 8192;
 
 // Rate-limiting UDP discovery : max paquets par IP sur 10 s.
 const int _maxUdpPacketsPerWindow = 15;
@@ -203,9 +203,6 @@ class GhostLinkService extends ChangeNotifier {
   // Buffers de réception pour les fichiers (clé = msgId)
   final Map<String, _IncomingFile> _incomingFiles = {};
 
-  // Nonces of encrypted packets already accepted (replay protection).
-  final Set<String> _seenNonces = <String>{};
-
   @visibleForTesting
   int get incomingTransferCount => _incomingFiles.length;
 
@@ -233,14 +230,10 @@ class GhostLinkService extends ChangeNotifier {
       _localIp = await _resolveLocalIp();
       _localName = await _resolveLocalName(name);
 
-      // Charger état persistant
-      final prefs = await SharedPreferences.getInstance();
-      // ID cryptographiquement aléatoire — généré une fois, persisté ensuite.
-      if (!prefs.containsKey('ghost_link_local_id')) {
-        final newId = _generateSecureId('ghost');
-        await prefs.setString('ghost_link_local_id', newId);
-      }
-      _localId = prefs.getString('ghost_link_local_id')!;
+      // Identité Ed25519 propre à l'appareil : l'identifiant annoncé est
+      // l'empreinte de la clé publique, il ne peut donc pas être usurpé.
+      _identity = await _loadIdentity();
+      _localId = _identity!.deviceId;
       await _loadPeers();
 
       // Charger le mot de passe de salle depuis le stockage sécurisé.
@@ -252,8 +245,7 @@ class GhostLinkService extends ChangeNotifier {
         savedPassword = _generateSecureId('room');
         await _persistRoomPassword(savedPassword);
       }
-      _roomPassword = savedPassword;
-      _roomHash = _computeRoomHash(_roomPassword);
+      await _applyRoomPassword(savedPassword);
 
       // Socket UDP pour discovery (optionnel selon OS/politiques réseau).
       try {
@@ -275,8 +267,9 @@ class GhostLinkService extends ChangeNotifier {
       notifyListeners();
 
       // Annoncer périodiquement
-      _announce();
-      _announceTimer = Timer.periodic(_announceInterval, (_) => _announce());
+      unawaited(_announce());
+      _announceTimer =
+          Timer.periodic(_announceInterval, (_) => unawaited(_announce()));
       _cleanupTimer = Timer.periodic(const Duration(seconds: 5), (_) async {
         // Fallback for _enforcePolicy: the settings may change without a signal.
         if (!(await NetworkPolicy.check(NetKind.local)).allowed) {
@@ -349,74 +342,63 @@ class GhostLinkService extends ChangeNotifier {
   static const String _kRoomPasswordFallbackPrefKey =
       'ghost_link_room_password_fallback_v1';
 
-  final _cipher = AesGcm.with256bits();
-
-  // Salt fixe et connu — pas un secret, la sécurité vient du mot de passe.
-  // Encodé en UTF-8 de 'TUTODECODE_GHOSTLINK_V2_SALT'
-  static const List<int> _kRoomKeySalt = [
-    0x54,
-    0x55,
-    0x54,
-    0x4F,
-    0x44,
-    0x45,
-    0x43,
-    0x4F,
-    0x44,
-    0x45,
-    0x5F,
-    0x47,
-    0x48,
-    0x4F,
-    0x53,
-    0x54,
-    0x4C,
-    0x49,
-    0x4E,
-    0x4B,
-    0x5F,
-    0x56,
-    0x32,
-    0x5F,
-    0x53,
-    0x41,
-    0x4C,
-    0x54,
-    0x00,
-    0x00,
-    0x00,
-    0x00,
-  ];
+  static const String _kDeviceSeedKey = 'ghost_link_device_seed_v1';
+  static const String _kDeviceSeedFallbackPrefKey =
+      'ghost_link_device_seed_fallback_v1';
 
   String _roomPassword =
       ''; // Initialisé dans start() depuis le stockage sécurisé
-  String _roomHash = ''; // Identifiant de salle (SHA-256 tronqué, non-secret)
-  SecretKey? _derivedKey; // Cache de la clé dérivée
+  GhostDeviceIdentity? _identity;
+  GhostRoomKeys? _keys;
+  GhostLinkCodec? _codec;
+  GhostAnnounceCodec? _announceCodec;
+
+  /// Fingerprint of this device (its id), to compare out of band.
+  String get localId => _localId;
 
   String get roomPassword => _roomPassword;
-  String get roomHash => _roomHash;
 
-  /// Dérive la clé AES-256 depuis le mot de passe de la salle (PBKDF2-HMAC-SHA256).
-  /// 100k itérations — équilibre sécurité / latence pour un chat temps-réel.
-  Future<SecretKey> _getKey() async {
-    if (_derivedKey != null) return _derivedKey!;
-    final pbkdf2 = Pbkdf2(
-      macAlgorithm: Hmac.sha256(),
-      iterations: 100000,
-      bits: 256,
-    );
-    _derivedKey = await pbkdf2.deriveKey(
-      secretKey: SecretKey(utf8.encode(_roomPassword)),
-      nonce: _kRoomKeySalt,
-    );
-    return _derivedKey!;
+  /// Public room id, derived by HKDF from the PBKDF2 key (never directly
+  /// from the password, so it gives no shortcut to guess it).
+  String get roomHash => _keys?.roomId ?? '';
+
+  /// Derives the room keys and resets the codecs (and their replay guards:
+  /// ids are per key).
+  Future<void> _applyRoomPassword(String password) async {
+    _roomPassword = password;
+    final keys = await GhostRoomKeys.derive(password);
+    // A newer password was set while deriving: keep its keys.
+    if (_roomPassword != password) return;
+    _keys = keys;
+    _codec = GhostLinkCodec(keys: keys, identity: _identity!);
+    _announceCodec = GhostAnnounceCodec(keys: keys);
   }
 
-  /// Calcule un identifiant de salle 8 hex-chars (non-secret, utilisé pour filtrer les peers).
-  String _computeRoomHash(String password) {
-    final bytes = utf8.encode('GHOSTLINK_ROOM:$password');
-    final digest = pkg_crypto.sha256.convert(bytes);
-    return digest.toString().substring(0, 8);
+  Future<GhostDeviceIdentity> _loadIdentity() async {
+    String? stored;
+    try {
+      stored = await _secureStorage.read(key: _kDeviceSeedKey);
+    } catch (_) {
+      // Linux/Windows peuvent ne pas avoir de keychain configurée.
+    }
+    final prefs = await SharedPreferences.getInstance();
+    stored ??= prefs.getString(_kDeviceSeedFallbackPrefKey);
+    if (stored != null) {
+      try {
+        final seed = base64Decode(stored);
+        if (seed.length == 32) return GhostDeviceIdentity.fromSeed(seed);
+      } catch (_) {
+        // Corrupted value: regenerate below.
+      }
+    }
+    final seed = GhostDeviceIdentity.newSeed();
+    final value = base64Encode(seed);
+    try {
+      await _secureStorage.write(key: _kDeviceSeedKey, value: value);
+    } catch (_) {
+      await prefs.setString(_kDeviceSeedFallbackPrefKey, value);
+    }
+    return GhostDeviceIdentity.fromSeed(seed);
   }
 
   /// Change le mot de passe de la salle et re-dérive la clé.
@@ -425,10 +407,13 @@ class GhostLinkService extends ChangeNotifier {
     final p =
         password.trim().isEmpty ? _generateSecureId('room') : password.trim();
     _roomPassword = p;
-    _derivedKey = null; // Invalider le cache
-    _seenNonces.clear(); // Nonces are per key
-    _roomHash = _computeRoomHash(p);
+    // No packet goes out with the old room keys while the new ones derive.
+    _keys = null;
+    _codec = null;
+    _announceCodec = null;
+    notifyListeners();
     await _persistRoomPassword(p);
+    if (_identity != null) await _applyRoomPassword(p);
     notifyListeners();
   }
 
@@ -535,67 +520,22 @@ class GhostLinkService extends ChangeNotifier {
     return error.toString();
   }
 
-  Future<String> _encrypt(String text) async {
-    final key = await _getKey();
-    final nonce = _cipher.newNonce();
-    final secretBox = await _cipher.encrypt(
-      utf8.encode(text),
-      secretKey: key,
-      nonce: nonce,
-    );
-    return jsonEncode({
-      'iv': base64Encode(secretBox.nonce),
-      'mac': base64Encode(secretBox.mac.bytes),
-      'ct': base64Encode(secretBox.cipherText),
-    });
-  }
-
-  /// Retourne le texte déchiffré, ou null si le déchiffrement échoue.
-  /// Un retour null indique une tentative de falsification ou une clé incorrecte.
-  Future<String?> _decrypt(String raw) async {
-    try {
-      final key = await _getKey();
-      final data = jsonDecode(raw) as Map<String, dynamic>;
-      // Validation stricte des champs requis avant de construire le SecretBox.
-      final ctB64 = data['ct'] as String?;
-      final ivB64 = data['iv'] as String?;
-      final macB64 = data['mac'] as String?;
-      if (ctB64 == null || ivB64 == null || macB64 == null) return null;
-
-      final secretBox = SecretBox(
-        base64Decode(ctB64),
-        nonce: base64Decode(ivB64),
-        mac: Mac(base64Decode(macB64)),
-      );
-      final decrypted = await _cipher.decrypt(secretBox, secretKey: key);
-      // Replay protection: a nonce is accepted once per key. Checked after
-      // authentication, so forged packets cannot fill the set.
-      final nonceId = base64Encode(secretBox.nonce);
-      if (!_seenNonces.add(nonceId)) return null;
-      if (_seenNonces.length > _maxSeenNonces) {
-        _seenNonces.remove(_seenNonces.first);
-      }
-      return utf8.decode(decrypted);
-    } catch (_) {
-      // Échec silencieux : peut indiquer un message de mauvaise salle ou falsifié.
-      return null;
-    }
-  }
-
   // ─── Discovery UDP ───────────────────────────────────────────
-  void _announce() {
-    if (_udpSocket == null || _stealthMode) return;
-    // Inclure le hash de salle dans l'annonce pour que seuls les pairs
-    // de la même salle apparaissent dans la liste.
-    final msg = jsonEncode({
-      'type': 'announce',
-      'id': _localId,
-      'name': _localName,
-      'ip': _localIp,
-      'room': _roomHash,
-    });
-    final bytes = utf8.encode(msg);
-    _udpSocket!.send(bytes, InternetAddress(_broadcastAddr), _discoveryPort);
+  Future<void> _announce() async {
+    final codec = _announceCodec;
+    if (_udpSocket == null || _stealthMode || codec == null) return;
+    // HMAC-authenticated with the room key: only members of the same room
+    // can announce themselves, and announces cannot be replayed.
+    final msg = await codec.build(
+      identity: _identity!,
+      name: _localName,
+      ip: _localIp,
+    );
+    _udpSocket?.send(
+      utf8.encode(msg),
+      InternetAddress(_broadcastAddr),
+      _discoveryPort,
+    );
   }
 
   /// Vérifie si l'IP source dépasse la limite de paquets UDP par fenêtre de temps.
@@ -624,20 +564,23 @@ class GhostLinkService extends ChangeNotifier {
     // Rate-limiting : ignorer les IPs qui envoient trop de paquets.
     if (_isUdpRateLimited(sourceIp)) return;
 
+    unawaited(_handleAnnounce(dg.data, sourceIp));
+  }
+
+  Future<void> _handleAnnounce(List<int> bytes, String sourceIp) async {
+    final codec = _announceCodec;
+    if (codec == null) return;
     try {
-      final raw = utf8.decode(dg.data);
-      final data = jsonDecode(raw) as Map<String, dynamic>;
-      if (data['type'] != 'announce') return;
-      // Filtrer les pairs qui ne sont pas dans la même salle.
-      // The room field is required: an announce without it is ignored.
-      if (data['room'] != _roomHash) return;
-      final id = data['id'];
-      final name = data['name'];
+      final data = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+      // Other room, legacy, forged, stale or replayed announces: null.
+      final announce = await codec.verify(data);
+      if (announce == null) return;
       // The address is the datagram's source, never a field of the payload.
       if (_registerNetworkPeer(
-        id is String ? id : null,
-        name is String ? name : null,
+        announce.id,
+        announce.name,
         sourceIp,
+        version: ghostLinkProtocolVersion,
       )) {
         notifyListeners();
       }
@@ -738,7 +681,8 @@ class GhostLinkService extends ChangeNotifier {
   /// Adds a peer seen on the network (UDP announce or TCP handshake).
   /// Returns true when the peer list changed.
   ///
-  /// These packets are not authenticated, so they never overwrite an entry:
+  /// Ids are fingerprints of Ed25519 keys, checked by the codecs. A known id
+  /// still never gets overwritten:
   /// an existing id only refreshes `lastSeen` when it comes from the same
   /// address. `manual_` ids belong to the user, and the list is capped.
   bool _registerNetworkPeer(String? id, String? name, String ip,
@@ -825,15 +769,9 @@ class GhostLinkService extends ChangeNotifier {
         );
   }
 
-  Future<void> _sendHandshake(Socket socket) async {
-    final packet = {
-      'type': 'handshake',
-      'id': _localId,
-      'name': _localName,
-      'v': 2, // Protocol version 2 (Hardened)
-    };
-    socket.write('${jsonEncode(packet)}\n');
-  }
+  /// Sealed like every other packet: only room members can register.
+  Future<void> _sendHandshake(Socket socket) =>
+      _sendPacket(socket, {'type': 'handshake', 'name': _localName});
 
   Future<void> _handleIncomingPacket(
       String raw, String senderIp, Socket socket) async {
@@ -842,54 +780,55 @@ class GhostLinkService extends ChangeNotifier {
       final type = data['type'] as String;
 
       switch (type) {
-        case 'handshake':
-          // Unauthenticated: it may add a new peer, never change an existing
-          // one (address, manual or pinned flags).
-          final id = data['id'];
-          final name = data['name'];
-          final version = data['v'];
-          if (_registerNetworkPeer(
-            id is String ? id : null,
-            name is String ? name : null,
-            senderIp,
-            version: version is int ? version : 1,
-          )) {
-            notifyListeners();
-          }
-          break;
         case 'secure_msg':
-          final encrypted = data['data'] as String?;
-          if (encrypted == null || encrypted.isEmpty) break;
-          final decrypted = await _decrypt(encrypted);
-          if (decrypted != null && decrypted.isNotEmpty) {
-            final inner = jsonDecode(decrypted) as Map<String, dynamic>;
-            // File packets are always sent encrypted: handle them only from
-            // the decrypted payload. They are not ACKed (the sender never
-            // waits for one). Other inner types are ignored.
-            switch (inner['type']) {
-              case 'file_meta':
-                _handleFileMeta(inner, senderIp);
-                break;
-              case 'file_chunk':
-                _handleFileChunk(inner, senderIp);
-                break;
-              // System info: only between room members (key required).
-              case 'req_info':
-                _sendSystemInfo(socket);
-                break;
-              case 'info_res':
-                _handleSystemInfoResponse(inner['data'], senderIp);
-                break;
-              case null:
-                _handleDecryptedMessage(decrypted, senderIp);
-                // Send ACK
-                final msgId = inner['id'];
-                if (msgId != null) {
-                  unawaited(_sendPacket(socket, {'type': 'ack', 'id': msgId},
-                      encrypt: false));
-                }
-                break;
+          final codec = _codec;
+          if (codec == null) break;
+          // Decrypts, checks the sender signature, the room and replays.
+          final result = await codec.open(data);
+          final opened = result.message;
+          if (opened == null) {
+            if (kDebugMode) {
+              debugPrint('[GhostLink] Packet rejected: ${result.rejection}');
             }
+            break;
+          }
+          // The sender id comes from the verified key, never from the body.
+          final inner = {
+            ...opened.body,
+            'fromId': opened.senderId,
+            'ts': opened.timestampMs,
+          };
+          switch (inner['type']) {
+            case 'handshake':
+              final name = inner['name'];
+              if (_registerNetworkPeer(
+                  opened.senderId, name is String ? name : null, senderIp,
+                  version: ghostLinkProtocolVersion)) {
+                notifyListeners();
+              }
+              break;
+            // File packets are not ACKed (the sender never waits for one).
+            case 'file_meta':
+              _handleFileMeta(inner, senderIp);
+              break;
+            case 'file_chunk':
+              _handleFileChunk(inner, senderIp);
+              break;
+            // System info: only between room members (key required).
+            case 'req_info':
+              _sendSystemInfo(socket);
+              break;
+            case 'info_res':
+              _handleSystemInfoResponse(inner['data'], senderIp);
+              break;
+            case null:
+              _handleDecryptedMessage(inner, senderIp);
+              final msgId = inner['id'];
+              if (msgId is String) {
+                unawaited(_sendPacket(socket, {'type': 'ack', 'id': msgId},
+                    encrypt: false));
+              }
+              break;
           }
           break;
         case 'ack':
@@ -1025,9 +964,8 @@ class GhostLinkService extends ChangeNotifier {
     }
   }
 
-  void _handleDecryptedMessage(String decrypted, String senderIp) {
+  void _handleDecryptedMessage(Map<String, dynamic> data, String senderIp) {
     try {
-      final data = jsonDecode(decrypted) as Map<String, dynamic>;
       final msg = GhostMessage(
         id: data['id'] as String,
         fromId: data['fromId'] as String,
@@ -1064,10 +1002,9 @@ class GhostLinkService extends ChangeNotifier {
       return;
     }
     if (encrypt) {
-      final raw = jsonEncode(packet);
-      final encrypted = await _encrypt(raw);
-      socket
-          .write('${jsonEncode({'type': 'secure_msg', 'data': encrypted})}\n');
+      final codec = _codec;
+      if (codec == null) return;
+      socket.write('${(await codec.seal(packet)).wire}\n');
     } else {
       socket.write('${jsonEncode(packet)}\n');
     }
