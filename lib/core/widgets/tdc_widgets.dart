@@ -8,7 +8,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/app_theme.dart';
+import 'tdc_mascot.dart';
 import 'tdc_motion.dart';
+import 'tdc_states.dart';
 
 // ─────────────────────────────────────────────────────────────
 // TdcCard — Carte avec hover, scale au clic, ombre dynamique
@@ -245,17 +247,26 @@ class TdcFadeSlide extends StatelessWidget {
 // TdcEmptyState — État vide standardisé
 // ─────────────────────────────────────────────────────────────
 class TdcEmptyState extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
   final String title;
   final String? subtitle;
   final Widget? action;
 
-  const TdcEmptyState(
-      {super.key,
-      required this.icon,
-      required this.title,
-      this.subtitle,
-      this.action});
+  /// When set, shows the mascot instead of [icon].
+  final TdcMascotPose? pose;
+
+  /// Clickable next steps (e.g. search suggestions).
+  final List<TdcSuggestion> suggestions;
+
+  const TdcEmptyState({
+    super.key,
+    this.icon,
+    required this.title,
+    this.subtitle,
+    this.action,
+    this.pose,
+    this.suggestions = const [],
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -263,26 +274,38 @@ class TdcEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              color: TdcColors.surfaceAlt,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 32, color: TdcColors.textMuted),
-          ).tdcFloatY(amount: 4, period: 3500.ms),
+          if (pose != null)
+            TdcMascot(pose: pose!, size: 88)
+          else if (icon != null)
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: const BoxDecoration(
+                color: TdcColors.surfaceAlt,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 32, color: TdcColors.textMuted),
+            ).tdcFloatY(amount: 4, period: 3500.ms),
           const SizedBox(height: 16),
-          Text(title,
-              style: const TextStyle(
-                  color: TdcColors.textSecondary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold)),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: TdcColors.textSecondary,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           if (subtitle != null) ...[
             const SizedBox(height: 6),
-            Text(subtitle!,
-                style:
-                    const TextStyle(color: TdcColors.textMuted, fontSize: 13),
-                textAlign: TextAlign.center),
+            Text(
+              subtitle!,
+              style: const TextStyle(color: TdcColors.textMuted, fontSize: 13),
+              textAlign: TextAlign.center,
+            ),
+          ],
+          if (suggestions.isNotEmpty) ...[
+            const SizedBox(height: TdcSpacing.md),
+            TdcSuggestionChips(suggestions: suggestions),
           ],
           if (action != null) ...[const SizedBox(height: 20), action!],
         ],
