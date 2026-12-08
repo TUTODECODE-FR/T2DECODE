@@ -9,6 +9,9 @@ import 'package:tutodecode/features/courses/data/course_repository.dart';
 import 'package:tutodecode/features/courses/providers/courses_provider.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
+import 'package:heroicons_flutter/heroicons_flutter.dart';
+import 'package:tutodecode/core/theme/tdc_icons.dart';
+import 'package:tutodecode/core/widgets/tdc_feedback.dart';
 
 import 'package:tutodecode/core/responsive/responsive.dart';
 import 'package:tutodecode/features/ghost_ai/service/ollama_service.dart';
@@ -127,7 +130,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       SettingsProvider settings, CoursesProvider courses) {
     return _buildSection(
       title: 'Gestion de la Transparence Réseau',
-      icon: Icons.lan,
+      icon: HeroiconsOutline.globeAlt,
       children: [
         _buildSwitchTile(
           title: 'Mode Zéro Réseau (Ultra Sécurité)',
@@ -175,15 +178,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildAISection(SettingsProvider settings) {
     return _buildSection(
       title: 'Configuration de l\'IA Locale (Ghost AI)',
-      icon: Icons.psychology,
+      icon: HeroiconsOutline.cpuChip,
       children: [
         TextField(
           controller: _hostController,
           decoration: const InputDecoration(
             labelText: 'Adresse du serveur Ollama',
             hintText: 'http://localhost:11434',
+            helperText:
+                'Sur cet appareil ou le réseau local. Validez avec Entrée.',
           ),
-          onSubmitted: (val) => settings.setOllamaUrl(val),
+          onSubmitted: (val) {
+            settings.setOllamaUrl(val);
+            tdcHaptic();
+            TdcToast.show(context, 'Adresse d’Ollama enregistrée');
+          },
         ),
         const SizedBox(height: 16),
         Row(
@@ -217,23 +226,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: (_status?.running ?? false)
-                    ? TdcColors.success.withValues(alpha: 0.1)
-                    : TdcColors.danger.withValues(alpha: 0.1),
+                    ? TdcColors.infoDim
+                    : TdcColors.surfaceAlt,
                 borderRadius: TdcRadius.sm,
               ),
               child: Row(
                 children: [
-                  Icon(Icons.circle,
-                      size: 10,
+                  Icon(
+                      (_status?.running ?? false)
+                          ? TdcIcons.localAi
+                          : TdcIcons.offline,
+                      size: TdcIconSize.badge,
                       color: (_status?.running ?? false)
-                          ? TdcColors.success
-                          : TdcColors.danger),
+                          ? TdcColors.info
+                          : TdcColors.textMuted),
                   const SizedBox(width: 8),
-                  Text((_status?.running ?? false) ? 'Connecté' : 'Hors-ligne',
+                  Text(
+                      (_status?.running ?? false)
+                          ? 'Ollama détecté'
+                          : 'Ollama non détecté',
                       style: TextStyle(
                           color: (_status?.running ?? false)
-                              ? TdcColors.success
-                              : TdcColors.danger,
+                              ? TdcColors.info
+                              : TdcColors.textSecondary,
                           fontSize: 12)),
                 ],
               ),
@@ -263,24 +278,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
       SettingsProvider settings, CoursesProvider courses) {
     return _buildSection(
       title: 'Données et Vie Privée (Le Nettoyeur)',
-      icon: Icons.cleaning_services,
+      icon: HeroiconsOutline.trash,
       children: [
         _buildActionTile(
           title: 'Nettoyage du Cache',
           subtitle: 'Effacer l\'historique des discussions locales',
-          icon: Icons.delete_sweep,
+          icon: HeroiconsOutline.trash,
           onTap: () async {
             await settings.clearChatHistory();
             if (!mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Historique effacé.')));
+            TdcToast.show(context, 'Historique effacé.',
+                icon: TdcIcons.success);
           },
         ),
         const SizedBox(height: 12),
         _buildActionTile(
           title: 'Réinitialisation de la progression',
           subtitle: 'Repartir de zéro (21 cours)',
-          icon: Icons.restart_alt,
+          icon: HeroiconsOutline.arrowPath,
           danger: true,
           onTap: () async {
             final confirm =
@@ -289,8 +304,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               await settings.resetProgress();
               await courses.reload();
               if (!mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Progression réinitialisée.')));
+              TdcToast.show(context, 'Progression réinitialisée.',
+                  icon: TdcIcons.success);
             }
           },
         ),
@@ -299,7 +314,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           title: 'Importer un cours / module (.tdc, .json)',
           subtitle:
               'Importer un cours créé avec TDC-SDK (.tdc) ou un module externe',
-          icon: Icons.library_books,
+          icon: HeroiconsOutline.bookOpen,
           onTap: _importEncryptedBackup,
         ),
         const SizedBox(height: 12),
@@ -307,7 +322,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           title: 'Export des données',
           subtitle:
               'Exporter progression + réglages en fichier chiffré (AES) avec mot de passe',
-          icon: Icons.file_download,
+          icon: HeroiconsOutline.arrowDownTray,
           onTap: _exportEncryptedBackup,
         ),
         const SizedBox(height: 12),
@@ -315,7 +330,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           title: 'Import des données',
           subtitle:
               'Restaurer progression + réglages depuis une sauvegarde chiffrée',
-          icon: Icons.file_upload,
+          icon: HeroiconsOutline.arrowUpTray,
           onTap: _importEncryptedBackup,
         ),
       ],
@@ -345,9 +360,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await xfile.saveTo(location.path);
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Sauvegarde exportée (chiffrée).')),
-    );
+    TdcToast.show(context, 'Sauvegarde exportée (chiffrée).',
+        icon: TdcIcons.success);
   }
 
   Future<void> _importEncryptedBackup() async {
@@ -362,12 +376,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final fileSize = await file.length();
     if (fileSize <= 0 || fileSize > maxBackupBytes) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content:
-                Text('Fichier invalide (taille vide ou supérieure à 10 Mo).'),
-            backgroundColor: TdcColors.danger),
-      );
+      TdcToast.show(
+          context, 'Fichier invalide (taille vide ou supérieure à 10 Mo).',
+          icon: TdcIcons.info);
       return;
     }
 
@@ -386,34 +397,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final courses = context.read<CoursesProvider>();
         await courses.reload();
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-                'Cours "${course.title}" importé avec succès dans vos modules !'),
-            backgroundColor: TdcColors.success,
-          ),
-        );
+        TdcToast.show(context,
+            'Cours "${course.title}" importé avec succès dans vos modules !',
+            icon: TdcIcons.success);
         return;
       }
       if (decision.rejected) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content:
-                Text(decision.message ?? TdcStudioDocument.notStudioMessage),
-            backgroundColor: TdcColors.danger,
-          ),
-        );
+        TdcToast.show(
+            context, decision.message ?? TdcStudioDocument.notStudioMessage,
+            icon: TdcIcons.info);
         return;
       }
       if (decision.document != null) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(decision.message ?? decision.document!.openedMessage),
-            backgroundColor: TdcColors.success,
-          ),
-        );
+        TdcToast.show(
+            context, decision.message ?? decision.document!.openedMessage,
+            icon: TdcIcons.success);
         return;
       }
 
@@ -423,13 +423,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final course = await moduleService.importModuleContent(text);
         await _ensureImportedCourseVisible(course);
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-                'Cours "${course.title}" importé avec succès dans vos modules !'),
-            backgroundColor: TdcColors.success,
-          ),
-        );
+        TdcToast.show(context,
+            'Cours "${course.title}" importé avec succès dans vos modules !',
+            icon: TdcIcons.success);
         return;
       }
 
@@ -449,12 +445,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           final course = await moduleService.importModuleContent(text);
           await _ensureImportedCourseVisible(course);
           if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Cours "${course.title}" importé avec succès !'),
-              backgroundColor: TdcColors.success,
-            ),
-          );
+          TdcToast.show(
+              context, 'Cours "${course.title}" importé avec succès !',
+              icon: TdcIcons.success);
           return;
         }
 
@@ -473,9 +466,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           final courses = context.read<CoursesProvider>();
           await settings.reload();
           await courses.reload();
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Sauvegarde restaurée avec succès.')),
-          );
+          TdcToast.show(context, 'Sauvegarde restaurée avec succès.',
+              icon: TdcIcons.success);
           return;
         }
       }
@@ -493,17 +485,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final courses = context.read<CoursesProvider>();
       await settings.reload();
       await courses.reload();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sauvegarde restaurée avec succès.')),
-      );
+      TdcToast.show(context, 'Sauvegarde restaurée avec succès.',
+          icon: TdcIcons.success);
     } catch (e) {
       if (!mounted) return;
       final errorMsg = e.toString().replaceFirst('Exception: ', '');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text('Import impossible : $errorMsg'),
-            backgroundColor: TdcColors.danger),
-      );
+      TdcToast.show(context, 'Import impossible : $errorMsg',
+          icon: TdcIcons.info);
     }
   }
 
@@ -565,7 +553,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildPersonalizationSection(SettingsProvider settings) {
     return _buildSection(
       title: 'Personnalisation de l\'Atelier',
-      icon: Icons.palette,
+      icon: HeroiconsOutline.swatch,
       children: [
         const Text('Style du Terminal',
             style: TextStyle(fontWeight: FontWeight.bold)),
@@ -597,7 +585,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildAboutSection() {
     return _buildSection(
       title: 'Association & Mentions Légales',
-      icon: Icons.info_outline,
+      icon: HeroiconsOutline.informationCircle,
       children: [
         const Text(
           'Association TUTODECODE (Loi 1901)',
@@ -623,7 +611,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.badge_outlined, size: 14, color: TdcColors.accent),
+                  Icon(HeroiconsOutline.identification,
+                      size: 14, color: TdcColors.accent),
                   SizedBox(width: 8),
                   Text('Fiche d\'Identité & Mentions Légales'),
                 ],
@@ -634,7 +623,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.bug_report_outlined,
+                  Icon(HeroiconsOutline.bugAnt,
                       size: 14, color: TdcColors.warning),
                   SizedBox(width: 8),
                   Text('Signaler un bug / problème'),
@@ -646,7 +635,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.science_outlined,
+                  Icon(HeroiconsOutline.beaker,
                       size: 14, color: TdcColors.success),
                   SizedBox(width: 8),
                   Text('Devenir testeur'),
@@ -691,7 +680,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: Row(
             children: [
               const Icon(
-                Icons.info_outline,
+                HeroiconsOutline.informationCircle,
                 color: TdcColors.textSecondary,
                 size: 16,
               ),
@@ -723,7 +712,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
       subtitle: Text(subtitle,
           style: const TextStyle(fontSize: 12, color: TdcColors.textSecondary)),
-      trailing: Switch(value: value, onChanged: onChanged),
+      trailing: Switch(
+        value: value,
+        onChanged: onChanged == null
+            ? null
+            : (v) {
+                onChanged(v);
+                tdcHaptic();
+                TdcToast.show(
+                    context, '$title : ${v ? 'activé' : 'désactivé'}');
+              },
+      ),
     );
   }
 
@@ -760,7 +759,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, size: 18),
+            const Icon(HeroiconsMini.chevronRight, size: 18),
           ],
         ),
       ),
@@ -793,7 +792,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         backgroundColor: TdcColors.surface,
         title: const Row(
           children: [
-            Icon(Icons.bug_report, color: TdcColors.warning),
+            Icon(HeroiconsOutline.bugAnt, color: TdcColors.warning),
             SizedBox(width: 10),
             Text('Signaler un Problème', style: TextStyle(fontSize: 16)),
           ],
@@ -836,7 +835,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         backgroundColor: TdcColors.surface,
         title: const Row(
           children: [
-            Icon(Icons.science, color: TdcColors.success),
+            Icon(HeroiconsOutline.beaker, color: TdcColors.success),
             SizedBox(width: 10),
             Text('Devenir testeur', style: TextStyle(fontSize: 16)),
           ],
@@ -883,7 +882,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return _buildActionTile(
       title: 'Diagnostic de Sécurité',
       subtitle: 'Journaux locaux, état des hôtes et validation des modules',
-      icon: Icons.shield,
+      icon: HeroiconsOutline.shieldCheck,
       onTap: () => Navigator.push(context,
           MaterialPageRoute(builder: (_) => const SecurityDiagnosticScreen())),
     );
@@ -911,8 +910,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: Text(c.title, style: const TextStyle(fontSize: 13)),
             subtitle: Text('ID: ${c.id}', style: const TextStyle(fontSize: 11)),
             trailing: IconButton(
-              icon: const Icon(Icons.delete_outline,
-                  size: 20, color: TdcColors.danger),
+              tooltip: 'Supprimer le module',
+              icon: const Icon(HeroiconsOutline.trash,
+                  size: 20, color: TdcColors.textMuted),
               onPressed: () async {
                 final ok = await _showConfirmDialog(
                     'Supprimer le module ${c.title} ?');
