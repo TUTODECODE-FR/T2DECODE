@@ -6,7 +6,8 @@
 //     (127.0.0.1:8080) — aucune requête vers GitHub ni Internet ;
 //  2. si la version est plus récente que celle installée, télécharge cours.tdc ;
 //  3. vérifie l'empreinte ET la signature Ed25519 de TUTODECODE avec la clé
-//     publique intégrée ci-dessous. Un serveur, un relais ou un conteneur
+//     publique intégrée ci-dessous (et la signature ML-DSA-87 « sig_pq »
+//     dès que rootPQPublicKeyHex est renseignée). Un serveur, un relais ou un conteneur
 //     piraté ne peut donc ni faire accepter un faux fichier, ni revenir à une
 //     version plus ancienne ;
 //  4. lit les cours (.tdc), les valide et les installe, puis propose de
@@ -18,6 +19,7 @@ import 'dart:io';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter/material.dart';
 
+import '../crypto/ml_dsa87.dart';
 import '../navigation/nav_keys.dart';
 import '../security/network_policy.dart';
 import 'module_service.dart';
@@ -28,6 +30,19 @@ class PhantomCoursesService {
   /// Clé publique racine de TUTODECODE (la même que T2C Phantom).
   static const String rootPublicKeyHex =
       '985c6d08ed885e08d69611f861595b7d4d6ae7a11a0cfc4c6a7f8267fa2d984f';
+
+  /// Clé publique ML-DSA-87 de la racine (hex, 2592 octets), identique à
+  /// RootPQPubKeyHex de T2C Phantom. Vide tant que l'association n'a pas
+  /// créé sa clé racine post-quantique : « sig_pq » est alors ignorée.
+  static const String rootPQPublicKeyHex = '';
+
+  /// Étape 3 du déploiement post-quantique : refuser tout fichier sans
+  /// « sig_pq » valide (empêche de la retirer pour revenir à Ed25519 seule).
+  static const bool requirePQ = false;
+
+  /// Contexte FIPS 204, identique à T2C Phantom (pkg/trust/pq.go).
+  static const String pqContext = 't2c/hybrid/ed25519+mldsa87/v1';
+
   static const String sigUrl = 'http://cours.t2c/cours.tdc.sig.json';
   static const String fileUrl = 'http://cours.t2c/cours.tdc';
   static const int defaultProxyPort = 8080;
@@ -102,12 +117,7 @@ class PhantomCoursesService {
       if (data.length != size || _hex(digest.bytes) != sha.toLowerCase()) {
         throw const FormatException('cours.tdc différent de celui signé');
       }
-      final msg = utf8.encode('t2c/cours/v1\n$sha\n$size\n$issued');
-      final ok = await Ed25519().verify(msg,
-          signature: Signature(_unhex(sigHex),
-              publicKey: SimplePublicKey(_unhex(rootPublicKeyHex),
-                  type: KeyPairType.ed25519)));
-      if (!ok) throw const FormatException('signature TUTODECODE invalide');
+      await verifySignature(sig, sha, size, issued);
 
       final courses = parseTdcCourses(utf8.decode(data));
       final keep = <String>{};
@@ -173,6 +183,53 @@ class PhantomCoursesService {
       }
     }
     return out;
+  }
+
+  /// Vérifie la signature hybride de cours.tdc (Ed25519 + ML-DSA-87).
+  /// Les deux algorithmes signent les mêmes octets. Règles identiques au Go :
+  /// clé PQ absente → « sig_pq » ignorée ; clé PQ présente → une « sig_pq »
+  /// fournie doit être valide ; [requirePQ] → « sig_pq » obligatoire.
+  @visibleForTesting
+  static Future<void> verifySignature(
+      Map<dynamic, dynamic> sig, String sha, int size, int issued,
+      {String edPublicKeyHex = rootPublicKeyHex,
+      String pqPublicKeyHex = rootPQPublicKeyHex,
+      bool requirePQ = PhantomCoursesService.requirePQ}) async {
+    final msg = utf8.encode('t2c/cours/v1\n$sha\n$size\n$issued');
+    final sigHex = sig['sig'];
+    final edSig = sigHex is String ? _tryUnhex(sigHex) : null;
+    final ok = edSig != null &&
+        edSig.length == 64 &&
+        await Ed25519().verify(msg,
+            signature: Signature(edSig,
+                publicKey: SimplePublicKey(_unhex(edPublicKeyHex),
+                    type: KeyPairType.ed25519)));
+    if (!ok) throw const FormatException('signature TUTODECODE invalide');
+
+    final sigPq = sig['sig_pq'];
+    if (sigPq == null) {
+      if (requirePQ) {
+        throw const FormatException('signature post-quantique absente');
+      }
+      return;
+    }
+    if (pqPublicKeyHex.isEmpty) {
+      if (requirePQ) {
+        throw const FormatException('clé post-quantique non configurée');
+      }
+      return; // étape 1 : clé PQ pas encore déployée
+    }
+    final pqSig = sigPq is String ? _tryUnhex(sigPq) : null;
+    if (pqSig == null ||
+        !mlDsa87VerifyWithContext(
+            _unhex(pqPublicKeyHex), msg, pqSig, pqContext)) {
+      throw const FormatException('signature post-quantique invalide');
+    }
+  }
+
+  static List<int>? _tryUnhex(String s) {
+    if (s.length.isOdd || !RegExp(r'^[0-9a-fA-F]*$').hasMatch(s)) return null;
+    return _unhex(s);
   }
 
   static String _hex(List<int> b) =>
