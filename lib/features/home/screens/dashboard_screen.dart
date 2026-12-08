@@ -87,7 +87,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               _stat('CPU Load', '${(_cpuLoad * 100).toInt()}%', _cpuLoad,
                   Icons.memory, TdcColors.accent),
               _stat('RAM Usage', '${(_ramUsage * 100).toInt()}%', _ramUsage,
-                  Icons.speed, const Color(0xFF8B5CF6)),
+                  Icons.speed, TdcColors.cosmos),
               _stat(
                   'AI Models',
                   '${_aiStatus?.models.length ?? 0} actifs',

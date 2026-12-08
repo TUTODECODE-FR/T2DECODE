@@ -190,7 +190,14 @@ class Course {
     for (final n in noms) {
       try {
         final texte = await rootBundle.loadString(parLangue[n]!);
-        final c = Course.fromMap(TdcDslParser.parse(texte));
+        // Courses shipped inside the app are the association's own (covered by
+        // the asset integrity check); only user-imported files stay EXTERNAL.
+        final m = TdcDslParser.parse(texte);
+        m['keywords'] = [
+          for (final k in List<String>.from(m['keywords'] ?? const []))
+            if (k != 'EXTERNAL') k,
+        ];
+        final c = Course.fromMap(m);
         cours.add(c);
         remplaces
           ..add(c.id)

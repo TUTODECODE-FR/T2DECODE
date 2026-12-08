@@ -46,7 +46,7 @@ const _kPaths = [
         'Vous n\'avez aucune base. Vous voulez comprendre comment fonctionne Internet, Linux et la sécurité informatique en partant de zéro.',
     duration: '4 à 6 semaines',
     icon: Icons.school,
-    color: Color(0xFF10B981),
+    color: TdcColors.success,
     courseIds: [
       'networking-fundamentals',
       'linux-basics',
@@ -67,7 +67,7 @@ const _kPaths = [
         'Vous avez des bases en réseaux/Linux. Vous voulez apprendre à penser comme un attaquant pour mieux défendre.',
     duration: '6 à 10 semaines',
     icon: Icons.bug_report,
-    color: Color(0xFFEF4444),
+    color: TdcColors.warning,
     courseIds: ['bash-scripting', 'python-basics', 'sql-basics'],
     skills: [
       'Scripting Bash & Python',
@@ -84,7 +84,7 @@ const _kPaths = [
         'Vous maîtrisez Linux et la sécurité de base. Vous voulez analyser des incidents, investiguer des compromissions et durcir des systèmes.',
     duration: '8 à 12 semaines',
     icon: Icons.search,
-    color: Color(0xFF3B82F6),
+    color: TdcColors.info,
     courseIds: ['cryptography-applied', 'regex-mastery', 'python-advanced'],
     skills: [
       'Cryptographie appliquée',
@@ -101,7 +101,7 @@ const _kPaths = [
         'Vous gérez ou souhaitez gérer des serveurs. Vous voulez automatiser, conteneuriser et industrialiser votre infrastructure.',
     duration: '8 à 14 semaines',
     icon: Icons.dns,
-    color: Color(0xFF8B5CF6),
+    color: TdcColors.cosmos,
     courseIds: [
       'bash-scripting',
       'networking-fundamentals',

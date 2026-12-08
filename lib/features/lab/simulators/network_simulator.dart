@@ -415,7 +415,7 @@ class _NetworkSimulatorState extends State<NetworkSimulator>
                           child: Text(p.protocol,
                               style: TextStyle(
                                   color: p.protocol == 'HTTP'
-                                      ? Colors.redAccent
+                                      ? TdcColors.warning
                                       : TdcColors.accent,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 11))),
@@ -460,7 +460,7 @@ class _NetworkSimulatorState extends State<NetworkSimulator>
               child: Text(_selectedPacket!.payload,
                   style: const TextStyle(
                       fontFamily: 'monospace',
-                      color: Colors.greenAccent,
+                      color: TdcColors.success,
                       fontSize: 11)),
             ),
           ),

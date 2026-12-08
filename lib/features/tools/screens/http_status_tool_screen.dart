@@ -122,10 +122,10 @@ class _HttpStatusToolScreenState extends State<HttpStatusToolScreen> {
   }
 
   Color _getColor(String code) {
-    if (code.startsWith('2')) return Colors.green;
-    if (code.startsWith('3')) return Colors.blue;
-    if (code.startsWith('4')) return Colors.orange;
-    if (code.startsWith('5')) return Colors.red;
+    if (code.startsWith('2')) return TdcColors.success;
+    if (code.startsWith('3')) return TdcColors.info;
+    if (code.startsWith('4')) return TdcColors.warning;
+    if (code.startsWith('5')) return TdcColors.warning;
     return Colors.grey;
   }
 

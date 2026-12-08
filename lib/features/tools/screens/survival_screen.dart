@@ -68,7 +68,7 @@ Isolez le poste et utilisez un autre PC pour identifier l'extension des fichiers
     {
       'category': 'MATÉRIEL & STOCKAGE',
       'icon': Icons.memory,
-      'color': const Color(0xFFFCC624),
+      'color': TdcColors.warning,
       'scenarios': [
         {
           'title': 'Bruit anormal / Claquement disque',

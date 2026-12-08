@@ -234,7 +234,7 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
               icon: Icons.star_rounded,
               title: 'Favoris',
               subtitle: 'Vos ${favoriteTools.length} outil(s) épinglés',
-              color: const Color(0xFFF59E0B),
+              color: TdcColors.warning,
             ),
             const SizedBox(height: 14),
             GridView.builder(
@@ -421,7 +421,7 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
                             horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: lab.color.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: TdcRadius.sm,
                         ),
                         child: Text('SIM',
                             style: TextStyle(
@@ -504,8 +504,7 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
               onPressed: () => _toggleFavorite(tool.route),
               icon: Icon(
                 isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                color:
-                    isFavorite ? const Color(0xFFF59E0B) : TdcColors.textMuted,
+                color: isFavorite ? TdcColors.warning : TdcColors.textMuted,
                 size: 20,
               ),
             ),
@@ -622,7 +621,7 @@ class _FilterChip extends StatelessWidget {
           color: isSelected
               ? TdcColors.accent.withValues(alpha: 0.15)
               : TdcColors.surfaceAlt,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: TdcRadius.sm,
           border: Border.all(
             color: isSelected ? TdcColors.accent : TdcColors.border,
             width: isSelected ? 1.5 : 1,
@@ -645,7 +644,7 @@ class _FilterChip extends StatelessWidget {
                 color: isSelected
                     ? TdcColors.accent.withValues(alpha: 0.2)
                     : TdcColors.border,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: TdcRadius.sm,
               ),
               child: Text('$count',
                   style: TextStyle(
@@ -677,7 +676,7 @@ class _StatPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: TdcRadius.sm,
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Row(

@@ -117,7 +117,7 @@ class _RaidToolScreenState extends State<RaidToolScreen> {
           LinearProgressIndicator(
               value: efficiency / 100,
               backgroundColor: TdcColors.surfaceAlt,
-              color: Colors.blue),
+              color: TdcColors.info),
           const SizedBox(height: 8),
           Text(
               'Stockage utilisé pour la redondance : ${((totalGB - usableGB) / 1000).toStringAsFixed(1)} TB',
@@ -229,12 +229,12 @@ class _RaidToolScreenState extends State<RaidToolScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-          color: Colors.blue.withValues(alpha: 0.05),
+          color: TdcColors.info.withValues(alpha: 0.05),
           borderRadius: TdcRadius.md,
-          border: Border.all(color: Colors.blue.withValues(alpha: 0.2))),
+          border: Border.all(color: TdcColors.info.withValues(alpha: 0.2))),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, color: Colors.blue, size: 20),
+          const Icon(Icons.info_outline, color: TdcColors.info, size: 20),
           const SizedBox(width: 16),
           Expanded(
               child: Text(info,

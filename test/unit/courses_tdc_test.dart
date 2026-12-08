@@ -21,6 +21,14 @@ void main() {
         reason: 'remplacé par assets/courses/fr/bash-scripting.tdc');
   });
 
+  test('cours livrés avec l’app : officiels, pas « importés »', () async {
+    final cours = await Course.loadAll('fr');
+    for (final c in cours) {
+      expect(c.keywords, isNot(contains('EXTERNAL')), reason: c.id);
+      expect(c.author, 'Association TUTODECODE', reason: c.id);
+    }
+  });
+
   final fichiers = <File>[
     for (final langue in ['fr', 'en'])
       if (Directory('assets/courses/$langue').existsSync())

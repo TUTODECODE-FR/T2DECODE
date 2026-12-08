@@ -106,8 +106,7 @@ class _BandwidthToolScreenState extends State<BandwidthToolScreen> {
     return Container(
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
-          gradient: LinearGradient(
-              colors: [Colors.indigo.shade900, Colors.indigo.shade700]),
+          gradient: LinearGradient(colors: [TdcColors.info, TdcColors.info]),
           borderRadius: TdcRadius.md),
       child: Column(
         children: [

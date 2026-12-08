@@ -15,15 +15,15 @@ import 'package:easy_localization/easy_localization.dart';
 
 // ── Métadonnées de difficulté ──────────────────────────────────
 const Map<String, _DifficultyInfo> _labDifficulty = {
-  'network': _DifficultyInfo('Intermédiaire', Color(0xFFF59E0B)),
-  'security': _DifficultyInfo('Expert', Color(0xFFEF4444)),
-  'ctf_prep': _DifficultyInfo('Expert', Color(0xFFEF4444)),
-  'system': _DifficultyInfo('Intermédiaire', Color(0xFFF59E0B)),
-  'cloud': _DifficultyInfo('Expert', Color(0xFFEF4444)),
-  'crypto': _DifficultyInfo('Intermédiaire', Color(0xFFF59E0B)),
-  'theory': _DifficultyInfo('Débutant', Color(0xFF22C55E)),
-  'linux': _DifficultyInfo('Intermédiaire', Color(0xFFF59E0B)),
-  'algorithms': _DifficultyInfo('Expert', Color(0xFFEF4444)),
+  'network': _DifficultyInfo('Intermédiaire', TdcColors.warning),
+  'security': _DifficultyInfo('Expert', TdcColors.warning),
+  'ctf_prep': _DifficultyInfo('Expert', TdcColors.warning),
+  'system': _DifficultyInfo('Intermédiaire', TdcColors.warning),
+  'cloud': _DifficultyInfo('Expert', TdcColors.warning),
+  'crypto': _DifficultyInfo('Intermédiaire', TdcColors.warning),
+  'theory': _DifficultyInfo('Débutant', TdcColors.success),
+  'linux': _DifficultyInfo('Intermédiaire', TdcColors.warning),
+  'algorithms': _DifficultyInfo('Expert', TdcColors.warning),
 };
 
 class _DifficultyInfo {
@@ -174,7 +174,7 @@ class _ProfessionalLabScreenState extends State<ProfessionalLabScreen> {
             itemBuilder: (context, i) {
               final lab = labCatalog[i];
               final diff = _labDifficulty[lab.id] ??
-                  const _DifficultyInfo('Intermédiaire', Color(0xFFF59E0B));
+                  const _DifficultyInfo('Intermédiaire', TdcColors.warning);
               return _LabCard(
                 lab: lab,
                 difficulty: diff,
@@ -320,7 +320,7 @@ class _ProfessionalLabScreenState extends State<ProfessionalLabScreen> {
     final lab = labCatalog[i];
     final isSelected = i == _selectedIndex;
     final diff = _labDifficulty[lab.id] ??
-        const _DifficultyInfo('Intermédiaire', Color(0xFFF59E0B));
+        const _DifficultyInfo('Intermédiaire', TdcColors.warning);
 
     return GestureDetector(
       onTap: () => setState(() => _selectedIndex = i),
@@ -497,7 +497,7 @@ class _ProfessionalLabScreenState extends State<ProfessionalLabScreen> {
     final idx = _selectedIndex ?? 0;
     final lab = labCatalog[idx];
     final diff = _labDifficulty[lab.id] ??
-        const _DifficultyInfo('Intermédiaire', Color(0xFFF59E0B));
+        const _DifficultyInfo('Intermédiaire', TdcColors.warning);
 
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 250),

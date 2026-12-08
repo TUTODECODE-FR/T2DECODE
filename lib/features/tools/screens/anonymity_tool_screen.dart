@@ -233,10 +233,9 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFEF4444).withValues(alpha: 0.09),
+        color: TdcColors.warning.withValues(alpha: 0.09),
         borderRadius: TdcRadius.md,
-        border:
-            Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.4)),
+        border: Border.all(color: TdcColors.warning.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,11 +243,11 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
           const Row(
             children: [
               Icon(Icons.warning_amber_rounded,
-                  color: Color(0xFFEF4444), size: 16),
+                  color: TdcColors.warning, size: 16),
               SizedBox(width: 8),
               Text('CE QUE CET OUTIL NE PEUT PAS FAIRE',
                   style: TextStyle(
-                      color: Color(0xFFEF4444),
+                      color: TdcColors.warning,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.1)),
@@ -274,22 +273,21 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF3B82F6).withValues(alpha: 0.08),
+        color: TdcColors.info.withValues(alpha: 0.08),
         borderRadius: TdcRadius.md,
-        border:
-            Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.35)),
+        border: Border.all(color: TdcColors.info.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Row(
             children: [
-              Icon(Icons.verified_user, color: Color(0xFF3B82F6), size: 16),
+              Icon(Icons.verified_user, color: TdcColors.info, size: 16),
               SizedBox(width: 8),
               Text(
                 'CAPACITES REELLES DE CET APPAREIL',
                 style: TextStyle(
-                    color: Color(0xFF3B82F6),
+                    color: TdcColors.info,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.1),
@@ -317,7 +315,7 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
   }
 
   Widget _capRow(String label, String value, bool ok) {
-    final color = ok ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+    final color = ok ? TdcColors.success : TdcColors.warning;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
@@ -350,7 +348,7 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
             TextSpan(
                 text: '⚠ $title ',
                 style: const TextStyle(
-                    color: Color(0xFFEF4444), fontWeight: FontWeight.w600)),
+                    color: TdcColors.warning, fontWeight: FontWeight.w600)),
             TextSpan(
                 text: detail,
                 style: const TextStyle(color: TdcColors.textSecondary)),
@@ -592,7 +590,7 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
           const SizedBox(height: 8),
           const Text(
               '⚠ Temporaire : restauré au reboot. La MAC ne sort pas du réseau local.',
-              style: TextStyle(color: Color(0xFFF59E0B), fontSize: 11)),
+              style: TextStyle(color: TdcColors.warning, fontSize: 11)),
           const SizedBox(height: 12),
           _buildApplyBtn('Appliquer la MAC', Icons.wifi, () async {
             await _saveBackupIfNeeded();
@@ -711,7 +709,7 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
                           fontSize: 13,
                           fontWeight: FontWeight.w600)),
                   Text('⚠ Désactive AirDrop/AirPlay sur macOS.',
-                      style: TextStyle(color: Color(0xFFF59E0B), fontSize: 11)),
+                      style: TextStyle(color: TdcColors.warning, fontSize: 11)),
                 ])),
             ElevatedButton(
               onPressed: _anyRunning
@@ -796,20 +794,19 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF10B981).withValues(alpha: 0.07),
+        color: TdcColors.success.withValues(alpha: 0.07),
         borderRadius: TdcRadius.md,
-        border:
-            Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.35)),
+        border: Border.all(color: TdcColors.success.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Row(children: [
-            Icon(Icons.restore, color: Color(0xFF10B981), size: 16),
+            Icon(Icons.restore, color: TdcColors.success, size: 16),
             SizedBox(width: 8),
             Text('RESTAURATION DES VALEURS ORIGINALES',
                 style: TextStyle(
-                    color: Color(0xFF10B981),
+                    color: TdcColors.success,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.1)),
@@ -847,7 +844,7 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
               icon: const Icon(Icons.restore, size: 16),
               label: const Text('Restaurer', style: TextStyle(fontSize: 12)),
               style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF10B981),
+                  backgroundColor: TdcColors.success,
                   foregroundColor: Colors.black,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
@@ -899,13 +896,11 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: log.success
-            ? const Color(0xFF10B981).withValues(alpha: 0.07)
-            : const Color(0xFFEF4444).withValues(alpha: 0.07),
+            ? TdcColors.success.withValues(alpha: 0.07)
+            : TdcColors.warning.withValues(alpha: 0.07),
         borderRadius: TdcRadius.sm,
         border: Border.all(
-            color: (log.success
-                    ? const Color(0xFF10B981)
-                    : const Color(0xFFEF4444))
+            color: (log.success ? TdcColors.success : TdcColors.warning)
                 .withValues(alpha: 0.3)),
       ),
       child: Column(
@@ -914,9 +909,7 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
           Row(children: [
             Icon(log.success ? Icons.check_circle : Icons.error,
                 size: 14,
-                color: log.success
-                    ? const Color(0xFF10B981)
-                    : const Color(0xFFEF4444)),
+                color: log.success ? TdcColors.success : TdcColors.warning),
             const SizedBox(width: 6),
             Expanded(
                 child: Text(log.title,

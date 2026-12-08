@@ -70,8 +70,7 @@ class _ChmodToolScreenState extends State<ChmodToolScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-            colors: [Colors.blue.shade900, Colors.blue.shade700]),
+        gradient: LinearGradient(colors: [TdcColors.info, TdcColors.info]),
         borderRadius: TdcRadius.md,
       ),
       child: Column(
@@ -213,14 +212,14 @@ class _ChmodToolScreenState extends State<ChmodToolScreen> {
             height: 40,
             decoration: BoxDecoration(
               color: active
-                  ? Colors.blue.withValues(alpha: 0.1)
+                  ? TdcColors.info.withValues(alpha: 0.1)
                   : TdcColors.surfaceAlt,
               borderRadius: TdcRadius.sm,
               border:
-                  Border.all(color: active ? Colors.blue : TdcColors.border),
+                  Border.all(color: active ? TdcColors.info : TdcColors.border),
             ),
-            child:
-                Icon(active ? Icons.check : null, color: Colors.blue, size: 20),
+            child: Icon(active ? Icons.check : null,
+                color: TdcColors.info, size: 20),
           ),
         ),
       ),
@@ -234,21 +233,21 @@ class _ChmodToolScreenState extends State<ChmodToolScreen> {
     final otherWrite = _perms[2][1];
     final otherRead = _perms[2][0];
 
-    Color color = Colors.green;
+    Color color = TdcColors.success;
     String title = 'SÉCURISÉ';
     String desc = 'Les permissions sont restrictives et appropriées.';
 
     if (is777 || is666) {
-      color = Colors.red;
+      color = TdcColors.warning;
       title = 'DANGEREUX';
       desc =
           'Tout le monde peut lire et MODIFIER ce fichier. Risque majeur de compromission.';
     } else if (otherWrite) {
-      color = Colors.orange;
+      color = TdcColors.warning;
       title = 'RISQUÉ';
       desc = 'Des utilisateurs non autorisés peuvent modifier ce fichier.';
     } else if (otherRead && numeric != '755' && numeric != '644') {
-      color = Colors.blue;
+      color = TdcColors.info;
       title = 'INFO';
       desc =
           'Le fichier est lisible par tous (standard pour le contenu public).';
@@ -264,9 +263,11 @@ class _ChmodToolScreenState extends State<ChmodToolScreen> {
       child: Row(
         children: [
           Icon(
-              color == Colors.red
+              color == TdcColors.warning
                   ? Icons.gpp_maybe
-                  : (color == Colors.green ? Icons.verified_user : Icons.info),
+                  : (color == TdcColors.success
+                      ? Icons.verified_user
+                      : Icons.info),
               color: color),
           const SizedBox(width: 16),
           Expanded(

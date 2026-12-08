@@ -93,7 +93,7 @@ class _CronToolScreenState extends State<CronToolScreen> {
                   fontFamily: 'monospace',
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue)),
+                  color: TdcColors.info)),
         ],
       ),
     );

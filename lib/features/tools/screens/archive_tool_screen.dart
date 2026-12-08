@@ -29,7 +29,7 @@ class _ArchiveToolScreenState extends State<ArchiveToolScreen> {
         CommandExample('Extraire un fichier spécifique',
             'tar -xvf archive.tar.gz chemin/vers/fichier'),
       ],
-      Colors.orange,
+      TdcColors.warning,
     ),
     ArchiveCommand(
       'RSYNC',
@@ -44,7 +44,7 @@ class _ArchiveToolScreenState extends State<ArchiveToolScreen> {
         CommandExample('Supprimer fichiers absents de la source',
             'rsync -av --delete source/ destination/'),
       ],
-      Colors.blue,
+      TdcColors.info,
     ),
     ArchiveCommand(
       'ZIP / UNZIP',
@@ -56,7 +56,7 @@ class _ArchiveToolScreenState extends State<ArchiveToolScreen> {
         CommandExample('Extraire dans un dossier spécifique',
             'unzip archive.zip -d /target/dir'),
       ],
-      Colors.green,
+      TdcColors.success,
     ),
   ];
 

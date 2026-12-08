@@ -4,6 +4,7 @@
 // AI Tutor Provider — Assistant IA local pour tutoriels interactifs
 // ============================================================
 import 'dart:async';
+import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:tutodecode/core/services/storage_service.dart';
 import 'package:tutodecode/core/security/ollama_host.dart';
@@ -791,13 +792,13 @@ extension TutorModeExtension on TutorMode {
   Color get color {
     switch (this) {
       case TutorMode.explanation:
-        return Colors.blue;
+        return TdcColors.info;
       case TutorMode.practice:
-        return Colors.green;
+        return TdcColors.success;
       case TutorMode.troubleshooting:
-        return Colors.orange;
+        return TdcColors.warning;
       case TutorMode.quiz:
-        return Colors.purple;
+        return TdcColors.cosmos;
     }
   }
 }

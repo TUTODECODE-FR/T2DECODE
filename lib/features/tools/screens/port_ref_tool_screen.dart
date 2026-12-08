@@ -215,7 +215,7 @@ class _PortRefToolScreenState extends State<PortRefToolScreen> {
                             Text('${p['protocol']} | ${p['type']}',
                                 style: TextStyle(
                                     color: isUnsafe
-                                        ? Colors.red
+                                        ? TdcColors.warning
                                         : TdcColors.textSecondary,
                                     fontSize: 11)),
                           ],

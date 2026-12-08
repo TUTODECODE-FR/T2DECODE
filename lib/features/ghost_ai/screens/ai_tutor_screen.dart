@@ -610,7 +610,8 @@ class _AiTutorScreenState extends State<AiTutorScreen>
                   onPressed: () => _showClearSessionsDialog(provider),
                   icon: const Icon(Icons.clear_all, size: 16),
                   label: const Text('Tout effacer'),
-                  style: TextButton.styleFrom(foregroundColor: Colors.red),
+                  style:
+                      TextButton.styleFrom(foregroundColor: TdcColors.warning),
                 ),
             ],
           ),
@@ -694,7 +695,8 @@ class _AiTutorScreenState extends State<AiTutorScreen>
                         value: 'delete',
                         child: Row(
                           children: [
-                            Icon(Icons.delete, color: Colors.red, size: 16),
+                            Icon(Icons.delete,
+                                color: TdcColors.warning, size: 16),
                             SizedBox(width: 8),
                             Text('Supprimer'),
                           ],
@@ -1068,7 +1070,7 @@ class _AiTutorScreenState extends State<AiTutorScreen>
             const SizedBox(width: 12),
             const CircleAvatar(
               radius: 16,
-              backgroundColor: Colors.blue,
+              backgroundColor: TdcColors.info,
               child: Icon(Icons.person, color: Colors.white, size: 16),
             ),
           ],
@@ -1230,7 +1232,7 @@ class _AiTutorScreenState extends State<AiTutorScreen>
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.delete, color: Colors.red),
+                  leading: const Icon(Icons.delete, color: TdcColors.warning),
                   title: const Text('Supprimer cette session'),
                   onTap: () {
                     Navigator.pop(context);
@@ -1264,7 +1266,7 @@ class _AiTutorScreenState extends State<AiTutorScreen>
               Navigator.pop(context);
               // Implémenter la suppression de toutes les sessions
             },
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: TdcColors.warning),
             child: const Text('Effacer tout'),
           ),
         ],
