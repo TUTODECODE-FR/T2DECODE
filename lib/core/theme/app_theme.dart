@@ -134,6 +134,7 @@ abstract class TdcLightColors {
 abstract class TdcSpacing {
   static const xs = 4.0;
   static const sm = 8.0;
+  static const ms = 12.0;
   static const md = 16.0;
   static const lg = 24.0;
   static const xl = 32.0;
@@ -145,6 +146,77 @@ abstract class TdcRadius {
   static const md = BorderRadius.zero;
   static const lg = BorderRadius.zero;
   static const xl = BorderRadius.zero;
+}
+
+/// 1px borders everywhere; color carries the state.
+abstract class TdcBorder {
+  static const width = 1.0;
+  static const focusColor = Color(0x66F5EBDA); // accent at 40 %
+  static const idle = BorderSide(color: TdcColors.border, width: width);
+  static const hover = BorderSide(color: TdcColors.borderAccent, width: width);
+  static const focus = BorderSide(color: focusColor, width: width);
+}
+
+/// Motion tokens: 100-300 ms, one ease-out curve, no bounce.
+abstract class TdcMotion {
+  static const fast = Duration(milliseconds: 120); // press, hover
+  static const base = Duration(milliseconds: 200); // most transitions
+  static const slow = Duration(milliseconds: 300); // page transitions
+  static const stagger = Duration(milliseconds: 40); // per list item
+  static const confirm = Duration(milliseconds: 1500); // "Copié" state
+  static const toast = Duration(seconds: 4);
+  static const undo = Duration(seconds: 5);
+  static const Curve curve = Cubic(0.22, 1, 0.36, 1);
+  static const pressScale = 0.98;
+  static const slideOffset = 0.04; // fraction of size for slide-in
+
+  /// Returns [Duration.zero] when the platform asks to reduce motion.
+  static Duration of(BuildContext context, Duration duration) =>
+      (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+          ? Duration.zero
+          : duration;
+}
+
+/// Type scale and monospace style for hashes, versions and keys.
+abstract class TdcType {
+  static const xs = 12.0;
+  static const sm = 14.0;
+  static const md = 16.0;
+  static const lg = 20.0;
+  static const xl = 24.0;
+  static const xxl = 32.0;
+
+  static const monoFamily = 'monospace';
+  static const monoFallback = <String>[
+    'Menlo',
+    'SF Mono',
+    'Consolas',
+    'Roboto Mono',
+    'DejaVu Sans Mono',
+    'Courier New',
+  ];
+  static const tabularFigures = <FontFeature>[FontFeature.tabularFigures()];
+
+  /// Hashes, versions, fingerprints.
+  static const mono = TextStyle(
+    fontFamily: monoFamily,
+    fontFamilyFallback: monoFallback,
+    fontFeatures: tabularFigures,
+    fontSize: 13,
+    height: 1.4,
+    color: TdcColors.textSecondary,
+  );
+
+  /// Numbers in UI text (counters, sizes) that must not jitter.
+  static const tabular = TextStyle(fontFeatures: tabularFigures);
+}
+
+/// Icon sizes. Outline at [nav] for navigation and actions,
+/// solid or mini at [active] for active states, micro at [badge].
+abstract class TdcIconSize {
+  static const nav = 24.0;
+  static const active = 20.0;
+  static const badge = 16.0;
 }
 
 const double kDesktopContentMaxWidth = 1100.0;
