@@ -56,6 +56,240 @@
       "start_first_course": "Start your first course!"
     }
   },
+  "tools": {
+    "toolbox": {
+      "title": "Toolbox",
+      "subtitle": "All your IT utilities, 100% offline. No data leaves your machine.",
+      "stat_tools": {
+        "zero": "tools",
+        "one": "tool",
+        "other": "tools"
+      },
+      "stat_simulators": {
+        "zero": "simulators",
+        "one": "simulator",
+        "other": "simulators"
+      },
+      "search_hint": "Search for a tool or feature…",
+      "filter_all": "All",
+      "filter_simulators": "Simulators",
+      "favorites_title": "Favorites",
+      "favorites_count": {
+        "zero": "Your {} pinned tools",
+        "one": "Your {} pinned tool",
+        "other": "Your {} pinned tools"
+      },
+      "category_count": {
+        "zero": "{} tools",
+        "one": "{} tool",
+        "other": "{} tools"
+      },
+      "search_results": "Search Results",
+      "found_count": {
+        "zero": "{} tools found",
+        "one": "{} tool found",
+        "other": "{} tools found"
+      },
+      "simulators_title": "Interactive Simulators",
+      "simulators_count": {
+        "zero": "{} simulations available",
+        "one": "{} simulation available",
+        "other": "{} simulations available"
+      },
+      "no_results_title": "No results",
+      "no_results_body": "No tool or simulator matches \"{query}\".",
+      "footer": "100% offline · No data leaves your device · Zero tracking · Open Source GPL-3.0",
+      "sim_badge": "SIM",
+      "unfavorite": "Remove from favorites",
+      "favorite": "Pin to favorites"
+    },
+    "category": {
+      "network": "Network & IP",
+      "security": "Security & Crypto",
+      "system": "System & OS",
+      "dev": "Dev & Code",
+      "reference": "Reference"
+    },
+    "ip_calc": {
+      "title": "IP / CIDR Calculator",
+      "description": "Quickly calculate your IPv4 subnets, masks, and address ranges.",
+      "breadcrumb": "IP Calc"
+    },
+    "ports": {
+      "title": "Port Directory",
+      "description": "Quick reference for the most common TCP/UDP ports, by service.",
+      "breadcrumb": "Ports"
+    },
+    "dns": {
+      "title": "DNS Reference",
+      "description": "DNS record types (A, MX, TXT, CNAME, PTR…) and their practical uses.",
+      "breadcrumb": "DNS"
+    },
+    "bandwidth": {
+      "title": "Bandwidth & Download Time",
+      "description": "Calculate transfer time from network speed and file size.",
+      "breadcrumb": "Bandwidth"
+    },
+    "http_status": {
+      "title": "HTTP Status Codes",
+      "description": "Complete HTTP status code reference with troubleshooting tips.",
+      "breadcrumb": "HTTP"
+    },
+    "raid": {
+      "title": "RAID Calculator",
+      "description": "Usable capacity and fault tolerance for RAID 0, 1, 5, 6, 10.",
+      "breadcrumb": "RAID"
+    },
+    "password_gen": {
+      "title": "Password Generator",
+      "description": "Create strong passwords with calculated entropy. 100% local, nothing is sent.",
+      "breadcrumb": "Password"
+    },
+    "hash": {
+      "title": "Hash Generator",
+      "description": "Calculate the MD5, SHA-1, and SHA-256 hashes of a text. Understand cryptographic hashes.",
+      "breadcrumb": "Hash"
+    },
+    "anonymity": {
+      "title": "Network Identity & Privacy",
+      "description": "Local network information: hostname, MAC, user, IPv6/mDNS/TTL.",
+      "breadcrumb": "Network Identity"
+    },
+    "ssh": {
+      "title": "SSH Assistant",
+      "description": "Complete guide to ~/.ssh/config, Ed25519 keys, bastion hosts, and security best practices.",
+      "breadcrumb": "SSH"
+    },
+    "safe_tools": {
+      "title": "Safe Multi-Tools",
+      "description": "Network/system/storage diagnostics in a sandbox — without running arbitrary commands.",
+      "breadcrumb": "Safe Tools",
+      "network_off": "Network disabled",
+      "intro": "Allowlisted tools, no arbitrary command execution. Everything works offline.",
+      "intro_web": "Web: some local storage features are limited by the browser.",
+      "permissions": "Permissions (Sandbox)",
+      "perm_network": "Network (read-only)",
+      "perm_network_desc": "Shows the radio status and local IP",
+      "perm_system": "System (read-only)",
+      "perm_system_desc": "Shows device information",
+      "perm_system_desc_web": "Shows browser information",
+      "perm_storage": "Storage (read-only)",
+      "perm_storage_desc": "Measures the space used by the app",
+      "logs_cleared": "Tool logs cleared.",
+      "clear_logs": "Clear logs",
+      "net_diag": "Network Diagnostics",
+      "net_diag_desc": "Connectivity + IP/SSID (if available)",
+      "device_info": "System Info",
+      "device_info_desc": "Model, OS, version, etc.",
+      "device_info_desc_web": "Browser, platform",
+      "storage": "App Storage",
+      "storage_desc": "Modules, backups, snapshots",
+      "run": "Run",
+      "close": "Close",
+      "connectivity": "Connectivity: {types}",
+      "wifi": "Wi‑Fi: {name}",
+      "ip": "IP: {ip}",
+      "size_modules": "Modules: {size}",
+      "size_backups": "Backups: {size}",
+      "size_snapshots": "Snapshots: {size}",
+      "unit_b": "B",
+      "unit_kb": "KB",
+      "unit_mb": "MB",
+      "unit_gb": "GB",
+      "conn_bluetooth": "Bluetooth",
+      "conn_wifi": "Wi‑Fi",
+      "conn_ethernet": "Ethernet",
+      "conn_mobile": "Mobile data",
+      "conn_none": "None",
+      "conn_vpn": "VPN",
+      "conn_satellite": "Satellite",
+      "conn_other": "Other",
+      "field_browser": "Browser",
+      "field_platform": "Platform",
+      "field_model": "Model",
+      "field_brand": "Brand",
+      "field_sdk_int": "Android API level",
+      "field_system": "System",
+      "field_version": "Version",
+      "field_os": "OS",
+      "field_arch": "Architecture",
+      "field_computer_name": "Computer name",
+      "field_build_number": "Build number",
+      "field_name": "Distribution",
+      "field_id": "Distribution ID",
+      "field_user_agent": "User agent"
+    },
+    "chmod": {
+      "title": "Chmod Calculator",
+      "description": "Calculate and visualize Unix permissions (755 ↔ rwxr-xr-x), with explanations.",
+      "breadcrumb": "Chmod"
+    },
+    "cron": {
+      "title": "Cron Expression",
+      "description": "Decode and test your system scheduling expressions (crontab).",
+      "breadcrumb": "Cron"
+    },
+    "syslog": {
+      "title": "Syslog Levels",
+      "description": "Reference of the 8 RFC 5424 severity levels for filtering and understanding logs.",
+      "breadcrumb": "Syslog"
+    },
+    "archive": {
+      "title": "Archiving Quick Reference",
+      "description": "The tar, rsync, and zip commands, with annotated examples for backup and transfer.",
+      "breadcrumb": "Archiving"
+    },
+    "survival": {
+      "title": "Survival Guides",
+      "description": "Emergency guides for fixing critical failures (Windows, Mac, Linux).",
+      "breadcrumb": "Survival"
+    },
+    "hardware": {
+      "title": "Hardware Reference",
+      "description": "BIOS beep codes, common ports, connectors, and hardware references.",
+      "breadcrumb": "Hardware"
+    },
+    "json": {
+      "title": "JSON Formatter",
+      "description": "Validate, format, and minify your JSON. Syntax error detection.",
+      "breadcrumb": "JSON"
+    },
+    "regex": {
+      "title": "Regex Tester",
+      "description": "Test your regular expressions with syntax highlighting and group explanations.",
+      "breadcrumb": "Regex"
+    },
+    "base64": {
+      "title": "Base64 Encoder",
+      "description": "Encode and decode your text/data in Base64. Understand binary-to-text encoding.",
+      "breadcrumb": "Base64"
+    },
+    "ascii": {
+      "title": "ASCII / Hex / Binary",
+      "description": "Convert between text, hexadecimal, binary, and decimal. The foundation of how machines represent data.",
+      "breadcrumb": "ASCII"
+    },
+    "cyber_converter": {
+      "title": "Cyber Converter",
+      "description": "Quick conversion between ASCII, Hex, Base64, Binary, and URL encoding.",
+      "breadcrumb": "Cyber Conv"
+    },
+    "scripts": {
+      "title": "Useful Scripts",
+      "description": "Library of annotated Batch, PowerShell, and Bash scripts for automation.",
+      "breadcrumb": "Scripts"
+    },
+    "glossary": {
+      "title": "Tech Glossary",
+      "description": "Clear definitions of IT jargon for all levels.",
+      "breadcrumb": "Glossary"
+    },
+    "data_converter": {
+      "title": "Data Converter",
+      "description": "Convert your storage units (bytes, KB, MB, GB, TB) without errors.",
+      "breadcrumb": "Converter"
+    }
+  },
   "common": {
     "continue": "Continue"
   }

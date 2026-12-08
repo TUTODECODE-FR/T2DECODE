@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
@@ -37,7 +38,7 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ShellProvider>().updateShell(
-        title: 'Boîte à Outils',
+        title: 'tools.toolbox.title'.tr(),
         showBackButton: false,
         actions: [],
       );
@@ -80,7 +81,7 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
       final matchQuery = q.isEmpty ||
           t.title.toLowerCase().contains(q) ||
           t.description.toLowerCase().contains(q) ||
-          t.category.toLowerCase().contains(q);
+          toolCategoryLabel(t.category).toLowerCase().contains(q);
       final matchCat =
           _selectedCategory == 'Tous' || t.category == _selectedCategory;
       return matchQuery && matchCat;
@@ -117,16 +118,16 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Boîte à Outils',
-                        style: TextStyle(
+                    Text('tools.toolbox.title'.tr(),
+                        style: const TextStyle(
                             color: TdcColors.textPrimary,
                             fontSize: 30,
                             fontWeight: FontWeight.bold,
                             height: 1.1)),
                     const SizedBox(height: 6),
-                    const Text(
-                      'Tous vos utilitaires IT, 100% hors-ligne. Aucune donnée ne quitte votre machine.',
-                      style: TextStyle(
+                    Text(
+                      'tools.toolbox.subtitle'.tr(),
+                      style: const TextStyle(
                           color: TdcColors.textSecondary,
                           fontSize: 14,
                           height: 1.4),
@@ -141,13 +142,15 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
                 children: [
                   _StatPill(
                     count: toolCatalog.length,
-                    label: 'outils',
+                    label:
+                        'tools.toolbox.stat_tools'.plural(toolCatalog.length),
                     color: TdcColors.accent,
                   ),
                   const SizedBox(height: 6),
                   _StatPill(
                     count: labCatalog.length,
-                    label: 'simulateurs',
+                    label: 'tools.toolbox.stat_simulators'
+                        .plural(labCatalog.length),
                     color: TdcColors.info,
                   ),
                 ],
@@ -165,7 +168,7 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
             onChanged: (v) => setState(() => _searchQuery = v),
             style: const TextStyle(color: TdcColors.textPrimary),
             decoration: InputDecoration(
-              hintText: 'Rechercher un outil, une fonction...',
+              hintText: 'tools.toolbox.search_hint'.tr(),
               hintStyle: const TextStyle(color: TdcColors.textMuted),
               prefixIcon: const Icon(Icons.search, color: TdcColors.textMuted),
               suffixIcon: _searchQuery.isNotEmpty
@@ -197,7 +200,7 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
             child: Row(
               children: [
                 _FilterChip(
-                  label: 'Tous',
+                  label: _filterLabel('Tous'),
                   isSelected: _selectedCategory == 'Tous',
                   count: toolCatalog.length + labCatalog.length,
                   onTap: () => setState(() => _selectedCategory = 'Tous'),
@@ -206,7 +209,7 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
                 ...toolCategories.map((cat) => Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: _FilterChip(
-                        label: cat,
+                        label: _filterLabel(cat),
                         isSelected: _selectedCategory == cat,
                         count:
                             toolCatalog.where((t) => t.category == cat).length,
@@ -214,7 +217,7 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
                       ),
                     )),
                 _FilterChip(
-                  label: 'Simulateurs',
+                  label: _filterLabel('Simulateurs'),
                   isSelected: _selectedCategory == 'Simulateurs',
                   count: labCatalog.length,
                   onTap: () =>
@@ -232,8 +235,9 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
               _selectedCategory == 'Tous') ...[
             _SectionHeader(
               icon: Icons.star_rounded,
-              title: 'Favoris',
-              subtitle: 'Vos ${favoriteTools.length} outil(s) épinglés',
+              title: 'tools.toolbox.favorites_title'.tr(),
+              subtitle:
+                  'tools.toolbox.favorites_count'.plural(favoriteTools.length),
               color: const Color(0xFFF59E0B),
             ),
             const SizedBox(height: 14),
@@ -265,8 +269,9 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
                 return [
                   _SectionHeader(
                     icon: _categoryIcon(cat),
-                    title: cat,
-                    subtitle: '${catTools.length} outil(s)',
+                    title: _filterLabel(cat),
+                    subtitle:
+                        'tools.toolbox.category_count'.plural(catTools.length),
                     color: _categoryColor(cat),
                   ),
                   const SizedBox(height: 14),
@@ -293,9 +298,10 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
               _SectionHeader(
                 icon: Icons.filter_list,
                 title: _selectedCategory == 'Tous'
-                    ? 'Résultats de recherche'
-                    : _selectedCategory,
-                subtitle: '${filteredTools.length} outil(s) trouvé(s)',
+                    ? 'tools.toolbox.search_results'.tr()
+                    : _filterLabel(_selectedCategory),
+                subtitle:
+                    'tools.toolbox.found_count'.plural(filteredTools.length),
                 color: TdcColors.accent,
               ),
               const SizedBox(height: 14),
@@ -322,8 +328,9 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
           if (filteredLabs.isNotEmpty) ...[
             _SectionHeader(
               icon: Icons.science,
-              title: 'Simulateurs Interactifs',
-              subtitle: '${filteredLabs.length} simulation(s) disponible(s)',
+              title: 'tools.toolbox.simulators_title'.tr(),
+              subtitle:
+                  'tools.toolbox.simulators_count'.plural(filteredLabs.length),
               color: TdcColors.info,
             ),
             const SizedBox(height: 14),
@@ -347,9 +354,9 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
           if (filteredTools.isEmpty && filteredLabs.isEmpty) ...[
             TdcEmptyState(
               icon: Icons.search_off,
-              title: 'Aucun résultat',
-              subtitle:
-                  'Aucun outil ou simulateur ne correspond à "$_searchQuery".',
+              title: 'tools.toolbox.no_results_title'.tr(),
+              subtitle: 'tools.toolbox.no_results_body'
+                  .tr(namedArgs: {'query': _searchQuery}),
             ),
             const SizedBox(height: 32),
           ],
@@ -362,14 +369,16 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
               borderRadius: TdcRadius.md,
               border: Border.all(color: TdcColors.border),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.offline_bolt, color: TdcColors.textMuted, size: 18),
-                SizedBox(width: 10),
+                const Icon(Icons.offline_bolt,
+                    color: TdcColors.textMuted, size: 18),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    '100% hors-ligne · Aucune donnée ne quitte votre appareil · Zéro tracking · Open Source GPL-3.0',
-                    style: TextStyle(color: TdcColors.textMuted, fontSize: 12),
+                    'tools.toolbox.footer'.tr(),
+                    style: const TextStyle(
+                        color: TdcColors.textMuted, fontSize: 12),
                   ),
                 ),
               ],
@@ -423,7 +432,7 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
                           color: lab.color.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: Text('SIM',
+                        child: Text('tools.toolbox.sim_badge'.tr(),
                             style: TextStyle(
                                 color: lab.color,
                                 fontSize: 9,
@@ -499,8 +508,9 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
               ),
             ),
             IconButton(
-              tooltip:
-                  isFavorite ? 'Retirer des favoris' : 'Épingler en favori',
+              tooltip: isFavorite
+                  ? 'tools.toolbox.unfavorite'.tr()
+                  : 'tools.toolbox.favorite'.tr(),
               onPressed: () => _toggleFavorite(tool.route),
               icon: Icon(
                 isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
@@ -513,6 +523,18 @@ class _ToolboxScreenState extends State<ToolboxScreen> {
         ),
       ),
     );
+  }
+
+  /// Label of a filter id: 'Tous', 'Simulateurs' or a category id.
+  String _filterLabel(String id) {
+    switch (id) {
+      case 'Tous':
+        return 'tools.toolbox.filter_all'.tr();
+      case 'Simulateurs':
+        return 'tools.toolbox.filter_simulators'.tr();
+      default:
+        return toolCategoryLabel(id);
+    }
   }
 
   IconData _categoryIcon(String cat) {
