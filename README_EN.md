@@ -2,25 +2,31 @@
 
 <div align="center">
 
+<a href="https://tutodecode.org/en/"><img src="assets/TDC.png" width="112" height="112" alt="T2DECODE"></a>
+
+<h1>TUTODECODE / T2DECODE</h1>
+
 <p><a href="README.md">Français</a> · <strong>English</strong></p>
 
-<a href="https://tutodecode.org/en/"><img src="assets/TDC.png" width="128" height="128" alt="T2DECODE logo"></a>
-
-<h1>T2DECODE</h1>
+<p><strong>Learn. Build. Understand.</strong></p>
 
 <p>Free software to learn networking, Linux and cybersecurity.<br>
 Works fully offline, with no account and no data collection.</p>
 
 <p>
-<a href="https://github.com/TUTODECODE-FR/T2DECODE/releases/latest"><img src="https://img.shields.io/github/v/release/TUTODECODE-FR/T2DECODE?style=flat-square" alt="Latest release"></a>
-<a href="https://github.com/TUTODECODE-FR/T2DECODE/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/TUTODECODE-FR/T2DECODE/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
-<a href="LICENSE"><img src="https://img.shields.io/github/license/TUTODECODE-FR/T2DECODE?style=flat-square" alt="Licence"></a>
-<a href="https://f-droid.org/packages/org.t2decode.app/"><img src="https://img.shields.io/f-droid/v/org.t2decode.app?style=flat-square" alt="F-Droid"></a>
-<a href="https://snapcraft.io/t2decode"><img src="https://img.shields.io/snapcraft/v/t2decode/latest/stable?style=flat-square" alt="Snap"></a>
-<a href="https://securityscorecards.dev/viewer/?uri=github.com/TUTODECODE-FR/T2DECODE"><img src="https://api.securityscorecards.dev/projects/github.com/TUTODECODE-FR/T2DECODE/badge?style=flat-square" alt="OpenSSF Scorecard"></a>
+<a href="https://github.com/TUTODECODE-FR/T2DECODE/releases/latest"><img src="https://img.shields.io/github/v/release/TUTODECODE-FR/T2DECODE?style=flat-square&labelColor=000000&color=F5EBDA" alt="Latest release"></a>
+<a href="https://github.com/TUTODECODE-FR/T2DECODE/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/TUTODECODE-FR/T2DECODE/ci.yml?branch=main&style=flat-square&label=CI&labelColor=000000&color=F5EBDA" alt="CI"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/TUTODECODE-FR/T2DECODE?style=flat-square&labelColor=000000&color=F5EBDA" alt="License"></a>
+<a href="https://securityscorecards.dev/viewer/?uri=github.com/TUTODECODE-FR/T2DECODE"><img src="https://api.securityscorecards.dev/projects/github.com/TUTODECODE-FR/T2DECODE/badge?style=flat-square&labelColor=000000&color=F5EBDA" alt="OpenSSF Scorecard"></a>
 </p>
 
-<p><a href="https://tutodecode.org/en/download/"><strong>Download</strong></a> · <a href="https://tutodecode.org/en/t2decode/">Overview</a> · <a href="https://tutodecode.org/en/schools/">Schools</a> · <a href="#contributing">Contributing</a></p>
+<p>
+<a href="https://tutodecode.org/en/">tutodecode.org</a> ·
+<a href="https://tutodecode.org/en/download/">Download</a> ·
+<a href="https://tutodecode.org/en/t2decode/">Overview</a> ·
+<a href="docs/architecture.md">Documentation</a> ·
+<a href="SECURITY.md">Security</a>
+</p>
 
 </div>
 
@@ -134,6 +140,16 @@ Bug reports, ideas and contributions are welcome.
 
 T2DECODE is free software under the [GNU GPL v3](LICENSE).
 
-Published by the TUTODECODE association (French non-profit, SIREN 102 763 133, RNA W134011896, Saint-Victoret), chaired by Maxime MARTIN CIVET. Website: [tutodecode.org](https://tutodecode.org/en/) · Contact: [tutodecode.org/en/contact](https://tutodecode.org/en/contact/) · Mastodon: [@TUTODECODE](https://mastodon.social/@TUTODECODE)
+Contact: [tutodecode.org/en/contact](https://tutodecode.org/en/contact/) · Mastodon: [@TUTODECODE](https://mastodon.social/@TUTODECODE)
 
 Main repository: GitHub. Mirrors: [GitLab](https://gitlab.com/tutodecode-org/T2DECODE), [SourceForge](https://sourceforge.net/projects/t2decode/).
+
+---
+
+<div align="center">
+<sub>
+© 2026 TUTODECODE association · non-profit association (French law of 1901) · SIREN 102 763 133 · RNA W134011896 · Saint-Victoret (13), France<br>
+Founded and chaired by Maxime MARTIN CIVET · <a href="https://tutodecode.org/en/">tutodecode.org</a> · <a href="https://github.com/TUTODECODE-FR">GitHub</a><br>
+<strong>Learn. Build. Understand.</strong>
+</sub>
+</div>
