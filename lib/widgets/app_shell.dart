@@ -11,7 +11,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:heroicons_flutter/heroicons_flutter.dart';
 import '../core/theme/app_theme.dart';
+import '../core/theme/tdc_icons.dart';
+import '../core/widgets/tdc_feedback.dart';
+import '../core/widgets/tdc_mascot.dart';
+import '../core/widgets/tdc_states.dart';
+import '../core/widgets/tdc_transitions.dart';
+import '../core/widgets/tdc_widgets.dart';
 import '../core/responsive/responsive.dart';
 import '../features/courses/providers/courses_provider.dart';
 import '../features/ghost_ai/providers/ai_tutor_provider.dart';
@@ -44,35 +51,44 @@ class _AppShellState extends State<AppShell> {
   // ── Items de navigation ───────────────────────────────────
   // Note: Icônes harmonisées (smart_toy pour IA partout)
   List<_NavItem> get _navItems => [
-        _NavItem(Icons.home_filled, _menuHome.tr(), '/',
-            subtitle: 'Accueil & Parcours'),
-        _NavItem(Icons.build, 'menu.tools'.tr(), '/tools',
-            subtitle: 'Utilitaires & Réseau'),
-        _NavItem(Icons.description, 'menu.cheat_sheets'.tr(), '/cheat-sheets',
-            subtitle: 'Fiches mémo synthétiques'),
-        _NavItem(Icons.network_check, 'menu.netkit'.tr(), '/netkit',
-            subtitle: 'Calculs IP & CIDR'),
+        _NavItem(HeroiconsOutline.home, _menuHome.tr(), '/',
+            activeIcon: HeroiconsSolid.home, subtitle: 'Accueil & Parcours'),
         _NavItem(
-          Icons.smart_toy,
+            HeroiconsOutline.wrenchScrewdriver, 'menu.tools'.tr(), '/tools',
+            activeIcon: HeroiconsSolid.wrenchScrewdriver,
+            subtitle: 'Utilitaires & Réseau'),
+        _NavItem(HeroiconsOutline.documentText, 'menu.cheat_sheets'.tr(),
+            '/cheat-sheets',
+            activeIcon: HeroiconsSolid.documentText,
+            subtitle: 'Fiches mémo synthétiques'),
+        _NavItem(HeroiconsOutline.globeAlt, 'menu.netkit'.tr(), '/netkit',
+            activeIcon: HeroiconsSolid.globeAlt, subtitle: 'Calculs IP & CIDR'),
+        _NavItem(
+          HeroiconsOutline.cpuChip,
           'menu.ai_chat'.tr(),
           '/ai',
+          activeIcon: HeroiconsSolid.cpuChip,
           subtitle: 'Tuteur local (Ollama)',
           trailing: Consumer<AiTutorProvider>(
             builder: (context, ai, _) => _aiDot(ai),
           ),
         ),
-        _NavItem(Icons.settings, 'menu.settings'.tr(), '/settings',
+        _NavItem(HeroiconsOutline.cog6Tooth, 'menu.settings'.tr(), '/settings',
+            activeIcon: HeroiconsSolid.cog6Tooth,
             subtitle: 'Préférences & Modules'),
-        _NavItem(Icons.map, 'menu.roadmap'.tr(), '/roadmap',
-            subtitle: 'Arborescence du cursus'),
-        _NavItem(Icons.science, 'menu.lab'.tr(), '/lab',
+        _NavItem(HeroiconsOutline.map, 'menu.roadmap'.tr(), '/roadmap',
+            activeIcon: HeroiconsSolid.map, subtitle: 'Arborescence du cursus'),
+        _NavItem(HeroiconsOutline.beaker, 'menu.lab'.tr(), '/lab',
+            activeIcon: HeroiconsSolid.beaker,
             subtitle: 'Simulateurs & Sandbox'),
-        _NavItem(Icons.wifi_tethering, 'menu.ghost_link'.tr(), '/ghost-link',
+        _NavItem(HeroiconsOutline.signal, 'menu.ghost_link'.tr(), '/ghost-link',
+            activeIcon: HeroiconsSolid.signal,
             subtitle: 'Chat & Messagerie P2P LAN'),
         _NavItem(
-          Icons.terminal,
+          HeroiconsOutline.commandLine,
           'T2C-Phantom',
           '/phantom',
+          activeIcon: HeroiconsSolid.commandLine,
           subtitle: 'Mises à jour de cours auto',
           trailing: Consumer<PhantomProvider>(
             builder: (context, phantom, _) => _phantomDot(phantom),
@@ -123,7 +139,7 @@ class _AppShellState extends State<AppShell> {
         height: 8,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: phantom.isRunning ? Colors.green : TdcColors.textMuted,
+          color: phantom.isRunning ? TdcColors.success : TdcColors.textMuted,
         ),
       ),
     );
@@ -154,6 +170,13 @@ class _AppShellState extends State<AppShell> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        const Text('TUTODECODE',
+            style: TextStyle(
+                color: TdcColors.textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.2)),
+        _crumbSeparator(),
         GestureDetector(
           onTap: () => AppNavigator.pushReplacementNamed('/'),
           child: MouseRegion(
@@ -169,12 +192,7 @@ class _AppShellState extends State<AppShell> {
           ...items.map((item) => Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Icon(Icons.chevron_right,
-                        size: 14,
-                        color: TdcColors.textMuted.withValues(alpha: 0.5)),
-                  ),
+                  _crumbSeparator(),
                   MouseRegion(
                     cursor: item.key == activeRoute
                         ? SystemMouseCursors.basic
@@ -202,6 +220,14 @@ class _AppShellState extends State<AppShell> {
       ],
     );
   }
+
+  Widget _crumbSeparator() => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: TdcSpacing.sm),
+        child: Text('/',
+            style: TextStyle(
+                color: TdcColors.textMuted.withValues(alpha: 0.6),
+                fontSize: 13)),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -254,8 +280,8 @@ class _AppShellState extends State<AppShell> {
         children: [
           if (shell.showBackButton) ...[
             IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new,
-                  color: TdcColors.accent, size: 18),
+              icon: const Icon(HeroiconsOutline.arrowLeft,
+                  color: TdcColors.accent, size: TdcIconSize.active),
               onPressed: shell.onBack ?? () => AppNavigator.pop(),
               tooltip: 'Retour',
             ),
@@ -290,7 +316,8 @@ class _AppShellState extends State<AppShell> {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                const Icon(Icons.search, size: 16, color: TdcColors.textMuted),
+                const Icon(TdcIcons.search,
+                    size: TdcIconSize.badge, color: TdcColors.textMuted),
                 const SizedBox(width: 8),
                 const Expanded(
                     child: Text('Rechercher...',
@@ -326,9 +353,15 @@ class _AppShellState extends State<AppShell> {
     }
 
     final ctx = AppNavigator.key.currentContext ?? context;
-    showDialog(
+    showGeneralDialog(
       context: ctx,
-      builder: (context) => _GlobalSearchDialog(navItems: _navItems),
+      barrierDismissible: true,
+      barrierLabel: 'Fermer la recherche',
+      barrierColor: Colors.black54,
+      transitionDuration: TdcMotion.base,
+      pageBuilder: (context, _, __) => _GlobalSearchDialog(navItems: _navItems),
+      transitionBuilder: (context, animation, _, child) =>
+          TdcSlideFade(animation: animation, child: child),
     );
   }
 
@@ -382,7 +415,8 @@ class _AppShellState extends State<AppShell> {
       leading: showMenuButton
           ? Builder(
               builder: (context) => IconButton(
-                icon: const Icon(Icons.menu, color: TdcColors.textPrimary),
+                icon: const Icon(HeroiconsOutline.bars3,
+                    color: TdcColors.textPrimary),
                 onPressed: () => Scaffold.of(context).openDrawer(),
                 tooltip: 'Menu',
               ),
@@ -391,28 +425,38 @@ class _AppShellState extends State<AppShell> {
       title: Row(children: [
         if (shell.showBackButton)
           IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new,
-                color: TdcColors.accent, size: 18),
+            icon: const Icon(HeroiconsOutline.arrowLeft,
+                color: TdcColors.accent, size: TdcIconSize.active),
+            tooltip: 'Retour',
             onPressed: shell.onBack ?? () => AppNavigator.pop(),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
           ),
         if (shell.showBackButton) const SizedBox(width: 12),
-        const Icon(Icons.code, color: TdcColors.accent, size: 20),
-        const SizedBox(width: 8),
         Expanded(
-          child: Text(shell.title,
+          child: Text.rich(
+              TextSpan(children: [
+                const TextSpan(
+                    text: 'TUTODECODE / ',
+                    style: TextStyle(
+                        color: TdcColors.textMuted,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                        letterSpacing: 0.8)),
+                TextSpan(text: shell.title),
+              ]),
               style: const TextStyle(
                 color: TdcColors.textPrimary,
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
               ),
+              maxLines: 1,
               overflow: TextOverflow.ellipsis),
         ),
       ]),
       actions: [
         IconButton(
-          icon: const Icon(Icons.search, color: TdcColors.textPrimary),
+          icon: const Icon(TdcIcons.search, color: TdcColors.textPrimary),
           onPressed: () => _showGlobalSearch(context),
           tooltip: 'Rechercher',
         ),
@@ -433,17 +477,18 @@ class _AppShellState extends State<AppShell> {
       margin: const EdgeInsets.only(right: 12),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: TdcColors.danger.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: TdcColors.danger.withValues(alpha: 0.35)),
+        color: TdcColors.infoDim,
+        borderRadius: TdcRadius.sm,
+        border: Border.all(color: TdcColors.info.withValues(alpha: 0.35)),
       ),
       child: const Row(
         children: [
-          Icon(Icons.wifi_off, size: 14, color: TdcColors.danger),
+          Icon(TdcIcons.offline,
+              size: TdcIconSize.badge, color: TdcColors.info),
           SizedBox(width: 6),
-          Text('Réseau désactivé',
+          Text('Hors-ligne',
               style: TextStyle(
-                  color: TdcColors.danger,
+                  color: TdcColors.info,
                   fontSize: 12,
                   fontWeight: FontWeight.bold)),
         ],
@@ -455,8 +500,8 @@ class _AppShellState extends State<AppShell> {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 8),
       child: Tooltip(
-        message: 'Mode Zéro Réseau activé',
-        child: Icon(Icons.wifi_off, color: TdcColors.danger),
+        message: 'Hors-ligne : mode Zéro Réseau activé',
+        child: Icon(TdcIcons.offline, color: TdcColors.info),
       ),
     );
   }
@@ -504,7 +549,7 @@ class _AppShellState extends State<AppShell> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(item.icon,
+                      Icon(item.iconFor(active: isActive),
                           size: 22,
                           color: isActive
                               ? TdcColors.accent
@@ -566,13 +611,27 @@ class _AppShellState extends State<AppShell> {
                                 Image.asset('assets/logo.png',
                                     width: 32, height: 32),
                                 const SizedBox(width: TdcSpacing.sm),
-                                const Text('T2DECODE',
+                                const Expanded(
+                                  child: Text.rich(
+                                    TextSpan(children: [
+                                      TextSpan(
+                                          text: 'TUTODECODE',
+                                          style: TextStyle(
+                                              color: TdcColors.textPrimary)),
+                                      TextSpan(
+                                          text: ' / T2DECODE',
+                                          style: TextStyle(
+                                              color: TdcColors.textMuted)),
+                                    ]),
                                     style: TextStyle(
-                                      color: TdcColors.textPrimary,
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 14,
-                                      letterSpacing: 1.4,
-                                    )),
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 11,
+                                      letterSpacing: 0.4,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
                               ]),
                               const SizedBox(height: 8),
                               Container(
@@ -589,7 +648,7 @@ class _AppShellState extends State<AppShell> {
                                 child: const Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.verified_user_outlined,
+                                    Icon(HeroiconsMini.shieldCheck,
                                         size: 12, color: TdcColors.accent),
                                     SizedBox(width: 6),
                                     Text(
@@ -681,7 +740,7 @@ class _AppShellState extends State<AppShell> {
                               child: Row(children: [
                                 Consumer<AiTutorProvider>(
                                   builder: (context, ai, _) => Icon(
-                                    Icons.memory,
+                                    TdcIcons.localAi,
                                     size: 16,
                                     color: ai.isConnected
                                         ? TdcColors.info
@@ -760,12 +819,16 @@ class _AppShellState extends State<AppShell> {
 
 class _NavItem {
   final IconData icon;
+  final IconData? activeIcon;
   final String label;
   final String route;
   final String? subtitle;
   final Widget? trailing;
   const _NavItem(this.icon, this.label, this.route,
-      {this.subtitle, this.trailing});
+      {this.activeIcon, this.subtitle, this.trailing});
+
+  IconData iconFor({required bool active}) =>
+      active ? (activeIcon ?? icon) : icon;
 }
 
 class _HoverNavItem extends StatefulWidget {
@@ -806,8 +869,8 @@ class _HoverNavItemState extends State<_HoverNavItem> {
             onTap: widget.onTap,
             behavior: HitTestBehavior.opaque,
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              curve: Curves.easeOut,
+              duration: TdcMotion.of(context, TdcMotion.fast),
+              curve: TdcMotion.curve,
               decoration: BoxDecoration(
                 color: _hovered ? TdcColors.surfaceAlt : Colors.transparent,
                 borderRadius: TdcRadius.sm,
@@ -824,7 +887,7 @@ class _HoverNavItemState extends State<_HoverNavItem> {
                     horizontal: TdcSpacing.md, vertical: TdcSpacing.sm + 2),
                 child: Row(children: [
                   Icon(
-                    widget.item.icon,
+                    widget.item.iconFor(active: isActive),
                     size: 18,
                     color: isActive
                         ? TdcColors.accent
@@ -892,12 +955,27 @@ class _GlobalSearchDialog extends StatefulWidget {
 class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
   String _query = '';
   Timer? _debounceTimer;
+  final _controller = TextEditingController();
+
+  /// Clickable starting points when there is nothing to show yet.
+  static const _starters = ['chmod', 'CIDR', 'SSH', 'pare-feu', 'hash'];
 
   @override
   void dispose() {
     _debounceTimer?.cancel();
+    _controller.dispose();
     super.dispose();
   }
+
+  void _searchFor(String q) {
+    _debounceTimer?.cancel();
+    _controller.value = TextEditingValue(
+        text: q, selection: TextSelection.collapsed(offset: q.length));
+    setState(() => _query = q);
+  }
+
+  List<TdcSuggestion> get _starterSuggestions =>
+      [for (final q in _starters) TdcSuggestion(q, () => _searchFor(q))];
 
   void _onSearchChanged(String val) {
     _debounceTimer?.cancel();
@@ -924,19 +1002,14 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
         : const <SearchResult>[];
 
     return Dialog(
-      backgroundColor: Colors.transparent,
+      // The Material behind the result rows, so their ink stays visible.
+      backgroundColor: TdcColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: TdcRadius.lg),
       child: Container(
         width: 600,
         decoration: BoxDecoration(
-          color: TdcColors.surface,
           borderRadius: TdcRadius.lg,
-          border: Border.all(color: TdcColors.border),
-          boxShadow: [
-            BoxShadow(
-                color: const Color(0xFF95A7BB).withValues(alpha: 0.16),
-                blurRadius: 24,
-                offset: const Offset(0, 8))
-          ],
+          border: Border.all(color: TdcColors.borderAccent),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -944,13 +1017,14 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
             Padding(
               padding: const EdgeInsets.all(16),
               child: TextField(
+                controller: _controller,
                 autofocus: true,
                 style: const TextStyle(color: TdcColors.textPrimary),
                 onChanged: _onSearchChanged,
                 onSubmitted: (value) => search.recordQuery(value),
                 decoration: const InputDecoration(
                   hintText: 'Pages, cours ou commandes...',
-                  prefixIcon: Icon(Icons.search, color: TdcColors.accent),
+                  prefixIcon: Icon(TdcIcons.search, color: TdcColors.accent),
                   border: InputBorder.none,
                 ),
               ),
@@ -977,12 +1051,12 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
                     if (_query.isEmpty && search.history.isNotEmpty) ...[
                       _sectionHeader('HISTORIQUE'),
                       ...search.history.take(8).map((q) => _buildResultRow(
-                            icon: Icons.history,
+                            icon: HeroiconsOutline.clock,
                             title: q,
-                            subtitle: 'Rechercher',
+                            subtitle: 'Rechercher à nouveau',
                             onTap: () {
                               search.recordQuery(q);
-                              setState(() => _query = q);
+                              _searchFor(q);
                             },
                           )),
                     ],
@@ -991,7 +1065,7 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
                       ...filteredPages.map((item) => _buildResultRow(
                             icon: item.icon,
                             title: item.label,
-                            subtitle: item.route,
+                            subtitle: item.subtitle ?? item.route,
                             onTap: () {
                               AppNavigator.pop();
                               AppNavigator.pushNamed(item.route);
@@ -1000,16 +1074,45 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
                     ],
                     if (_query.isNotEmpty && docs.isNotEmpty) ...[
                       _sectionHeader('RÉSULTATS'),
-                      ...docs.map(
-                          (r) => _buildDocRow(context, r, courses, search)),
+                      for (var i = 0; i < docs.length; i++)
+                        TdcStaggered(
+                          key: ValueKey('${_query}_${docs[i].doc.id}'),
+                          index: i,
+                          child:
+                              _buildDocRow(context, docs[i], courses, search),
+                        ),
                     ],
+                    if (_query.isNotEmpty && !search.ready)
+                      Padding(
+                        padding: const EdgeInsets.all(TdcSpacing.md),
+                        child: TdcSkeleton.lines(count: 4),
+                      ),
+                    if (_query.isEmpty &&
+                        search.favorites.isEmpty &&
+                        search.history.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.all(TdcSpacing.lg),
+                        child: TdcEmptyState(
+                          pose: TdcMascotPose.scan,
+                          title: 'Que cherchez-vous ?',
+                          subtitle: 'Pages, cours et commandes, hors-ligne.',
+                          suggestions: _starterSuggestions,
+                        ),
+                      ),
                     if (_query.isNotEmpty &&
+                        search.ready &&
                         filteredPages.isEmpty &&
                         docs.isEmpty)
-                      const Padding(
-                          padding: EdgeInsets.all(32),
-                          child: Text('Aucun résultat trouvé',
-                              style: TextStyle(color: TdcColors.textMuted))),
+                      Padding(
+                        padding: const EdgeInsets.all(TdcSpacing.lg),
+                        child: TdcEmptyState(
+                          pose: TdcMascotPose.scan,
+                          title: 'Rien trouvé pour « $_query »',
+                          subtitle:
+                              'Essayez un mot plus court ou une de ces pistes.',
+                          suggestions: _starterSuggestions,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -1057,10 +1160,10 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
       CoursesProvider courses, SearchProvider search) {
     final kind = r.doc.kind;
     final icon = kind == SearchDocKind.chapter
-        ? Icons.menu_book
+        ? HeroiconsOutline.bookOpen
         : (kind == SearchDocKind.course
-            ? Icons.collections_bookmark
-            : Icons.terminal);
+            ? HeroiconsOutline.rectangleStack
+            : HeroiconsOutline.commandLine);
 
     return ListTile(
       leading: Container(
@@ -1075,10 +1178,18 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
           style: const TextStyle(color: TdcColors.textMuted, fontSize: 11)),
       trailing: IconButton(
         tooltip: r.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris',
-        icon: Icon(r.favorite ? Icons.star : Icons.star_border,
+        icon: Icon(r.favorite ? HeroiconsSolid.star : HeroiconsOutline.star,
             color: r.favorite ? TdcColors.warning : TdcColors.textMuted,
             size: 18),
-        onPressed: () => search.toggleFavorite(r.doc.id),
+        onPressed: () {
+          final id = r.doc.id;
+          final added = !r.favorite;
+          search.toggleFavorite(id);
+          tdcHaptic();
+          TdcToast.undoable(
+              context, added ? 'Ajouté aux favoris' : 'Retiré des favoris',
+              onUndo: () => search.toggleFavorite(id));
+        },
       ),
       onTap: () {
         search.recordQuery(r.doc.title);

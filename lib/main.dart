@@ -6,7 +6,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:animations/animations.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 // Screens
@@ -65,6 +64,7 @@ import 'features/education/screens/education_screen.dart';
 
 // Providers
 import 'features/courses/providers/courses_provider.dart';
+import 'core/widgets/tdc_transitions.dart';
 import 'widgets/app_shell.dart';
 import 'core/providers/shell_provider.dart';
 import 'core/providers/settings_provider.dart';
@@ -186,6 +186,8 @@ class TutoDeCodeApp extends StatelessWidget {
           onGenerateRoute: (settings) {
             return PageRouteBuilder(
               settings: settings,
+              transitionDuration: TdcMotion.slow,
+              reverseTransitionDuration: TdcMotion.base,
               pageBuilder: (context, animation, secondaryAnimation) {
                 switch (settings.name) {
                   case '/':
@@ -289,12 +291,7 @@ class TutoDeCodeApp extends StatelessWidget {
               },
               transitionsBuilder:
                   (context, animation, secondaryAnimation, child) {
-                return FadeThroughTransition(
-                  animation: animation,
-                  secondaryAnimation: secondaryAnimation,
-                  fillColor: TdcColors.bg,
-                  child: child,
-                );
+                return TdcSlideFade(animation: animation, child: child);
               },
             );
           },
