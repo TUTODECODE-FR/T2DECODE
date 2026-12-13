@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 # Script de traduction locale décentralisée de T2DECODE via Ollama
 import json
 import os
 import sys
+
 import requests
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
@@ -42,8 +42,7 @@ def clean_json(text):
         text = text[7:]
     elif text.startswith("```"):
         text = text[3:]
-    if text.endswith("```"):
-        text = text[:-3]
+    text = text.removesuffix("```")
     return text.strip()
 
 def main():
@@ -107,7 +106,7 @@ JSON à traduire :
             chunk_translated = json.loads(clean_text)
             translated_flat.update(chunk_translated)
             print(" [OK]")
-        except Exception as e:
+        except (requests.RequestException, ValueError) as e:
             print(f" [ERREUR: {e}] - Repli sur le Français pour ce lot.")
             translated_flat.update(chunk) # Fallback
 
@@ -117,7 +116,7 @@ JSON à traduire :
     try:
         final_str = json.dumps(final_json, ensure_ascii=False, indent=2)
         json.loads(final_str)
-    except Exception as e:
+    except (TypeError, ValueError) as e:
         print(f"[!] ERREUR CRITIQUE: Le JSON généré est invalide ({e}). Annulation.")
         sys.exit(1)
         

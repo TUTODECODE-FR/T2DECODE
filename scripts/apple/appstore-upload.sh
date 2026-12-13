@@ -37,6 +37,7 @@ for c in MAS_APP_CERT_P12_BASE64 MAS_INSTALLER_CERT_P12_BASE64; do
 	rm -f "$work/c.p12"
 done
 security set-key-partition-list -S apple-tool:,apple:,codesign:,productbuild: -s -k "$kpass" "$keychain" >/dev/null
+# shellcheck disable=SC2046 # découpage voulu : une entrée par trousseau
 security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
 
 # profil de distribution intégré à l'app ; ses identifiants complètent les droits

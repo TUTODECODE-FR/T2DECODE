@@ -4,7 +4,6 @@
 // ============================================================
 // Network Simulator - Interface Épurée & Minimaliste
 // ============================================================
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import '../widgets/simulator_ai_assistant.dart';
@@ -23,11 +22,9 @@ class _NetworkSimulatorState extends State<NetworkSimulator>
       TextEditingController(text: '192.168.1.100');
 
   bool _isScanning = false;
-  bool _isPinging = false;
   String _selectedDeviceIp = '192.168.1.1';
 
   List<NetworkDevice> _discoveredDevices = [];
-  final List<PingResult> _pingResults = [];
   final List<CapturedPacket> _capturedPackets = [];
   CapturedPacket? _selectedPacket;
 

@@ -3,9 +3,10 @@
 # Copyright (C) 2024-2026 TUTODECODE Association <contact@tutodecode.org>
 # Script: Dependency Confusion and Supply Chain Auditor (Zero Third-Party Dependencies)
 
-import sys
-import re
 import os
+import re
+import sys
+
 
 def audit_pubspec(pubspec_path):
     if not os.path.exists(pubspec_path):
@@ -28,7 +29,7 @@ def audit_pubspec(pubspec_path):
         print(f"❌ Found {issues} supply chain security issues in {pubspec_path}.")
         sys.exit(1)
     else:
-        print(f"✅ Dependency Confusion & Supply Chain Audit passed cleanly.")
+        print("✅ Dependency Confusion & Supply Chain Audit passed cleanly.")
         sys.exit(0)
 
 if __name__ == "__main__":

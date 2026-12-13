@@ -9,12 +9,14 @@ import os
 import sys
 import xml.etree.ElementTree as ET
 
+
 def check_android_manifest(manifest_path):
     issues = []
     if not os.path.exists(manifest_path):
         return ["AndroidManifest.xml not found"]
 
     try:
+        # nosemgrep: use-defused-xml-parse -- fichier du dépôt ; ElementTree ne résout pas les entités externes et expat >= 2.4 limite leur expansion
         tree = ET.parse(manifest_path)
         root = tree.getroot()
         app = root.find('application')
@@ -40,7 +42,7 @@ def check_android_manifest(manifest_path):
                 if intent_filter is not None and exported == 'true' and 'MainActivity' not in name:
                     issues.append(f"Security Warning: Component {name} has intent-filter with exported=true.")
 
-    except Exception as e:
+    except (OSError, ET.ParseError) as e:
         issues.append(f"Error parsing AndroidManifest.xml: {e}")
 
     return issues
@@ -54,7 +56,7 @@ def check_macos_entitlements(entitlements_path):
             content = f.read()
             if "com.apple.security.get-task-allow" in content and "Release" in entitlements_path:
                 issues.append("Security Risk: get-task-allow found in Release entitlements (Debugging permitted in production).")
-    except Exception as e:
+    except (OSError, UnicodeDecodeError) as e:
         issues.append(f"Error reading entitlements: {e}")
     return issues
 
@@ -68,7 +70,7 @@ def check_cmake_hardening(linux_cmake_path):
             # Verify no insecure compiler overrides
             if "-fno-stack-protector" in content:
                 issues.append("Critical Risk: -fno-stack-protector detected in CMake configuration!")
-    except Exception as e:
+    except (OSError, UnicodeDecodeError) as e:
         issues.append(f"Error reading CMakeLists.txt: {e}")
     return issues
 

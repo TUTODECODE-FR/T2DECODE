@@ -2,6 +2,7 @@
 set -euo pipefail
 
 set -x
+# shellcheck disable=SC2154 # code est affecté dans le trap lui-même
 trap 'code=$?; echo "[ci_pre_xcodebuild] ERROR: exit=$code line=$LINENO cmd=${BASH_COMMAND}" >&2; exit $code' ERR
 
 # Optional Xcode Cloud hook before xcodebuild.
@@ -118,7 +119,10 @@ ensure_pod() {
       export PATH="$GEM_USER_DIR/bin:$PATH"
     fi
   fi
-  export PATH="$HOME/Library/Ruby/Gems/"*/bin:"$HOME/.gem/ruby/"*/bin:$PATH
+  for d in "$HOME"/Library/Ruby/Gems/*/bin "$HOME"/.gem/ruby/*/bin; do
+    [ -d "$d" ] && PATH="$d:$PATH"
+  done
+  export PATH
   command -v pod >/dev/null 2>&1
 }
 

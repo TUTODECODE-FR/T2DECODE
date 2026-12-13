@@ -3,6 +3,7 @@ set -euo pipefail
 
 # Make failures actionable in Xcode Cloud logs.
 set -x
+# shellcheck disable=SC2154 # code est affecté dans le trap lui-même
 trap 'code=$?; echo "[ci_post_clone] ERROR: exit=$code line=$LINENO cmd=${BASH_COMMAND}" >&2; exit $code' ERR
 
 # Xcode Cloud runs this script right after cloning the repo.
@@ -119,7 +120,10 @@ ensure_pod() {
     fi
   fi
   # Fallback patterns (no-op if they don't exist).
-  export PATH="$HOME/Library/Ruby/Gems/"*/bin:"$HOME/.gem/ruby/"*/bin:$PATH
+  for d in "$HOME"/Library/Ruby/Gems/*/bin "$HOME"/.gem/ruby/*/bin; do
+    [ -d "$d" ] && PATH="$d:$PATH"
+  done
+  export PATH
 
   command -v pod >/dev/null 2>&1
 }

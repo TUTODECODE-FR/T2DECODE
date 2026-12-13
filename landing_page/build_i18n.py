@@ -7,9 +7,15 @@ MASTER i18n builder:
 4. Embeds dictionaries INLINE in each HTML page (no external files needed → works online)
 5. Writes per-language .js files in /locales/ as well
 """
-import os, json, re, urllib.request, urllib.parse, time
-from bs4 import BeautifulSoup, NavigableString, Comment, Tag
+import json
+import os
+import re
+import time
+import urllib.parse
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+
+from bs4 import BeautifulSoup, Tag
 
 # ─── Config ───────────────────────────────────────────────────────────────────
 HTML_FILES = ['index.html']
@@ -54,9 +60,8 @@ def is_translatable_block(tag):
         if any(c in SKIP_CLASSES for c in parent.get('class',[])): return False
     # It's a block if it has NO block-level children that aren't already tagged
     for child in tag.children:
-        if isinstance(child, Tag):
-            if child.name not in INLINE_TAGS and child.name not in ('svg','path','circle','rect'):
-                return False  # has a block child → not a leaf block
+        if isinstance(child, Tag) and child.name not in INLINE_TAGS and child.name not in ('svg','path','circle','rect'):
+            return False  # has a block child → not a leaf block
     return True
 
 def html_of(tag):
@@ -74,7 +79,7 @@ def translate_text(text, dest_lang, retries=3):
             resp = urllib.request.urlopen(req, timeout=10)
             data = json.loads(resp.read().decode('utf-8'))
             return "".join(part[0] for part in data[0] if part[0])
-        except Exception as e:
+        except (OSError, ValueError, LookupError, TypeError) as e:
             if attempt < retries - 1:
                 time.sleep(1 + attempt)
             else:
@@ -189,9 +194,10 @@ print("STEP 4: Generating CSP-compliant external switcher files")
 print("=" * 60)
 
 import subprocess
+
 try:
     subprocess.run(["python3", "fix_all.py"], check=True)
     print("\n✅ MASTER BUILD SUCCESSFUL!")
-except Exception as e:
+except (subprocess.CalledProcessError, OSError) as e:
     print(f"\n❌ Error running fix_all.py: {e}")
 

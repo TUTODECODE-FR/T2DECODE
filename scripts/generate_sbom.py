@@ -4,12 +4,11 @@ Zero-Dependency CycloneDX & SPDX Software Bill of Materials (SBOM) Generator for
 Generates standard CycloneDX 1.5 and SPDX 2.3 SBOMs using pure Python standard library.
 """
 
-import json
 import hashlib
+import json
 import os
-import sys
-import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 
 def parse_simple_pubspec(pubspec_path):
     info = {"name": "t2decode", "version": "1.0.3", "description": ""}
@@ -90,7 +89,7 @@ def generate_sbom():
     version_str = pubspec_info['version']
     description = pubspec_info['description'] or "Offline-first cybersecurity and systems learning platform"
 
-    now_iso = datetime.now(timezone.utc).isoformat()
+    now_iso = datetime.now(UTC).isoformat()
 
     # 1. CycloneDX 1.5 SBOM
     cyclonedx_sbom = {

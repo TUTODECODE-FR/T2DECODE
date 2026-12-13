@@ -7,7 +7,6 @@
 import 'package:flutter/material.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/features/lab/widgets/interactive_terminal.dart';
-import 'package:tutodecode/features/lab/services/virtual_shell.dart';
 
 class LinuxSimulator extends StatefulWidget {
   const LinuxSimulator({super.key});

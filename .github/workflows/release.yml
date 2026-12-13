@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-android-linux:
@@ -17,6 +17,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Java JDK
@@ -62,7 +63,7 @@ jobs:
 
       - name: Verify Android signature is not a debug key
         run: |
-          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          apksigner=$(printf '%s\n' "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
           for apk in build/app/outputs/flutter-apk/*-release.apk; do
             certs=$("$apksigner" verify --print-certs "$apk")
             echo "$certs" | grep -E 'DN|SHA-256'
@@ -97,6 +98,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -174,7 +177,7 @@ jobs:
       - name: Installateur Windows (Inno Setup)
         shell: pwsh
         run: |
-          $ref = "${{ github.ref_name }}"
+          $ref = $env:GITHUB_REF_NAME
           if ($ref -match '^v(\d+\.\d+\.\d+(\.\d+)?)$') { $ver = $Matches[1] }
           else { $ver = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value }
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
@@ -237,6 +240,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -336,7 +341,7 @@ jobs:
           # Remove subdirectories
           find . -mindepth 1 -type d -exec rm -rf {} +
           # Generate checksums for all regular files
-          sha256sum $(ls -1 | grep -v SHA256SUMS.txt) > SHA256SUMS.txt
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -printf "%P\0" | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/sommes" && mv "$RUNNER_TEMP/sommes" SHA256SUMS.txt
 
       - name: Install Cosign
         uses: sigstore/cosign-installer@dc72c7d5c4d10cd6bcb8cf6e3fd625a9e5e537da # v3.7.0
@@ -413,7 +418,7 @@ jobs:
           chmod 600 ~/.ssh/sf_key
           ssh-keyscan frs.sourceforge.net >> ~/.ssh/known_hosts 2>/dev/null
           # échec signalé (avertissement) sans bloquer la release ni la recopie GitLab
-          if ! rsync -e "ssh -i ~/.ssh/sf_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes" -av release_assets/ winancher@frs.sourceforge.net:/home/frs/project/t2decode/${{ github.ref_name }}/; then
+          if ! rsync -e "ssh -i ~/.ssh/sf_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes" -av release_assets/ winancher@frs.sourceforge.net:"/home/frs/project/t2decode/${GITHUB_REF_NAME}/"; then
             echo "::warning::SourceForge : envoi refusé (clé SSH SF_PRIVATE_KEY absente du compte SourceForge ?)"
           fi
         env:
@@ -663,6 +668,8 @@ jobs:
       - name: Checkout repository
         if: steps.cfg.outputs.on
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Set up Java JDK
         if: steps.cfg.outputs.on

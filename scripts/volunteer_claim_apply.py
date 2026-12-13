@@ -60,7 +60,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -217,7 +217,7 @@ def parse_gitlab_ts(value: str | None) -> datetime | None:
     if not value:
         return None
     try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))  # noqa: FURB162 -- « Z » refusé avant Python 3.11
     except ValueError:
         return None
 
@@ -450,7 +450,7 @@ class GitlabClient:
     def get_issue(self, iid: int) -> IssueSnapshot:
         data = self.request("GET", f"/issues/{iid}")
         if not isinstance(data, dict):
-            raise RuntimeError(f"Unexpected issue payload for #{iid}")
+            raise RuntimeError(f"Unexpected issue payload for #{iid}")  # noqa: TRY004 -- les appelants traitent RuntimeError (lignes 911, 929, 1171)
         assignees: list[str] = []
         for a in data.get("assignees") or []:
             if isinstance(a, dict) and a.get("username"):
@@ -892,7 +892,7 @@ def run_apply(args: argparse.Namespace) -> int:
         print("No volunteer claims in this push — nothing to apply.")
         return 0
 
-    print(f"Claims detected (apply):")
+    print("Claims detected (apply):")
     for c in claims:
         print(f"  - #{c.iid} → @{c.username} ({c.source})")
 
@@ -1113,7 +1113,7 @@ def run_bot(args: argparse.Namespace) -> int:
     if dry_run:
         print("🔎 MODE DRY-RUN — aucune écriture.\n")
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     open_mrs = client.list_open_claim_mrs()
     print(f"🔍 {len(open_mrs)} MR(s) de claim ouverte(s)")
 

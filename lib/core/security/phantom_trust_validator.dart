@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:crypto/crypto.dart' as pkg_crypto;
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 class PhantomTrustValidator {
   /// Root public key of TUTODECODE (same key as the signed `cours.tdc`).
@@ -36,7 +37,7 @@ class PhantomTrustValidator {
         return true;
       }
     } catch (e) {
-      print("Erreur validation manifeste T2C-Phantom: $e");
+      debugPrint("Erreur validation manifeste T2C-Phantom: $e");
     }
     _isManifestValid = false;
     return false;
@@ -50,7 +51,7 @@ class PhantomTrustValidator {
 
     final expectedHash = _merkleTreeCache![relativePath];
     if (expectedHash == null) {
-      print("Fichier non référencé dans le manifeste: $relativePath");
+      debugPrint("Fichier non référencé dans le manifeste: $relativePath");
       return false; // Zero-trust: fichier inconnu bloqué.
     }
 

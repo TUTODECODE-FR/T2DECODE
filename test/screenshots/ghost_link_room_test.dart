@@ -42,7 +42,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final gl = GhostLinkService();
-    await tester.runAsync(() => gl.start());
+    // Le port TCP de Ghost Link est fixe : un autre fichier de test lancé en
+    // parallèle peut l'occuper quelques secondes. On réessaie au lieu d'échouer.
+    await tester.runAsync(() async {
+      for (var i = 0; i < 40 && !await gl.start(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+    });
     addTearDown(() => tester.runAsync(() => gl.stop()));
     expect(gl.isRunning, isTrue);
     final before = gl.roomPassword;

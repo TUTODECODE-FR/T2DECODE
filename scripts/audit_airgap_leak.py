@@ -86,7 +86,7 @@ def scan_files(root_dir):
                             rel_path = os.path.relpath(filepath, root_dir)
                             line_num = content[:m.start()].count('\n') + 1
                             violations.append(f"{rel_path}:{line_num} -> {desc} ({matched_str})")
-                except Exception as e:
+                except (OSError, UnicodeDecodeError) as e:
                     print(f"⚠️ Warning: Could not read {filepath}: {e}")
 
     return violations, checked_files

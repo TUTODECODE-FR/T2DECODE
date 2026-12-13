@@ -2,6 +2,7 @@
 """Images des installateurs (DMG macOS, Inno Setup Windows) aux couleurs TUTODECODE.
 Régénérer : python3 installer-art/generer.py  (nécessite Pillow ; résultats commités)."""
 from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,6 +56,7 @@ for sc in (1, 2):
     dmg(sc)
 # fond Retina (1x + 2x dans un seul TIFF) : macOS seulement
 import subprocess
+
 subprocess.run(["tiffutil", "-cathidpicheck", str(OUT / "dmg-fond.png"), str(OUT / "dmg-fond@2x.png"),
                 "-out", str(OUT / "dmg-fond.tiff")], check=True)
 (OUT / "dmg-fond.png").unlink(); (OUT / "dmg-fond@2x.png").unlink()

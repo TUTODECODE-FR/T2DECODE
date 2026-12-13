@@ -67,7 +67,10 @@ class ThemePreview extends StatelessWidget {
 
 final bool kSkipGoldens =
     const bool.fromEnvironment('SKIP_GOLDENS', defaultValue: false) ||
-        (Platform.environment['CI'] == 'true');
+        (Platform.environment['CI'] == 'true') ||
+        // images de référence produites sur macOS : le rendu des polices
+        // diffère ailleurs (Linux, Windows) sans que l'interface ait changé
+        !Platform.isMacOS;
 
 void main() {
   const surfaceSize = Size(1280, 800);

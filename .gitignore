@@ -69,3 +69,7 @@ fdroid_data_repo/
 # cache local de paquets Dart (hors iCloud)
 .pub-cache-local/
 .flutter-plugins-dependencies *
+
+# générés par flutter test
+/coverage/
+test/**/failures/

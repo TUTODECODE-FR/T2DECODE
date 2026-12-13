@@ -1,9 +1,8 @@
-from typing import Dict, Set, Optional
 
-added_lines: Dict[str, Set[int]] = {}
-current_file: Optional[str] = None
-coverage: Dict[str, Dict[str, int]] = {}
-current_lcov_file: Optional[str] = None
+added_lines: dict[str, set[int]] = {}
+current_file: str | None = None
+coverage: dict[str, dict[str, int]] = {}
+current_lcov_file: str | None = None
 with open("coverage/lcov.info", "r") as f:
     for line in f:
         line = line.strip()
@@ -27,7 +26,7 @@ with open("coverage/lcov.info", "r") as f:
 
 total_hits = 0
 total_lines = 0
-for file, cov in coverage.items():
+for cov in coverage.values():
     if cov["total"] > 0:
         total_hits += cov["hit"]
         total_lines += cov["total"]

@@ -3,8 +3,8 @@
 # Copyright (C) 2024-2026 TUTODECODE Association <contact@tutodecode.org>
 # Script: Code Coverage Verification Tool
 
-import sys
 import os
+import sys
 
 MIN_COVERAGE_PERCENT = 40.0
 

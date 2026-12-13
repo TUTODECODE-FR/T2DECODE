@@ -8,14 +8,14 @@ from __future__ import annotations
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 _SCRIPTS = Path(__file__).resolve().parent
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
-from volunteer_claim_apply import (  # noqa: E402
+from volunteer_claim_apply import (
     Claim,
     IssueSnapshot,
     author_mismatch,
@@ -209,7 +209,7 @@ def _mr(iid: int, title: str, author: str = "alice", **kw) -> dict:
         "title": title,
         "source_branch": f"volunteer/prendre-{iid}",
         "author": {"username": author},
-        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(UTC).isoformat(),
     }
     mr.update(kw)
     return mr
@@ -251,7 +251,7 @@ class MrLockTests(unittest.TestCase):
         self.assertIsNotNone(author_mismatch(claim, "mallory"))
 
     def test_stale_mr(self) -> None:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         fresh = _mr(1, "prendre #1")
         old = _mr(
             2,

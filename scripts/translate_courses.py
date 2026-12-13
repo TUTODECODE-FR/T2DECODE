@@ -1,6 +1,7 @@
 import json
-import re
 import os
+import re
+
 from deep_translator import GoogleTranslator
 
 translator = GoogleTranslator(source='fr', target='en')
@@ -26,7 +27,7 @@ def translate_safe(text):
     for chunk in [text_no_code[i:i+4500] for i in range(0, len(text_no_code), 4500)]:
         try:
             translated += translator.translate(chunk)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- deep_translator lève des exceptions variées ; repli sur le texte d'origine
             print(f"Error translating chunk: {e}")
             translated += chunk
 

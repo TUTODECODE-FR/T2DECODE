@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Full audit of all HTML and language switcher files before upload."""
-import re
-import json
 import os
+import re
 
 HTML_FILES = ['index.html']
 LANGS = ['fr', 'en', 'es', 'de', 'ar', 'zh-CN']
@@ -181,20 +180,20 @@ for filepath in HTML_FILES:
 
 # ── Summary ─────────────────────────────────────────────────────
 print(f'\n{"="*55}')
-print(f'  SUMMARY')
+print('  SUMMARY')
 print(f'{"="*55}')
 
 if ERRORS:
     print(f'\n  ❌ {len(ERRORS)} ERROR(S) FOUND:')
     for e in ERRORS: print(e)
 else:
-    print(f'\n  ✅ NO ERRORS — All files are clean!')
+    print('\n  ✅ NO ERRORS — All files are clean!')
 
 if WARNINGS:
     print(f'\n  ⚠️  {len(WARNINGS)} WARNING(S):')
     for w in WARNINGS: print(w)
 else:
-    print(f'  ✅ No warnings')
+    print('  ✅ No warnings')
 
 print()
 if not ERRORS:

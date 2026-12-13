@@ -41,6 +41,7 @@ security set-keychain-settings -lut 3600 "$keychain"
 security unlock-keychain -p "$kpass" "$keychain"
 security import "$work/cert.p12" -k "$keychain" -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kpass" "$keychain" >/dev/null
+# shellcheck disable=SC2046 # découpage voulu : une entrée par trousseau
 security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
 rm -f "$work/cert.p12"
 

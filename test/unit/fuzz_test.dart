@@ -49,7 +49,7 @@ void main() {
                     int.parse(o) <= 255);
             final isValid =
                 isIpv4 && (prefix == null || (prefix >= 0 && prefix <= 32));
-            expect(isValid is bool, isTrue);
+            expect(!isValid || isIpv4, isTrue);
           } catch (_) {
             // Handled gracefully
           }
@@ -61,7 +61,7 @@ void main() {
         final chaotic = generateChaoticString(random.nextInt(100));
         expect(() {
           final prefix = int.tryParse(chaotic);
-          expect(prefix == null || prefix is int, isTrue);
+          expect(prefix == null || chaotic.trim().isNotEmpty, isTrue);
         }, returnsNormally);
       }
     });
@@ -110,7 +110,7 @@ void main() {
         expect(() {
           final octal = int.tryParse(input, radix: 8);
           final isValidOctal = octal != null && octal >= 0 && octal <= 0xFFF;
-          expect(isValidOctal is bool, isTrue);
+          if (isValidOctal) expect(octal, inInclusiveRange(0, 0xFFF));
         }, returnsNormally);
       }
     });
@@ -134,7 +134,7 @@ void main() {
         expect(() {
           final parts = cron.trim().split(RegExp(r'\s+'));
           final hasFiveFields = parts.length == 5;
-          expect(hasFiveFields is bool, isTrue);
+          if (hasFiveFields) expect(parts, everyElement(isNotEmpty));
         }, returnsNormally);
       }
     });

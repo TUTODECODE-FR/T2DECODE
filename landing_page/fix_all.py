@@ -5,10 +5,10 @@ switcher to be fully CSP-compliant. It generates external switcher.css,
 switcher.js, and saves flags to a local flags/ directory as PNG files.
 It modifies index.html, about.html, mentions-legales.html, and presse.html.
 """
-import re
-import os
-import json
 import base64
+import json
+import os
+import re
 
 HTML_FILES = ['index.html']
 LOCALES_DIR = 'locales'
