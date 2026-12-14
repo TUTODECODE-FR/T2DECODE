@@ -37,6 +37,11 @@ jobs:
       - name: Get dependencies
         run: flutter pub get # NOSONAR
 
+      - name: Python 3.12 pour mobsfscan (incompatible avec Python 3.14 du runner)
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
       - name: Run MobSF Analysis
         uses: MobSF/mobsfscan@ec2927a8cfab6626a67f26b223be3aba52a34b70 # main
         with:
