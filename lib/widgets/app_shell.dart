@@ -84,6 +84,8 @@ class _AppShellState extends State<AppShell> {
         _NavItem(HeroiconsOutline.signal, 'menu.ghost_link'.tr(), '/ghost-link',
             activeIcon: HeroiconsSolid.signal,
             subtitle: 'Chat & Messagerie P2P LAN'),
+        _NavItem(Icons.storefront, 'Marketplace', '/marketplace',
+            subtitle: 'Cours communautaires (cours.t2c)'),
         _NavItem(
           HeroiconsOutline.commandLine,
           'T2C-Phantom',

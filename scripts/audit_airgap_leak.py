@@ -29,6 +29,9 @@ ALLOWED_HTTP_EXACT = {"http://cours.t2c"}
 
 ALLOWED_HTTP_EXEMPTIONS = [
     "http://localhost",
+    # Domaine .t2c : résolu uniquement par le proxy T2C Phantom sur 127.0.0.1
+    # (transport chiffré P2P), jamais en clearnet. Voir marketplace_service.dart.
+    "http://cours.t2c",
     "http://127.0.0.1",
     "http://0.0.0.0",
     "http://www.w3.org",
