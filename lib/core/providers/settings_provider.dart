@@ -19,6 +19,8 @@ class SettingsProvider with ChangeNotifier {
   double _terminalFontSize = 14.0;
   String _terminalTheme = 'Dark';
   String _appTheme = 'Sombre';
+  bool _marketplaceEnabled = false;
+  int _phantomProxyPort = 8080;
 
   SettingsProvider() {
     _loadSettings();
@@ -38,6 +40,8 @@ class SettingsProvider with ChangeNotifier {
   double get terminalFontSize => _terminalFontSize;
   String get terminalTheme => _terminalTheme;
   String get appTheme => _appTheme;
+  bool get marketplaceEnabled => _marketplaceEnabled;
+  int get phantomProxyPort => _phantomProxyPort;
 
   ThemeMode get themeMode {
     switch (_appTheme) {
@@ -63,6 +67,8 @@ class SettingsProvider with ChangeNotifier {
     _terminalTheme = await _storage.getTerminalTheme();
     _appTheme = await _storage.getAppTheme();
     NetworkPolicy.notifyChanged(); // also after a backup restore
+    _marketplaceEnabled = await _storage.getMarketplaceEnabled();
+    _phantomProxyPort = await _storage.getPhantomProxyPort();
     notifyListeners();
   }
 
@@ -77,6 +83,19 @@ class SettingsProvider with ChangeNotifier {
   Future<void> setPhantomCourses(bool value) async {
     _phantomCourses = value;
     await _storage.setPhantomCourses(value);
+    notifyListeners();
+  }
+
+  Future<void> setMarketplaceEnabled(bool value) async {
+    _marketplaceEnabled = value;
+    await _storage.setMarketplaceEnabled(value);
+    notifyListeners();
+  }
+
+  Future<void> setPhantomProxyPort(int value) async {
+    if (value <= 0 || value > 65535) return;
+    _phantomProxyPort = value;
+    await _storage.setPhantomProxyPort(value);
     notifyListeners();
   }
 

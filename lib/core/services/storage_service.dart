@@ -19,6 +19,8 @@ class StorageService {
   static const _offlineModeKey = 'offline_mode';
   static const _zeroNetworkModeKey = 'zero_network_mode';
   static const _phantomCoursesKey = 'phantom_courses';
+  static const _marketplaceEnabledKey = 'marketplace_enabled';
+  static const _phantomProxyPortKey = 'phantom_proxy_port';
   static const _securityUpdatesKey = 'security_updates';
   static const _contentUpdatesKey = 'content_updates';
   static const _securityLogsKey = 'security_logs';
@@ -129,6 +131,20 @@ class StorageService {
       getBool(_zeroNetworkModeKey, defaultValue: false);
   Future<void> setZeroNetworkMode(bool value) =>
       setBool(_zeroNetworkModeKey, value);
+
+  /// Marketplace .tdc via T2C Phantom : désactivée par défaut (app hors-ligne).
+  Future<bool> getMarketplaceEnabled() =>
+      getBool(_marketplaceEnabledKey, defaultValue: false);
+  Future<void> setMarketplaceEnabled(bool value) =>
+      setBool(_marketplaceEnabledKey, value);
+
+  Future<int> getPhantomProxyPort() async {
+    final port = int.tryParse(await getString(_phantomProxyPortKey)) ?? 8080;
+    return port > 0 && port < 65536 ? port : 8080;
+  }
+
+  Future<void> setPhantomProxyPort(int value) =>
+      setString(_phantomProxyPortKey, value.toString());
 
   Future<bool> getSecurityUpdates() =>
       getBool(_securityUpdatesKey, defaultValue: true);

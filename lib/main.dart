@@ -42,6 +42,7 @@ import 'features/tools/screens/regex_tester_screen.dart';
 import 'features/tools/screens/cyber_converter_screen.dart';
 import 'features/tools/screens/phantom_diagnostic_screen.dart';
 import 'features/tools/providers/phantom_provider.dart';
+import 'features/marketplace/marketplace_screen.dart';
 import 'features/ghost_ai/screens/ai_chat_screen.dart';
 import 'features/ghost_ai/screens/ai_config_screen.dart';
 import 'features/ghost_ai/screens/ai_tutor_screen.dart';
@@ -259,6 +260,8 @@ class TutoDeCodeApp extends StatelessWidget {
                     return const MentionsLegalesScreen();
                   case '/settings':
                     return const SettingsScreen();
+                  case '/marketplace':
+                    return const MarketplaceScreen();
                   case '/phantom':
                     return const PhantomDiagnosticScreen();
                   case '/ghost-link':
