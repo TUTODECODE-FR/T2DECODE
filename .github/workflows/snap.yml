@@ -5,12 +5,16 @@ name: Snap Store
 # snapcraft.io/t2decode et publié sur le canal « stable ». Les installations
 # existantes se mettent ensuite à jour toutes seules (snapd vérifie plusieurs
 # fois par jour). Lancement manuel : publication sur « edge » pour tester.
+# Chaque mois : recompilation du dernier tag publiée sur « stable », pour
+# embarquer les correctifs de sécurité des paquets Ubuntu (avis USN de Canonical).
 #
 # Secret : SNAPCRAFT_STORE_CREDENTIALS (sortie de « snapcraft export-login »).
 
 'on':
   push:
     tags: ["v*"]
+  schedule:
+    - cron: "17 4 3 * *"
   workflow_dispatch:
     inputs:
       channel:
@@ -44,10 +48,20 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - name: Dernier tag (recompilation mensuelle)
+        if: github.event_name == 'schedule'
+        run: |
+          tag="$(git tag -l 'v*' --sort=-v:refname | head -n 1)"
+          if [ -z "$tag" ]; then echo "::error::aucun tag v*"; exit 1; fi
+          git checkout -q "$tag"
+          echo "REF_NAME=$tag" >> "$GITHUB_ENV"
+          echo "Recompilation de $tag" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Version du tag dans snapcraft.yaml
         run: |
-          ref="${GITHUB_REF_NAME}"
+          ref="${REF_NAME:-$GITHUB_REF_NAME}"
           if [[ "$ref" =~ ^v([0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?)$ ]]; then v="${BASH_REMATCH[1]}"
           else v="$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)+git$(git rev-parse --short HEAD)"; fi
           sed -i "s/^version: .*/version: '$v'/" snap/snapcraft.yaml
@@ -64,7 +78,7 @@ jobs:
         uses: snapcore/action-publish@214b86e5ca036ead1668c79afb81e550e6c54d40 # v1.2.0
         with:
           snap: ${{ steps.build.outputs.snap }}
-          release: ${{ startsWith(github.ref, 'refs/tags/v') && 'stable' || github.event.inputs.channel || 'edge' }}
+          release: ${{ (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'schedule') && 'stable' || github.event.inputs.channel || 'edge' }}
 
       - name: Identifiants absents
         if: env.SNAP_PUBLISH != 'true'
