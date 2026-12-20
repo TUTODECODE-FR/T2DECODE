@@ -69,6 +69,16 @@ void main() {
     final dir = (await t
         .runAsync(() => Directory.systemTemp.createTemp('classe_e2e')))!;
     final edu = EducationProvider(storageDir: dir);
+    // Port éphémère choisi par le système : le port par défaut (47801) peut
+    // être pris par l'app ou par un autre `flutter test` en parallèle.
+    final freePort = (await t.runAsync(() async {
+      final s = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      final p = s.port;
+      await s.close();
+      return p;
+    }))!;
+    await t
+        .runAsync(() => edu.saveSettings(port: freePort, className: 'Classe'));
     t.view.physicalSize = const Size(1000, 1600);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
