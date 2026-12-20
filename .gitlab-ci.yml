@@ -1,11 +1,16 @@
-image: ghcr.io/cirruslabs/flutter:stable
+# Images : version + digest sha256 (reproductible ; mise à jour manuelle, voir le rapport CI).
+image: ghcr.io/cirruslabs/flutter:3.44.0@sha256:46691e311715845de03a3ba4753a475476936805b29431b1f00f1816981033f8  # = « stable » au 2026-12-20 (3.44.1 non publiée dans cette image)
 
 variables:
   GIT_DEPTH: "0"
   DS_EXCLUDED_PATHS: "android/**,ios/**,macos/**,windows/**,linux/**"
 
+# interruptible: true pour les jobs de MR (annulés quand un pipeline plus récent démarre) ;
+# les jobs de main/tag (bot, tag, release, publication) sont explicitement interruptible: false.
+# timeout: plafond par défaut, relevé par job quand c'est nécessaire.
 default:
-  interruptible: false
+  interruptible: true
+  timeout: 15m
 
 stages:
   - validate
@@ -51,7 +56,7 @@ cache:
 dco_check:
   stage: validate
   image:
-    name: alpine/git
+    name: alpine/git:v2.56.1@sha256:9715cfe170c5ace9f686bf65e325bca30296b8ad7ba20a910e4db2df17a224d5
     entrypoint: [""]
   script:
     - echo "Checking commits for DCO (Signed-off-by) signature..."
@@ -92,7 +97,7 @@ dco_check:
 # Ce job est en lecture seule (aucun secret) ; le bot planifié merge.
 volunteer_claim_validate:
   stage: validate
-  image: python:3.12-alpine
+  image: python:3.12.16-alpine3.25@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
   variables:
     # Projet canonique (les pipelines de fork tournent avec l'ID du fork)
     VOLUNTEER_PROJECT: "tutodecode-org/T2DECODE"
@@ -117,7 +122,9 @@ volunteer_claim_validate:
 # à d'autres usages CI comme auto_tag.)
 volunteer_claim_bot:
   stage: validate
-  image: python:3.12-alpine
+  interruptible: false
+  timeout: 10m
+  image: python:3.12.16-alpine3.25@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
   variables:
     VOLUNTEER_PROJECT: "tutodecode-org/T2DECODE"
   script:
@@ -130,6 +137,7 @@ volunteer_claim_bot:
 
 test_and_analyze:
   stage: validate
+  timeout: 30m
   script:
     - flutter pub get
     - python3 scripts/verify_checksums.py
@@ -137,7 +145,7 @@ test_and_analyze:
     - python3 scripts/audit_binary_hardening.py
     - python3 scripts/generate_sbom.py
     - flutter pub outdated || true
-    - flutter analyze --no-fatal-infos --no-fatal-warnings || true
+    - flutter analyze --no-fatal-infos --no-fatal-warnings
     - flutter test --coverage --dart-define=SKIP_GOLDENS=true
     - python3 scripts/verify_coverage.py coverage/lcov.info || true
     - python3 scripts/check_dependency_confusion.py
@@ -196,6 +204,7 @@ sbom_generator:
 
 fuzz_testing_suite:
   stage: validate
+  timeout: 20m
   script:
     - flutter pub get
     - flutter test test/unit/fuzz_test.dart
@@ -203,6 +212,7 @@ fuzz_testing_suite:
 
 deep_health_recesses_test:
   stage: validate
+  timeout: 20m
   script:
     - flutter pub get
     - flutter test test/unit/deep_app_recesses_test.dart
@@ -210,6 +220,7 @@ deep_health_recesses_test:
 
 ai_safety_guard_test:
   stage: validate
+  timeout: 20m
   script:
     - flutter pub get
     - flutter test test/unit/ai_safety_guard_test.dart
@@ -217,6 +228,7 @@ ai_safety_guard_test:
 
 constant_time_crypto_test:
   stage: validate
+  timeout: 20m
   script:
     - flutter pub get
     - flutter test test/unit/constant_time_security_test.dart
@@ -224,9 +236,10 @@ constant_time_crypto_test:
 
 strict_type_compilation_check:
   stage: validate
+  timeout: 20m
   script:
     - flutter pub get
-    - flutter analyze --no-fatal-infos --no-fatal-warnings || true
+    - flutter analyze --no-fatal-infos --no-fatal-warnings
   rules: *mr-code-rules
 
 dependency_confusion_shield:
@@ -269,7 +282,8 @@ android_dangerous_permissions_audit:
 
 megalinter:
   stage: validate
-  image: oxsecurity/megalinter:v8
+  timeout: 30m
+  image: oxsecurity/megalinter:v8.8.0@sha256:930b3dbfcfd6814db7e8462f335ebeae8dc1715aeaebb19b0414692ed9930145
   variables:
     DEFAULT_WORKSPACE: $CI_PROJECT_DIR
     VALIDATE_ALL_CODEBASE: "false"
@@ -290,7 +304,7 @@ megalinter:
 osv-scanner:
   stage: validate
   image:
-    name: ghcr.io/google/osv-scanner:latest
+    name: ghcr.io/google/osv-scanner:v2.8.0@sha256:ac5adadd5ad1bedcb2b09b68f7955084237754dbcc2cb77220fdb05d3d71cb7e
     entrypoint: [""]
   script:
     - /osv-scanner -r .
@@ -298,21 +312,24 @@ osv-scanner:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_PROJECT_PATH != $CI_MERGE_REQUEST_SOURCE_PROJECT_PATH'
       when: manual
+# Secrets : bloquant (plus de allow_failure ni de « || true »). Seuls les commits
+# ajoutés par la MR sont analysés (base..HEAD) pour ne pas bloquer sur l'historique
+# déjà audité ; .gitleaksignore à la racine est pris en compte automatiquement.
 gitleaks:
   stage: validate
+  timeout: 10m
   image:
-    name: zricethezav/gitleaks:latest
+    name: zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
     entrypoint: [""]
   script:
-    - gitleaks detect --verbose --source=. --no-git=false || true
-  allow_failure: true
+    - gitleaks git --redact --verbose --no-banner --log-opts="${CI_MERGE_REQUEST_DIFF_BASE_SHA}..${CI_COMMIT_SHA}" .
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: on_success
 
 shellcheck:
   stage: validate
-  image: koalaman/shellcheck-alpine:latest
+  image: koalaman/shellcheck-alpine:v0.12.0@sha256:6c27438a73fe4eefccc8ec6043f212f3fa13c29d7588abc24338ecd11c4245dd
   script:
     - shellcheck scripts/*.sh
   allow_failure: true
@@ -325,7 +342,7 @@ shellcheck:
 yamllint:
   stage: validate
   image:
-    name: cytopia/yamllint:latest
+    name: cytopia/yamllint:1-0.14@sha256:7069e9a0407b07580b85764cd77f8e8ebc2ebf6c6f752dc61d8c0234a1b76931
     entrypoint: [""]
   script:
     - yamllint -c .yamllint.yml .gitlab-ci.yml pubspec.yaml snap/snapcraft.yaml
@@ -339,7 +356,7 @@ yamllint:
 
 hadolint:
   stage: validate
-  image: hadolint/hadolint:latest-alpine
+  image: hadolint/hadolint:v2.17.0-alpine@sha256:4bddb3dfc0f5183dfd32ddd0d63b4371a472b1845dd967aef63bc2cd7a89a480
   script:
     - hadolint docker/Dockerfile*
   allow_failure: true
@@ -353,10 +370,10 @@ hadolint:
 trivy_scan:
   stage: validate
   image:
-    name: aquasec/trivy:latest
+    name: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
     entrypoint: [""]
   script:
-    - trivy fs --security-checks config,vuln,secret --severity HIGH,CRITICAL .
+    - trivy fs --scanners misconfig,vuln,secret --severity HIGH,CRITICAL .
   allow_failure: true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -394,9 +411,9 @@ backdoor_and_anti_malware_scan:
 
 semgrep_sast:
   stage: validate
-  image: returntocorp/semgrep:latest
+  image: semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
   script:
-    - semgrep scan --config auto --exclude="fdroid_data_repo" --exclude="build" --exclude="assets" || true
+    - semgrep scan --config auto --exclude="fdroid_data_repo" --exclude="build" --exclude="assets"
   allow_failure: true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -404,7 +421,8 @@ semgrep_sast:
 
 clamav_antivirus:
   stage: validate
-  image: clamav/clamav:latest
+  timeout: 20m
+  image: clamav/clamav:1.5.5@sha256:46eb6eaa5c37f92e472b9347090a5bb09f6d2ed57a0fce36af0843ddea98eddd
   script:
     - freshclam || true
     - clamscan -r --exclude-dir="fdroid_data_repo" --exclude-dir="build" --exclude-dir=".git" .
@@ -462,6 +480,7 @@ military_hardening_audit:
 # === STAGE: BUILD-TEST ===
 build_android_test:
   stage: build-test
+  timeout: 45m
   script:
     - flutter pub get
     - flutter build apk --release
@@ -487,6 +506,7 @@ build_android_test:
 
 build_linux_test:
   stage: build-test
+  timeout: 40m
   script:
     - |
       if ! command -v clang >/dev/null 2>&1; then
@@ -518,7 +538,8 @@ build_linux_test:
 # === STAGE: VOLUNTEER CLAIM APPLY (main after merge of prendre #N) ===
 volunteer_claim_apply:
   stage: auto-tag
-  image: python:3.12-alpine
+  interruptible: false
+  image: python:3.12.16-alpine3.25@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
   before_script:
     - apk add --no-cache git
     - git config --global --add safe.directory "$CI_PROJECT_DIR"
@@ -532,8 +553,10 @@ volunteer_claim_apply:
 # === STAGE: AUTO-TAG ===
 auto_tag:
   stage: auto-tag
+  interruptible: false
+  timeout: 10m
   image:
-    name: alpine/git
+    name: alpine/git:v2.56.1@sha256:9715cfe170c5ace9f686bf65e325bca30296b8ad7ba20a910e4db2df17a224d5
     entrypoint: [""]
   script:
     - CHANGED_FILES=$(git diff-tree --no-commit-id --name-only -r HEAD)
@@ -574,7 +597,9 @@ auto_tag:
 # === STAGE: SYNC-OS-BUILDS (Unified multi-OS recovery from GitHub Actions) ===
 sync_github_multi_os_builds:
   stage: sync-os-builds
-  image: alpine:latest
+  interruptible: false
+  timeout: 30m  # attente max 60 x 10 s + téléchargements
+  image: alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2
   allow_failure: true
   script:
     - apk add --no-cache curl bash
@@ -626,9 +651,11 @@ sync_github_multi_os_builds:
 # === STAGE: RELEASE ===
 release_gitlab:
   stage: release
+  interruptible: false
+  timeout: 20m  # attente max 10 min des binaires GitHub
   needs: []
   allow_failure: true
-  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  image: registry.gitlab.com/gitlab-org/release-cli:v0.24.0@sha256:3f52d526f48e8d10625c722fa6d6423ee82aadeae1b1aa91f07b62551d96dacf
   script:
     - echo "Creating GitLab Release for $CI_COMMIT_TAG"
     - apk add --no-cache git curl
@@ -669,8 +696,10 @@ release_gitlab:
 
 publish_sourceforge:
   stage: release
+  interruptible: false
+  timeout: 20m
   allow_failure: true
-  image: alpine:3.16
+  image: alpine:3.16@sha256:452e7292acee0ee16c332324d7de05fa2c99f9994ecc9f0779c602916a672ae4
   needs:
     - job: sync_github_multi_os_builds
       artifacts: true
