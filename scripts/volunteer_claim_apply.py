@@ -231,7 +231,7 @@ def is_stale_mr(mr: dict[str, Any], *, now: datetime, days: int = STALE_DAYS) ->
 
 
 def bot_fingerprint(text: str) -> str:
-    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
 
 # ---------------------------------------------------------------------------
