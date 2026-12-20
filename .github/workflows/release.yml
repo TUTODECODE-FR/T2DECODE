@@ -13,7 +13,12 @@ jobs:
   build-android-linux:
     name: Build Android & Linux
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
+      - name: Durcir le runner (audit des connexions sortantes)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,15 +53,18 @@ jobs:
             echo "::error::Secret ANDROID_KEYSTORE_BASE64 absent : APK non publiable (signature debug)."
             exit 1
           fi
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android/app/release-keystore.jks
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/release-keystore.jks
           cat > android/key.properties <<EOF
           storeFile=release-keystore.jks
-          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
-          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
           EOF
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
       - name: Build Android Release APKs
         run: flutter build apk --release --split-per-abi
@@ -89,6 +97,7 @@ jobs:
   build-windows:
     name: Build Windows Desktop
     runs-on: windows-latest
+    timeout-minutes: 60
     environment: signature-windows # sujet OIDC fixe (accès fédéré Entra), limité à main et v* dans les réglages
     permissions:
       contents: read
@@ -237,6 +246,7 @@ jobs:
   build-macos:
     name: Build macOS Desktop
     runs-on: macos-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -296,6 +306,7 @@ jobs:
     name: Publish Multi-OS GitHub Release
     needs: [build-android-linux, build-windows, build-macos]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write     # publish the release
@@ -304,6 +315,10 @@ jobs:
     env:
       SF_ON: ${{ secrets.SF_PRIVATE_KEY != '' }}
     steps:
+      - name: Durcir le runner (audit des connexions sortantes)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - name: Checkout repository # scripts/generate_sbom.py, pubspec
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -429,6 +444,7 @@ jobs:
     name: Recopie de la release sur GitLab
     needs: publish-release
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     env:
@@ -437,6 +453,10 @@ jobs:
       TAG: ${{ github.ref_name }}
       GH_TOKEN: ${{ github.token }}
     steps:
+      - name: Durcir le runner (audit des connexions sortantes)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - name: GitLab configuré ?
         id: cfg
         run: |
@@ -494,6 +514,7 @@ jobs:
     name: Homebrew (cask t2decode)
     needs: publish-release
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     env:
@@ -501,6 +522,10 @@ jobs:
       TAG: ${{ github.ref_name }}
       REPO: ${{ github.repository }}
     steps:
+      - name: Durcir le runner (audit des connexions sortantes)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - name: Mise à jour du cask
         run: |
           if [ -z "$HOMEBREW_TAP_TOKEN" ]; then
@@ -553,6 +578,7 @@ jobs:
     name: winget (TUTODECODE.T2DECODE)
     needs: publish-release
     runs-on: windows-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     env:
@@ -651,6 +677,7 @@ jobs:
     name: Google Play (production)
     needs: publish-release
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     env:
@@ -658,6 +685,10 @@ jobs:
       PLAY_ON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' && secrets.PLAY_KEYSTORE_BASE64 != '' }}
       TAG: ${{ github.ref_name }}
     steps:
+      - name: Durcir le runner (audit des connexions sortantes)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - name: Conditions
         id: cfg
         run: |

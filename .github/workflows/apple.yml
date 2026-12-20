@@ -28,6 +28,7 @@ jobs:
   macos:
     name: macOS (App Store + Developer ID)
     runs-on: macos-latest
+    timeout-minutes: 60
     env:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true' && '1' || '0' }}
     steps:

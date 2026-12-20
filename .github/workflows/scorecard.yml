@@ -17,6 +17,7 @@ jobs:
   analysis:
     name: Scorecard analysis
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       # Nécessaire pour téléverser les résultats dans l'onglet Security de GitHub
       security-events: write

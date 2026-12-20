@@ -38,6 +38,7 @@ jobs:
           - arch: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
     env:
       SNAP_PUBLISH: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS != '' }}
     steps:

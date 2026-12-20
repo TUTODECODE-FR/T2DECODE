@@ -21,6 +21,7 @@ jobs:
   build:
     name: Build and sign ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
     permissions:
       contents: read
     env:
@@ -437,6 +438,7 @@ jobs:
     needs: build
     if: always() && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
       id-token: write
