@@ -61,14 +61,24 @@ android {
         release {
             if (keyPropertiesFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
-            } else if (!isFdroidBuild) {
-                signingConfig = signingConfigs.getByName("debug")
             }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
+            )
+        }
+    }
+
+    gradle.taskGraph.whenReady {
+        val buildsRelease = allTasks.any { t ->
+            t.project == project && Regex("^(assemble|bundle|package).*Release$").matches(t.name)
+        }
+        if (buildsRelease && !keyPropertiesFile.exists() && !isFdroidBuild) {
+            throw GradleException(
+                "Build release impossible : android/key.properties est absent. " +
+                    "Fournissez la cle de signature (key.properties) ; la cle debug n'est plus utilisee en release."
             )
         }
     }
