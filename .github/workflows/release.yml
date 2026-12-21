@@ -411,12 +411,13 @@ jobs:
 
       - name: Publish to SourceForge
         if: env.SF_ON == 'true'
+        continue-on-error: true # miroir secondaire : ne bloque ni Play, ni winget, ni Homebrew, ni GitLab
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
           printf '%s\n' "$SF_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/sf_key
           chmod 600 ~/.ssh/sf_key
-          ssh-keyscan frs.sourceforge.net >> ~/.ssh/known_hosts 2>/dev/null
+          ssh-keyscan frs.sourceforge.net >> ~/.ssh/known_hosts 2>/dev/null || echo "::warning::SourceForge injoignable (ssh-keyscan)"
           # échec signalé (avertissement) sans bloquer la release ni la recopie GitLab
           if ! rsync -e "ssh -i ~/.ssh/sf_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes" -av release_assets/ winancher@frs.sourceforge.net:"/home/frs/project/t2decode/${GITHUB_REF_NAME}/"; then
             echo "::warning::SourceForge : envoi refusé (clé SSH SF_PRIVATE_KEY absente du compte SourceForge ?)"
