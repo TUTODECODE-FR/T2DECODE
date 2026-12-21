@@ -35,7 +35,9 @@ jobs:
       - name: Install Linux Build Dependencies
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libsecret-1-dev
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libsecret-1-dev ruby ruby-dev build-essential
+          sudo apt-get install -y libfuse2 || sudo apt-get install -y libfuse2t64
+          sudo gem install --no-document fpm
 
       - name: Install Dependencies
         run: flutter pub get
@@ -77,6 +79,7 @@ jobs:
         run: |
           flutter build linux --release
           tar -czvf T2DECODE-Linux.tar.gz -C build/linux/x64/release/bundle/ .
+          bash scripts/paquets_linux.sh "$GITHUB_REF_NAME"
 
       - name: Upload Android & Linux Artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -85,6 +88,8 @@ jobs:
           path: |
             build/app/outputs/flutter-apk/*.apk
             T2DECODE-Linux.tar.gz
+            T2DECODE-Linux.deb
+            T2DECODE-Linux.AppImage
 
   build-windows:
     name: Build Windows Desktop
@@ -411,12 +416,13 @@ jobs:
 
       - name: Publish to SourceForge
         if: env.SF_ON == 'true'
+        continue-on-error: true # miroir secondaire : ne bloque ni Play, ni winget, ni Homebrew, ni GitLab
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
           printf '%s\n' "$SF_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/sf_key
           chmod 600 ~/.ssh/sf_key
-          ssh-keyscan frs.sourceforge.net >> ~/.ssh/known_hosts 2>/dev/null
+          ssh-keyscan frs.sourceforge.net >> ~/.ssh/known_hosts 2>/dev/null || echo "::warning::SourceForge injoignable (ssh-keyscan)"
           # échec signalé (avertissement) sans bloquer la release ni la recopie GitLab
           if ! rsync -e "ssh -i ~/.ssh/sf_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes" -av release_assets/ winancher@frs.sourceforge.net:"/home/frs/project/t2decode/${GITHUB_REF_NAME}/"; then
             echo "::warning::SourceForge : envoi refusé (clé SSH SF_PRIVATE_KEY absente du compte SourceForge ?)"
