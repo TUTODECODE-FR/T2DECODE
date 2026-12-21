@@ -96,9 +96,9 @@ jobs:
           java-version: "17"
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@0ca7a949e71ae44c8e688a51c5e7e93b2c87e295
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
-          flutter-version: "3.41.4"
+          flutter-version: "3.44.1" # = .flutter-version
           channel: "stable"
           cache: true
 
@@ -123,7 +123,7 @@ jobs:
         run: |
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release-keystore.jks
           cat > android/key.properties <<'EOF'
-          storeFile=app/release-keystore.jks
+          storeFile=release-keystore.jks
           storePassword=${{ env.ANDROID_KEYSTORE_PASSWORD }}
           keyAlias=${{ env.ANDROID_KEY_ALIAS }}
           keyPassword=${{ env.ANDROID_KEY_PASSWORD }}
@@ -228,6 +228,7 @@ jobs:
           APP_PATH="build/macos/Build/Products/Release/T2DECODE.app"
 
           # DMG
+          brew install create-dmg
           chmod +x scripts/build_dmg.sh
           ./scripts/build_dmg.sh
           cp -f build/macos/Build/Products/Release/T2DECODE-macOS.dmg T2DECODE-macOS.dmg
