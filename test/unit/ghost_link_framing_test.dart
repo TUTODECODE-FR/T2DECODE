@@ -100,8 +100,8 @@ class _Client {
   }
 }
 
-Future<void> _until(bool Function() cond) async {
-  final end = DateTime.now().add(_timeout);
+Future<void> _until(bool Function() cond, {Duration? timeout}) async {
+  final end = DateTime.now().add(timeout ?? _timeout);
   while (!cond()) {
     if (DateTime.now().isAfter(end)) fail('condition not met in time');
     await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -138,6 +138,23 @@ void main() {
 
   const peerIp = '127.0.0.1';
   final fromMe = {'fromId': 'ghost_peer', 'fromName': 'Peer'};
+
+  test('une conversation dont les messages ont expiré rend sa place', () async {
+    // Premier test : aucune conversation n'existe encore.
+    expect(service.conversationCount, 0);
+    final codec = await _codec;
+    client.socket.write('${await _sealWith(codec, {
+          ...fromMe,
+          'id': 'bref',
+          'text': 'x',
+          'expiry': DateTime.now()
+              .add(const Duration(seconds: 1))
+              .millisecondsSinceEpoch,
+        })}\n');
+    await _until(() => service.conversationCount == 1);
+    await _until(() => service.conversationCount == 0,
+        timeout: const Duration(seconds: 12));
+  });
 
   test('handshake is sealed, signed and newline-terminated', () async {
     final hs = await client.nextSecure('handshake');
@@ -468,4 +485,33 @@ void main() {
       expect(service.incomingTransferCount, 4);
     });
   });
+
+  test('sans trousseau, aucun secret n\'est écrit en clair', () async {
+    // flutter_secure_storage n'existe pas dans les tests : cas « indisponible ».
+    expect(service.secretsInMemoryOnly, isTrue);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys().where((k) => k.contains('fallback')), isEmpty);
+    final id = service.localId;
+    await service.stop();
+    expect(await service.start(name: 'Receiver'), isTrue);
+    expect(service.roomPassword, _password);
+    expect(service.localId, id);
+  });
+
+  test('les messages reçus sont bornés par conversation', () async {
+    // Dernier test : il remplit la conversation. Messages scellés d'avance.
+    const n = GhostLinkService.maxConversationMessages + 20;
+    final codec = await _codec;
+    for (var i = 0; i < n; i++) {
+      client.socket.write('${await _sealWith(codec, {
+            ...fromMe,
+            'id': 'flood-$i',
+            'text': 'x',
+          })}\n');
+    }
+    await _until(() =>
+        service.getConversation(peerIp).any((m) => m.id == 'flood-${n - 1}'));
+    expect(service.getConversation(peerIp).length,
+        GhostLinkService.maxConversationMessages);
+  }, timeout: const Timeout(Duration(minutes: 1)));
 }

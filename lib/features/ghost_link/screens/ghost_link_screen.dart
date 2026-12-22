@@ -174,6 +174,16 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
                     ),
                   ],
                 ),
+                if (gl.secretsInMemoryOnly)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: Text(
+                      'Le trousseau de ce système est indisponible : ce mot de '
+                      'passe n\'est pas enregistré et devra être ressaisi au '
+                      'prochain lancement.',
+                      style: TextStyle(color: TdcColors.warning, fontSize: 12),
+                    ),
+                  ),
                 const SizedBox(height: 8),
                 // Device id = fingerprint of its Ed25519 key: compare it
                 // aloud with the other device to rule out an impostor.

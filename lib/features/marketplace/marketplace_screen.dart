@@ -238,15 +238,14 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   Widget _badge(bool official) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: official ? TdcColors.successDim : TdcColors.infoDim,
+          color: TdcColors.infoDim,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
-          official ? 'Signé TUTODECODE' : 'Communauté (approuvé)',
+          // Le catalogue n'est pas signé : ne rien promettre de plus.
+          official ? 'Catalogue TUTODECODE' : 'Communauté (approuvé)',
           style: TextStyle(
-              color: official ? TdcColors.success : TdcColors.info,
-              fontSize: 11,
-              fontWeight: FontWeight.w600),
+              color: TdcColors.info, fontSize: 11, fontWeight: FontWeight.w600),
         ),
       );
 }

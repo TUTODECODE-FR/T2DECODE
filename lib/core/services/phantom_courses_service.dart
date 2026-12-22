@@ -46,7 +46,7 @@ class PhantomCoursesService {
   static const String sigUrl = 'http://cours.t2c/cours.tdc.sig.json';
   static const String fileUrl = 'http://cours.t2c/cours.tdc';
   static const int defaultProxyPort = 8080;
-  static const String _prefix = 't2c-';
+  static const String _prefix = ModuleService.verifiedPrefix;
   static const String _versionFile = '.t2c-cours-version.json';
   static final RegExp _idRe = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$');
 

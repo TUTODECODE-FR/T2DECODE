@@ -1,0 +1,35 @@
+tdc-version: 2
+type: course
+
+course "demo" {
+  title: "Démo"
+  description: "d"
+  category: "linux"
+
+  module "m" {
+    title: "M"
+    content: "texte"
+  }
+
+  lab {
+    id: "lab-1"
+    title: "Lab"
+    scenario: "Ligne 1\n\n- point"
+    dirs: ["~/a", "~/b"]
+    file: ["~/a/f.txt", "a\n    b\t\"\"\"c\"\"\" \\ ${X} é\r\n", "640"]
+    file: ["~/a/vide.txt", ""]
+    step {
+      task: "Fais"
+      hint: "ls"
+      exists: "~/a/f.txt"
+      dir: "~/a/f.txt"
+      missing: "~/a/f.txt"
+      contains: ["~/a/f.txt", "b\t\""]
+      notcontains: ["~/a/f.txt", "b\t\""]
+      mode: ["~/a/f.txt", "640"]
+      cwd: "~/a/f.txt"
+      ran: "ls"
+    }
+    debrief: "Bravo"
+  }
+}

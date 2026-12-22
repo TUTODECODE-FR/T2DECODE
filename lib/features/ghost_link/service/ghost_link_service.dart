@@ -205,6 +205,9 @@ class GhostLinkService extends ChangeNotifier {
   @visibleForTesting
   int get incomingTransferCount => _incomingFiles.length;
 
+  @visibleForTesting
+  int get conversationCount => _conversations.length;
+
   // Sockets
   RawDatagramSocket? _udpSocket;
   ServerSocket? _tcpServer;
@@ -212,7 +215,40 @@ class GhostLinkService extends ChangeNotifier {
   Timer? _announceTimer;
   Timer? _cleanupTimer;
 
+  /// Mémoire gardée pour les messages reçus : par conversation (les plus
+  /// anciens partent), et au total (les nouveaux sont refusés).
+  static const int maxConversationMessages = 500;
+  static const int maxConversationBytes = 40 * 1024 * 1024;
+  static const int maxHeldBytes = 100 * 1024 * 1024;
+  static const int maxConversations = 128;
+
+  static int _heldBytes(Iterable<GhostMessage> l) =>
+      l.fold(0, (n, m) => n + m.text.length * 2 + (m.fileData?.length ?? 0));
+
+  /// Conversation où ranger [size] octets reçus de [ip], ou null si pleine.
+  List<GhostMessage>? _roomFor(String ip, int size) {
+    if (!_conversations.containsKey(ip) &&
+        _conversations.length >= maxConversations) {
+      return null;
+    }
+    final conv = _conversations.putIfAbsent(ip, () => []);
+    var held = _heldBytes(conv);
+    while (conv.isNotEmpty &&
+        (conv.length >= maxConversationMessages ||
+            held + size > maxConversationBytes)) {
+      final old = conv.removeAt(0);
+      held -= _heldBytes([old]);
+      _incomingFiles.remove(old.id);
+      _fileProgress.remove(old.id);
+    }
+    final pending = _incomingFiles.values.fold(0, (n, f) => n + f.expected);
+    final total =
+        _conversations.values.fold(0, (n, c) => n + _heldBytes(c)) + pending;
+    return total + size > maxHeldBytes ? null : conv;
+  }
+
   // Rate-limiting UDP par IP source
+  static const int _maxUdpSources = 1024;
   final Map<String, List<DateTime>> _udpPacketLog = {};
 
   // ─── Démarrage ──────────────────────────────────────────────
@@ -240,6 +276,7 @@ class GhostLinkService extends ChangeNotifier {
       // aléatoire unique par appareil et le persister (évite le mot de passe
       // partagé entre tous les appareils).
       var savedPassword = await _readRoomPassword();
+      if (_secretsInMemoryOnly) savedPassword ??= _roomPassword;
       if (savedPassword == null || savedPassword.isEmpty) {
         savedPassword = _generateSecureId('room');
         await _persistRoomPassword(savedPassword);
@@ -373,15 +410,40 @@ class GhostLinkService extends ChangeNotifier {
     _announceCodec = GhostAnnounceCodec(keys: keys);
   }
 
+  bool _secretsInMemoryOnly = false;
+
+  /// Vrai si le trousseau du système refuse l'écriture : le mot de passe de la
+  /// salle et l'identité ne sont alors jamais écrits en clair, et changent au
+  /// prochain lancement.
+  bool get secretsInMemoryOnly => _secretsInMemoryOnly;
+
+  /// Reprend un secret que les versions ≤ 1.0.16 écrivaient en clair, le range
+  /// dans le trousseau et efface la copie en clair. Sans trousseau, la copie
+  /// reste : l'effacer ferait perdre le salon et l'identité de l'utilisateur.
+  Future<String?> _migratePlaintext(String prefKey, String secureKey) async {
+    final prefs = await SharedPreferences.getInstance();
+    final value = prefs.getString(prefKey);
+    if (value == null) return null;
+    try {
+      await _secureStorage.write(key: secureKey, value: value);
+      await prefs.remove(prefKey);
+    } catch (_) {
+      // Pas de trousseau : rien n'est réécrit.
+    }
+    return value;
+  }
+
   Future<GhostDeviceIdentity> _loadIdentity() async {
+    final current = _identity;
+    if (current != null) return current; // stable tant que l'app tourne
     String? stored;
     try {
       stored = await _secureStorage.read(key: _kDeviceSeedKey);
     } catch (_) {
       // Linux/Windows peuvent ne pas avoir de keychain configurée.
     }
-    final prefs = await SharedPreferences.getInstance();
-    stored ??= prefs.getString(_kDeviceSeedFallbackPrefKey);
+    stored ??=
+        await _migratePlaintext(_kDeviceSeedFallbackPrefKey, _kDeviceSeedKey);
     if (stored != null) {
       try {
         final seed = base64Decode(stored);
@@ -395,7 +457,7 @@ class GhostLinkService extends ChangeNotifier {
     try {
       await _secureStorage.write(key: _kDeviceSeedKey, value: value);
     } catch (_) {
-      await prefs.setString(_kDeviceSeedFallbackPrefKey, value);
+      _secretsInMemoryOnly = true;
     }
     return GhostDeviceIdentity.fromSeed(seed);
   }
@@ -466,19 +528,18 @@ class GhostLinkService extends ChangeNotifier {
     } catch (_) {
       // Linux/Windows peuvent ne pas avoir de keychain configurée.
     }
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_kRoomPasswordFallbackPrefKey);
+    return _migratePlaintext(_kRoomPasswordFallbackPrefKey, _kRoomPasswordKey);
   }
 
   Future<void> _persistRoomPassword(String value) async {
     try {
       await _secureStorage.write(key: _kRoomPasswordKey, value: value);
-      return;
     } catch (_) {
-      // Fallback persistant hors secure storage.
+      _secretsInMemoryOnly = true;
     }
+    // L'ancienne copie en clair ne vaut plus rien.
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kRoomPasswordFallbackPrefKey, value);
+    await prefs.remove(_kRoomPasswordFallbackPrefKey);
   }
 
   Future<RawDatagramSocket> _bindDiscoverySocket() async {
@@ -538,12 +599,18 @@ class GhostLinkService extends ChangeNotifier {
   }
 
   /// Vérifie si l'IP source dépasse la limite de paquets UDP par fenêtre de temps.
-  bool _isUdpRateLimited(String sourceIp) {
+  bool _isUdpRateLimited(String sourceIp, int max) {
     final now = DateTime.now();
+    if (_udpPacketLog.length >= _maxUdpSources &&
+        !_udpPacketLog.containsKey(sourceIp)) {
+      _udpPacketLog.removeWhere(
+          (_, l) => l.isEmpty || now.difference(l.last) > _udpRateLimitWindow);
+      if (_udpPacketLog.length >= _maxUdpSources) return true;
+    }
     final log = _udpPacketLog.putIfAbsent(sourceIp, () => []);
     // Purger les entrées hors fenêtre
     log.removeWhere((t) => now.difference(t) > _udpRateLimitWindow);
-    if (log.length >= _maxUdpPacketsPerWindow) return true;
+    if (log.length >= max) return true;
     log.add(now);
     return false;
   }
@@ -560,8 +627,14 @@ class GhostLinkService extends ChangeNotifier {
       return;
     }
     final sourceIp = dg.address.address;
-    // Rate-limiting : ignorer les IPs qui envoient trop de paquets.
-    if (_isUdpRateLimited(sourceIp)) return;
+    // Rate-limiting : ignorer les IPs qui envoient trop de paquets. Un pair
+    // déjà authentifié a un quota large : usurper son adresse avec quelques
+    // paquets ne suffit plus à faire ignorer ses annonces.
+    final known = _peers.values.any((p) => p.ip == sourceIp && p.isOnline);
+    if (_isUdpRateLimited(
+        sourceIp, _maxUdpPacketsPerWindow * (known ? 20 : 1))) {
+      return;
+    }
 
     unawaited(_handleAnnounce(dg.data, sourceIp));
   }
@@ -673,6 +746,8 @@ class GhostLinkService extends ChangeNotifier {
       list.removeWhere((m) => m.isExpired);
       if (list.length != count) changed = true;
     }
+    // Une conversation vidée rend sa place (voir [maxConversations]).
+    _conversations.removeWhere((_, l) => l.isEmpty);
     if (changed) notifyListeners();
   }
 
@@ -867,11 +942,13 @@ class GhostLinkService extends ChangeNotifier {
     if (size is! int || size < 0 || size > maxGhostFileBytes) return;
     if (fileName is! String || fileName.isEmpty) return;
     // A known id is never reset (replayed or duplicated meta).
-    final conv = _conversations.putIfAbsent(senderIp, () => []);
-    if (_incomingFiles.containsKey(msgId) || conv.any((m) => m.id == msgId)) {
+    if (_incomingFiles.containsKey(msgId) ||
+        getConversation(senderIp).any((m) => m.id == msgId)) {
       return;
     }
     if (_incomingFiles.length >= _maxConcurrentTransfers) return;
+    final conv = _roomFor(senderIp, size);
+    if (conv == null) return;
 
     final name = fileName.length > 128 ? fileName.substring(0, 128) : fileName;
     final fromName = data['fromName'];
@@ -979,8 +1056,10 @@ class GhostLinkService extends ChangeNotifier {
         fileName: data['fileName'] as String?,
       );
       // Éviter les doublons
-      final conv = _conversations.putIfAbsent(senderIp, () => []);
-      if (!conv.any((m) => m.id == msg.id)) {
+      if (msg.id.length > _maxIdLength) return;
+      if (!getConversation(senderIp).any((m) => m.id == msg.id)) {
+        final conv = _roomFor(senderIp, _heldBytes([msg]));
+        if (conv == null) return;
         conv.add(msg);
         notifyListeners();
       }

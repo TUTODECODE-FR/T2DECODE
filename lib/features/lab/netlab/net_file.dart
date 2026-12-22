@@ -24,6 +24,12 @@ import 'net_missions.dart';
 const String tdcnetFormat = 'tdcnet';
 const int tdcnetVersion = 1;
 
+/// Bornes d'un schéma : au-delà, chaque action de l'élève gèle l'atelier.
+const int tdcnetMaxChars = 256 * 1024;
+const int tdcnetMaxDevices = 100;
+const int tdcnetMaxLinks = 400;
+const int tdcnetMaxChecks = 50;
+
 const Map<String, NetKind> _kinds = {
   'pc': NetKind.pc,
   'switch': NetKind.sw,
@@ -52,6 +58,9 @@ List<Object?> _list(Map<String, Object?> m, String key) =>
 /// Lit un .tdcnet. La topologie est reconstruite à chaque appel de `build`,
 /// pour que « Recommencer » reparte de l'état fourni.
 NetMission parseTdcnet(String source) {
+  if (source.length > tdcnetMaxChars) {
+    throw const TdcnetException('fichier trop volumineux (256 Ko au plus).');
+  }
   final Object? root;
   try {
     root = jsonDecode(source);
@@ -79,6 +88,14 @@ NetMission parseTdcnet(String source) {
     for (final c in _list(m, 'check')) _as<Map<String, Object?>>(c, 'check'),
   ];
 
+  void cap(String key, int n, int max) {
+    if (n > max) throw TdcnetException('$key : $n éléments, $max au plus.');
+  }
+
+  cap('devices', devices.length, tdcnetMaxDevices);
+  cap('links', links.length, tdcnetMaxLinks);
+  cap('check', checks.length, tdcnetMaxChecks);
+
   // Construit une première fois : toute erreur du schéma apparaît à l'ouverture.
   NetTopology build() => _build(devices, links);
   build();
@@ -97,6 +114,9 @@ NetMission parseTdcnet(String source) {
   );
 }
 
+double _coord(Object? v) =>
+    v is num && v.isFinite ? v.toDouble().clamp(-1e5, 1e5) : 0;
+
 NetTopology _build(
   List<Map<String, Object?>> devices,
   List<Map<String, Object?>> links,
@@ -114,8 +134,8 @@ NetTopology _build(
     final dev = t.add(
       kind,
       name: name,
-      x: (d['x'] is num) ? (d['x'] as num).toDouble() : 0,
-      y: (d['y'] is num) ? (d['y'] as num).toDouble() : 0,
+      x: _coord(d['x']),
+      y: _coord(d['y']),
     );
     final addr = d['addr'] == null
         ? const <String, Object?>{}
