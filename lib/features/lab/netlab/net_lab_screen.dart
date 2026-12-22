@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tutodecode/core/navigation/nav_keys.dart';
+import 'package:tutodecode/core/providers/shell_provider.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/features/courses/providers/courses_provider.dart';
 
@@ -21,7 +22,11 @@ import 'net_missions.dart';
 const double _nodeSize = 64;
 
 class NetLabScreen extends StatefulWidget {
-  const NetLabScreen({super.key});
+  const NetLabScreen({super.key, this.shellTitle});
+
+  /// Titre de l'en-tête quand l'atelier est ouvert seul (route /t2net) ;
+  /// null quand il est intégré à T2C LAB, qui gère l'en-tête.
+  final String? shellTitle;
 
   @override
   State<NetLabScreen> createState() => _NetLabScreenState();
@@ -48,6 +53,17 @@ class _NetLabScreenState extends State<NetLabScreen> {
   void initState() {
     super.initState();
     _load(_mission);
+    final title = widget.shellTitle;
+    if (title != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        context.read<ShellProvider>().updateShell(
+          title: title,
+          showBackButton: false,
+          actions: [],
+        );
+      });
+    }
   }
 
   @override
