@@ -1,10 +1,24 @@
-T2DECODE est une plateforme d'apprentissage locale, conçue pour les passionnés d'informatique, les étudiants en cybersécurité et les administrateurs réseau.
+T2DECODE est une application libre pour apprendre les réseaux informatiques, Linux, l'administration système et la cybersécurité. Elle fonctionne entièrement hors ligne, sans compte, sans publicité et sans télémétrie : idéale en classe, en BTS SIO, en formation ou chez soi.
 
-Fonctionnalités :
-- Respect de la vie privée : Fonctionne principalement hors-ligne, aucun tracking, aucune télémétrie, et inclut un mode hors-ligne global.
-- Laboratoires interactifs : Simulateurs de Réseau, Système, Cloud et Cryptographie.
-- Assistant IA Local : Intégration avec vos modèles Ollama locaux (Phi-3, Llama 3) pour un tuteur IA isolé du réseau.
-- Communication P2P : La fonctionnalité GhostLink permet des communications chiffrées en LAN sans serveur central.
-- Outils intégrés : Utilitaires hors-ligne (Calculateurs de sous-réseaux, Générateurs de hash, Aides CRON, etc.).
-- Diagnostics réseau : Outils de test réseau réels optionnels (ping, DNS, connectivité TCP).
-- Synchro optionnelle : Téléchargez des modules de cours additionnels depuis le dépôt GitHub officiel.
+<b>Cours et entraînement</b>
+• Cours de réseaux, systèmes, Linux et sécurité, avec des cas réels et des questionnaires.
+• Atelier réseau T2NET : construisez une topologie (routeurs, commutateurs, postes), configurez les adresses IP et testez avec ping et traceroute. Missions guidées liées aux cours, schémas au format ouvert .tdcnet.
+• Terminal Linux d'entraînement pour pratiquer les commandes et bash sans toucher au système.
+• Simulations de scan, d'attaques et de défenses pour préparer les CTF, avec des données synthétiques : aucun scan réel n'est lancé.
+• Cryptographie pas à pas : AES, RSA, fonctions de hachage.
+
+<b>Outils utiles</b>
+• Calculateur de sous-réseaux IPv4 et IPv6, chmod, cron, vérification d'empreintes, aide-mémoire.
+
+<b>Pour aller plus loin</b>
+• Vos propres cours au format .tdc, écrits avec TDC Studio (libre).
+• Assistant local optionnel : si Ollama est installé sur l'ordinateur, il répond à partir des cours. Rien ne sort de la machine.
+• GhostLink : messagerie chiffrée de bout en bout sur le réseau local, sans serveur.
+
+<b>Vie privée</b>
+Pas de compte, pas de pistage, pas de publicité. Les cours sont intégrés à l'application ; les nouveaux cours reçus via T2C Phantom ne sont installés que si leur signature est valide.
+
+T2DECODE est développé par l'association TUTODECODE. Code source sous licence libre : https://github.com/TUTODECODE-FR/T2DECODE
+Aussi disponible sur Windows, macOS et Linux : https://tutodecode.org/telecharger/
+
+Interface en français, traduction anglaise en cours.

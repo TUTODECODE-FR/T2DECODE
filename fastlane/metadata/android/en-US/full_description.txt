@@ -1,13 +1,24 @@
-Note: The application interface is currently in French only.
+T2DECODE is a free and open source app to learn computer networking, Linux, system administration and cybersecurity. It works fully offline, with no account, no ads and no telemetry: made for classrooms, training centres and self-learners.
 
-T2DECODE is a local-first learning platform designed for IT enthusiasts, cybersecurity students, and network administrators.
+<b>Courses and practice</b>
+• Networking, systems, Linux and security courses with real-world cases and quizzes.
+• T2NET network lab: build a topology (routers, switches, hosts), configure IP addresses and test with ping and traceroute. Guided missions linked to the courses, diagrams saved in the open .tdcnet format.
+• Practice Linux terminal to learn commands and bash without touching your system.
+• Scan, attack and defence simulations to prepare for CTFs, using synthetic data: no real scan is ever run.
+• Step-by-step cryptography: AES, RSA, hash functions.
 
+<b>Handy tools</b>
+• IPv4 and IPv6 subnet calculator, chmod, cron, checksum verification, cheat sheets.
 
-Features:
-- Privacy-focused: Fully functional offline, no telemetry, no tracking, and includes a global offline mode.
-- Interactive Labs: Network, System, Cloud, and Cryptography simulators.
-- Local AI Assistant: Integrate with local Ollama models (Phi-3, Llama 3) for an air-gapped AI tutor.
-- P2P Communication: GhostLink allows local LAN encrypted communication without servers.
-- Offline Tools: Built-in utilities (Subnet calculators, Hash generators, CRON helpers, and more).
-- Network Diagnostics: Optional real network tools (ping, DNS lookup, TCP connect diagnostics).
-- Optional Sync: Download additional course modules directly from the official GitHub repository.
+<b>Going further</b>
+• Write your own courses in the .tdc format with TDC Studio (open source).
+• Optional local assistant: if Ollama is installed on the computer, it answers from the courses. Nothing leaves the machine.
+• GhostLink: end-to-end encrypted chat on the local network, with no server.
+
+<b>Privacy</b>
+No account, no tracking, no ads. Courses ship inside the app; new courses received through T2C Phantom are only installed if their signature is valid.
+
+T2DECODE is developed by the TUTODECODE non-profit. Source code under a free licence: https://github.com/TUTODECODE-FR/T2DECODE
+Also available for Windows, macOS and Linux: https://tutodecode.org/telecharger/
+
+The interface is in French; an English translation is in progress.
