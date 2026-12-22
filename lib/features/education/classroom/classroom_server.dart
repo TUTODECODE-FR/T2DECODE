@@ -42,6 +42,10 @@ class ClassSession {
   ClassState state = ClassState.waiting;
   final Map<String, StudentRecord> _byToken = {};
 
+  /// Nonces des requêtes déjà traitées : une requête captée sur le Wi-Fi ne
+  /// peut pas être rejouée. Seul un porteur du code peut en ajouter.
+  final Set<String> _seenNonces = {};
+
   ClassSession._(this.id, this.code, this.className, this.quiz, this.crypto,
       this.createdAt);
 
@@ -292,6 +296,10 @@ class ClassroomServer {
       return _reply(res, HttpStatus.unauthorized, {'error': 'code invalide'});
     }
     final bind = SessionCrypto.nonceOf(envelope as Map);
+    // base64 canonique : la même suite d'octets donne toujours la même clé
+    if (!s._seenNonces.add(base64.encode(bind))) {
+      return _reply(res, HttpStatus.conflict, {'error': 'rejeu'});
+    }
     final r = await _dispatch(s, path, payload, ip);
     final status = r.status;
     final out = r.body;

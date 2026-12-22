@@ -28,7 +28,9 @@ class TdcStudioDocument {
   /// Direct child blocks allowed for each parent. `assets` accepts any
   /// asset block (icon, image, ...), matching the Studio parser.
   static const childBlocks = <String, Set<String>>{
-    'course': {'module'},
+    'course': {'module', 'lab'},
+    'lab': {'step'},
+    'step': {},
     'module': {'codeblock', 'quiz'},
     'codeblock': {},
     'quiz': {'question'},
@@ -497,7 +499,12 @@ class _Parser {
     );
   }
 
-  _Block _parseBlock(String? parent) {
+  /// `assets` accepte tout bloc, donc lui-même : sans borne, un fichier très
+  /// imbriqué épuise la pile.
+  static const _maxDepth = 16;
+
+  _Block _parseBlock(String? parent, [int depth = 0]) {
+    if (depth > _maxDepth) _fail('trop de blocs imbriqués');
     if (!_is(_Kind.ident)) {
       _fail('type de bloc attendu');
     }
@@ -539,7 +546,7 @@ class _Parser {
         _advance();
         continue;
       }
-      final child = _parseBlock(type);
+      final child = _parseBlock(type, depth + 1);
       if (type == 'course' && child.type == 'module') modules++;
       if (type == 'cheat_sheet' && child.type == 'entry') entries++;
     }

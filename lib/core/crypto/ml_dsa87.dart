@@ -277,6 +277,14 @@ void _invNtt(Int64List w) {
 Uint8List _shake256(List<int> input, int outLen) =>
     (_Shake(136)..absorb(input)).squeeze(outLen);
 
+/// Exposed for tests only (test/unit/math_verification_test.dart).
+int debugUseHint(int hint, int r) => _useHint(hint, r);
+void debugNtt(Int64List w) => _ntt(w);
+void debugInvNtt(Int64List w) => _invNtt(w);
+Int64List debugUnpackBits(Uint8List src, int bits) => _unpackBits(src, 0, bits);
+List<Uint8List>? debugHintUnpack(Uint8List hint) => _hintUnpack(hint, 0);
+Int64List debugSampleInBall(Uint8List seed) => _sampleInBall(seed);
+
 /// Exposed for tests only.
 Uint8List debugShake(int rateBytes, List<int> input, int outLen) =>
     (_Shake(rateBytes)..absorb(input)).squeeze(outLen);

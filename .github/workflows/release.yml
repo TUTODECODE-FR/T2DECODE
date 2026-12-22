@@ -118,27 +118,11 @@ jobs:
       - name: Build Windows Release
         run: flutter build windows --release
 
-      # Runtime Visual C++ livré à côté de l'exe (déploiement local autorisé par Microsoft) :
-      # sans lui, un Windows neuf affiche « MSVCP140.dll est introuvable ». Pas besoin d'admin.
-      - name: Runtime Visual C++ (DLL locales)
-        shell: pwsh
-        run: |
-          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
-          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC14*.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
-          if (-not $crt) { throw "Dossier Microsoft.VC14x.CRT introuvable" }
-          $dest = "build\windows\x64\runner\Release"
-          # toutes les DLL du runtime (msvcp140*, vcruntime140*, concrt140, vccorlib140)
-          Copy-Item (Join-Path $crt.FullName "*.dll") $dest -Force
-          foreach ($d in "msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
-            if (-not (Test-Path (Join-Path $dest $d))) { throw "$d manquante" }
-          }
-          Get-ChildItem $dest -Filter *.dll | Select-Object Name, Length | Format-Table | Out-String | Write-Host
-          "Runtime VC++ : $($crt.FullName)" >> $env:GITHUB_STEP_SUMMARY
-
       - name: Windows non signé
         if: env.AZURE_SIGN_ON != 'true'
         shell: pwsh
         run: |
+          if ($env:GITHUB_REF -like 'refs/tags/v*') { Write-Output "::error::AZURE_SIGNING_ACCOUNT absent : pas de publication Windows non signée"; exit 1 }
           Write-Output "::warning::AZURE_SIGNING_ACCOUNT absent : exécutables Windows NON signés (alerte SmartScreen)"
 
       - name: Connexion Azure (OIDC)
@@ -157,7 +141,7 @@ jobs:
           signing-account-name: ${{ vars.AZURE_SIGNING_ACCOUNT }}
           certificate-profile-name: ${{ vars.AZURE_CERT_PROFILE }}
           files-folder: ${{ github.workspace }}\build\windows\x64\runner\Release
-          files-folder-filter: exe
+          files-folder-filter: exe,dll # T2DECODE.exe, flutter_windows.dll et les plugins
           file-digest: SHA256
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
@@ -173,6 +157,24 @@ jobs:
           exclude-azure-powershell-credential: true
           exclude-azure-developer-cli-credential: true
           exclude-interactive-browser-credential: true
+
+      # Runtime Visual C++ livré à côté de l'exe (déploiement local autorisé par Microsoft) :
+      # sans lui, un Windows neuf affiche « MSVCP140.dll est introuvable ». Pas besoin d'admin.
+      # Copié après la signature : ces DLL gardent la signature de Microsoft.
+      - name: Runtime Visual C++ (DLL locales)
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC14*.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
+          if (-not $crt) { throw "Dossier Microsoft.VC14x.CRT introuvable" }
+          $dest = "build\windows\x64\runner\Release"
+          # toutes les DLL du runtime (msvcp140*, vcruntime140*, concrt140, vccorlib140)
+          Copy-Item (Join-Path $crt.FullName "*.dll") $dest -Force
+          foreach ($d in "msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
+            if (-not (Test-Path (Join-Path $dest $d))) { throw "$d manquante" }
+          }
+          Get-ChildItem $dest -Filter *.dll | Select-Object Name, Length | Format-Table | Out-String | Write-Host
+          "Runtime VC++ : $($crt.FullName)" >> $env:GITHUB_STEP_SUMMARY
 
       - name: Archive Windows Release
         shell: powershell
@@ -224,12 +226,12 @@ jobs:
         run: |
           Copy-Item setup/T2DECODE-Windows-Setup.exe . -Force
           $bad = 0
-          foreach ($f in @(Get-ChildItem build/windows/x64/runner/Release -Filter *.exe) + @(Get-Item T2DECODE-Windows-Setup.exe)) {
+          foreach ($f in @(Get-ChildItem build/windows/x64/runner/Release -Recurse -File | Where-Object Extension -in '.exe', '.dll') + @(Get-Item T2DECODE-Windows-Setup.exe)) {
             $s = Get-AuthenticodeSignature $f.FullName
             "$($f.Name) : $($s.Status) — $($s.SignerCertificate.Subject)" | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
             if ($s.Status -ne 'Valid' -or -not $s.TimeStamperCertificate) { $bad++ }
           }
-          if ($bad) { Write-Error "$bad exécutable(s) mal signé(s) ou sans horodatage"; exit 1 }
+          if ($bad) { Write-Error "$bad fichier(s) mal signé(s) ou sans horodatage"; exit 1 }
 
       - name: Upload Windows Artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -268,7 +270,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
-          SIGN_REQUIRED: ${{ vars.MACOS_SIGN_REQUIRED || '0' }}
+          SIGN_REQUIRED: ${{ startsWith(github.ref, 'refs/tags/v') && '1' || vars.MACOS_SIGN_REQUIRED || '0' }}
         run: bash scripts/apple/developer-id-sign.sh app build/macos/Build/Products/Release/T2DECODE.app
 
       - name: Create DMG & ZIP Packages
@@ -286,7 +288,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
-          SIGN_REQUIRED: ${{ vars.MACOS_SIGN_REQUIRED || '0' }}
+          SIGN_REQUIRED: ${{ startsWith(github.ref, 'refs/tags/v') && '1' || vars.MACOS_SIGN_REQUIRED || '0' }}
         run: bash scripts/apple/developer-id-sign.sh dmg T2DECODE-macOS.dmg
 
       - name: Upload macOS Artifacts

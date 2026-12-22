@@ -421,6 +421,23 @@ void main() {
       expect(jsonEncode(v), isNot(contains('correct')));
     });
 
+    test('une requête captée puis rejouée est refusée', () async {
+      final s = await startWith(_quiz());
+      final crypto = await SessionCrypto.derive(s.code, s.id);
+      final env = await crypto.seal(
+          {'name': 'Alice'}, ClassProtocol.requestLabel(ClassProtocol.join));
+      Future<int> send() async =>
+          (await http.post(base.resolve(ClassProtocol.join),
+                  headers: {'Content-Type': 'application/json'},
+                  body: jsonEncode(env)))
+              .statusCode;
+      expect(await send(), 200);
+      for (var i = 0; i < 5; i++) {
+        expect(await send(), HttpStatus.conflict);
+      }
+      expect(s.students, hasLength(1));
+    });
+
     test('note révélée si l’enseignant l’a choisi ; doublons de noms',
         () async {
       final s = await startWith(_quiz(reveal: true));

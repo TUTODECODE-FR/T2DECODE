@@ -29,6 +29,32 @@ class ModuleService {
     return lower.endsWith(_jsonExtension) || lower.endsWith(_tdcExtension);
   }
 
+  /// Préfixe des cours livrés par T2C Phantom, dont la signature a été vérifiée
+  /// avant l'écriture ([PhantomCoursesService]). Réservé : un import le refuse.
+  static const String verifiedPrefix = 't2c-';
+
+  static final _safeId = RegExp(
+      r'^(?!t2c-)[\p{L}\p{N}_][\p{L}\p{N} _.\-]{0,63}$',
+      unicode: true,
+      caseSensitive: false);
+
+  /// Cours lu dans un fichier de modules. Hors livraison vérifiée, le fichier
+  /// n'est cru ni sur sa signature ni s'il se dit écrit par l'association.
+  Course _courseFrom(Map<String, dynamic> data, String fileName) {
+    if (fileName.startsWith(verifiedPrefix)) return Course.fromMap(data);
+    final m = Map<String, dynamic>.from(data)
+      ..remove('signedBy')
+      ..remove('signed_by');
+    if ('${m['author']}'.toUpperCase().contains('TUTODECODE')) {
+      m.remove('author');
+    }
+    m['keywords'] = {
+      ...List<String>.from(m['keywords'] ?? const []),
+      'EXTERNAL',
+    }.toList();
+    return Course.fromMap(m);
+  }
+
   Map<String, dynamic>? _parseModuleData(String content) {
     if (TdcDslParser.isTdcDsl(content)) {
       return TdcDslParser.parse(content);
@@ -52,7 +78,10 @@ class ModuleService {
     if (validationError != null) {
       throw Exception(validationError);
     }
-    final course = Course.fromMap(data);
+    if (!_safeId.hasMatch(data['id'] as String)) {
+      throw Exception('ID de module invalide');
+    }
+    final course = _courseFrom(data, '');
     if (!course.chapters.any((chapter) => chapter.content.trim().isNotEmpty)) {
       throw Exception('Contenu vide');
     }
@@ -149,7 +178,7 @@ class ModuleService {
               continue;
             }
 
-            final course = Course.fromMap(data);
+            final course = _courseFrom(data, fileName);
             if (!course.keywords.contains('EXTERNAL')) {
               course.keywords.add('EXTERNAL');
             }
@@ -220,7 +249,7 @@ class ModuleService {
 
       _applyLazyLoading(data);
 
-      final course = Course.fromMap(data);
+      final course = _courseFrom(data, fileName);
       if (!course.keywords.contains('EXTERNAL'))
         course.keywords.add('EXTERNAL');
       if (!course.keywords.contains('LAZY_LOADED'))
@@ -267,7 +296,8 @@ class ModuleService {
         final validationError = _validateModuleMap(data);
         if (validationError != null) return null;
 
-        final course = Course.fromMap(data);
+        final course =
+            _courseFrom(data, file.path.split(Platform.pathSeparator).last);
         if (!course.keywords.contains('EXTERNAL')) {
           course.keywords.add('EXTERNAL');
         }
@@ -299,8 +329,8 @@ class ModuleService {
   Future<void> saveModule(String fileName, String content, String sha) async {
     // Sécurité : Extraire uniquement le nom de fichier pour éviter le Path Traversal
     final safeFileName = fileName.split('/').last.split(r'\').last;
-    if (safeFileName.isEmpty || safeFileName == '..' || safeFileName == '.')
-      return;
+    // Un nom caché (« .module_shas.json ») écraserait les fichiers de contrôle.
+    if (safeFileName.isEmpty || safeFileName.startsWith('.')) return;
 
     final dir = await getModulesDirectory();
     final file = File('${dir.path}/$safeFileName');
