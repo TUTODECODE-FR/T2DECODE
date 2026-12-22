@@ -360,9 +360,16 @@ jobs:
             release_assets/SHA256SUMS.txt
 
       - name: Attest build provenance of release files
+        id: provenance
         uses: actions/attest-build-provenance@c074443f1aee8d4aeeae555aebba3282517141b2 # v2.2.3
         with:
           subject-path: 'release_assets/*'
+
+      # Provenance SLSA publiée aussi comme fichier de la release (détectée par OpenSSF Scorecard).
+      - name: Joindre la provenance à la release
+        env:
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: cp "$BUNDLE" release_assets/T2DECODE.intoto.jsonl
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
