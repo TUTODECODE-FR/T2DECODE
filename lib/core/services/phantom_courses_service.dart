@@ -72,7 +72,8 @@ class PhantomCoursesService {
           await storage.getOfflineMode()) {
         return;
       }
-      final r = await checkForUpdates();
+      final r =
+          await checkForUpdates(proxyPort: await storage.getPhantomProxyPort());
       if (r != null) {
         _timer?.cancel(); // one restart prompt is enough
         _askRestart(r);
@@ -86,8 +87,11 @@ class PhantomCoursesService {
   }
 
   /// Installe la nouvelle version vérifiée ; null si rien de nouveau.
+  /// [reportUnreachable] : lève [PhantomUnreachableException] au lieu de
+  /// renvoyer null quand le proxy de T2C Phantom ne répond pas.
   static Future<CoursUpdate?> checkForUpdates(
-      {int proxyPort = defaultProxyPort}) async {
+      {int proxyPort = defaultProxyPort,
+      bool reportUnreachable = false}) async {
     await NetworkPolicy.ensure(NetKind.internet);
     final client = HttpClient()
       ..findProxy = ((_) => 'PROXY 127.0.0.1:$proxyPort')
@@ -95,14 +99,16 @@ class PhantomCoursesService {
     try {
       final sig = json
           .decode(utf8.decode(await _get(client, Uri.parse(sigUrl), 64 << 10)));
-      if (sig is! Map) return null;
+      if (sig is! Map) {
+        throw const FormatException('cours.tdc.sig.json mal formé');
+      }
       final sha = sig['sha256'], size = sig['size'], issued = sig['issued'];
       final sigHex = sig['sig'];
       if (sha is! String ||
           size is! int ||
           issued is! int ||
           sigHex is! String) {
-        return null;
+        throw const FormatException('cours.tdc.sig.json mal formé');
       }
       final modules = ModuleService();
       final dir = await modules.getModulesDirectory();
@@ -110,7 +116,9 @@ class PhantomCoursesService {
       if (issued <= current) {
         return null; // déjà à jour, ou retour arrière refusé
       }
-      if (size <= 0 || size > (16 << 20)) return null;
+      if (size <= 0 || size > (16 << 20)) {
+        throw const FormatException('taille de cours.tdc invalide');
+      }
 
       final data = await _get(client, Uri.parse(fileUrl), size);
       final digest = await Sha256().hash(data);
@@ -150,8 +158,11 @@ class PhantomCoursesService {
       return CoursUpdate(keep.length, changed,
           DateTime.fromMillisecondsSinceEpoch(issued * 1000));
     } on SocketException {
-      return null; // T2C Phantom non lancé : rien à faire
+      // T2C Phantom non lancé : rien à faire
+      if (reportUnreachable) throw const PhantomUnreachableException();
+      return null;
     } on TimeoutException {
+      if (reportUnreachable) throw const PhantomUnreachableException();
       return null;
     } finally {
       client.close(force: true);
@@ -280,4 +291,12 @@ class CoursUpdate {
   final int changed;
   final DateTime version;
   CoursUpdate(this.total, this.changed, this.version);
+}
+
+/// Le proxy local de T2C Phantom (127.0.0.1:8080) ne répond pas.
+class PhantomUnreachableException implements Exception {
+  const PhantomUnreachableException();
+
+  @override
+  String toString() => 'T2C Phantom injoignable (proxy local)';
 }

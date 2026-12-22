@@ -51,6 +51,7 @@ import 'features/netkit/screens/netkit_screen.dart';
 import 'features/home/screens/dashboard_screen.dart';
 
 import 'features/roadmap/screens/roadmap_screen.dart';
+import 'features/lab/netlab/net_lab_screen.dart';
 import 'features/lab/screens/professional_lab_screen.dart';
 import 'features/admin/screens/admin_screen.dart';
 import 'features/legal/screens/legal_screen.dart';
@@ -190,6 +191,8 @@ class TutoDeCodeApp extends StatelessWidget {
                     return const EducationScreen();
                   case '/lab':
                     return const ProfessionalLabScreen();
+                  case '/t2net':
+                    return NetLabScreen(shellTitle: 'menu.t2net'.tr());
                   case '/cheat-sheets':
                     return const CheatSheetScreen();
                   case '/cheat-sheets/details':
