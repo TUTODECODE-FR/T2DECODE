@@ -8,6 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
+import 'package:tutodecode/features/courses/data/course_lab.dart';
+import 'package:tutodecode/features/courses/providers/courses_provider.dart';
+import 'package:tutodecode/features/courses/screens/course_lab_screen.dart';
 import 'package:tutodecode/features/lab/lab_catalog.dart';
 import 'package:tutodecode/features/lab/widgets/lab_theory_panel.dart';
 import 'package:tutodecode/features/lab/data/lab_theory_data.dart';
@@ -87,6 +90,11 @@ class _ProfessionalLabScreenState extends State<ProfessionalLabScreen> {
         : w > 650
             ? 2
             : 1;
+    final netIdx = labCatalog.indexWhere((l) => l.id == netLabId);
+    final tools = [
+      for (var i = 0; i < labCatalog.length; i++)
+        if (i != netIdx) i,
+    ];
 
     return Container(
       color: TdcColors.surfaceElevated,
@@ -123,7 +131,7 @@ class _ProfessionalLabScreenState extends State<ProfessionalLabScreen> {
                             fontSize: 26,
                             fontWeight: FontWeight.bold)),
                     Text(
-                        '${labCatalog.length} simulateurs hors-ligne · Pratiquez en conditions réelles',
+                        'T2NET · labs des cours · ${labCatalog.length - 1} outils, hors-ligne',
                         style: const TextStyle(
                             color: TdcColors.textSecondary, fontSize: 13)),
                   ],
@@ -141,8 +149,8 @@ class _ProfessionalLabScreenState extends State<ProfessionalLabScreen> {
             children: [
               _LabStatCard(
                   icon: Icons.terminal,
-                  label: 'Simulateurs',
-                  value: '${labCatalog.length}',
+                  label: 'Outils',
+                  value: '${labCatalog.length - 1}',
                   color: TdcColors.info),
               const SizedBox(width: 12),
               const _LabStatCard(
@@ -160,7 +168,33 @@ class _ProfessionalLabScreenState extends State<ProfessionalLabScreen> {
           ).animate().fadeIn(delay: 100.ms),
           const SizedBox(height: 28),
 
-          // Grid of simulators
+          // 1. Atelier réseau
+          const _SectionTitle(
+              'T2NET — atelier réseau',
+              'Construisez une topologie, configurez chaque appareil dans sa '
+                  'console : ping et traceroute sont calculés, pas récités.'),
+          SizedBox(
+            height: 160,
+            child: _LabCard(
+              lab: labCatalog[netIdx],
+              difficulty: const _DifficultyInfo('Missions', TdcColors.network),
+              index: 0,
+              onTap: () => setState(() => _selectedIndex = netIdx),
+            ),
+          ),
+          const SizedBox(height: 28),
+
+          // 2. Labs des cours
+          const _SectionTitle(
+              'Labs des cours',
+              'Le lab de fin de cours : un scénario à réaliser, chaque étape '
+                  'vérifiée sur l\'état obtenu.'),
+          _buildCourseLabs(crossCount),
+          const SizedBox(height: 28),
+
+          // 3. Outils utiles
+          const _SectionTitle('Outils utiles',
+              'Entraînements générés à chaque fois et simulateurs.'),
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -170,15 +204,16 @@ class _ProfessionalLabScreenState extends State<ProfessionalLabScreen> {
               crossAxisSpacing: 14,
               mainAxisExtent: 160,
             ),
-            itemCount: labCatalog.length,
-            itemBuilder: (context, i) {
+            itemCount: tools.length,
+            itemBuilder: (context, k) {
+              final i = tools[k];
               final lab = labCatalog[i];
               final diff = _labDifficulty[lab.id] ??
                   const _DifficultyInfo('Intermédiaire', TdcColors.warning);
               return _LabCard(
                 lab: lab,
                 difficulty: diff,
-                index: i,
+                index: k,
                 onTap: () => setState(() => _selectedIndex = i),
               );
             },
@@ -209,6 +244,45 @@ class _ProfessionalLabScreenState extends State<ProfessionalLabScreen> {
           const SizedBox(height: 20),
         ],
       ),
+    );
+  }
+
+  Widget _buildCourseLabs(int crossCount) {
+    final prov = context.watch<CoursesProvider>();
+    final entries = [
+      for (final c in prov.courses)
+        for (final l in c.labs) MapEntry(c, l),
+    ];
+    if (entries.isEmpty) {
+      return Text(
+          prov.loaded
+              ? 'Aucun cours ne contient de lab.'
+              : 'Chargement des cours…',
+          style: const TextStyle(color: TdcColors.textMuted, fontSize: 13));
+    }
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossCount,
+        mainAxisSpacing: 14,
+        crossAxisSpacing: 14,
+        mainAxisExtent: 120,
+      ),
+      itemCount: entries.length,
+      itemBuilder: (context, i) {
+        final e = entries[i];
+        return _CourseLabCard(
+          key: Key('course-lab-${e.key.id}-${e.value.id}'),
+          courseTitle: e.key.title,
+          lab: e.value,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+                builder: (_) => CourseLabScreen(lab: e.value)),
+          ),
+        );
+      },
     );
   }
 
@@ -686,6 +760,87 @@ class _ProfessionalLabScreenState extends State<ProfessionalLabScreen> {
 }
 
 // ── Lab Card (Grille d'accueil) ───────────────────────────────
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.title, this.subtitle);
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title.toUpperCase(),
+              style: const TextStyle(
+                  color: TdcColors.textPrimary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.2)),
+          const SizedBox(height: 4),
+          Text(subtitle,
+              style: const TextStyle(color: TdcColors.textMuted, fontSize: 12)),
+        ],
+      ),
+    );
+  }
+}
+
+class _CourseLabCard extends StatelessWidget {
+  const _CourseLabCard({
+    super.key,
+    required this.courseTitle,
+    required this.lab,
+    required this.onTap,
+  });
+  final String courseTitle;
+  final CourseLab lab;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: TdcColors.surfaceAlt,
+          border: Border.all(color: TdcColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              const Icon(Icons.menu_book, color: TdcColors.info, size: 16),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(courseTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        const TextStyle(color: TdcColors.info, fontSize: 11)),
+              ),
+            ]),
+            const SizedBox(height: 8),
+            Text(lab.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    color: TdcColors.textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold)),
+            const Spacer(),
+            Text('${lab.steps.length} étapes vérifiées',
+                style:
+                    const TextStyle(color: TdcColors.textMuted, fontSize: 12)),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _LabCard extends StatefulWidget {
   final LabCatalogEntry lab;
