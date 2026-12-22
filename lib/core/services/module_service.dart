@@ -68,8 +68,7 @@ class ModuleService {
   }
 
   /// Imports a .tdc DSL or .json course string and saves it as an active external module.
-  Future<Course> importModuleContent(String rawContent,
-      {String? customFileName}) async {
+  Future<Course> importModuleContent(String rawContent) async {
     final data = _parseModuleData(rawContent);
     if (data == null) {
       throw Exception('Format de module invalide (ni TDC DSL ni JSON valide)');
@@ -85,8 +84,7 @@ class ModuleService {
     if (!course.chapters.any((chapter) => chapter.content.trim().isNotEmpty)) {
       throw Exception('Contenu vide');
     }
-    final targetName = customFileName ?? '${course.id}.json';
-    await saveModule(targetName, json.encode(data), '');
+    await saveModule('${course.id}.json', json.encode(data), '');
     return course;
   }
 

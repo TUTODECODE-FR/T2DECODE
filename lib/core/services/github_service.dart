@@ -145,6 +145,8 @@ class GithubService {
 
       final name = item['name']?.toString() ?? '';
       if (!name.endsWith('.json')) continue;
+      // Nom réservé aux cours dont la signature est vérifiée à la livraison.
+      if (name.toLowerCase().startsWith(ModuleService.verifiedPrefix)) continue;
 
       final sha = item['sha']?.toString() ?? '';
       if (sha.isEmpty) continue;

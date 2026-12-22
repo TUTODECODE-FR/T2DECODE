@@ -100,8 +100,8 @@ class _Client {
   }
 }
 
-Future<void> _until(bool Function() cond) async {
-  final end = DateTime.now().add(_timeout);
+Future<void> _until(bool Function() cond, {Duration? timeout}) async {
+  final end = DateTime.now().add(timeout ?? _timeout);
   while (!cond()) {
     if (DateTime.now().isAfter(end)) fail('condition not met in time');
     await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -138,6 +138,23 @@ void main() {
 
   const peerIp = '127.0.0.1';
   final fromMe = {'fromId': 'ghost_peer', 'fromName': 'Peer'};
+
+  test('une conversation dont les messages ont expiré rend sa place', () async {
+    // Premier test : aucune conversation n'existe encore.
+    expect(service.conversationCount, 0);
+    final codec = await _codec;
+    client.socket.write('${await _sealWith(codec, {
+          ...fromMe,
+          'id': 'bref',
+          'text': 'x',
+          'expiry': DateTime.now()
+              .add(const Duration(seconds: 1))
+              .millisecondsSinceEpoch,
+        })}\n');
+    await _until(() => service.conversationCount == 1);
+    await _until(() => service.conversationCount == 0,
+        timeout: const Duration(seconds: 12));
+  });
 
   test('handshake is sealed, signed and newline-terminated', () async {
     final hs = await client.nextSecure('handshake');

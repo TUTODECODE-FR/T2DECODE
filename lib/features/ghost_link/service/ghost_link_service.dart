@@ -205,6 +205,9 @@ class GhostLinkService extends ChangeNotifier {
   @visibleForTesting
   int get incomingTransferCount => _incomingFiles.length;
 
+  @visibleForTesting
+  int get conversationCount => _conversations.length;
+
   // Sockets
   RawDatagramSocket? _udpSocket;
   ServerSocket? _tcpServer;
@@ -743,6 +746,8 @@ class GhostLinkService extends ChangeNotifier {
       list.removeWhere((m) => m.isExpired);
       if (list.length != count) changed = true;
     }
+    // Une conversation vidée rend sa place (voir [maxConversations]).
+    _conversations.removeWhere((_, l) => l.isEmpty);
     if (changed) notifyListeners();
   }
 
