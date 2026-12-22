@@ -10,6 +10,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
 import 'package:tutodecode/core/widgets/tdc_widgets.dart';
+import '../service/ghost_link_protocol.dart';
 import '../service/ghost_link_service.dart';
 
 class GhostLinkScreen extends StatefulWidget {
@@ -220,6 +221,13 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
             onPressed: () async {
               final value = controller.text.trim();
               if (value.isEmpty) return;
+              // A typed password must resist offline guessing.
+              final problem = ghostLinkPasswordProblem(value);
+              if (problem != null) {
+                ScaffoldMessenger.of(dialogContext)
+                    .showSnackBar(SnackBar(content: Text(problem)));
+                return;
+              }
               await gl.setRoomPassword(value);
               if (dialogContext.mounted) Navigator.pop(dialogContext);
             },
@@ -265,6 +273,16 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(gl),
+              if (gl.legacyPeerIp != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                      'L\'appareil ${gl.legacyPeerIp} utilise une ancienne '
+                      'version de Ghost Link (protocole v3), incompatible : '
+                      'mettez à jour T2DECODE sur cet appareil.',
+                      style: const TextStyle(
+                          color: TdcColors.warning, fontSize: 12)),
+                ),
               const SizedBox(height: 24),
               if (!gl.isRunning) _buildOfflinePanel(gl) else _buildPeerList(gl),
             ],
@@ -560,6 +578,18 @@ class _PeerCard extends StatelessWidget {
                     ],
                   ],
                 ),
+                // Short fingerprint of the peer's key: compare it with the
+                // one the other device shows for itself.
+                if (ghostShortFingerprint(peer.id).isNotEmpty)
+                  Text(ghostShortFingerprint(peer.id),
+                      style: const TextStyle(
+                          color: TdcColors.textMuted,
+                          fontFamily: 'monospace',
+                          fontSize: 11)),
+                if (peer.fingerprintChanged)
+                  const Text(
+                      'Empreinte différente de celle déjà vue pour ce nom',
+                      style: TextStyle(color: TdcColors.warning, fontSize: 11)),
               ],
             ),
           ),

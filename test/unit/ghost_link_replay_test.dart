@@ -5,6 +5,9 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutodecode/features/ghost_link/service/ghost_link_protocol.dart';
 
+// Nonce of the receiving connection the messages are signed for.
+const _chal = '0123456789abcdef0123456789abcdef';
+
 Map<String, dynamic> _decode(String wire) =>
     jsonDecode(wire) as Map<String, dynamic>;
 
@@ -25,9 +28,10 @@ void main() {
     test('valid message is accepted with authenticated sender', () async {
       final sender = GhostLinkCodec(keys: keys, identity: alice);
       final receiver = GhostLinkCodec(keys: keys, identity: bob);
-      final sealed = await sender.seal({'type': 'chat', 'text': 'salut'});
+      final sealed =
+          await sender.seal({'type': 'chat', 'text': 'salut'}, chal: _chal);
 
-      final res = await receiver.open(_decode(sealed.wire));
+      final res = await receiver.open(_decode(sealed.wire), chal: _chal);
       expect(res.isOk, isTrue);
       expect(res.message!.body['text'], 'salut');
       expect(res.message!.messageId, sealed.messageId);
@@ -37,10 +41,12 @@ void main() {
     test('replayed message is rejected', () async {
       final sender = GhostLinkCodec(keys: keys, identity: alice);
       final receiver = GhostLinkCodec(keys: keys, identity: bob);
-      final sealed = await sender.seal({'type': 'chat', 'text': 'une fois'});
+      final sealed =
+          await sender.seal({'type': 'chat', 'text': 'une fois'}, chal: _chal);
 
-      expect((await receiver.open(_decode(sealed.wire))).isOk, isTrue);
-      final replay = await receiver.open(_decode(sealed.wire));
+      expect((await receiver.open(_decode(sealed.wire), chal: _chal)).isOk,
+          isTrue);
+      final replay = await receiver.open(_decode(sealed.wire), chal: _chal);
       expect(replay.isOk, isFalse);
       expect(replay.rejection, GhostRejection.replay);
     });
@@ -53,9 +59,10 @@ void main() {
         now: () => past,
       );
       final receiver = GhostLinkCodec(keys: keys, identity: bob);
-      final sealed = await sender.seal({'type': 'chat', 'text': 'vieux'});
+      final sealed =
+          await sender.seal({'type': 'chat', 'text': 'vieux'}, chal: _chal);
 
-      final res = await receiver.open(_decode(sealed.wire));
+      final res = await receiver.open(_decode(sealed.wire), chal: _chal);
       expect(res.rejection, GhostRejection.stale);
     });
 
@@ -67,9 +74,10 @@ void main() {
         now: () => future,
       );
       final receiver = GhostLinkCodec(keys: keys, identity: bob);
-      final sealed = await sender.seal({'type': 'chat', 'text': 'futur'});
+      final sealed =
+          await sender.seal({'type': 'chat', 'text': 'futur'}, chal: _chal);
 
-      final res = await receiver.open(_decode(sealed.wire));
+      final res = await receiver.open(_decode(sealed.wire), chal: _chal);
       expect(res.rejection, GhostRejection.future);
     });
 
@@ -81,29 +89,33 @@ void main() {
         now: () => ahead,
       );
       final receiver = GhostLinkCodec(keys: keys, identity: bob);
-      final sealed = await sender.seal({'type': 'chat', 'text': 'ok'});
+      final sealed =
+          await sender.seal({'type': 'chat', 'text': 'ok'}, chal: _chal);
 
-      expect((await receiver.open(_decode(sealed.wire))).isOk, isTrue);
+      expect((await receiver.open(_decode(sealed.wire), chal: _chal)).isOk,
+          isTrue);
     });
 
     test('tampered ciphertext / mac is rejected', () async {
       final sender = GhostLinkCodec(keys: keys, identity: alice);
       final receiver = GhostLinkCodec(keys: keys, identity: bob);
-      final sealed = await sender.seal({'type': 'chat', 'text': 'intègre'});
+      final sealed =
+          await sender.seal({'type': 'chat', 'text': 'intègre'}, chal: _chal);
 
       final p = _decode(sealed.wire);
       final ct = base64Decode(p['ct'] as String);
       ct[0] ^= 0x01;
       final tampered = {...p, 'ct': base64Encode(ct)};
       expect(
-        (await receiver.open(tampered)).rejection,
+        (await receiver.open(tampered, chal: _chal)).rejection,
         GhostRejection.tampered,
       );
 
       final mac = base64Decode(p['mac'] as String);
       mac[0] ^= 0x01;
       final badMac = {...p, 'mac': base64Encode(mac)};
-      expect((await receiver.open(badMac)).rejection, GhostRejection.tampered);
+      expect((await receiver.open(badMac, chal: _chal)).rejection,
+          GhostRejection.tampered);
     });
 
     test('message from another room key is rejected', () async {
@@ -112,10 +124,11 @@ void main() {
       );
       final sender = GhostLinkCodec(keys: otherKeys, identity: alice);
       final receiver = GhostLinkCodec(keys: keys, identity: bob);
-      final sealed = await sender.seal({'type': 'chat', 'text': 'intrus'});
+      final sealed =
+          await sender.seal({'type': 'chat', 'text': 'intrus'}, chal: _chal);
 
       expect(
-        (await receiver.open(_decode(sealed.wire))).rejection,
+        (await receiver.open(_decode(sealed.wire), chal: _chal)).rejection,
         GhostRejection.tampered,
       );
     });
@@ -125,8 +138,63 @@ void main() {
       final res = await receiver.open({
         'type': 'secure_msg',
         'data': jsonEncode({'iv': '', 'mac': '', 'ct': ''}),
-      });
+      }, chal: _chal);
       expect(res.rejection, GhostRejection.legacy);
+    });
+    test('v4: packet signed for another device is misdirected', () async {
+      final carol = await GhostDeviceIdentity.fromSeed(List<int>.filled(32, 3));
+      final sender = GhostLinkCodec(keys: keys, identity: alice);
+      final receiver = GhostLinkCodec(keys: keys, identity: bob);
+      final sealed = await sender.seal(
+        {'type': 'chat', 'text': 'pour Carol'},
+        chal: _chal,
+        to: carol.deviceId,
+      );
+      expect(
+        (await receiver.open(_decode(sealed.wire), chal: _chal)).rejection,
+        GhostRejection.misdirected,
+      );
+
+      final forBob = await sender.seal(
+        {'type': 'chat', 'text': 'pour Bob'},
+        chal: _chal,
+        to: bob.deviceId,
+      );
+      final res = await receiver.open(_decode(forBob.wire), chal: _chal);
+      expect(res.isOk, isTrue);
+      expect(res.message!.recipient, bob.deviceId);
+    });
+
+    test('v4: packet signed for another connection nonce is misdirected',
+        () async {
+      final sender = GhostLinkCodec(keys: keys, identity: alice);
+      final receiver = GhostLinkCodec(keys: keys, identity: bob);
+      final sealed = await sender.seal(
+        {'type': 'chat', 'text': 'autre socket'},
+        chal: _chal,
+        to: bob.deviceId,
+      );
+      final res = await receiver.open(
+        _decode(sealed.wire),
+        chal: 'ffffffffffffffffffffffffffffffff',
+      );
+      expect(res.rejection, GhostRejection.misdirected);
+      // A misdirected packet is not recorded: the right socket still takes it.
+      expect(
+        (await receiver.open(_decode(sealed.wire), chal: _chal)).isOk,
+        isTrue,
+      );
+    });
+
+    test('v3 envelope is rejected as legacy', () async {
+      final sender = GhostLinkCodec(keys: keys, identity: alice);
+      final receiver = GhostLinkCodec(keys: keys, identity: bob);
+      final sealed = await sender.seal({'type': 'chat'}, chal: _chal);
+      final v3 = {..._decode(sealed.wire), 'v': 3};
+      expect(
+        (await receiver.open(v3, chal: _chal)).rejection,
+        GhostRejection.legacy,
+      );
     });
   });
 
@@ -141,6 +209,29 @@ void main() {
       expect(guard.length, 2);
       expect(guard.check('a', t - 3000), GhostRejection.stale);
       expect(guard.check('c', t - 1000), GhostRejection.replay);
+    });
+
+    test('one sender flooding future-dated ids does not block another', () {
+      final now = DateTime.now();
+      final guard = GhostReplayGuard(maxEntries: 4, now: () => now);
+      final t = now.millisecondsSinceEpoch;
+      for (var i = 0; i < 20; i++) {
+        expect(guard.check('m$i', t + 100000 + i, sender: 'mallory'), isNull);
+      }
+      // Alice, never evicted, is not affected by Mallory's floor.
+      expect(guard.check('a1', t - 1000, sender: 'alice'), isNull);
+      expect(guard.check('a2', t, sender: 'alice'), isNull);
+    });
+
+    test('an evicted future-dated id is never accepted again', () {
+      final now = DateTime.now();
+      final guard = GhostReplayGuard(maxEntries: 1, now: () => now);
+      final t = now.millisecondsSinceEpoch;
+      expect(guard.check('f', t + 110000, sender: 'bob'), isNull);
+      expect(guard.check('g', t + 110001, sender: 'bob'), isNull); // evicts f
+      expect(guard.check('f', t + 110000, sender: 'bob'), GhostRejection.stale);
+      // Bob's floor (now + 110 s) does not concern Alice.
+      expect(guard.check('a', t, sender: 'alice'), isNull);
     });
   });
 
@@ -223,5 +314,47 @@ void main() {
         expect(await receiver.verify(_decode(wire3)), isNull);
       },
     );
+
+    test('a future-dated announce flood does not block other senders',
+        () async {
+      final now = DateTime.now();
+      final receiver = GhostAnnounceCodec(
+        keys: keys,
+        replayGuard: GhostReplayGuard(maxEntries: 4, now: () => now),
+        now: () => now,
+      );
+      for (var i = 0; i < 10; i++) {
+        final mallory = GhostAnnounceCodec(
+          keys: keys,
+          now: () => now.add(Duration(seconds: 100, milliseconds: i)),
+        );
+        final w = await mallory.build(identity: bob, name: 'M', ip: '10.0.0.9');
+        expect(await receiver.verify(_decode(w)), isNotNull);
+      }
+      final honest = GhostAnnounceCodec(keys: keys, now: () => now);
+      final w = await honest.build(
+        identity: alice,
+        name: 'Alice',
+        ip: '10.0.0.2',
+      );
+      expect(await receiver.verify(_decode(w)), isNotNull);
+    });
+  });
+
+  group('Room password', () {
+    test('weak passwords are refused, long mixed ones accepted', () {
+      expect(ghostLinkPasswordProblem('court-1'), isNotNull);
+      expect(ghostLinkPasswordProblem('motdepasselong'), isNotNull);
+      expect(ghostLinkPasswordProblem('aaaaaaaaaaaa1'), isNotNull);
+      expect(ghostLinkPasswordProblem('salle-partagee-42'), isNull);
+    });
+
+    test('short fingerprint groups the device id', () {
+      expect(
+        ghostShortFingerprint(alice.deviceId),
+        matches(RegExp(r'^[0-9a-f]{4}( [0-9a-f]{4}){3}$')),
+      );
+      expect(ghostShortFingerprint('10.0.0.2'), '');
+    });
   });
 }
