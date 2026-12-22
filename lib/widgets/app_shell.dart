@@ -52,46 +52,60 @@ class _AppShellState extends State<AppShell> {
   // Note: Icônes harmonisées (smart_toy pour IA partout)
   List<_NavItem> get _navItems => [
         _NavItem(HeroiconsOutline.home, _menuHome.tr(), '/',
-            activeIcon: HeroiconsSolid.home, subtitle: 'Accueil & Parcours'),
+            activeIcon: HeroiconsSolid.home,
+            subtitle: 'shell.nav.home'.tr(),
+            sidebarLabel: 'shell.sidebar_label.home'.tr()),
         _NavItem(
             HeroiconsOutline.wrenchScrewdriver, 'menu.tools'.tr(), '/tools',
             activeIcon: HeroiconsSolid.wrenchScrewdriver,
-            subtitle: 'Utilitaires & Réseau'),
+            subtitle: 'shell.nav.tools'.tr(),
+            sidebarLabel: 'shell.sidebar_label.tools'.tr()),
         _NavItem(HeroiconsOutline.documentText, 'menu.cheat_sheets'.tr(),
             '/cheat-sheets',
             activeIcon: HeroiconsSolid.documentText,
-            subtitle: 'Fiches mémo synthétiques'),
+            subtitle: 'shell.nav.cheat_sheets'.tr(),
+            sidebarLabel: 'shell.sidebar_label.cheat_sheets'.tr()),
         _NavItem(HeroiconsOutline.globeAlt, 'menu.netkit'.tr(), '/netkit',
-            activeIcon: HeroiconsSolid.globeAlt, subtitle: 'Calculs IP & CIDR'),
+            activeIcon: HeroiconsSolid.globeAlt,
+            subtitle: 'shell.nav.netkit'.tr(),
+            sidebarLabel: 'shell.sidebar_label.netkit'.tr()),
         _NavItem(
           HeroiconsOutline.cpuChip,
           'menu.ai_chat'.tr(),
           '/ai',
           activeIcon: HeroiconsSolid.cpuChip,
-          subtitle: 'Tuteur local (Ollama)',
+          subtitle: 'shell.nav.ai_chat'.tr(),
+          sidebarLabel: 'shell.sidebar_label.ai_chat'.tr(),
           trailing: Consumer<AiTutorProvider>(
             builder: (context, ai, _) => _aiDot(ai),
           ),
         ),
         _NavItem(HeroiconsOutline.cog6Tooth, 'menu.settings'.tr(), '/settings',
             activeIcon: HeroiconsSolid.cog6Tooth,
-            subtitle: 'Préférences & Modules'),
+            subtitle: 'shell.nav.settings'.tr(),
+            sidebarLabel: 'shell.sidebar_label.settings'.tr()),
         _NavItem(HeroiconsOutline.map, 'menu.roadmap'.tr(), '/roadmap',
-            activeIcon: HeroiconsSolid.map, subtitle: 'Arborescence du cursus'),
+            activeIcon: HeroiconsSolid.map,
+            subtitle: 'shell.nav.roadmap'.tr(),
+            sidebarLabel: 'shell.sidebar_label.roadmap'.tr()),
         _NavItem(HeroiconsOutline.beaker, 'menu.lab'.tr(), '/lab',
             activeIcon: HeroiconsSolid.beaker,
-            subtitle: 'Simulateurs & Sandbox'),
+            subtitle: 'shell.nav.lab'.tr(),
+            sidebarLabel: 'shell.sidebar_label.lab'.tr()),
         _NavItem(HeroiconsOutline.signal, 'menu.ghost_link'.tr(), '/ghost-link',
             activeIcon: HeroiconsSolid.signal,
-            subtitle: 'Chat & Messagerie P2P LAN'),
-        _NavItem(Icons.storefront, 'Marketplace', '/marketplace',
-            subtitle: 'Cours communautaires (cours.t2c)'),
+            subtitle: 'shell.nav.ghost_link'.tr(),
+            sidebarLabel: 'shell.sidebar_label.ghost_link'.tr()),
+        _NavItem(Icons.storefront, 'menu.marketplace'.tr(), '/marketplace',
+            subtitle: 'shell.nav.marketplace'.tr(),
+            sidebarLabel: 'shell.sidebar_label.marketplace'.tr()),
         _NavItem(
           HeroiconsOutline.commandLine,
-          'T2C-Phantom',
+          'menu.phantom'.tr(),
           '/phantom',
           activeIcon: HeroiconsSolid.commandLine,
-          subtitle: 'Mises à jour de cours auto',
+          subtitle: 'shell.nav.phantom'.tr(),
+          sidebarLabel: 'shell.sidebar_label.phantom'.tr(),
           trailing: Consumer<PhantomProvider>(
             builder: (context, phantom, _) => _phantomDot(phantom),
           ),
@@ -110,8 +124,8 @@ class _AppShellState extends State<AppShell> {
     }
     return Tooltip(
       message: ai.isConnected
-          ? 'Ghost AI : Connecté à Ollama local'
-          : 'Ghost AI : Hors-ligne (T2DECODE fonctionne 100% sans IA)',
+          ? 'shell.status.ai_connected'.tr()
+          : 'shell.status.ai_offline'.tr(),
       child: Container(
         width: 8,
         height: 8,
@@ -134,8 +148,8 @@ class _AppShellState extends State<AppShell> {
     }
     return Tooltip(
       message: phantom.isRunning
-          ? 'T2C-Phantom : Terminal actif'
-          : 'T2C-Phantom : Terminal local prêt',
+          ? 'shell.status.phantom_running'.tr()
+          : 'shell.status.phantom_ready'.tr(),
       child: Container(
         width: 8,
         height: 8,
@@ -155,11 +169,11 @@ class _AppShellState extends State<AppShell> {
       '/cheat-sheets': 'menu.cheat_sheets'.tr(),
       '/netkit': 'menu.netkit'.tr(),
       '/ai': 'menu.ai_chat'.tr(),
-      '/ai-config': 'Config IA',
+      '/ai-config': 'shell.breadcrumb.ai_config'.tr(),
       '/roadmap': 'menu.roadmap'.tr(),
       '/lab': 'menu.lab'.tr(),
-      '/dashboard': 'Diagnostic',
-      '/chapter': 'Cours',
+      '/dashboard': 'shell.breadcrumb.dashboard'.tr(),
+      '/chapter': 'shell.breadcrumb.course'.tr(),
       '/settings': 'menu.settings'.tr(),
     };
 
@@ -285,7 +299,7 @@ class _AppShellState extends State<AppShell> {
               icon: const Icon(HeroiconsOutline.arrowLeft,
                   color: TdcColors.accent, size: TdcIconSize.active),
               onPressed: shell.onBack ?? () => AppNavigator.pop(),
-              tooltip: 'Retour',
+              tooltip: 'shell.action.back'.tr(),
             ),
             const SizedBox(width: 8),
           ],
@@ -321,9 +335,9 @@ class _AppShellState extends State<AppShell> {
                 const Icon(TdcIcons.search,
                     size: TdcIconSize.badge, color: TdcColors.textMuted),
                 const SizedBox(width: 8),
-                const Expanded(
-                    child: Text('Rechercher...',
-                        style: TextStyle(
+                Expanded(
+                    child: Text('shell.search.trigger'.tr(),
+                        style: const TextStyle(
                             color: TdcColors.textMuted, fontSize: 13))),
                 Container(
                   padding:
@@ -333,8 +347,8 @@ class _AppShellState extends State<AppShell> {
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: TdcColors.border),
                   ),
-                  child: const Text('⌘K',
-                      style: TextStyle(
+                  child: Text('shell.search.shortcut'.tr(),
+                      style: const TextStyle(
                           color: TdcColors.textMuted,
                           fontSize: 9,
                           fontWeight: FontWeight.bold)),
@@ -420,7 +434,7 @@ class _AppShellState extends State<AppShell> {
                 icon: const Icon(HeroiconsOutline.bars3,
                     color: TdcColors.textPrimary),
                 onPressed: () => Scaffold.of(context).openDrawer(),
-                tooltip: 'Menu',
+                tooltip: 'shell.action.menu'.tr(),
               ),
             )
           : null,
@@ -460,7 +474,7 @@ class _AppShellState extends State<AppShell> {
         IconButton(
           icon: const Icon(TdcIcons.search, color: TdcColors.textPrimary),
           onPressed: () => _showGlobalSearch(context),
-          tooltip: 'Rechercher',
+          tooltip: 'shell.action.search'.tr(),
         ),
         if (shell.actions != null) ...shell.actions!,
         if (context.read<SettingsProvider>().zeroNetworkMode)
@@ -483,13 +497,13 @@ class _AppShellState extends State<AppShell> {
         borderRadius: TdcRadius.sm,
         border: Border.all(color: TdcColors.info.withValues(alpha: 0.35)),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(TdcIcons.offline,
+          const Icon(TdcIcons.offline,
               size: TdcIconSize.badge, color: TdcColors.info),
-          SizedBox(width: 6),
-          Text('Hors-ligne',
-              style: TextStyle(
+          const SizedBox(width: 6),
+          Text('shell.status.network_off'.tr(),
+              style: const TextStyle(
                   color: TdcColors.info,
                   fontSize: 12,
                   fontWeight: FontWeight.bold)),
@@ -499,11 +513,11 @@ class _AppShellState extends State<AppShell> {
   }
 
   Widget _networkOffAction() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Tooltip(
-        message: 'Hors-ligne : mode Zéro Réseau activé',
-        child: Icon(TdcIcons.offline, color: TdcColors.info),
+        message: 'shell.status.zero_network_on'.tr(),
+        child: const Icon(TdcIcons.offline, color: TdcColors.info),
       ),
     );
   }
@@ -534,7 +548,7 @@ class _AppShellState extends State<AppShell> {
                   if (activeRoute != item.route) {
                     if (item.route == '/') {
                       context.read<ShellProvider>().updateShell(
-                            title: 'Accueil',
+                            title: 'home.title'.tr(),
                             showBackButton: false,
                             actions: [],
                             activeRoute: '/',
@@ -613,19 +627,19 @@ class _AppShellState extends State<AppShell> {
                                 Image.asset('assets/logo.png',
                                     width: 32, height: 32),
                                 const SizedBox(width: TdcSpacing.sm),
-                                const Expanded(
+                                Expanded(
                                   child: Text.rich(
                                     TextSpan(children: [
-                                      TextSpan(
+                                      const TextSpan(
                                           text: 'TUTODECODE',
                                           style: TextStyle(
                                               color: TdcColors.textPrimary)),
                                       TextSpan(
-                                          text: ' / T2DECODE',
-                                          style: TextStyle(
+                                          text: ' / ${'app.title'.tr()}',
+                                          style: const TextStyle(
                                               color: TdcColors.textMuted)),
                                     ]),
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       fontWeight: FontWeight.w800,
                                       fontSize: 11,
                                       letterSpacing: 0.4,
@@ -647,15 +661,15 @@ class _AppShellState extends State<AppShell> {
                                       color: TdcColors.accent
                                           .withValues(alpha: 0.3)),
                                 ),
-                                child: const Row(
+                                child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(HeroiconsMini.shieldCheck,
+                                    const Icon(HeroiconsMini.shieldCheck,
                                         size: 12, color: TdcColors.accent),
-                                    SizedBox(width: 6),
+                                    const SizedBox(width: 6),
                                     Text(
-                                      'SOUVERAIN & AIR-GAPPED',
-                                      style: TextStyle(
+                                      'shell.sidebar.badge'.tr(),
+                                      style: const TextStyle(
                                         color: TdcColors.accent,
                                         fontSize: 9,
                                         fontWeight: FontWeight.w900,
@@ -678,8 +692,8 @@ class _AppShellState extends State<AppShell> {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text('PROGRESSION',
-                                      style: TextStyle(
+                                  Text('shell.sidebar.progress'.tr(),
+                                      style: const TextStyle(
                                           color: TdcColors.textMuted,
                                           fontSize: 10,
                                           letterSpacing: 1.4,
@@ -705,7 +719,12 @@ class _AppShellState extends State<AppShell> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                  '${prov.completedCount} sur ${prov.totalChaptersCount} chapitre${prov.totalChaptersCount > 1 ? "s" : ""}',
+                                  'shell.sidebar.chapters'.plural(
+                                      prov.totalChaptersCount,
+                                      namedArgs: {
+                                        'done': '${prov.completedCount}'
+                                      },
+                                      name: 'total'),
                                   style: const TextStyle(
                                       color: TdcColors.textMuted,
                                       fontSize: 10)),
@@ -758,10 +777,10 @@ class _AppShellState extends State<AppShell> {
                                       children: [
                                         Text(
                                           !ai.hasCheckedOllama
-                                              ? 'Vérification…'
+                                              ? 'shell.ai.checking'.tr()
                                               : (ai.isConnected
-                                                  ? 'IA locale prête'
-                                                  : 'IA locale optionnelle'),
+                                                  ? 'shell.ai.ready'.tr()
+                                                  : 'shell.ai.optional'.tr()),
                                           style: const TextStyle(
                                               color: TdcColors.textPrimary,
                                               fontSize: 12,
@@ -769,8 +788,9 @@ class _AppShellState extends State<AppShell> {
                                         ),
                                         Text(
                                           ai.isConnected
-                                              ? '${ai.availableModels.length} modèle(s)'
-                                              : 'Cliquer pour configurer Ollama',
+                                              ? 'shell.ai.models'.plural(
+                                                  ai.availableModels.length)
+                                              : 'shell.ai.configure'.tr(),
                                           style: const TextStyle(
                                               color: TdcColors.textMuted,
                                               fontSize: 10),
@@ -826,8 +846,14 @@ class _NavItem {
   final String route;
   final String? subtitle;
   final Widget? trailing;
+  // Sidebar text, written in capitals in each locale's value (no
+  // toUpperCase() on translated text).
+  final String sidebarLabel;
   const _NavItem(this.icon, this.label, this.route,
-      {this.activeIcon, this.subtitle, this.trailing});
+      {this.activeIcon,
+      this.subtitle,
+      this.trailing,
+      required this.sidebarLabel});
 
   IconData iconFor({required bool active}) =>
       active ? (activeIcon ?? icon) : icon;
@@ -904,7 +930,7 @@ class _HoverNavItemState extends State<_HoverNavItem> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          widget.item.label.toUpperCase(),
+                          widget.item.sidebarLabel,
                           style: TextStyle(
                             color: isActive
                                 ? TdcColors.accent
@@ -1024,9 +1050,10 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
                 style: const TextStyle(color: TdcColors.textPrimary),
                 onChanged: _onSearchChanged,
                 onSubmitted: (value) => search.recordQuery(value),
-                decoration: const InputDecoration(
-                  hintText: 'Pages, cours ou commandes...',
-                  prefixIcon: Icon(TdcIcons.search, color: TdcColors.accent),
+                decoration: InputDecoration(
+                  hintText: 'shell.search.hint'.tr(),
+                  prefixIcon:
+                      const Icon(TdcIcons.search, color: TdcColors.accent),
                   border: InputBorder.none,
                 ),
               ),
@@ -1038,7 +1065,7 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
                 child: Column(
                   children: [
                     if (_query.isEmpty && search.favorites.isNotEmpty) ...[
-                      _sectionHeader('FAVORIS'),
+                      _sectionHeader('shell.search.favorites'.tr()),
                       ...search.favorites.take(8).map((id) {
                         final doc = search.docById(id);
                         if (doc == null) return const SizedBox.shrink();
@@ -1051,11 +1078,11 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
                       }),
                     ],
                     if (_query.isEmpty && search.history.isNotEmpty) ...[
-                      _sectionHeader('HISTORIQUE'),
+                      _sectionHeader('shell.search.history'.tr()),
                       ...search.history.take(8).map((q) => _buildResultRow(
                             icon: HeroiconsOutline.clock,
                             title: q,
-                            subtitle: 'Rechercher à nouveau',
+                            subtitle: 'shell.search.run'.tr(),
                             onTap: () {
                               search.recordQuery(q);
                               _searchFor(q);
@@ -1063,7 +1090,7 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
                           )),
                     ],
                     if (_query.isNotEmpty && filteredPages.isNotEmpty) ...[
-                      _sectionHeader('PAGES'),
+                      _sectionHeader('shell.search.pages'.tr()),
                       ...filteredPages.map((item) => _buildResultRow(
                             icon: item.icon,
                             title: item.label,
@@ -1075,7 +1102,7 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
                           )),
                     ],
                     if (_query.isNotEmpty && docs.isNotEmpty) ...[
-                      _sectionHeader('RÉSULTATS'),
+                      _sectionHeader('shell.search.results'.tr()),
                       for (var i = 0; i < docs.length; i++)
                         TdcStaggered(
                           key: ValueKey('${_query}_${docs[i].doc.id}'),
@@ -1096,8 +1123,8 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
                         padding: const EdgeInsets.all(TdcSpacing.lg),
                         child: TdcEmptyState(
                           pose: TdcMascotPose.scan,
-                          title: 'Que cherchez-vous ?',
-                          subtitle: 'Pages, cours et commandes, hors-ligne.',
+                          title: 'shell.search.empty_title'.tr(),
+                          subtitle: 'shell.search.empty_subtitle'.tr(),
                           suggestions: _starterSuggestions,
                         ),
                       ),
@@ -1109,9 +1136,9 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
                         padding: const EdgeInsets.all(TdcSpacing.lg),
                         child: TdcEmptyState(
                           pose: TdcMascotPose.scan,
-                          title: 'Rien trouvé pour « $_query »',
-                          subtitle:
-                              'Essayez un mot plus court ou une de ces pistes.',
+                          title: 'shell.search.no_results'
+                              .tr(namedArgs: {'query': _query}),
+                          subtitle: 'shell.search.no_results_hint'.tr(),
                           suggestions: _starterSuggestions,
                         ),
                       ),
@@ -1158,6 +1185,20 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
     );
   }
 
+  // Search document kind id -> display label; unknown ids are shown raw.
+  String _kindLabel(String kind) {
+    switch (kind) {
+      case SearchDocKind.course:
+        return 'shell.search.kind_course'.tr();
+      case SearchDocKind.chapter:
+        return 'shell.search.kind_chapter'.tr();
+      case SearchDocKind.cheat:
+        return 'shell.search.kind_cheat'.tr();
+      default:
+        return kind.toUpperCase();
+    }
+  }
+
   Widget _buildDocRow(BuildContext context, SearchResult r,
       CoursesProvider courses, SearchProvider search) {
     final kind = r.doc.kind;
@@ -1176,10 +1217,12 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
       ),
       title: Text(r.doc.title,
           style: const TextStyle(color: TdcColors.textPrimary, fontSize: 14)),
-      subtitle: Text(kind.toUpperCase(),
+      subtitle: Text(_kindLabel(kind),
           style: const TextStyle(color: TdcColors.textMuted, fontSize: 11)),
       trailing: IconButton(
-        tooltip: r.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris',
+        tooltip: r.favorite
+            ? 'shell.search.unfavorite'.tr()
+            : 'shell.search.favorite'.tr(),
         icon: Icon(r.favorite ? HeroiconsSolid.star : HeroiconsOutline.star,
             color: r.favorite ? TdcColors.warning : TdcColors.textMuted,
             size: 18),
@@ -1189,7 +1232,10 @@ class _GlobalSearchDialogState extends State<_GlobalSearchDialog> {
           search.toggleFavorite(id);
           tdcHaptic();
           TdcToast.undoable(
-              context, added ? 'Ajouté aux favoris' : 'Retiré des favoris',
+              context,
+              added
+                  ? 'shell.search.favorite_added'.tr()
+                  : 'shell.search.favorite_removed'.tr(),
               onUndo: () => search.toggleFavorite(id));
         },
       ),
