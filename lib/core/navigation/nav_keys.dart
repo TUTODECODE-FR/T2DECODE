@@ -2,6 +2,7 @@
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../providers/shell_provider.dart';
 import 'package:provider/provider.dart';
@@ -90,7 +91,7 @@ class AppRouteObserver extends NavigatorObserver {
             final shell = Provider.of<ShellProvider>(context, listen: false);
             if (name == '/') {
               shell.updateShell(
-                title: 'Accueil',
+                title: 'home.title'.tr(),
                 showBackButton: false,
                 actions: [],
                 activeRoute: '/',

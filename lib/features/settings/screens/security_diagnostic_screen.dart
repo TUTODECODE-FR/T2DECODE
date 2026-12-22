@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:tutodecode/core/services/storage_service.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
@@ -36,7 +37,7 @@ class _SecurityDiagnosticScreenState extends State<SecurityDiagnosticScreen> {
     return Scaffold(
       backgroundColor: TdcColors.bg,
       appBar: AppBar(
-        title: const Text('Diagnostic Sécurité'),
+        title: Text('settings.diagnostic.title'.tr()),
         backgroundColor: TdcColors.bg,
         actions: [
           IconButton(
@@ -52,18 +53,18 @@ class _SecurityDiagnosticScreenState extends State<SecurityDiagnosticScreen> {
               children: [
                 _buildSummaryHeader(),
                 const SizedBox(height: 24),
-                const Text('JOURNAUX DE SÉCURITÉ (LOCAUX)',
-                    style: TextStyle(
+                Text('settings.diagnostic.logs'.tr(),
+                    style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                         color: TdcColors.textMuted)),
                 const SizedBox(height: 12),
                 if (_logs.isEmpty)
-                  const Center(
+                  Center(
                       child: Padding(
-                    padding: EdgeInsets.all(32.0),
-                    child: Text('Aucun événement suspect détecté.',
-                        style: TextStyle(color: TdcColors.success)),
+                    padding: const EdgeInsets.all(32.0),
+                    child: Text('settings.diagnostic.no_events'.tr(),
+                        style: const TextStyle(color: TdcColors.success)),
                   ))
                 else
                   ..._logs.map((log) => _buildLogItem(log)),
@@ -82,14 +83,23 @@ class _SecurityDiagnosticScreenState extends State<SecurityDiagnosticScreen> {
       ),
       child: Column(
         children: [
-          _buildStatRow('État du Réseau', 'Strict (HTTPS Only)',
-              Icons.verified_user, TdcColors.success),
+          _buildStatRow(
+              'settings.diagnostic.network'.tr(),
+              'settings.diagnostic.network_value'.tr(),
+              Icons.verified_user,
+              TdcColors.success),
           const Divider(height: 24),
-          _buildStatRow('Hôtes Autorisés', 'GitHub, Ollama (Local)',
-              Icons.language, TdcColors.accent),
+          _buildStatRow(
+              'settings.diagnostic.hosts'.tr(),
+              'settings.diagnostic.hosts_value'.tr(),
+              Icons.language,
+              TdcColors.accent),
           const Divider(height: 24),
-          _buildStatRow('Validation Modules', 'Active (Structure + SHA)',
-              Icons.security, TdcColors.success),
+          _buildStatRow(
+              'settings.diagnostic.modules'.tr(),
+              'settings.diagnostic.modules_value'.tr(),
+              Icons.security,
+              TdcColors.success),
         ],
       ),
     );

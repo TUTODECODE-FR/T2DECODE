@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
 import 'dart:convert';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:file_selector/file_selector.dart';
@@ -39,7 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ShellProvider>().updateShell(
-        title: 'Paramètres',
+        title: 'menu.settings'.tr(),
         showBackButton: true,
         actions: [],
       );
@@ -62,7 +63,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       backgroundColor: TdcColors.bg,
       appBar: AppBar(
-        title: const Text('Paramètres & Transparence'),
+        title: Text('settings.title'.tr()),
         backgroundColor: TdcColors.bg,
       ),
       body: SingleChildScrollView(
@@ -129,45 +130,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildNetworkSection(
       SettingsProvider settings, CoursesProvider courses) {
     return _buildSection(
-      title: 'Gestion de la Transparence Réseau',
+      title: 'settings.network.title'.tr(),
       icon: HeroiconsOutline.globeAlt,
       children: [
         _buildSwitchTile(
-          title: 'Mode Zéro Réseau (Ultra Sécurité)',
-          subtitle:
-              'Bloque toute requête HTTP (GitHub + Ollama inclus) sur toutes les plateformes',
+          title: 'settings.network.zero_network'.tr(),
+          subtitle: 'settings.network.zero_network_desc'.tr(),
           value: settings.zeroNetworkMode,
           onChanged: settings.setZeroNetworkMode,
         ),
         const SizedBox(height: 12),
         _buildSwitchTile(
-          title: 'Mode Hors-ligne Global',
-          subtitle: 'Coupe toute tentative de connexion (màj incluses)',
+          title: 'settings.network.offline'.tr(),
+          subtitle: 'settings.network.offline_desc'.tr(),
           value: settings.offlineMode,
           onChanged: settings.zeroNetworkMode ? null : settings.setOfflineMode,
         ),
         const SizedBox(height: 12),
         _buildSwitchTile(
-          title: 'Cours depuis T2C Phantom',
-          subtitle:
-              'Au lancement, cherche une version plus récente de cours.tdc sur cours.t2c via T2C Phantom (réseau anonyme, sans GitHub). Signature TUTODECODE vérifiée ; redémarrage proposé.',
+          title: 'settings.network.phantom'.tr(),
+          subtitle: 'settings.network.phantom_desc'.tr(),
           value: settings.phantomCourses,
           onChanged: (settings.zeroNetworkMode || settings.offlineMode)
               ? null
               : settings.setPhantomCourses,
         ),
         const SizedBox(height: 12),
-        const Text(
-          'Mises à jour distantes désactivées : aucune synchronisation réseau.',
-          style:
-              TextStyle(color: TdcColors.textMuted, fontSize: 12, height: 1.3),
+        Text(
+          'settings.network.remote_updates_off'.tr(),
+          style: const TextStyle(
+              color: TdcColors.textMuted, fontSize: 12, height: 1.3),
         ),
         if (settings.zeroNetworkMode) ...[
           const SizedBox(height: 8),
-          const Text(
-            'Réseau désactivé : aucune synchronisation et aucune IA distante/locale via HTTP ne pourra fonctionner.',
-            style:
-                TextStyle(color: TdcColors.warning, fontSize: 12, height: 1.3),
+          Text(
+            'settings.network.zero_network_warning'.tr(),
+            style: const TextStyle(
+                color: TdcColors.warning, fontSize: 12, height: 1.3),
           ),
         ],
         _buildModuleManagementSection(courses),
@@ -177,21 +176,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildAISection(SettingsProvider settings) {
     return _buildSection(
-      title: 'Configuration de l\'IA Locale (Ghost AI)',
+      title: 'settings.ai.title'.tr(),
       icon: HeroiconsOutline.cpuChip,
       children: [
         TextField(
           controller: _hostController,
-          decoration: const InputDecoration(
-            labelText: 'Adresse du serveur Ollama',
+          decoration: InputDecoration(
+            labelText: 'settings.ai.server_url'.tr(),
             hintText: 'http://localhost:11434',
-            helperText:
-                'Sur cet appareil ou le réseau local. Validez avec Entrée.',
+            helperText: 'settings.ai.server_url_hint'.tr(),
           ),
           onSubmitted: (val) {
             settings.setOllamaUrl(val);
             tdcHaptic();
-            TdcToast.show(context, 'Adresse d’Ollama enregistrée');
+            TdcToast.show(context, 'settings.ai.server_url_saved'.tr());
           },
         ),
         const SizedBox(height: 16),
@@ -210,7 +208,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 return DropdownButtonFormField<String>(
                   initialValue: selectedValue,
                   decoration:
-                      const InputDecoration(labelText: 'Sélecteur de modèle'),
+                      InputDecoration(labelText: 'settings.ai.model'.tr()),
                   items: availableModels
                       .toSet()
                       .toList()
@@ -243,8 +241,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(width: 8),
                   Text(
                       (_status?.running ?? false)
-                          ? 'Ollama détecté'
-                          : 'Ollama non détecté',
+                          ? 'settings.ai.connected'.tr()
+                          : 'settings.ai.offline'.tr(),
                       style: TextStyle(
                           color: (_status?.running ?? false)
                               ? TdcColors.info
@@ -259,13 +257,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         DropdownButtonFormField<String>(
           initialValue: settings.tutorPersonality,
           decoration:
-              const InputDecoration(labelText: 'Personnalité du tuteur'),
-          items: const [
+              InputDecoration(labelText: 'settings.ai.personality'.tr()),
+          items: [
             DropdownMenuItem(
-                value: 'Direct', child: Text('Direct (Donne la réponse)')),
+                value: 'Direct',
+                child: Text('settings.ai.personality_direct'.tr())),
             DropdownMenuItem(
                 value: 'Socratique',
-                child: Text('Socratique (Guide sans donner la solution)')),
+                child: Text('settings.ai.personality_socratic'.tr())),
           ],
           onChanged: (val) =>
               val != null ? settings.setTutorPersonality(val) : null,
@@ -277,59 +276,56 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildPrivacySection(
       SettingsProvider settings, CoursesProvider courses) {
     return _buildSection(
-      title: 'Données et Vie Privée (Le Nettoyeur)',
+      title: 'settings.privacy.title'.tr(),
       icon: HeroiconsOutline.trash,
       children: [
         _buildActionTile(
-          title: 'Nettoyage du Cache',
-          subtitle: 'Effacer l\'historique des discussions locales',
+          title: 'settings.privacy.clear_chat'.tr(),
+          subtitle: 'settings.privacy.clear_chat_desc'.tr(),
           icon: HeroiconsOutline.trash,
           onTap: () async {
             await settings.clearChatHistory();
             if (!mounted) return;
-            TdcToast.show(context, 'Historique effacé.',
+            TdcToast.show(context, 'settings.privacy.chat_cleared'.tr(),
                 icon: TdcIcons.success);
           },
         ),
         const SizedBox(height: 12),
         _buildActionTile(
-          title: 'Réinitialisation de la progression',
-          subtitle: 'Repartir de zéro (21 cours)',
+          title: 'settings.privacy.reset_progress'.tr(),
+          subtitle: 'settings.privacy.reset_progress_desc'.tr(),
           icon: HeroiconsOutline.arrowPath,
           danger: true,
           onTap: () async {
-            final confirm =
-                await _showConfirmDialog('Réinitialiser la progression ?');
+            final confirm = await _showConfirmDialog(
+                'settings.privacy.reset_progress_confirm'.tr());
             if (confirm) {
               await settings.resetProgress();
               await courses.reload();
               if (!mounted) return;
-              TdcToast.show(context, 'Progression réinitialisée.',
+              TdcToast.show(context, 'settings.privacy.progress_reset'.tr(),
                   icon: TdcIcons.success);
             }
           },
         ),
         const SizedBox(height: 12),
         _buildActionTile(
-          title: 'Importer un cours / module (.tdc, .json)',
-          subtitle:
-              'Importer un cours créé avec TDC-SDK (.tdc) ou un module externe',
+          title: 'settings.privacy.import_course'.tr(),
+          subtitle: 'settings.privacy.import_course_desc'.tr(),
           icon: HeroiconsOutline.bookOpen,
           onTap: _importEncryptedBackup,
         ),
         const SizedBox(height: 12),
         _buildActionTile(
-          title: 'Export des données',
-          subtitle:
-              'Exporter progression + réglages en fichier chiffré (AES) avec mot de passe',
+          title: 'settings.privacy.export'.tr(),
+          subtitle: 'settings.privacy.export_desc'.tr(),
           icon: HeroiconsOutline.arrowDownTray,
           onTap: _exportEncryptedBackup,
         ),
         const SizedBox(height: 12),
         _buildActionTile(
-          title: 'Import des données',
-          subtitle:
-              'Restaurer progression + réglages depuis une sauvegarde chiffrée',
+          title: 'settings.privacy.import'.tr(),
+          subtitle: 'settings.privacy.import_desc'.tr(),
           icon: HeroiconsOutline.arrowUpTray,
           onTap: _importEncryptedBackup,
         ),
@@ -339,7 +335,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _exportEncryptedBackup() async {
     final password = await _promptPassword(
-      title: 'Mot de passe de sauvegarde',
+      title: 'settings.backup.password_title'.tr(),
       confirm: true,
     );
     if (password == null || password.isEmpty) return;
@@ -360,15 +356,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await xfile.saveTo(location.path);
 
     if (!mounted) return;
-    TdcToast.show(context, 'Sauvegarde exportée (chiffrée).',
+    TdcToast.show(context, 'settings.backup.exported'.tr(),
         icon: TdcIcons.success);
   }
 
   Future<void> _importEncryptedBackup() async {
     final file = await openFile(acceptedTypeGroups: [
-      const XTypeGroup(
-          label: 'Fichiers TutoDeCode (.tdc, .json)',
-          extensions: ['tdc', 'json']),
+      XTypeGroup(
+          label: 'settings.backup.file_type'.tr(),
+          extensions: const ['tdc', 'json']),
     ]);
     if (file == null) return;
 
@@ -376,8 +372,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final fileSize = await file.length();
     if (fileSize <= 0 || fileSize > maxBackupBytes) {
       if (!mounted) return;
-      TdcToast.show(
-          context, 'Fichier invalide (taille vide ou supérieure à 10 Mo).',
+      TdcToast.show(context, 'settings.backup.invalid_file'.tr(),
           icon: TdcIcons.info);
       return;
     }
@@ -397,8 +392,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final courses = context.read<CoursesProvider>();
         await courses.reload();
         if (!mounted) return;
-        TdcToast.show(context,
-            'Cours "${course.title}" importé avec succès dans vos modules !',
+        TdcToast.show(
+            context,
+            'settings.import.course_imported_modules'
+                .tr(namedArgs: {'title': course.title}),
             icon: TdcIcons.success);
         return;
       }
@@ -423,8 +420,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final course = await moduleService.importModuleContent(text);
         await _ensureImportedCourseVisible(course);
         if (!mounted) return;
-        TdcToast.show(context,
-            'Cours "${course.title}" importé avec succès dans vos modules !',
+        TdcToast.show(
+            context,
+            'settings.import.course_imported_modules'
+                .tr(namedArgs: {'title': course.title}),
             icon: TdcIcons.success);
         return;
       }
@@ -446,7 +445,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           await _ensureImportedCourseVisible(course);
           if (!mounted) return;
           TdcToast.show(
-              context, 'Cours "${course.title}" importé avec succès !',
+              context,
+              'settings.import.course_imported'
+                  .tr(namedArgs: {'title': course.title}),
               icon: TdcIcons.success);
           return;
         }
@@ -455,7 +456,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (jsonDecoded['header'] is Map &&
             jsonDecoded['header']['magic'] == 'TDCB') {
           final password = await _promptPassword(
-            title: 'Mot de passe de sauvegarde',
+            title: 'settings.backup.password_title'.tr(),
             confirm: false,
           );
           if (password == null || password.isEmpty) return;
@@ -466,7 +467,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           final courses = context.read<CoursesProvider>();
           await settings.reload();
           await courses.reload();
-          TdcToast.show(context, 'Sauvegarde restaurée avec succès.',
+          if (!mounted) return;
+          TdcToast.show(context, 'settings.backup.restored'.tr(),
               icon: TdcIcons.success);
           return;
         }
@@ -474,7 +476,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
       // Cas C: Tentative de restauration chiffrée standard
       final password = await _promptPassword(
-        title: 'Mot de passe de sauvegarde',
+        title: 'settings.backup.password_title'.tr(),
         confirm: false,
       );
       if (password == null || password.isEmpty) return;
@@ -485,12 +487,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final courses = context.read<CoursesProvider>();
       await settings.reload();
       await courses.reload();
-      TdcToast.show(context, 'Sauvegarde restaurée avec succès.',
+      if (!mounted) return;
+      TdcToast.show(context, 'settings.backup.restored'.tr(),
           icon: TdcIcons.success);
     } catch (e) {
       if (!mounted) return;
       final errorMsg = e.toString().replaceFirst('Exception: ', '');
-      TdcToast.show(context, 'Import impossible : $errorMsg',
+      TdcToast.show(context,
+          'settings.backup.import_failed'.tr(namedArgs: {'error': errorMsg}),
           icon: TdcIcons.info);
     }
   }
@@ -502,7 +506,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await courses.reload();
     if (!mounted) return;
     if (!ModuleService.courseAppearsInList(courses.courses, course)) {
-      throw Exception('Le module n\'a pas été ajouté à la liste des cours.');
+      throw Exception('settings.import.not_listed'.tr());
     }
   }
 
@@ -522,20 +526,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
             TextField(
               controller: c1,
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'Mot de passe'),
+              decoration:
+                  InputDecoration(labelText: 'settings.backup.password'.tr()),
             ),
             if (confirm)
               TextField(
                 controller: c2,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Confirmer'),
+                decoration: InputDecoration(
+                    labelText: 'settings.backup.confirm_password'.tr()),
               ),
           ],
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, null),
-              child: const Text('Annuler')),
+              child: Text('settings.dialog.cancel'.tr())),
           ElevatedButton(
             onPressed: () {
               final p1 = c1.text;
@@ -543,7 +549,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (confirm && p1 != p2) return;
               Navigator.pop(context, p1);
             },
-            child: const Text('OK'),
+            child: Text('settings.dialog.ok'.tr()),
           ),
         ],
       ),
@@ -552,28 +558,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildPersonalizationSection(SettingsProvider settings) {
     return _buildSection(
-      title: 'Personnalisation de l\'Atelier',
+      title: 'settings.workshop.title'.tr(),
       icon: HeroiconsOutline.swatch,
       children: [
-        const Text('Style du Terminal',
-            style: TextStyle(fontWeight: FontWeight.bold)),
+        Text('settings.workshop.terminal_style'.tr(),
+            style: const TextStyle(fontWeight: FontWeight.bold)),
         Slider(
           value: settings.terminalFontSize,
           min: 10,
           max: 24,
           divisions: 14,
-          label: '${settings.terminalFontSize.round()}px',
+          label: 'settings.workshop.font_size'
+              .tr(namedArgs: {'size': '${settings.terminalFontSize.round()}'}),
           onChanged: settings.setTerminalFontSize,
         ),
         const SizedBox(height: 16),
         ListTile(
-          title: const Text('Thème de l\'application'),
+          title: Text('settings.workshop.theme'.tr()),
           trailing: DropdownButton<String>(
             value: settings.appTheme,
-            items: const [
-              DropdownMenuItem(value: 'Clair', child: Text('Clair')),
-              DropdownMenuItem(value: 'Sombre', child: Text('Sombre')),
-              DropdownMenuItem(value: 'System', child: Text('Automatique')),
+            items: [
+              DropdownMenuItem(
+                  value: 'Clair',
+                  child: Text('settings.workshop.theme_light'.tr())),
+              DropdownMenuItem(
+                  value: 'Sombre',
+                  child: Text('settings.workshop.theme_dark'.tr())),
+              DropdownMenuItem(
+                  value: 'System',
+                  child: Text('settings.workshop.theme_system'.tr())),
             ],
             onChanged: (val) => val != null ? settings.setAppTheme(val) : null,
           ),
@@ -584,20 +597,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildAboutSection() {
     return _buildSection(
-      title: 'Association & Mentions Légales',
+      title: 'settings.about.title'.tr(),
       icon: HeroiconsOutline.informationCircle,
       children: [
-        const Text(
-          'Association TUTODECODE (Loi 1901)',
-          style: TextStyle(
+        Text(
+          'settings.about.association'.tr(),
+          style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 15,
               color: TdcColors.textPrimary),
         ),
         const SizedBox(height: 4),
-        const Text(
-          'Structure à but non lucratif dédiée à l\'éducation numérique et à la liberté technologique.',
-          style: TextStyle(
+        Text(
+          'settings.about.association_desc'.tr(),
+          style: const TextStyle(
               color: TdcColors.textSecondary, fontSize: 13, height: 1.4),
         ),
         const SizedBox(height: 16),
@@ -608,63 +621,63 @@ class _SettingsScreenState extends State<SettingsScreen> {
             OutlinedButton(
               onPressed: () =>
                   Navigator.pushNamed(context, '/mentions-legales'),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(HeroiconsOutline.identification,
+                  const Icon(HeroiconsOutline.identification,
                       size: 14, color: TdcColors.accent),
-                  SizedBox(width: 8),
-                  Text('Fiche d\'Identité & Mentions Légales'),
+                  const SizedBox(width: 8),
+                  Text('settings.about.legal'.tr()),
                 ],
               ),
             ),
             OutlinedButton(
               onPressed: _showBugReportDialog,
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(HeroiconsOutline.bugAnt,
+                  const Icon(HeroiconsOutline.bugAnt,
                       size: 14, color: TdcColors.warning),
-                  SizedBox(width: 8),
-                  Text('Signaler un bug / problème'),
+                  const SizedBox(width: 8),
+                  Text('settings.about.report_bug'.tr()),
                 ],
               ),
             ),
             OutlinedButton(
               onPressed: _showTesterDialog,
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(HeroiconsOutline.beaker,
+                  const Icon(HeroiconsOutline.beaker,
                       size: 14, color: TdcColors.success),
-                  SizedBox(width: 8),
-                  Text('Devenir testeur'),
+                  const SizedBox(width: 8),
+                  Text('settings.about.become_tester'.tr()),
                 ],
               ),
             ),
           ],
         ),
         const SizedBox(height: 16),
-        const Row(
+        Row(
           children: [
-            Text('LOGICIEL : ',
-                style: TextStyle(
+            Text('settings.about.software'.tr(),
+                style: const TextStyle(
                     color: TdcColors.textMuted,
                     fontSize: 11,
                     fontWeight: FontWeight.bold)),
-            Text('T2DECODE',
-                style: TextStyle(
+            Text('app.title'.tr(),
+                style: const TextStyle(
                     color: TdcColors.textPrimary,
                     fontSize: 11,
                     fontWeight: FontWeight.bold)),
-            SizedBox(width: 16),
-            Text('LICENCE : ',
-                style: TextStyle(
+            const SizedBox(width: 16),
+            Text('settings.about.license'.tr(),
+                style: const TextStyle(
                     color: TdcColors.textMuted,
                     fontSize: 11,
                     fontWeight: FontWeight.bold)),
-            Text('GPL-3.0-only',
-                style: TextStyle(
+            Text('settings.about.license_id'.tr(),
+                style: const TextStyle(
                     color: TdcColors.textPrimary,
                     fontSize: 11,
                     fontWeight: FontWeight.bold)),
@@ -687,7 +700,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Version : $kAppVersionName',
+                  'settings.about.version'
+                      .tr(namedArgs: {'version': kAppVersionName}),
                   style: const TextStyle(
                       fontFamily: 'monospace',
                       fontSize: 11,
@@ -720,7 +734,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onChanged(v);
                 tdcHaptic();
                 TdcToast.show(
-                    context, '$title : ${v ? 'activé' : 'désactivé'}');
+                    context,
+                    (v ? 'settings.toggle_on' : 'settings.toggle_off')
+                        .tr(namedArgs: {'title': title}));
               },
       ),
     );
@@ -774,11 +790,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             actions: [
               TextButton(
                   onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('Annuler')),
+                  child: Text('settings.dialog.cancel'.tr())),
               TextButton(
                   onPressed: () => Navigator.pop(ctx, true),
-                  child: const Text('Confirmer',
-                      style: TextStyle(color: TdcColors.danger))),
+                  child: Text('settings.dialog.confirm'.tr(),
+                      style: const TextStyle(color: TdcColors.danger))),
             ],
           ),
         ) ??
@@ -790,28 +806,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: TdcColors.surface,
-        title: const Row(
+        title: Row(
           children: [
-            Icon(HeroiconsOutline.bugAnt, color: TdcColors.warning),
-            SizedBox(width: 10),
-            Text('Signaler un Problème', style: TextStyle(fontSize: 16)),
+            const Icon(HeroiconsOutline.bugAnt, color: TdcColors.warning),
+            const SizedBox(width: 10),
+            Text('settings.bug_report.title'.tr(),
+                style: const TextStyle(fontSize: 16)),
           ],
         ),
-        content: const Column(
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Pour garantir l\'anonymat et le respect de la vie privée (Zero Tracking), le signalement de bugs s\'effectue via nos canaux officiels :',
-              style: TextStyle(
+              'settings.bug_report.intro'.tr(),
+              style: const TextStyle(
                   fontSize: 13, height: 1.4, color: TdcColors.textSecondary),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             SelectableText(
-              '• Dépôt GitLab Officiel :\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n'
-              '• Miroir GitHub :\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n'
-              '• Support direct Association :\n  contact@tutodecode.org',
-              style: TextStyle(
+              'settings.bug_report.channels'.tr(),
+              style: const TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 12,
                   color: TdcColors.accent),
@@ -821,7 +836,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Fermer'),
+            child: Text('settings.dialog.close'.tr()),
           ),
         ],
       ),
@@ -833,36 +848,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: TdcColors.surface,
-        title: const Row(
+        title: Row(
           children: [
-            Icon(HeroiconsOutline.beaker, color: TdcColors.success),
-            SizedBox(width: 10),
-            Text('Devenir testeur', style: TextStyle(fontSize: 16)),
+            const Icon(HeroiconsOutline.beaker, color: TdcColors.success),
+            const SizedBox(width: 10),
+            Text('settings.about.become_tester'.tr(),
+                style: const TextStyle(fontSize: 16)),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Aide-nous à améliorer T2DECODE : environ 20 minutes, sans compte ni inscription. '
-              'Le guide explique quoi tester et comment nous faire un retour.',
-              style: TextStyle(
+            Text(
+              'settings.tester.intro'.tr(),
+              style: const TextStyle(
                   fontSize: 13, height: 1.4, color: TdcColors.textSecondary),
             ),
             const SizedBox(height: 16),
-            const SelectableText(
-              '• Guide du testeur :\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n'
-              '• Formulaire de retour :\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n'
-              '• Par e-mail :\n  contact@tutodecode.org',
-              style: TextStyle(
+            SelectableText(
+              'settings.tester.links'.tr(),
+              style: const TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 12,
                   color: TdcColors.accent),
             ),
             const SizedBox(height: 12),
             SelectableText(
-              'Objet du mail : [Test T2DECODE v$kAppVersionName]',
+              'settings.tester.mail_subject'
+                  .tr(namedArgs: {'version': kAppVersionName}),
               style:
                   const TextStyle(fontSize: 12, color: TdcColors.textSecondary),
             ),
@@ -871,7 +885,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Fermer'),
+            child: Text('settings.dialog.close'.tr()),
           ),
         ],
       ),
@@ -880,8 +894,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildSecurityDiagnosticLink() {
     return _buildActionTile(
-      title: 'Diagnostic de Sécurité',
-      subtitle: 'Journaux locaux, état des hôtes et validation des modules',
+      title: 'settings.diagnostic.link'.tr(),
+      subtitle: 'settings.diagnostic.link_desc'.tr(),
       icon: HeroiconsOutline.shieldCheck,
       onTap: () => Navigator.push(context,
           MaterialPageRoute(builder: (_) => const SecurityDiagnosticScreen())),
@@ -897,8 +911,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 16),
-        const Text('Modules Installés',
-            style: TextStyle(
+        Text('settings.modules.installed'.tr(),
+            style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
                 color: TdcColors.textMuted)),
@@ -908,14 +922,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           return ListTile(
             dense: true,
             title: Text(c.title, style: const TextStyle(fontSize: 13)),
-            subtitle: Text('ID: ${c.id}', style: const TextStyle(fontSize: 11)),
+            subtitle: Text('settings.modules.id'.tr(namedArgs: {'id': c.id}),
+                style: const TextStyle(fontSize: 11)),
             trailing: IconButton(
-              tooltip: 'Supprimer le module',
+              tooltip: 'settings.modules.delete'.tr(),
               icon: const Icon(HeroiconsOutline.trash,
                   size: 20, color: TdcColors.textMuted),
               onPressed: () async {
                 final ok = await _showConfirmDialog(
-                    'Supprimer le module ${c.title} ?');
+                    'settings.modules.delete_confirm'
+                        .tr(namedArgs: {'title': c.title}));
                 if (ok) await courses.deleteModule(fileName);
               },
             ),
