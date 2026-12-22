@@ -174,6 +174,14 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 8),
+                // Device id = fingerprint of its Ed25519 key: compare it
+                // aloud with the other device to rule out an impostor.
+                Text('Empreinte de cet appareil : ${gl.localId}',
+                    style: const TextStyle(
+                        color: TdcColors.textSecondary,
+                        fontFamily: 'monospace',
+                        fontSize: 11)),
                 const SizedBox(height: 16),
                 TextField(
                   controller: controller,
