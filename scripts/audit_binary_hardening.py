@@ -16,9 +16,13 @@ def check_android_manifest(manifest_path):
         return ["AndroidManifest.xml not found"]
 
     try:
-        # nosemgrep: use-defused-xml-parse -- fichier du dépôt ; ElementTree ne résout pas les entités externes et expat >= 2.4 limite leur expansion
-        tree = ET.parse(manifest_path)
-        root = tree.getroot()
+        with open(manifest_path, encoding='utf-8') as f:
+            xml_text = f.read()
+        # Anti-XXE / billion laughs sans dépendance : un manifeste Android n'a
+        # jamais besoin de DTD ni d'entités, on les refuse avant de parser.
+        if '<!DOCTYPE' in xml_text or '<!ENTITY' in xml_text:
+            return ["Security Risk: DTD/ENTITY declaration in AndroidManifest.xml (refused)"]
+        root = ET.fromstring(xml_text)  # nosemgrep: python.lang.security.use-defused-xml-parse.use-defused-xml-parse
         app = root.find('application')
         if app is None:
             return ["No <application> tag found in AndroidManifest.xml"]
@@ -56,7 +60,7 @@ def check_macos_entitlements(entitlements_path):
             content = f.read()
             if "com.apple.security.get-task-allow" in content and "Release" in entitlements_path:
                 issues.append("Security Risk: get-task-allow found in Release entitlements (Debugging permitted in production).")
-    except (OSError, UnicodeDecodeError) as e:
+    except (OSError, ValueError) as e:
         issues.append(f"Error reading entitlements: {e}")
     return issues
 
@@ -70,7 +74,7 @@ def check_cmake_hardening(linux_cmake_path):
             # Verify no insecure compiler overrides
             if "-fno-stack-protector" in content:
                 issues.append("Critical Risk: -fno-stack-protector detected in CMake configuration!")
-    except (OSError, UnicodeDecodeError) as e:
+    except (OSError, ValueError) as e:
         issues.append(f"Error reading CMakeLists.txt: {e}")
     return issues
 
