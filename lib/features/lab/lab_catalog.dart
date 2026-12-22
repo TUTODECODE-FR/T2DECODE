@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
 import 'package:flutter/material.dart';
+import 'package:tutodecode/features/lab/netlab/net_lab_screen.dart';
 import 'package:tutodecode/features/lab/simulators/algorithms_simulator.dart';
 import 'package:tutodecode/features/lab/simulators/cloud_simulator.dart';
 import 'package:tutodecode/features/lab/simulators/cryptography_simulator.dart';
@@ -39,7 +40,19 @@ class LabCatalogEntry {
   });
 }
 
+/// Entrée de l'atelier réseau, présentée à part des outils.
+const String netLabId = 'netlab';
+
 final List<LabCatalogEntry> labCatalog = <LabCatalogEntry>[
+  LabCatalogEntry(
+    id: netLabId,
+    label: 'T2NET — atelier réseau',
+    subtitle: 'Topologie · consoles · ping et traceroute calculés',
+    icon: Icons.hub,
+    color: TdcColors.network,
+    hasOwnHeader: true,
+    build: () => const NetLabScreen(),
+  ),
   // Entraînements : exercices générés à chaque fois, vérifiés et corrigés.
   LabCatalogEntry(
     id: 'training-terminal',
