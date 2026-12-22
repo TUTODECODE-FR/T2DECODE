@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
+import '../service/ghost_link_protocol.dart';
 import '../service/ghost_link_service.dart';
 
 class GhostChatScreen extends StatefulWidget {
@@ -143,6 +144,20 @@ class _GhostChatScreenState extends State<GhostChatScreen> {
                               color: TdcColors.textMuted,
                               fontFamily: 'monospace',
                               fontSize: 11)),
+                      if (ghostShortFingerprint(widget.peer.id).isNotEmpty)
+                        Text(
+                            'Empreinte : '
+                            '${ghostShortFingerprint(widget.peer.id)}',
+                            style: const TextStyle(
+                                color: TdcColors.textMuted,
+                                fontFamily: 'monospace',
+                                fontSize: 11)),
+                      if (widget.peer.fingerprintChanged)
+                        const Text(
+                            'Empreinte différente de celle déjà vue pour ce '
+                            'nom : vérifiez-la avec l\'autre appareil.',
+                            style: TextStyle(
+                                color: TdcColors.warning, fontSize: 11)),
                     ])),
                 Row(children: [
                   if (widget.peer.protocolVersion >= 2) ...[
@@ -165,13 +180,6 @@ class _GhostChatScreenState extends State<GhostChatScreen> {
                               : TdcColors.danger,
                           fontSize: 11)),
                 ]),
-                const SizedBox(width: 12),
-                IconButton(
-                  icon: const Icon(Icons.analytics_outlined,
-                      size: 20, color: TdcColors.textMuted),
-                  tooltip: 'Diagnostic distant',
-                  onPressed: () => gl.requestRemoteInfo(widget.peer),
-                ),
               ]),
             ),
 
@@ -290,6 +298,7 @@ class _MessageBubble extends StatelessWidget {
     final isFile = message.fileName != null;
     final isFileComplete = message.fileData != null;
     final progress = gl.getFileProgress(message.id);
+    final senderName = gl.senderName(message);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -302,9 +311,7 @@ class _MessageBubble extends StatelessWidget {
               radius: 14,
               backgroundColor: accentColor.withValues(alpha: 0.15),
               child: Text(
-                  message.fromName.isNotEmpty
-                      ? message.fromName[0].toUpperCase()
-                      : '?',
+                  senderName.isNotEmpty ? senderName[0].toUpperCase() : '?',
                   style: TextStyle(
                       color: accentColor,
                       fontSize: 12,
@@ -340,7 +347,7 @@ class _MessageBubble extends StatelessWidget {
                   if (!isOwn)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(message.fromName,
+                      child: Text(senderName,
                           style: TextStyle(
                               color: accentColor,
                               fontSize: 11,

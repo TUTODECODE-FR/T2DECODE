@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
 // ============================================================
-// GhostLink protocol v3 — pure crypto layer (no I/O, unit-testable).
+// GhostLink protocol v4 — pure crypto layer (no I/O, unit-testable).
 //
 // Room keys   : PBKDF2-HMAC-SHA256(password) -> master key, then
 //               HKDF-SHA256 with distinct domain strings for:
@@ -13,7 +13,14 @@
 // Envelope    : AES-256-GCM, AAD bound to protocol version + room id.
 //               Plaintext carries a random message id, a timestamp, the
 //               sender public key and an Ed25519 signature.
-// Replay      : timestamp window + bounded LRU of seen message ids.
+// Binding     : each side of a TCP connection first sends a clear `hello`
+//               with a random 128-bit nonce. Every signed packet carries
+//               `chal` (the nonce the receiver sent on this socket) and `to`
+//               (the receiver's device id, empty only in a handshake sent
+//               before the receiver is known), so a packet cannot be
+//               replayed on another connection or to another device.
+// Replay      : timestamp window + bounded LRU of seen message ids, with
+//               per-sender floors that never exceed the local clock.
 // ============================================================
 import 'dart:collection';
 import 'dart:convert';
@@ -21,7 +28,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart' as pkg_crypto;
 import 'package:cryptography/cryptography.dart';
 
-const int ghostLinkProtocolVersion = 3;
+const int ghostLinkProtocolVersion = 4;
 
 /// Messages older than this are rejected.
 const Duration ghostLinkReplayWindow = Duration(minutes: 5);
@@ -29,7 +36,10 @@ const Duration ghostLinkReplayWindow = Duration(minutes: 5);
 /// Tolerated clock skew for messages dated in the future.
 const Duration ghostLinkClockSkew = Duration(minutes: 2);
 
-const String _kDomain = 'T2DECODE/GhostLink/v3';
+const String _kDomain = 'T2DECODE/GhostLink/v4';
+
+/// PBKDF2 iterations for the room key (OWASP 2023, PBKDF2-HMAC-SHA256).
+const int ghostLinkPbkdf2Iterations = 600000;
 
 // Fixed public salt for PBKDF2 (UTF-8 of 'TUTODECODE_GHOSTLINK_V2_SALT' + 4 zero bytes).
 final List<int> _kRoomKeySalt = [
@@ -39,6 +49,45 @@ final List<int> _kRoomKeySalt = [
   0,
   0,
 ];
+
+/// Why a password typed by hand is too weak for a room, or null if it is
+/// accepted: at least 12 characters, 6 different ones, and not letters only
+/// (a single dictionary word).
+String? ghostLinkPasswordProblem(String password) {
+  if (password.length < 12) return 'Au moins 12 caractères.';
+  if (password.runes.toSet().length < 6 ||
+      RegExp(r'^[A-Za-zÀ-ÿ]+$').hasMatch(password)) {
+    return 'Mot de passe trop simple : mélangez des mots, chiffres ou '
+        'symboles.';
+  }
+  return null;
+}
+
+/// True for a hello nonce: 128 bits as 32 lowercase hex characters.
+bool ghostLinkIsNonce(Object? value) =>
+    value is String && RegExp(r'^[0-9a-f]{32}$').hasMatch(value);
+
+/// Short fingerprint of a device id to compare aloud ('1a2b 3c4d 5e6f 7a8b'),
+/// or '' for an id that is not a key fingerprint (manual peer).
+String ghostShortFingerprint(String deviceId) {
+  if (!RegExp(r'^ghost_[0-9a-f]{32}$').hasMatch(deviceId)) return '';
+  final hex = deviceId.substring(6, 22);
+  return [for (var i = 0; i < 16; i += 4) hex.substring(i, i + 4)].join(' ');
+}
+
+/// PBKDF2-HMAC-SHA256 master key bytes for [password]. Top-level so that it
+/// can run in another isolate (it takes about a second).
+Future<List<int>> ghostLinkMasterKeyBytes(String password,
+        {int iterations = ghostLinkPbkdf2Iterations}) async =>
+    (await Pbkdf2(
+      macAlgorithm: Hmac.sha256(),
+      iterations: iterations,
+      bits: 256,
+    ).deriveKey(
+      secretKey: SecretKey(utf8.encode(password)),
+      nonce: _kRoomKeySalt,
+    ))
+        .extractBytes();
 
 String _hex(List<int> bytes) =>
     bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
@@ -62,18 +111,10 @@ class GhostRoomKeys {
 
   static Future<GhostRoomKeys> derive(
     String password, {
-    int iterations = 100000,
-  }) async {
-    final master = await Pbkdf2(
-      macAlgorithm: Hmac.sha256(),
-      iterations: iterations,
-      bits: 256,
-    ).deriveKey(
-      secretKey: SecretKey(utf8.encode(password)),
-      nonce: _kRoomKeySalt,
-    );
-    return fromMasterKey(master);
-  }
+    int iterations = ghostLinkPbkdf2Iterations,
+  }) async =>
+      fromMasterKey(SecretKey(
+          await ghostLinkMasterKeyBytes(password, iterations: iterations)));
 
   static Future<GhostRoomKeys> fromMasterKey(SecretKey master) async {
     Future<SecretKey> expand(String label, int length) =>
@@ -126,16 +167,24 @@ String ghostLinkDeviceId(List<int> publicKey) {
 /// Rejects stale/future timestamps and already-seen ids within the window.
 ///
 /// The seen-id set is bounded (LRU by insertion). When an entry still inside
-/// the window has to be evicted, its timestamp becomes a floor: any later
-/// message dated at or before it is rejected, so eviction never re-opens a
-/// replay hole (at worst a very late legitimate message is dropped).
+/// the window has to be evicted, its timestamp becomes a floor for its
+/// sender: any later message of that sender dated at or before it is
+/// rejected, so eviction never re-opens a replay hole (at worst a very late
+/// legitimate message is dropped). One sender's floor never blocks another
+/// sender, so a sender dating its messages in the future only delays its own.
+/// The floor is not capped at the local clock: an evicted future-dated id
+/// could then be replayed. Only when [maxEntries] senders hold a floor does
+/// an eviction raise the floor shared by every sender.
 class GhostReplayGuard {
   final Duration window;
   final Duration skew;
   final int maxEntries;
   final DateTime Function() _now;
 
+  // Key: sender + '\n' + id; value: timestamp.
   final LinkedHashMap<String, int> _seen = LinkedHashMap<String, int>();
+  final Map<String, int> _floors = {};
+  // Floor for every sender, used only when [_floors] is full.
   int _floorMs = 0;
 
   GhostReplayGuard({
@@ -147,25 +196,35 @@ class GhostReplayGuard {
 
   int get length => _seen.length;
 
-  /// Returns null if accepted (and records [id]), else the rejection reason.
-  GhostRejection? check(String id, int tsMs) {
+  /// Returns null if accepted (and records [id] for [sender]), else the
+  /// rejection reason.
+  GhostRejection? check(String id, int tsMs, {String sender = ''}) {
     final nowMs = _now().millisecondsSinceEpoch;
     if (tsMs < nowMs - window.inMilliseconds) return GhostRejection.stale;
     if (tsMs > nowMs + skew.inMilliseconds) return GhostRejection.future;
-    if (tsMs <= _floorMs) return GhostRejection.stale;
+    if (tsMs <= max(_floorMs, _floors[sender] ?? 0)) {
+      return GhostRejection.stale;
+    }
 
     // Purge expired entries (insertion order ~ arrival order).
     final cutoff = nowMs - window.inMilliseconds - skew.inMilliseconds;
     _seen.removeWhere((_, ts) => ts < cutoff);
+    _floors.removeWhere((_, ts) => ts < cutoff);
 
-    if (_seen.containsKey(id)) return GhostRejection.replay;
+    final key = '$sender\n$id';
+    if (_seen.containsKey(key)) return GhostRejection.replay;
 
     while (_seen.length >= maxEntries) {
       final oldest = _seen.keys.first;
-      final ts = _seen.remove(oldest)!;
-      if (ts > _floorMs) _floorMs = ts;
+      final floor = _seen.remove(oldest)!;
+      final owner = oldest.substring(0, oldest.indexOf('\n'));
+      if (_floors.containsKey(owner) || _floors.length < maxEntries) {
+        if (floor > (_floors[owner] ?? 0)) _floors[owner] = floor;
+      } else if (floor > _floorMs) {
+        _floorMs = floor;
+      }
     }
-    _seen[id] = tsMs;
+    _seen[key] = tsMs;
     return null;
   }
 }
@@ -178,6 +237,9 @@ enum GhostRejection {
   stale,
   future,
   replay,
+
+  /// Signed for another connection (`chal`) or another device (`to`).
+  misdirected,
 }
 
 // ─── Encrypted envelope ──────────────────────────────────────
@@ -196,6 +258,9 @@ class GhostOpened {
   final int timestampMs;
   final String senderId;
   final List<int> senderPublicKey;
+
+  /// Device id the sender signed the packet for ('' before it knew it).
+  final String recipient;
   final Map<String, dynamic> body;
 
   GhostOpened(
@@ -203,6 +268,7 @@ class GhostOpened {
     this.timestampMs,
     this.senderId,
     this.senderPublicKey,
+    this.recipient,
     this.body,
   );
 }
@@ -237,9 +303,12 @@ class GhostLinkCodec {
 
   List<int> get _aad => utf8.encode('$_kDomain|msg|${keys.roomId}');
 
-  /// Encrypts and signs [body]. The message id and timestamp live inside the
+  /// Encrypts and signs [body] for the connection whose receiver sent the
+  /// hello nonce [chal], and for the device [to] ('' only in a handshake to a
+  /// receiver not yet known). The message id and timestamp live inside the
   /// AEAD-covered plaintext and are covered by the sender signature.
-  Future<GhostSealed> seal(Map<String, dynamic> body) async {
+  Future<GhostSealed> seal(Map<String, dynamic> body,
+      {required String chal, String to = ''}) async {
     final mid = ghostLinkRandomHex(16);
     final ts = _now().millisecondsSinceEpoch;
     final signed = jsonEncode({
@@ -247,6 +316,8 @@ class GhostLinkCodec {
       'ts': ts,
       'room': keys.roomId,
       'from': identity.deviceId,
+      'to': to,
+      'chal': chal,
       'body': body,
     });
     final sig = await _ed25519.sign(
@@ -274,8 +345,10 @@ class GhostLinkCodec {
     return GhostSealed(mid, ts, wire);
   }
 
-  /// Decrypts, authenticates and replay-checks a wire packet.
-  Future<GhostOpenResult> open(Map<String, dynamic> packet) async {
+  /// Decrypts, authenticates and replay-checks a wire packet received on the
+  /// connection where this device sent the hello nonce [chal].
+  Future<GhostOpenResult> open(Map<String, dynamic> packet,
+      {required String chal}) async {
     if (packet['type'] != 'secure_msg') {
       return const GhostOpenResult.rejected(GhostRejection.malformed);
     }
@@ -333,10 +406,14 @@ class GhostLinkCodec {
       if (mid.length < 16) {
         return const GhostOpenResult.rejected(GhostRejection.malformed);
       }
+      final to = inner['to'] as String;
+      if (inner['chal'] != chal || (to.isNotEmpty && to != identity.deviceId)) {
+        return const GhostOpenResult.rejected(GhostRejection.misdirected);
+      }
 
-      final rejection = replayGuard.check(mid, ts);
+      final rejection = replayGuard.check(mid, ts, sender: from);
       if (rejection != null) return GhostOpenResult.rejected(rejection);
-      return GhostOpenResult.ok(GhostOpened(mid, ts, from, pk, body));
+      return GhostOpenResult.ok(GhostOpened(mid, ts, from, pk, to, body));
     } catch (_) {
       return const GhostOpenResult.rejected(GhostRejection.malformed);
     }
@@ -426,7 +503,9 @@ class GhostAnnounceCodec {
       final id = d['id'] as String;
       final pk = base64Decode(d['pk'] as String);
       if (pk.length != 32 || id != ghostLinkDeviceId(pk)) return null;
-      if (replayGuard.check('${d['n']}', d['ts'] as int) != null) return null;
+      if (replayGuard.check('${d['n']}', d['ts'] as int, sender: id) != null) {
+        return null;
+      }
       return GhostAnnounce(id, d['name'] as String, d['ip'] as String, pk);
     } catch (_) {
       return null;

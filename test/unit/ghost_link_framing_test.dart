@@ -16,7 +16,7 @@ import 'package:tutodecode/features/ghost_link/service/ghost_link_service.dart';
 const _password = 'framing-test-password';
 const _timeout = Duration(seconds: 10);
 
-// Same derivation as the service (protocol v3). Derived once: PBKDF2 is
+// Same derivation as the service (protocol v4). Derived once: PBKDF2 is
 // slow and every test needs the keys.
 final Future<GhostRoomKeys> _keys = GhostRoomKeys.derive(_password);
 
@@ -26,11 +26,6 @@ final Future<GhostDeviceIdentity> _identity =
 
 final Future<GhostLinkCodec> _codec = (() async =>
     GhostLinkCodec(keys: await _keys, identity: await _identity))();
-
-/// Seals [inner] with an arbitrary codec (another room, another clock...).
-Future<String> _sealWith(
-        GhostLinkCodec codec, Map<String, dynamic> inner) async =>
-    (await codec.seal(inner)).wire;
 
 /// A raw TCP client that reads newline-terminated JSON packets.
 class _Client {
@@ -57,12 +52,45 @@ class _Client {
   final Socket socket;
   final _closed = Completer<void>();
 
+  /// This client's hello nonce: the service signs its packets for it.
+  final String nonce = ghostLinkRandomHex(16);
+
+  /// The service's hello nonce for this connection, once read.
+  late String serverNonce;
+
   /// Completes when the service (or the network) closes the connection.
   Future<void> get closed => _closed.future;
   late final StreamIterator<String> _lines;
 
-  static Future<_Client> connect() async =>
+  /// A raw connection: nothing is exchanged yet.
+  static Future<_Client> raw() async =>
       _Client(await Socket.connect('127.0.0.1', 54322));
+
+  /// Reads the service's hello and answers with ours (v4 step 1).
+  Future<void> hello() async {
+    final h = await next('hello');
+    expect(h['v'], ghostLinkProtocolVersion);
+    expect(ghostLinkIsNonce(h['n']), isTrue);
+    serverNonce = h['n'] as String;
+    send({'type': 'hello', 'v': ghostLinkProtocolVersion, 'n': nonce});
+  }
+
+  /// An authenticated connection: hellos, our handshake, then the service's.
+  static Future<_Client> connect() async {
+    final c = await raw();
+    await c.hello();
+    await c.sendSecure({'type': 'handshake', 'name': 'Peer'});
+    expect((await c.nextSecure('handshake'))['name'], 'Receiver');
+    return c;
+  }
+
+  /// Seals [inner] with an arbitrary codec (another room, another clock...)
+  /// for this connection: the service's nonce and its device id.
+  Future<String> sealWith(GhostLinkCodec codec, Map<String, dynamic> inner,
+          {String? chal, String? to}) async =>
+      (await codec.seal(inner,
+              chal: chal ?? serverNonce, to: to ?? GhostLinkService().localId))
+          .wire;
 
   /// Next packet of [type]; throws TimeoutException if none arrives, which is
   /// what happens when the peer never sends a real newline.
@@ -79,7 +107,7 @@ class _Client {
       socket.write('${jsonEncode(packet)}\n');
 
   Future<void> sendSecure(Map<String, dynamic> inner) async =>
-      socket.write('${await _sealWith(await _codec, inner)}\n');
+      socket.write('${await sealWith(await _codec, inner)}\n');
 
   /// Body of the next sealed packet whose inner type is [innerType] (null
   /// for a text message). Opening also checks the service's signature.
@@ -88,7 +116,7 @@ class _Client {
     final codec = await _codec;
     while (true) {
       final packet = await next('secure_msg', timeout: timeout);
-      final opened = (await codec.open(packet)).message;
+      final opened = (await codec.open(packet, chal: nonce)).message;
       expect(opened, isNotNull, reason: 'service packet must open');
       if (opened!.body['type'] == innerType) return opened.body;
     }
@@ -143,7 +171,7 @@ void main() {
     // Premier test : aucune conversation n'existe encore.
     expect(service.conversationCount, 0);
     final codec = await _codec;
-    client.socket.write('${await _sealWith(codec, {
+    client.socket.write('${await client.sealWith(codec, {
           ...fromMe,
           'id': 'bref',
           'text': 'x',
@@ -156,9 +184,72 @@ void main() {
         timeout: const Duration(seconds: 12));
   });
 
-  test('handshake is sealed, signed and newline-terminated', () async {
-    final hs = await client.nextSecure('handshake');
+  test('v4: the service answers only a valid client handshake', () async {
+    await client.close();
+    client = await _Client.raw();
+    await client.hello();
+    await Future<void>.delayed(const Duration(seconds: 1));
+    final sentAt = DateTime.now().millisecondsSinceEpoch;
+    await client.sendSecure({'type': 'handshake', 'name': 'Peer'});
+    // The first sealed packet of the service answers our handshake: nothing
+    // sealed was sent before it.
+    final first = await client.next('secure_msg');
+    final opened =
+        (await (await _codec).open(first, chal: client.nonce)).message!;
+    expect(opened.body['type'], 'handshake');
+    expect(opened.timestampMs, greaterThanOrEqualTo(sentAt));
+    final hs = opened.body;
     expect(hs['name'], 'Receiver');
+  });
+
+  test('v4: an unauthenticated connection is closed within 5 s', () async {
+    await client.close();
+    client = await _Client.raw();
+    await client.hello();
+    await client.closed.timeout(const Duration(seconds: 7));
+  });
+
+  test('v4: nothing but the handshake is accepted before it', () async {
+    await client.close();
+    client = await _Client.raw();
+    await client.hello();
+    await client.sendSecure({...fromMe, 'id': 'm-early', 'text': 'x'});
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(
+        service.getConversation(peerIp).any((m) => m.id == 'm-early'), isFalse);
+  });
+
+  test('v4: a packet signed for another connection is rejected', () async {
+    final oldNonce = client.serverNonce;
+    await client.close();
+    client = await _Client.connect();
+    client.socket.write('${await client.sealWith(await _codec, {
+          ...fromMe,
+          'id': 'm-other-socket',
+          'text': 'x',
+        }, chal: oldNonce)}\n');
+    await expectLater(
+      client.nextSecure('ack', timeout: const Duration(seconds: 1)),
+      throwsA(isA<TimeoutException>()),
+    );
+  });
+
+  test('v4: a packet signed for another device is rejected', () async {
+    final carol = await GhostDeviceIdentity.fromSeed(List<int>.filled(32, 9));
+    client.socket.write('${await client.sealWith(await _codec, {
+          ...fromMe,
+          'id': 'm-other-device',
+          'text': 'x',
+        }, to: carol.deviceId)}\n');
+    await expectLater(
+      client.nextSecure('ack', timeout: const Duration(seconds: 1)),
+      throwsA(isA<TimeoutException>()),
+    );
+  });
+
+  test('v3 peers are refused and reported', () async {
+    client.send({'type': 'secure_msg', 'v': 3, 'iv': '', 'ct': '', 'mac': ''});
+    await _until(() => service.legacyPeerIp == peerIp);
   });
 
   test('receiver registers a peer from a sealed handshake', () async {
@@ -196,16 +287,16 @@ void main() {
       await _until(
         () => service.getConversation(peerIp).any((m) => m.id == 'm-text-1'),
       );
-      final ack = await client.next('ack');
+      final ack = await client.nextSecure('ack');
       expect(ack['id'], 'm-text-1');
     },
   );
 
   test('sendMessage writes a newline-terminated secure_msg', () async {
-    await client.nextSecure('handshake'); // the connection is active
+    // The connection is authenticated: the peer is the test identity.
     final ok = await service.sendMessage(
       GhostPeer(
-        id: 'ghost_peer',
+        id: (await _identity).deviceId,
         name: 'Peer',
         ip: peerIp,
         lastSeen: DateTime.now(),
@@ -265,7 +356,7 @@ void main() {
       'text': 'after',
       'ts': DateTime.now().millisecondsSinceEpoch,
     });
-    expect((await client.next('ack'))['id'], 'm-after-clear');
+    expect((await client.nextSecure('ack'))['id'], 'm-after-clear');
     expect(
         service.getConversation(peerIp).any((m) => m.id == 'f-clear'), isFalse);
   });
@@ -274,7 +365,7 @@ void main() {
     'multi-byte UTF-8 character split across TCP reads is not corrupted',
     () async {
       // Unknown fields are ignored: "pad" carries the multi-byte character.
-      final packet = jsonDecode(await _sealWith(await _codec, {
+      final packet = jsonDecode(await client.sealWith(await _codec, {
         ...fromMe,
         'id': 'm-utf8',
         'text': 'Jérôme',
@@ -300,11 +391,11 @@ void main() {
         .sendSecure({...fromMe, 'id': 'm-seq-1', 'text': 'one', 'ts': ts});
     await client
         .sendSecure({...fromMe, 'id': 'm-seq-2', 'text': 'two', 'ts': ts});
-    expect((await client.next('ack'))['id'], 'm-seq-1');
-    expect((await client.next('ack'))['id'], 'm-seq-2');
+    expect((await client.nextSecure('ack'))['id'], 'm-seq-1');
+    expect((await client.nextSecure('ack'))['id'], 'm-seq-2');
     // No duplicate ACK (a packet handled twice) and nothing lost.
     await expectLater(
-      client.next('ack', timeout: const Duration(seconds: 1)),
+      client.nextSecure('ack', timeout: const Duration(seconds: 1)),
       throwsA(isA<TimeoutException>()),
     );
     final ids = service.getConversation(peerIp).map((m) => m.id);
@@ -336,7 +427,7 @@ void main() {
   group('GHSA-gr75: unauthenticated input', () {
     Future<void> barrierAck(String id) async {
       await client.sendSecure({...fromMe, 'id': id, 'text': 'x'});
-      expect((await client.next('ack'))['id'], id);
+      expect((await client.nextSecure('ack'))['id'], id);
     }
 
     test('cleartext handshakes are ignored', () async {
@@ -360,13 +451,13 @@ void main() {
         keys: await GhostRoomKeys.derive('another-room', iterations: 1000),
         identity: await _identity,
       );
-      client.socket.write('${await _sealWith(other, {
+      client.socket.write('${await client.sealWith(other, {
             ...fromMe,
             'id': 'm-other',
             'text': 'x'
           })}\n');
       await expectLater(
-        client.next('ack', timeout: const Duration(seconds: 1)),
+        client.nextSecure('ack', timeout: const Duration(seconds: 1)),
         throwsA(isA<TimeoutException>()),
       );
     });
@@ -377,31 +468,34 @@ void main() {
         identity: await _identity,
         now: () => DateTime.now().subtract(const Duration(minutes: 10)),
       );
-      client.socket.write(
-          '${await _sealWith(old, {...fromMe, 'id': 'm-old', 'text': 'x'})}\n');
+      client.socket.write('${await client.sealWith(old, {
+            ...fromMe,
+            'id': 'm-old',
+            'text': 'x'
+          })}\n');
       await expectLater(
-        client.next('ack', timeout: const Duration(seconds: 1)),
+        client.nextSecure('ack', timeout: const Duration(seconds: 1)),
         throwsA(isA<TimeoutException>()),
       );
     });
 
     test('a replayed encrypted packet is rejected', () async {
-      final line = await _sealWith(await _codec, {
+      final line = await client.sealWith(await _codec, {
         ...fromMe,
         'id': 'm-replay',
         'text': 'once',
       });
       client.socket.write('$line\n');
-      expect((await client.next('ack'))['id'], 'm-replay');
+      expect((await client.nextSecure('ack'))['id'], 'm-replay');
       client.socket.write('$line\n');
       await expectLater(
-        client.next('ack', timeout: const Duration(seconds: 1)),
+        client.nextSecure('ack', timeout: const Duration(seconds: 1)),
         throwsA(isA<TimeoutException>()),
       );
     });
 
-    test('cleartext req_info gets no answer', () async {
-      client.send({'type': 'req_info'});
+    test('remote diagnostics are gone, even sealed', () async {
+      await client.sendSecure({'type': 'req_info'});
       await expectLater(
         client.nextSecure('info_res', timeout: const Duration(seconds: 1)),
         throwsA(isA<TimeoutException>()),
@@ -425,8 +519,33 @@ void main() {
         'text': 'x',
         'ts': DateTime.now().millisecondsSinceEpoch,
       });
-      expect((await client.next('ack'))['id'], id);
+      expect((await client.nextSecure('ack'))['id'], id);
     }
+
+    test('names are cleaned and truncated before being stored', () async {
+      await client.sendSecure({
+        'fromId': 'ghost_peer',
+        'fromName': 'N\u202E${'n' * 300}',
+        'type': 'file_meta',
+        'id': 'f-name',
+        'name': 'photo\u202E${'f' * 300}',
+        'size': 4,
+      });
+      await _until(
+          () => service.getConversation(peerIp).any((m) => m.id == 'f-name'));
+      final m =
+          service.getConversation(peerIp).firstWhere((m) => m.id == 'f-name');
+      expect(m.fileName, hasLength(128));
+      expect(m.fileName, isNot(contains('\u202E')));
+      expect(m.fromName, hasLength(64));
+      await client.sendSecure({
+        'type': 'file_chunk',
+        'id': 'f-name',
+        'data': base64Encode([1, 2, 3, 4]),
+        'done': true,
+      });
+      await _until(() => service.incomingTransferCount == 0);
+    });
 
     test('a file larger than the cap is refused', () async {
       await meta('f-huge', maxGhostFileBytes + 1);
@@ -482,7 +601,8 @@ void main() {
         await meta('f-c$i', 10);
       }
       await barrier('m-after-cap');
-      expect(service.incomingTransferCount, 4);
+      // At most 2 transfers per sender (the global cap is 4).
+      expect(service.incomingTransferCount, 2);
     });
   });
 
@@ -493,7 +613,16 @@ void main() {
     expect(prefs.getKeys().where((k) => k.contains('fallback')), isEmpty);
     final id = service.localId;
     await service.stop();
-    expect(await service.start(name: 'Receiver'), isTrue);
+    // The TCP port is fixed: the screenshot test, run in parallel, may hold
+    // it for a few seconds once released. Retry as that test does.
+    var started = false;
+    for (var i = 0; i < 40 && !started; i++) {
+      started = await service.start(name: 'Receiver');
+      if (!started) {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+    }
+    expect(started, isTrue, reason: service.lastStartError);
     expect(service.roomPassword, _password);
     expect(service.localId, id);
   });
@@ -503,7 +632,7 @@ void main() {
     const n = GhostLinkService.maxConversationMessages + 20;
     final codec = await _codec;
     for (var i = 0; i < n; i++) {
-      client.socket.write('${await _sealWith(codec, {
+      client.socket.write('${await client.sealWith(codec, {
             ...fromMe,
             'id': 'flood-$i',
             'text': 'x',
