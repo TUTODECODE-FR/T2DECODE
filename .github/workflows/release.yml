@@ -40,7 +40,7 @@ jobs:
           sudo gem install --no-document fpm
 
       - name: Install Dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Configure Android Signing Key
         run: |
@@ -113,7 +113,7 @@ jobs:
           flutter-version: '3.44.1' # = .flutter-version
 
       - name: Install Dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Build Windows Release
         run: flutter build windows --release
@@ -257,7 +257,7 @@ jobs:
           flutter-version: '3.44.1' # = .flutter-version
 
       - name: Install Dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Build macOS Release
         run: flutter build macos --release
@@ -712,7 +712,7 @@ jobs:
       - name: App bundle
         if: steps.cfg.outputs.on
         run: |
-          flutter pub get
+          flutter pub get --enforce-lockfile
           # Identifiant de la fiche Play (≠ org.t2decode.app des APK GitHub / F-Droid)
           T2DECODE_APP_ID=org.tutodecode.t2decode flutter build appbundle --release
           # versionCode = B de pubspec (X.Y.Z+B) : augmente à chaque version (scripts/nouvelle-version.sh)
