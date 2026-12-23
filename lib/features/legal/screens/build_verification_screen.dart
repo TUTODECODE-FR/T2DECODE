@@ -4,6 +4,7 @@
 // Build Verification Screen - Interface de vérification de build
 // ============================================================
 import 'package:flutter/material.dart';
+import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
@@ -84,7 +85,11 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
         showDialog(
           context: context,
           builder: (_) => AlertDialog(
-            title: const Text('✅ App Officielle à jour'),
+            title: const Row(children: [
+              Icon(HeroiconsOutline.checkCircle, color: TdcColors.success),
+              SizedBox(width: 8),
+              Expanded(child: Text('App Officielle à jour')),
+            ]),
             content: Text(
                 'L\'application correspond parfaitement à la version officielle sur GitHub ($localVersion).'),
             actions: [
@@ -98,7 +103,11 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
         showDialog(
           context: context,
           builder: (_) => AlertDialog(
-            title: const Text('🔄 Mise à jour disponible'),
+            title: const Row(children: [
+              Icon(HeroiconsOutline.arrowPath, color: TdcColors.info),
+              SizedBox(width: 8),
+              Expanded(child: Text('Mise à jour disponible')),
+            ]),
             content: Text(
                 'Une nouvelle version officielle ($fetchedVersion) est disponible sur GitHub. Vous avez la version $localVersion.'),
             actions: [
@@ -112,7 +121,12 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
         showDialog(
           context: context,
           builder: (_) => AlertDialog(
-            title: const Text('⚠️ Version Non-Officielle / Fork Modifié'),
+            title: const Row(children: [
+              Icon(HeroiconsOutline.exclamationTriangle,
+                  color: TdcColors.warning),
+              SizedBox(width: 8),
+              Expanded(child: Text('Version Non-Officielle / Fork Modifié')),
+            ]),
             content: Text(
                 'Votre version ($localVersion) ne correspond pas au registre officiel en ligne ($fetchedVersion). Prudence !'),
             actions: [
@@ -642,8 +656,8 @@ class _BuildVerificationScreenState extends State<BuildVerificationScreen>
               Expanded(
                 child: Text(
                   _verificationResult?.isOfficial == true
-                      ? '✅ Build officiel - Utilisation sécurisée recommandée'
-                      : '⚠️ Build non officiel - Téléchargez la version officielle depuis tutodecode.org',
+                      ? 'Build officiel - Utilisation sécurisée recommandée'
+                      : 'Build non officiel - Téléchargez la version officielle depuis tutodecode.org',
                   style: TextStyle(
                     color: _verificationResult?.isOfficial == true
                         ? TdcColors.success

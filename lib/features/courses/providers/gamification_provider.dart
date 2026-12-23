@@ -375,7 +375,7 @@ class GamificationProvider with ChangeNotifier {
         points: 15420,
         level: 15,
         rank: 'Légende',
-        avatar: '🥷',
+        avatar: 'ninja',
         lastActive: DateTime.now().subtract(const Duration(hours: 2)),
       ),
       LeaderboardEntry(
@@ -383,7 +383,7 @@ class GamificationProvider with ChangeNotifier {
         points: 12300,
         level: 12,
         rank: 'Master',
-        avatar: '🎯',
+        avatar: 'target',
         lastActive: DateTime.now().subtract(const Duration(hours: 5)),
       ),
       LeaderboardEntry(
@@ -391,7 +391,7 @@ class GamificationProvider with ChangeNotifier {
         points: 9800,
         level: 10,
         rank: 'Expert',
-        avatar: '🧙‍♂️',
+        avatar: 'wizard',
         lastActive: DateTime.now().subtract(const Duration(days: 1)),
       ),
     ];

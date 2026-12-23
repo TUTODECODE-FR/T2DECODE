@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
 import 'package:flutter/material.dart';
+import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
@@ -207,11 +208,16 @@ class _ArchiveToolScreenState extends State<ArchiveToolScreen> {
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('💡 Rappel des Flags TAR :',
-              style: TextStyle(
-                  color: TdcColors.textPrimary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14)),
+          Row(children: [
+            Icon(HeroiconsOutline.lightBulb,
+                size: 16, color: TdcColors.textPrimary),
+            SizedBox(width: 6),
+            Text('Rappel des Flags TAR :',
+                style: TextStyle(
+                    color: TdcColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14)),
+          ]),
           SizedBox(height: 8),
           Text(
               '• c : Create (Créer)\n• x : Extract (Extraire)\n• v : Verbose (Détail)\n• f : File (Fichier)\n• z : Gzip (Compression rapide)\n• j : Bzip2 (Meilleure compression)',

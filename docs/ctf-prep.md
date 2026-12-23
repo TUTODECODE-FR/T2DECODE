@@ -1,6 +1,6 @@
-# Lab de sécurité local (offline) — préparer un environnement isolé (volontairement vulnérable)
+# Lab de sécurité local (offline): préparer un environnement isolé (volontairement vulnérable)
 
-Ce guide explique comment préparer un environnement **100% local**, **contrôlé**
+Ce guide explique comment préparer un environnement 100 % local, contrôlé
 et **rejouable** pour apprendre l’**audit**, la **détection** et le **durcissement**
 sans exposer de services vulnérables à Internet.
 

@@ -126,7 +126,7 @@ class _SimulatorAIAssistantState extends State<SimulatorAIAssistant> {
         onError: (e) {
           setState(() {
             _messages[_messages.length - 1] = _messages.last
-                .copyWith(text: '⚠️ Erreur : $e', isStreaming: false);
+                .copyWith(text: 'Erreur : $e', isStreaming: false);
             _loading = false;
           });
         },
@@ -134,7 +134,7 @@ class _SimulatorAIAssistantState extends State<SimulatorAIAssistant> {
     } catch (e) {
       setState(() {
         _messages[_messages.length - 1] = _messages.last
-            .copyWith(text: '⚠️ Ollama indisponible : $e', isStreaming: false);
+            .copyWith(text: 'Ollama indisponible : $e', isStreaming: false);
         _loading = false;
       });
     }

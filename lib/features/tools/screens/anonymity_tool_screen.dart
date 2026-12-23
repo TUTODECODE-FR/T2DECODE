@@ -5,6 +5,7 @@
 // ============================================================
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
@@ -345,8 +346,12 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
         text: TextSpan(
           style: const TextStyle(fontSize: 12, height: 1.4),
           children: [
+            const WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Icon(HeroiconsOutline.exclamationTriangle,
+                    size: 13, color: TdcColors.warning)),
             TextSpan(
-                text: '⚠ $title ',
+                text: ' $title ',
                 style: const TextStyle(
                     color: TdcColors.warning, fontWeight: FontWeight.w600)),
             TextSpan(
@@ -588,9 +593,16 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
             ),
           ]),
           const SizedBox(height: 8),
-          const Text(
-              '⚠ Temporaire : restauré au reboot. La MAC ne sort pas du réseau local.',
-              style: TextStyle(color: TdcColors.warning, fontSize: 11)),
+          const Row(children: [
+            Icon(HeroiconsOutline.exclamationTriangle,
+                size: 13, color: TdcColors.warning),
+            SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                  'Temporaire : restauré au reboot. La MAC ne sort pas du réseau local.',
+                  style: TextStyle(color: TdcColors.warning, fontSize: 11)),
+            ),
+          ]),
           const SizedBox(height: 12),
           _buildApplyBtn('Appliquer la MAC', Icons.wifi, () async {
             await _saveBackupIfNeeded();
@@ -708,8 +720,16 @@ class _AnonymityToolScreenState extends State<AnonymityToolScreen> {
                           color: TdcColors.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.w600)),
-                  Text('⚠ Désactive AirDrop/AirPlay sur macOS.',
-                      style: TextStyle(color: TdcColors.warning, fontSize: 11)),
+                  Row(children: [
+                    Icon(HeroiconsOutline.exclamationTriangle,
+                        size: 13, color: TdcColors.warning),
+                    SizedBox(width: 4),
+                    Expanded(
+                      child: Text('Désactive AirDrop/AirPlay sur macOS.',
+                          style: TextStyle(
+                              color: TdcColors.warning, fontSize: 11)),
+                    ),
+                  ]),
                 ])),
             ElevatedButton(
               onPressed: _anyRunning

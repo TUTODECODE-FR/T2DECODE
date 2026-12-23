@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
+import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
@@ -160,9 +161,14 @@ class _HashToolScreenState extends State<HashToolScreen> {
                             fontWeight: FontWeight.bold,
                             fontSize: 12)),
                     if (deprecated)
-                      const Text('⚠ obsolète',
-                          style:
-                              TextStyle(color: TdcColors.warning, fontSize: 9)),
+                      const Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(HeroiconsOutline.exclamationTriangle,
+                            size: 10, color: TdcColors.warning),
+                        SizedBox(width: 2),
+                        Text('obsolète',
+                            style: TextStyle(
+                                color: TdcColors.warning, fontSize: 9)),
+                      ]),
                   ],
                 ),
               ),

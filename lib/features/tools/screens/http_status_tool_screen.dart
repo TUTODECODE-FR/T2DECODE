@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
 import 'package:flutter/material.dart';
+import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
@@ -197,11 +198,18 @@ class _HttpStatusToolScreenState extends State<HttpStatusToolScreen> {
                               decoration: BoxDecoration(
                                   color: TdcColors.bg,
                                   borderRadius: BorderRadius.circular(4)),
-                              child: Text('💡 Tip: ${s['tip']}',
-                                  style: const TextStyle(
-                                      fontSize: 10,
-                                      fontStyle: FontStyle.italic,
-                                      color: TdcColors.textMuted)),
+                              child: Row(children: [
+                                const Icon(HeroiconsOutline.lightBulb,
+                                    size: 12, color: TdcColors.textMuted),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text('Tip: ${s['tip']}',
+                                      style: const TextStyle(
+                                          fontSize: 10,
+                                          fontStyle: FontStyle.italic,
+                                          color: TdcColors.textMuted)),
+                                ),
+                              ]),
                             ),
                           ],
                         ),

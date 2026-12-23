@@ -372,7 +372,7 @@ Limite ta réponse à 120 mots maximum.''';
       if (!_isConnected) {
         final offlineMsg = TutorMessage(
           id: (DateTime.now().millisecondsSinceEpoch + 1).toString(),
-          content: '''Bonjour ! Je suis votre tuteur Ghost AI. 🤖
+          content: '''Bonjour ! Je suis votre tuteur Ghost AI.
 
 Il semble que je sois hors-ligne pour le moment car Ollama n'est pas détecté. Pour démarrer notre session d'apprentissage, assurez-vous qu'Ollama est lancé sur votre Mac (avec `ollama serve`) ou configuré dans les réglages du tuteur.''',
           isFromUser: false,

@@ -5,6 +5,7 @@
 // Linux Simulator - Bac à Sable Terminal VM Sécurisé
 // ============================================================
 import 'package:flutter/material.dart';
+import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/features/lab/widgets/interactive_terminal.dart';
 
@@ -25,9 +26,16 @@ class _LinuxSimulatorState extends State<LinuxSimulator> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         backgroundColor: TdcColors.accent,
-        content: Text(
-            '🔄 Machine Virtuelle réinitialisée à son état d\'origine !',
-            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+        content: Row(children: [
+          Icon(HeroiconsOutline.arrowPath, size: 16, color: Colors.black),
+          SizedBox(width: 8),
+          Expanded(
+            child: Text(
+                'Machine Virtuelle réinitialisée à son état d\'origine !',
+                style: TextStyle(
+                    color: Colors.black, fontWeight: FontWeight.bold)),
+          ),
+        ]),
       ),
     );
   }
@@ -150,10 +158,17 @@ class _LinuxSimulatorState extends State<LinuxSimulator> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               backgroundColor: TdcColors.surfaceAlt,
-              content: Text(
-                  '💡 Tapez "$command" dans le terminal ci-dessous pour tester !',
-                  style: const TextStyle(
-                      color: TdcColors.accent, fontFamily: 'monospace')),
+              content: Row(children: [
+                const Icon(HeroiconsOutline.lightBulb,
+                    size: 16, color: TdcColors.accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                      'Tapez "$command" dans le terminal ci-dessous pour tester !',
+                      style: const TextStyle(
+                          color: TdcColors.accent, fontFamily: 'monospace')),
+                ),
+              ]),
               duration: const Duration(seconds: 2),
             ),
           );

@@ -6,6 +6,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 
 class DatacenterSimulator extends StatefulWidget {
@@ -329,10 +330,10 @@ class _DatacenterSimulatorState extends State<DatacenterSimulator>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildMetric('⚡', '${_totalPowerConsumption.toStringAsFixed(0)}W',
-              'Puissance'),
-          _buildMetric(
-              '🌡️', '${_totalTemperature.toStringAsFixed(1)}°C', 'Temp'),
+          _buildMetric(HeroiconsOutline.bolt,
+              '${_totalPowerConsumption.toStringAsFixed(0)}W', 'Puissance'),
+          _buildMetric(HeroiconsOutline.sun,
+              '${_totalTemperature.toStringAsFixed(1)}°C', 'Temp'),
           IconButton(
               onPressed: _toggleMonitoring,
               icon: Icon(
@@ -341,15 +342,17 @@ class _DatacenterSimulatorState extends State<DatacenterSimulator>
                       : Icons.play_circle_fill,
                   size: 40,
                   color: _isMonitoring ? TdcColors.danger : TdcColors.success)),
-          _buildMetric('💧', '45%', 'Humidité'),
-          _buildMetric('🖥️', '${_servers.length}', 'Hosts'),
+          _buildMetric(HeroiconsOutline.cloud, '45%', 'Humidité'),
+          _buildMetric(
+              HeroiconsOutline.computerDesktop, '${_servers.length}', 'Hosts'),
         ],
       ),
     );
   }
 
-  Widget _buildMetric(String icon, String val, String sub) => Column(children: [
-        Text(icon, style: const TextStyle(fontSize: 20)),
+  Widget _buildMetric(IconData icon, String val, String sub) =>
+      Column(children: [
+        Icon(icon, size: 20),
         Text(val, style: const TextStyle(fontWeight: FontWeight.bold)),
         Text(sub,
             style: const TextStyle(fontSize: 10, color: TdcColors.textMuted))

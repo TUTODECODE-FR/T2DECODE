@@ -1,21 +1,18 @@
 # Offline‑first : limites, compromis, bonnes pratiques
 
-T2DECODE est pensé pour fonctionner **sans cloud** et **sans dépendance Internet**.
-Cette approche est idéale pour apprendre, tester et travailler en environnement
-contraint (air‑gapped, zone blanche, datacenter, réseaux régulés), mais elle
-implique des compromis.
-
-L’objectif est simple : **rendre ces compromis explicites**, et donner des
-méthodes concrètes pour garder un environnement réaliste et “sérieux”.
+T2DECODE fonctionne sans cloud et sans connexion Internet. C'est adapté à
+l'apprentissage et aux environnements contraints (réseau isolé, zone blanche,
+datacenter, réseaux régulés), mais cela impose des compromis, décrits ici avec
+des méthodes pour garder un environnement réaliste.
 
 ---
 
-## Ce que l’approche offline‑first apporte
+## Ce que le mode hors ligne apporte
 
-- **Contrôle total** : aucun service externe requis, aucune dépendance à une API.
-- **Réduction de la surface d’exposition** : moins de risques d’exfiltration.
-- **Répétabilité** : snapshots, scénarios rejouables, supports reproductibles.
-- **Souveraineté** : approprié pour les environnements sensibles.
+- Aucun service externe requis, aucune dépendance à une API.
+- Surface d’exposition réduite : moins de risques d’exfiltration.
+- Répétabilité : snapshots, scénarios rejouables, supports reproductibles.
+- Utilisable dans des environnements sensibles.
 
 ---
 
