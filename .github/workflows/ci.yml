@@ -34,7 +34,7 @@ jobs:
           flutter-version: '3.44.1' # = .flutter-version
 
       - name: Install dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Check asset checksums integrity
         run: python3 scripts/verify_checksums.py
