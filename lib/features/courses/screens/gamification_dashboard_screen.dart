@@ -4,6 +4,7 @@
 // Gamification Dashboard — Tableau de bord progression
 // ============================================================
 import 'package:flutter/material.dart';
+import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
@@ -239,18 +240,19 @@ class _GamificationDashboardScreenState
   Widget _buildStatsRow(UserProfile profile, GamificationProvider provider) {
     return Row(
       children: [
-        _buildStatItem('🔥', '${profile.streakDays}', 'Jours consécutifs'),
+        _buildStatItem(HeroiconsOutline.fire, '${profile.streakDays}',
+            'Jours consécutifs'),
         const SizedBox(width: 16),
-        _buildStatItem(
-            '📚', '${profile.completedChapters.length}', 'Chapitres'),
+        _buildStatItem(HeroiconsOutline.bookOpen,
+            '${profile.completedChapters.length}', 'Chapitres'),
         const SizedBox(width: 16),
-        _buildStatItem(
-            '🏆', '${provider.unlockedAchievements.length}', 'Achievements'),
+        _buildStatItem(HeroiconsOutline.trophy,
+            '${provider.unlockedAchievements.length}', 'Achievements'),
       ],
     );
   }
 
-  Widget _buildStatItem(String emoji, String value, String label) {
+  Widget _buildStatItem(IconData icon, String value, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
@@ -259,7 +261,7 @@ class _GamificationDashboardScreenState
       ),
       child: Row(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 16)),
+          Icon(icon, size: 16, color: TdcColors.textPrimary),
           const SizedBox(width: 8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -925,19 +927,23 @@ class _GamificationDashboardScreenState
               borderRadius: BorderRadius.circular(16),
             ),
             child: Center(
-              child: Text(
-                rank <= 3 ? _getRankEmoji(rank) : '$rank',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              child: rank <= 3
+                  ? const Icon(HeroiconsSolid.trophy,
+                      size: 16, color: Colors.white)
+                  : Text(
+                      '$rank',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
             ),
           ),
           const SizedBox(width: 12),
-          Text(
-            entry.avatar,
-            style: const TextStyle(fontSize: 24),
+          Icon(
+            _avatarIcon(entry.avatar),
+            size: 24,
+            color: TdcColors.textPrimary,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1054,16 +1060,16 @@ class _GamificationDashboardScreenState
     }
   }
 
-  String _getRankEmoji(int rank) {
-    switch (rank) {
-      case 1:
-        return '🥇';
-      case 2:
-        return '🥈';
-      case 3:
-        return '🥉';
+  IconData _avatarIcon(String avatar) {
+    switch (avatar) {
+      case 'ninja':
+        return HeroiconsOutline.shieldCheck;
+      case 'target':
+        return HeroiconsOutline.cursorArrowRays;
+      case 'wizard':
+        return HeroiconsOutline.sparkles;
       default:
-        return '$rank';
+        return HeroiconsOutline.user;
     }
   }
 }

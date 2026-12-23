@@ -802,8 +802,8 @@ class _SourceAuthenticationScreenState extends State<SourceAuthenticationScreen>
               Expanded(
                 child: Text(
                   _authResult?.isAuthentic == true
-                      ? '✅ Code source officiel - Utilisation sécurisée garantie'
-                      : '❌ Code source non officiel - Risque de sécurité élevé',
+                      ? 'Code source officiel - Utilisation sécurisée garantie'
+                      : 'Code source non officiel - Risque de sécurité élevé',
                   style: TextStyle(
                     color: _authResult?.isAuthentic == true
                         ? TdcColors.success

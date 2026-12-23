@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
 import 'package:flutter/material.dart';
+import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/features/lab/widgets/lab_widgets.dart';
@@ -350,10 +351,30 @@ services:
               unselectedLabelColor: TdcColors.textMuted,
               isScrollable: true,
               tabs: const [
-                Tab(text: '🚩 Défis CTF'),
-                Tab(text: '📋 Guide Local'),
-                Tab(text: '⚙️ Docker template'),
-                Tab(text: '🤖 IA'),
+                Tab(
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(HeroiconsOutline.flag, size: 16),
+                  SizedBox(width: 6),
+                  Text('Défis CTF'),
+                ])),
+                Tab(
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(HeroiconsOutline.clipboardDocumentList, size: 16),
+                  SizedBox(width: 6),
+                  Text('Guide Local'),
+                ])),
+                Tab(
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(HeroiconsOutline.cog6Tooth, size: 16),
+                  SizedBox(width: 6),
+                  Text('Docker template'),
+                ])),
+                Tab(
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(HeroiconsOutline.sparkles, size: 16),
+                  SizedBox(width: 6),
+                  Text('IA'),
+                ])),
               ],
             ),
           ),

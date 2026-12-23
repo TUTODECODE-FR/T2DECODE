@@ -5,6 +5,7 @@
 // ============================================================
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/features/lab/widgets/lab_widgets.dart';
 import 'package:tutodecode/features/lab/widgets/simulator_ai_assistant.dart';
@@ -254,7 +255,12 @@ class _CloudSimulatorState extends State<CloudSimulator>
               Tab(text: 'Instances'),
               Tab(text: 'Services'),
               Tab(text: 'Déploiements'),
-              Tab(text: '🤖 IA'),
+              Tab(
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(HeroiconsOutline.sparkles, size: 16),
+                SizedBox(width: 6),
+                Text('IA'),
+              ])),
             ],
           ),
         ),

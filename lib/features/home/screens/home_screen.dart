@@ -7,6 +7,7 @@
 // ── Mobile   : BottomNav + liste verticale + panneau accordéon
 // ============================================================
 import 'package:flutter/material.dart';
+import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../courses/providers/courses_provider.dart';
 import '../../courses/data/course_repository.dart';
@@ -554,13 +555,21 @@ class _HomeScreenState extends State<HomeScreen> {
                           color: TdcColors.accent.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Text(
-                          '⭐ Recommandé',
-                          style: TextStyle(
-                            color: TdcColors.accent,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(HeroiconsSolid.star,
+                                size: 10, color: TdcColors.accent),
+                            SizedBox(width: 2),
+                            Text(
+                              'Recommandé',
+                              style: TextStyle(
+                                color: TdcColors.accent,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -754,7 +763,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildSectionHeader(BuildContext context, CoursesProvider prov) {
     final categories = [
       'TOUS',
-      '🔥 MODE INCIDENT',
+      'MODE INCIDENT',
       'LINUX',
       'RÉSEAU',
       'SÉCURITÉ',
@@ -797,20 +806,28 @@ class _HomeScreenState extends State<HomeScreen> {
             children: categories.map((cat) {
               final isSel = _selectedCategory == cat;
               final isIncident = cat.contains('INCIDENT');
+              final chipColor = isSel
+                  ? Colors.black
+                  : (isIncident ? TdcColors.success : TdcColors.textSecondary);
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: ChoiceChip(
-                  label: Text(
-                    cat,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: isSel ? FontWeight.bold : FontWeight.w600,
-                      color: isSel
-                          ? (isIncident ? Colors.black : Colors.black)
-                          : (isIncident
-                              ? TdcColors.success
-                              : TdcColors.textSecondary),
-                    ),
+                  label: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (isIncident) ...[
+                        Icon(HeroiconsOutline.fire, size: 12, color: chipColor),
+                        const SizedBox(width: 4),
+                      ],
+                      Text(
+                        cat,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: isSel ? FontWeight.bold : FontWeight.w600,
+                          color: chipColor,
+                        ),
+                      ),
+                    ],
                   ),
                   selected: isSel,
                   selectedColor:
@@ -844,7 +861,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final allCourses = prov.courses;
     final courses = _selectedCategory == 'TOUS'
         ? allCourses
-        : (_selectedCategory == '🔥 MODE INCIDENT'
+        : (_selectedCategory == 'MODE INCIDENT'
             ? allCourses
                 .where((c) =>
                     c.keywords

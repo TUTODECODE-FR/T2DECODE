@@ -513,8 +513,8 @@ class _PlagiarismProtectionScreenState extends State<PlagiarismProtectionScreen>
               Expanded(
                 child: Text(
                   _analysis?.isAuthentic == true
-                      ? '✅ Code original protégé - Utilisation sécurisée'
-                      : '❌ Plagiat détecté - Risque légal et de sécurité',
+                      ? 'Code original protégé - Utilisation sécurisée'
+                      : 'Plagiat détecté - Risque légal et de sécurité',
                   style: TextStyle(
                     color: _analysis?.isAuthentic == true
                         ? TdcColors.success

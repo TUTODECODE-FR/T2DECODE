@@ -505,26 +505,26 @@ class _CryptographySimulatorState extends State<CryptographySimulator>
   String get _cipherExplanation {
     switch (_selectedCipher) {
       case _aesGcm:
-        return '🔐 $_aesGcm (Galois/Counter Mode) est le standard actuel. '
+        return '$_aesGcm (Galois/Counter Mode) est le standard actuel. '
             'Il chiffre ET authentifie les données en une seule opération. '
             'Utilisé dans TLS 1.3, Wi-Fi WPA3, et la plupart des VPN modernes. '
             'Chaque chiffrement génère un nonce unique (jamais réutilisé) et un tag MAC qui détecte toute altération.';
       case 'ChaCha20':
-        return '🔐 ChaCha20-Poly1305 est l\'alternative à AES, conçue par Daniel Bernstein. '
+        return 'ChaCha20-Poly1305 est l\'alternative à AES, conçue par Daniel Bernstein. '
             'Plus rapide que AES sur les processeurs sans accélération matérielle (mobiles, IoT). '
             'Utilisé par Google (QUIC/HTTP3), WireGuard, et Signal. '
             'Poly1305 fournit l\'authentification (comme le GCM pour AES).';
       case 'Caesar':
-        return '📚 Le chiffre de César décale chaque lettre d\'un nombre fixe. '
+        return 'Le chiffre de César décale chaque lettre d\'un nombre fixe. '
             'Inventé par Jules César pour ses correspondances militaires. '
             'Vulnérable : seulement 25 clés possibles → cassable par force brute en quelques secondes. '
             'La clé ici = longueur de votre passphrase modulo 26.';
       case 'Vigenere':
-        return '📚 Le chiffre de Vigenère utilise un mot-clé pour varier le décalage à chaque lettre. '
+        return 'Le chiffre de Vigenère utilise un mot-clé pour varier le décalage à chaque lettre. '
             'Considéré "incassable" pendant 300 ans, cassé en 1863 par Friedrich Kasiski. '
             'Vulnérable à l\'analyse de fréquence si le texte est assez long par rapport à la clé.';
       case 'XOR':
-        return '📚 XOR (OU exclusif) est l\'opération de base de la plupart des chiffrements. '
+        return 'XOR (OU exclusif) est l\'opération de base de la plupart des chiffrements. '
             'Seul, il est trivial à casser (analyse de fréquence, known-plaintext). '
             'AES, ChaCha20, et presque tous les algorithmes modernes utilisent XOR comme brique de base, '
             'mais avec des rounds, des substitutions et des permutations en plus.';
@@ -558,11 +558,11 @@ class _CryptographySimulatorState extends State<CryptographySimulator>
               DropdownMenuItem(
                   value: _sha1,
                   child:
-                      Text('$_sha1 ⚠️ OBSOLÈTE — collisions trouvées en 2017')),
+                      Text('$_sha1 — OBSOLÈTE — collisions trouvées en 2017')),
               DropdownMenuItem(
                   value: 'MD5',
                   child: Text(
-                      'MD5 ⚠️ CASSÉ — ne jamais utiliser pour la sécurité')),
+                      'MD5 — CASSÉ — ne jamais utiliser pour la sécurité')),
               DropdownMenuItem(
                   value: 'PBKDF2',
                   child: Text('PBKDF2-SHA256 — dérivation de mot de passe')),
@@ -721,24 +721,24 @@ class _CryptographySimulatorState extends State<CryptographySimulator>
   String get _hashExplanation {
     switch (_selectedHash) {
       case 'SHA-256':
-        return '🔐 SHA-256 produit une empreinte unique de 256 bits (64 caractères hex). '
+        return 'SHA-256 produit une empreinte unique de 256 bits (64 caractères hex). '
             'Utilisé par Bitcoin, TLS, Git, et la signature de code. '
             'Impossible de retrouver le message original à partir du hash (fonction à sens unique). '
             'Le moindre changement dans l\'entrée produit un hash totalement différent (effet avalanche).';
       case _sha512:
-        return '🔐 $_sha512 est la version 512 bits de SHA-2. '
+        return '$_sha512 est la version 512 bits de SHA-2. '
             'Plus lent que SHA-256 sur les processeurs 32 bits, mais plus rapide sur 64 bits. '
             'Utilisé pour les signatures de haut niveau de sécurité et les certificats racine.';
       case _sha1:
-        return '⚠️ $_sha1 est OBSOLÈTE depuis 2017. Google et le CWI ont démontré une collision réelle (SHAttered). '
+        return '$_sha1 est OBSOLÈTE depuis 2017. Google et le CWI ont démontré une collision réelle (SHAttered). '
             'Deux fichiers PDF différents produisaient le même hash $_sha1. '
             'Les navigateurs rejettent les certificats $_sha1 depuis 2017. Ne l\'utilisez plus.';
       case 'MD5':
-        return '⛔ MD5 est CASSÉ depuis 2004. Des collisions peuvent être générées en quelques secondes sur un laptop. '
+        return 'MD5 est CASSÉ depuis 2004. Des collisions peuvent être générées en quelques secondes sur un laptop. '
             'Flame (malware d\'état) a exploité une collision MD5 pour usurper un certificat Microsoft. '
             'Seul usage acceptable : checksums non-sécuritaires (vérifier un téléchargement corrompu, pas malveillant).';
       case 'PBKDF2':
-        return '🔐 PBKDF2 n\'est pas un simple hash — c\'est une fonction de dérivation de clé. '
+        return 'PBKDF2 n\'est pas un simple hash — c\'est une fonction de dérivation de clé. '
             'Elle applique SHA-256 en boucle 100 000 fois avec un sel unique. '
             'Objectif : rendre le brute-force de mots de passe extrêmement lent. '
             'Alternative moderne : Argon2 (résistant aux GPU/ASIC).';
@@ -752,11 +752,11 @@ class _CryptographySimulatorState extends State<CryptographySimulator>
   Widget _buildSignatureExplainer() {
     return _buildExplainer(
       _selectedSignature == 'Ed25519'
-          ? '🔐 Ed25519 utilise la courbe elliptique Curve25519 (conçue par Daniel Bernstein). '
+          ? 'Ed25519 utilise la courbe elliptique Curve25519 (conçue par Daniel Bernstein). '
               'Signatures compactes (64 octets), clés courtes (32 octets), et vérification très rapide. '
               'Utilisé par SSH, Signal, WireGuard, et la blockchain Solana. '
               'La clé privée signe, la clé publique vérifie — personne d\'autre ne peut forger votre signature.'
-          : '🔐 HMAC-SHA256 est un code d\'authentification basé sur le hashage. '
+          : 'HMAC-SHA256 est un code d\'authentification basé sur le hashage. '
               'Contrairement à Ed25519, la même clé secrète sert à signer ET vérifier. '
               'Utilisé dans JWT, les API (AWS Signature V4), et les cookies signés.',
       color: TdcColors.crypto,
@@ -1315,15 +1315,15 @@ class _CryptographySimulatorState extends State<CryptographySimulator>
   }
 
   String _hashSha1(String input) {
-    _hashSteps.add(
-        '⚠️ Algorithme obsolète — collisions démontrées (SHAttered, 2017)');
+    _hashSteps
+        .add('Algorithme obsolète — collisions démontrées (SHAttered, 2017)');
     final hash = CryptoEngine.hashSha1(input);
     _hashSteps.add('Empreinte de 160 bits — NE PAS utiliser en production');
     return hash;
   }
 
   String _hashMd5(String input) {
-    _hashSteps.add('⛔ Algorithme cassé — collisions triviales depuis 2004');
+    _hashSteps.add('Algorithme cassé — collisions triviales depuis 2004');
     final hash = CryptoEngine.hashMd5(input);
     _hashSteps.add('Empreinte de 128 bits — à bannir pour la sécurité');
     return hash;
