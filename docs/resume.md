@@ -1,9 +1,9 @@
-# T2DECODE — Résumé de l'application
+# T2DECODE: Résumé de l'application
 
 T2DECODE est une suite pédagogique destinée aux étudiants, formateurs et
-professionnels IT. Conçue pour fonctionner entièrement hors‑ligne, elle combine
+professionnels IT. Il fonctionne entièrement hors ligne et combine
 cours interactifs, simulateurs techniques, outils métiers et un assistant IA
-local (Ollama), tout en plaçant la confidentialité et l'intégrité des données au
+local (Ollama), en plaçant la confidentialité et l'intégrité des données au
 centre de son architecture.
 
 ## Mission et philosophie
@@ -15,7 +15,7 @@ centre de son architecture.
 
 ## Fonctionnalités principales
 
-### 1) Ghost AI — Intelligence artificielle locale
+### 1) Ghost AI : intelligence artificielle locale
 - Intégration native avec Ollama pour exécuter des LLM en local.
 - Assistant technique privé pour aide au code, diagnostics et tutoriels.
 

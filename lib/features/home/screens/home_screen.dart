@@ -342,7 +342,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'ARCHITECTURE LOCALE SOUVERAINE · PRIVACY BY DESIGN',
+                  'ARCHITECTURE LOCALE · VIE PRIVÉE',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: TdcColors.textPrimary,
@@ -363,8 +363,8 @@ class _HomeScreenState extends State<HomeScreen> {
               _buildFeaturePill(
                 context,
                 icon: Icons.air_outlined,
-                title: '100% Air-Gapped',
-                desc: 'Fonctionnement autonome sans connexion Internet',
+                title: 'Hors ligne',
+                desc: 'Cours, labs et outils sans connexion Internet',
               ),
               _buildFeaturePill(
                 context,
@@ -458,14 +458,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 context,
                 icon: Icons.check_circle_outline,
                 label:
-                    '${prov.completedCount} ${_formatChapters(prov.completedCount)} terminé${prov.completedCount > 1 ? "s" : ""}',
+                    '${_formatChapters(prov.completedCount)} terminé${prov.completedCount > 1 ? "s" : ""}',
                 tone: TdcColors.success,
               ),
               _buildInsightChip(
                 context,
                 icon: Icons.smart_toy_outlined,
                 label: _aiStatus?.running == true
-                    ? '${_aiStatus!.models.length} modeles IA'
+                    ? '${_aiStatus!.models.length} modèles IA'
                     : 'IA locale optionnelle',
                 tone: _aiStatus?.running == true
                     ? TdcColors.info
@@ -474,7 +474,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _buildInsightChip(
                 context,
                 icon: Icons.search,
-                label: 'Recherche globale integree',
+                label: 'Recherche globale intégrée',
                 tone: TdcColors.accent,
               ),
             ],

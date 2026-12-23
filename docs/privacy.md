@@ -1,16 +1,16 @@
 # Confidentialité
 
-T2DECODE est conçu pour fonctionner **sans cloud**, avec une approche **offline-first** et **zéro tracking**.
-L’application ne transfère **aucune donnée personnelle** vers **Internet** ou un **serveur tiers**.
+T2DECODE fonctionne sans cloud et hors ligne, sans télémétrie.
+L’application ne transfère aucune donnée personnelle vers Internet ou un serveur tiers.
 
-## Garanties
-- **Aucune télémétrie / analytics** : pas de tracking publicitaire, pas de profilage.
-- **Aucune dépendance** Firebase / Sentry / Mixpanel.
-- **Aucune API distante obligatoire** pour utiliser l’app.
-- **Fonctionnement possible hors-ligne** (cours, outils, labs, préférences).
-- **IA optionnelle** : l’IA locale via Ollama est un plus, jamais un prérequis.
+## Engagements
+- Aucune télémétrie ni analytics : pas de tracking publicitaire, pas de profilage.
+- Aucune dépendance à Firebase, Sentry ou Mixpanel.
+- Aucune API distante obligatoire pour utiliser l’app.
+- Fonctionnement hors ligne possible (cours, outils, labs, préférences).
+- IA optionnelle : l’IA locale via Ollama n’est jamais un prérequis.
 
-## Ce que T2DECODE ne fait jamais
+## Ce que T2DECODE ne fait pas
 
 - Pas de compte obligatoire.
 - Pas d’identifiant publicitaire.
@@ -28,7 +28,7 @@ Ces données sont stockées localement sur l’appareil (ex : `SharedPreferences
 
 ## Réseau : quand et pourquoi ?
 
-T2DECODE peut effectuer des communications réseau **uniquement** dans des cas limités et compréhensibles :
+T2DECODE peut effectuer des communications réseau dans les cas suivants :
 
 1) **Ollama (IA locale)**  
 - connexion à `localhost` ou à une adresse du réseau local (LAN) **configurée par l’utilisateur**
@@ -37,7 +37,16 @@ T2DECODE peut effectuer des communications réseau **uniquement** dans des cas l
 2) **Ghost Link (LAN)**  
 - communication sur le réseau local (LAN) pour découverte/échange entre appareils
 
-En dehors de ces usages, l’application n’a pas besoin d’Internet : pas d’appels à des API publiques, pas de tracking, pas de services externes.
+3) T2C Phantom (optionnel)
+- si le réglage « Cours T2C Phantom » est activé, récupération de cours via `cours.t2c`, servi par T2C Phantom sur l’ordinateur
+
+4) Vérification de la version officielle (à la demande)
+- depuis l’écran de vérification de la build, une requête vers l’API publique de GitHub compare la version installée à la version officielle, uniquement quand l’utilisateur la lance
+
+5) NetKit (à la demande)
+- sondes réseau et requêtes DNS vers les destinations saisies par l’utilisateur
+
+En dehors de ces usages, l’application n’a pas besoin d’Internet : pas de tracking, pas de service externe imposé.
 
 ## Contrôle utilisateur
 

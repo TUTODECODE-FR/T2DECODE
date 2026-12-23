@@ -121,7 +121,7 @@ const _frInventory = <String>[
   'Rechercher...',
   'Hors-ligne',
   'Hors-ligne : mode Zéro Réseau activé',
-  'SOUVERAIN & AIR-GAPPED',
+  'HORS LIGNE',
   'PROGRESSION',
   'Vérification…',
   'IA locale prête',
@@ -633,7 +633,7 @@ void main() {
         'Simulateurs & Sandbox',
         'Chat & Messagerie P2P LAN',
         'Mises à jour de cours auto',
-        'SOUVERAIN & AIR-GAPPED',
+        'HORS LIGNE',
         'PROGRESSION',
         'IA locale prête',
         '3 modèle(s)',
@@ -714,7 +714,7 @@ void main() {
 
       await _openDrawer(tester, 'Menu');
       expect(find.text('Accueil & Parcours'), findsOneWidget);
-      expect(find.text('SOUVERAIN & AIR-GAPPED'), findsOneWidget);
+      expect(find.text('HORS LIGNE'), findsOneWidget);
       expect(find.text('0 sur 2 chapitres'), findsOneWidget);
     });
 
