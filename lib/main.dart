@@ -9,7 +9,9 @@ import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 // Screens
+import 'core/services/app_icon_service.dart';
 import 'core/services/phantom_courses_service.dart';
+import 'core/widgets/restart_widget.dart';
 import 'features/home/screens/home_screen.dart';
 import 'features/courses/screens/chapter_screen.dart';
 import 'features/courses/screens/cheat_sheet_screen.dart';
@@ -109,11 +111,13 @@ void main() async {
       assetLoader: const HybridAssetLoader(),
       fallbackLocale: const Locale('fr'),
       useOnlyLangCode: true,
-      child: const TutoDeCodeApp(),
+      child: const RestartWidget(child: TutoDeCodeApp()),
     ),
   );
   // Option « Cours depuis T2C Phantom » : vérification en arrière-plan.
   unawaited(PhantomCoursesService.checkAtLaunch());
+  // Icône saisonnière : si le mois a changé, le lanceur est remis à jour.
+  unawaited(AppIconService.syncAtLaunch());
 }
 
 class TutoDeCodeApp extends StatelessWidget {

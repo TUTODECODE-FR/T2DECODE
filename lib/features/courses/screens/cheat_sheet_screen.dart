@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
+import 'package:tutodecode/core/widgets/skeleton.dart';
 import 'package:tutodecode/core/widgets/tdc_widgets.dart';
 import 'package:tutodecode/features/courses/data/cheat_sheet_repository.dart';
 
@@ -106,8 +107,12 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Center(
-          child: CircularProgressIndicator(color: TdcColors.accent));
+      // Preference utilisateur : montrer la forme de ce qui arrive plutot
+      // qu'une zone vide ou un simple rond qui tourne.
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: SkeletonList(count: 6),
+      );
     }
     final filtered = _entries.where((e) {
       final matchesSearch =
