@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2024-2025 TUTODECODE Association <contact@tutodecode.org>
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/app_icon_service.dart';
@@ -77,23 +78,21 @@ class _AppIconPickerState extends State<AppIconPicker> {
   /// on le dit et on propose de redemarrer tout de suite.
   Future<void> _proposeRestart(bool launcherChanged) async {
     final String message = launcherChanged
-        ? 'Icone changee. L\'application doit redemarrer pour que tout soit '
-            'a jour.'
-        : 'Choix enregistre. Redemarrer applique la nouvelle icone partout '
-            'dans l\'application.';
+        ? 'settings.app_icon.changed_launcher'.tr()
+        : 'settings.app_icon.changed_in_app'.tr();
     final bool? redemarrer = await showDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Redemarrer maintenant ?'),
+        title: Text('settings.app_icon.restart_title'.tr()),
         content: Text(message),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Plus tard'),
+            child: Text('settings.app_icon.restart_later'.tr()),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Redemarrer'),
+            child: Text('settings.app_icon.restart_now'.tr()),
           ),
         ],
       ),
@@ -113,8 +112,8 @@ class _AppIconPickerState extends State<AppIconPicker> {
     }
     final List<String> groups = <String>[];
     for (final AppIconVariant v in kAppIconVariants) {
-      if (!groups.contains(v.group)) {
-        groups.add(v.group);
+      if (!groups.contains(v.groupKey)) {
+        groups.add(v.groupKey);
       }
     }
     return Column(
@@ -126,11 +125,14 @@ class _AppIconPickerState extends State<AppIconPicker> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const Text('Suivre la saison'),
+                  Text('settings.app_icon.follow_season'.tr()),
                   Text(
-                    'L\'icone change toute seule : '
-                    '${AppIconService.variantFor(AppIconService.seasonalVariant()).label} '
-                    'en ce moment.',
+                    'settings.app_icon.follow_season_hint'.tr(args: <String>[
+                      AppIconService.variantFor(
+                              AppIconService.seasonalVariant())
+                          .labelKey
+                          .tr(),
+                    ]),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
@@ -144,14 +146,15 @@ class _AppIconPickerState extends State<AppIconPicker> {
         ),
         for (final String g in groups) ...<Widget>[
           const SizedBox(height: 8),
-          Text(g, style: const TextStyle(fontWeight: FontWeight.bold)),
+          Text(g.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 16,
             runSpacing: 16,
             children: <Widget>[
               for (final AppIconVariant v
-                  in kAppIconVariants.where((AppIconVariant v) => v.group == g))
+                  in kAppIconVariants
+                      .where((AppIconVariant v) => v.groupKey == g))
                 _IconTile(
                   variant: v,
                   selected: v.key == _shown,
@@ -163,8 +166,7 @@ class _AppIconPickerState extends State<AppIconPicker> {
         if (!AppIconService.supportsLauncherChange) ...<Widget>[
           const SizedBox(height: 12),
           Text(
-            'Sur cette plateforme, l\'icone du bureau est celle du paquet '
-            'installe : le choix s\'applique dans l\'application.',
+            'settings.app_icon.platform_note'.tr(),
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
@@ -233,7 +235,7 @@ class _IconTile extends StatelessWidget {
           SizedBox(
             width: 76,
             child: Text(
-              variant.label,
+              variant.labelKey.tr(),
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

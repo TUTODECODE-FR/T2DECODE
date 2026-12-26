@@ -23,6 +23,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
+import 'package:tutodecode/core/widgets/skeleton.dart';
 import 'package:tutodecode/features/courses/screens/cheat_sheet_detail_screen.dart';
 import 'package:tutodecode/features/courses/screens/cheat_sheet_screen.dart';
 
@@ -167,7 +168,7 @@ Future<void> _pumpList(WidgetTester tester) async {
   ));
   // The repository reads the bundled cheat sheet assets (real async I/O).
   for (var i = 0;
-      i < 50 && find.byType(CircularProgressIndicator).evaluate().isNotEmpty;
+      i < 50 && find.byType(SkeletonList).evaluate().isNotEmpty;
       i++) {
     await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)));

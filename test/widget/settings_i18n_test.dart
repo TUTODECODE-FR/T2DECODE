@@ -280,15 +280,22 @@ Future<void> _pumpDiagnostic(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 100));
 }
 
+/// Le selecteur d icone affiche un squelette qui scintille en boucle tant que
+/// les preferences ne repondent pas : pumpAndSettle ne rendrait jamais la main.
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 Future<void> _tapAndSettle(WidgetTester tester, Finder f) async {
   await tester.ensureVisible(f);
   await tester.tap(f);
-  await tester.pumpAndSettle();
+  await _settle(tester);
 }
 
 Future<void> _closeDialog(WidgetTester tester, String label) async {
   await tester.tap(find.text(label).last);
-  await tester.pumpAndSettle();
+  await _settle(tester);
 }
 
 void main() {
@@ -461,7 +468,7 @@ void main() {
       expect(
           find.text(_enValue('settings.privacy.chat_cleared')), findsOneWidget);
       expect(find.text('Historique effacé.'), findsNothing);
-      await tester.pumpAndSettle();
+      await _settle(tester);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -510,7 +517,7 @@ void main() {
       await tester.tap(find.text('Nettoyage du Cache'));
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Historique effacé.'), findsOneWidget);
-      await tester.pumpAndSettle();
+      await _settle(tester);
       await tester.pumpWidget(const SizedBox());
     });
 

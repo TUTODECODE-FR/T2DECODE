@@ -7,15 +7,18 @@ import 'package:flutter/material.dart';
 class AppIconVariant {
   const AppIconVariant({
     required this.key,
-    required this.label,
-    required this.group,
+    required this.labelKey,
+    required this.groupKey,
     required this.background,
     required this.letters,
   });
 
   final String key;
-  final String label;
-  final String group;
+  /// Cle de traduction du nom affiche.
+  final String labelKey;
+
+  /// Cle de traduction du groupe sous lequel la variante est rangee.
+  final String groupKey;
   final Color background;
   final Color letters;
 
@@ -25,120 +28,120 @@ class AppIconVariant {
 const List<AppIconVariant> kAppIconVariants = <AppIconVariant>[
   AppIconVariant(
     key: 'sombre',
-    label: 'Sombre',
-    group: 'Essentielles',
+    labelKey: 'settings.app_icon.variant.sombre',
+    groupKey: 'settings.app_icon.group.essentials',
     background: Color(0xFF0B0B0C),
     letters: Color(0xFFF5EBDA),
   ),
   AppIconVariant(
     key: 'clair',
-    label: 'Clair',
-    group: 'Essentielles',
+    labelKey: 'settings.app_icon.variant.clair',
+    groupKey: 'settings.app_icon.group.essentials',
     background: Color(0xFFFFFFFF),
     letters: Color(0xFF0B0B0C),
   ),
   AppIconVariant(
     key: 'couleur',
-    label: 'Couleur du projet',
-    group: 'Essentielles',
+    labelKey: 'settings.app_icon.variant.couleur',
+    groupKey: 'settings.app_icon.group.essentials',
     background: Color(0xFF0B0B0C),
     letters: Color(0xFF6FD3A6),
   ),
   AppIconVariant(
     key: 'inverse',
-    label: 'Inverse',
-    group: 'Essentielles',
+    labelKey: 'settings.app_icon.variant.inverse',
+    groupKey: 'settings.app_icon.group.essentials',
     background: Color(0xFFF5EBDA),
     letters: Color(0xFF0B0B0C),
   ),
   AppIconVariant(
     key: 'printemps',
-    label: 'Printemps',
-    group: 'Saisons',
+    labelKey: 'settings.app_icon.variant.printemps',
+    groupKey: 'settings.app_icon.group.seasons',
     background: Color(0xFFEDF6E3),
     letters: Color(0xFF1E5B2A),
   ),
   AppIconVariant(
     key: 'ete',
-    label: 'Ete',
-    group: 'Saisons',
+    labelKey: 'settings.app_icon.variant.ete',
+    groupKey: 'settings.app_icon.group.seasons',
     background: Color(0xFF0B2E3A),
     letters: Color(0xFFFFD166),
   ),
   AppIconVariant(
     key: 'automne',
-    label: 'Automne',
-    group: 'Saisons',
+    labelKey: 'settings.app_icon.variant.automne',
+    groupKey: 'settings.app_icon.group.seasons',
     background: Color(0xFF2B1710),
     letters: Color(0xFFF0A24B),
   ),
   AppIconVariant(
     key: 'hiver',
-    label: 'Hiver',
-    group: 'Saisons',
+    labelKey: 'settings.app_icon.variant.hiver',
+    groupKey: 'settings.app_icon.group.seasons',
     background: Color(0xFF0E1B2A),
     letters: Color(0xFFCDE8F7),
   ),
   AppIconVariant(
     key: 'fetes',
-    label: 'Fetes de fin d annee',
-    group: 'Saisons',
+    labelKey: 'settings.app_icon.variant.fetes',
+    groupKey: 'settings.app_icon.group.seasons',
     background: Color(0xFF123524),
     letters: Color(0xFFF5EBDA),
   ),
   AppIconVariant(
     key: 'geometrique',
-    label: 'Geometrique',
-    group: 'Typographies',
+    labelKey: 'settings.app_icon.variant.geometrique',
+    groupKey: 'settings.app_icon.group.typography',
     background: Color(0xFF0B0B0C),
     letters: Color(0xFFF5EBDA),
   ),
   AppIconVariant(
     key: 'console',
-    label: 'Console',
-    group: 'Typographies',
+    labelKey: 'settings.app_icon.variant.console',
+    groupKey: 'settings.app_icon.group.typography',
     background: Color(0xFF0B0B0C),
     letters: Color(0xFF9DF2B5),
   ),
   AppIconVariant(
     key: 'classique',
-    label: 'Classique',
-    group: 'Typographies',
+    labelKey: 'settings.app_icon.variant.classique',
+    groupKey: 'settings.app_icon.group.typography',
     background: Color(0xFF0B0B0C),
     letters: Color(0xFFF5EBDA),
   ),
   AppIconVariant(
     key: 'chaleureux',
-    label: 'Chaleureux',
-    group: 'Typographies',
+    labelKey: 'settings.app_icon.variant.chaleureux',
+    groupKey: 'settings.app_icon.group.typography',
     background: Color(0xFFE8D3A9),
     letters: Color(0xFF2B1710),
   ),
   AppIconVariant(
     key: 'duo',
-    label: 'Bicolore',
-    group: 'Effets',
+    labelKey: 'settings.app_icon.variant.duo',
+    groupKey: 'settings.app_icon.group.effects',
     background: Color(0xFF0B0B0C),
     letters: Color(0xFFF5EBDA),
   ),
   AppIconVariant(
     key: 'degrade',
-    label: 'Degrade',
-    group: 'Effets',
+    labelKey: 'settings.app_icon.variant.degrade',
+    groupKey: 'settings.app_icon.group.effects',
     background: Color(0xFF0B0B0C),
     letters: Color(0xFF6FD3A6),
   ),
   AppIconVariant(
     key: 'contour',
-    label: 'Contour',
-    group: 'Effets',
+    labelKey: 'settings.app_icon.variant.contour',
+    groupKey: 'settings.app_icon.group.effects',
     background: Color(0xFF0B0B0C),
     letters: Color(0xFFF5EBDA),
   ),
   AppIconVariant(
     key: 'neon',
-    label: 'Neon',
-    group: 'Effets',
+    labelKey: 'settings.app_icon.variant.neon',
+    groupKey: 'settings.app_icon.group.effects',
     background: Color(0xFF07070A),
     letters: Color(0xFF6FD3A6),
   ),
