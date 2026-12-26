@@ -45,7 +45,9 @@ printf '%s' "$MAS_PROVISION_PROFILE_BASE64" | base64 --decode > "$work/profile.p
 cp "$work/profile.provisionprofile" "$app/Contents/embedded.provisionprofile"
 security cms -D -i "$work/profile.provisionprofile" > "$work/profile.plist"
 pb=/usr/libexec/PlistBuddy
-appid=$($pb -c "Print :Entitlements:com.apple.application-identifier" "$work/profile.plist")
+# Selon le type de profil, l'identifiant est sous l'une ou l'autre de ces clés.
+appid=$($pb -c "Print :Entitlements:com.apple.application-identifier" "$work/profile.plist" 2>/dev/null \
+  || $pb -c "Print :Entitlements:application-identifier" "$work/profile.plist")
 team=$($pb -c "Print :Entitlements:com.apple.developer.team-identifier" "$work/profile.plist")
 case "$appid" in *".$bundle_id") ;; *) echo "::error::le profil vise $appid, pas $bundle_id"; exit 1 ;; esac
 cp "$root/macos/Runner/AppStore.entitlements" "$work/app.entitlements"
