@@ -1619,7 +1619,10 @@ class _PermissionsTrainerState extends State<PermissionsTrainer> {
                         ? null
                         : (_) => setState(() => _choice = c),
                     selectedColor: TdcColors.accentDim,
-                    labelStyle: const TextStyle(color: TdcColors.textPrimary),
+                    labelStyle: TextStyle(
+                        color: _choice == c
+                            ? TdcColors.bg
+                            : TdcColors.textPrimary),
                     side: const BorderSide(color: TdcColors.border),
                   ),
               ],
@@ -1655,7 +1658,7 @@ class _PermissionsTrainerState extends State<PermissionsTrainer> {
           onSelected: (_) => onTap(),
           selectedColor: TdcColors.accentDim,
           labelStyle: TextStyle(
-              color: selected ? TdcColors.accent : TdcColors.textSecondary),
+              color: selected ? TdcColors.bg : TdcColors.textSecondary),
           side: const BorderSide(color: TdcColors.border),
         );
     return Column(

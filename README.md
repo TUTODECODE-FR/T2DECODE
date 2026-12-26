@@ -30,7 +30,14 @@ Fonctionne entièrement hors ligne, sans compte et sans collecte de données.</p
 
 </div>
 
-<p align="center"><img src="docs/images/screenshots/app-accueil.jpg" width="820" alt="T2DECODE : écran d'accueil"></p>
+<p align="center"><img src="docs/images/presentation/banniere.jpg" width="100%" alt="T2DECODE : apprends l'informatique, même hors ligne"></p>
+
+<p align="center">
+<img src="docs/images/presentation/01-accueil.jpg" width="24%" alt="T2DECODE : accueil">
+<img src="docs/images/presentation/02-chapitre.jpg" width="24%" alt="T2DECODE : chapitre de cours">
+<img src="docs/images/presentation/03-netlab.jpg" width="24%" alt="T2DECODE : atelier réseau T2NET">
+<img src="docs/images/presentation/04-terminal.jpg" width="24%" alt="T2DECODE : terminal Linux">
+</p>
 
 <p align="center"><a href="docs/CAPTURES.md"><strong>Voir toutes les captures d'écran</strong></a></p>
 

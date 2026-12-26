@@ -86,7 +86,7 @@ Règle pratique : une compréhension doit tenir sur une ou deux lignes. Si tu as
 
 ### Paramètres de fonction : valeurs par défaut et arguments nommés
 ```python
-def connecter(hote, port=22, *, delai=5):
+def connecter(hote, port=22, *, delai=5):  # delai : par nom uniquement
     return hote, port, delai
 
 connecter("srv")                 # ('srv', 22, 5)
@@ -101,7 +101,7 @@ Le `*` seul dans la signature impose que tout ce qui suit soit passé **par nom*
 La valeur par défaut est évaluée **une seule fois**, à la définition de la fonction. Si c'est une liste, elle est partagée entre les appels :
 
 ```python
-def ajoute(x, liste=[]):
+def ajoute(x, liste=[]):  # piège : liste partagée
     liste.append(x)
     return liste
 
@@ -112,7 +112,7 @@ print(ajoute(2))   # [1, 2]  : la liste du premier appel a été réutilisée
 La bonne écriture utilise `None` :
 
 ```python
-def ajoute(x, liste=None):
+def ajoute(x, liste=None):  # None par défaut : une liste neuve à chaque appel
     if liste is None:
         liste = []
     liste.append(x)
@@ -123,7 +123,7 @@ def ajoute(x, liste=None):
 `*args` récupère les arguments positionnels en trop dans un **tuple**, `**kwargs` les arguments nommés en trop dans un **dictionnaire**. Les noms `args` et `kwargs` sont une convention ; ce sont les étoiles qui comptent.
 
 ```python
-def journal(niveau, *messages, **contexte):
+def journal(niveau, *messages, **contexte):  # messages : tuple, contexte : dict
     print(niveau, messages, contexte)
 
 journal("INFO", "démarrage", "ok", hote="srv01", pid=812)
@@ -182,7 +182,7 @@ for p in sorted(inventaire, key=lambda p: (-p["ram"], p["nom"])):
 ```
 4. On parcourt les critères reçus dans le dictionnaire `criteres` :
 ```python
-def filtre(inventaire, **criteres):
+def filtre(inventaire, **criteres):  # criteres : dict des arguments nommés
     return [p for p in inventaire
             if all(p.get(cle) == val for cle, val in criteres.items())]
 

@@ -685,7 +685,7 @@ class _RoadmapScreenState extends State<RoadmapScreen>
                               completed ? TdcColors.surfaceAlt : color,
                           foregroundColor: completed
                               ? TdcColors.textSecondary
-                              : Colors.white,
+                              : Colors.black,
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           shape: const RoundedRectangleBorder(
                               borderRadius: TdcRadius.sm),

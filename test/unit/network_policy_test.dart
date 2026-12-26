@@ -47,7 +47,7 @@ bool _isLoopback(Object? host) {
 /// go through (the tests' own listeners); any other connection fails here,
 /// so no test reaches another machine. A server bound to a non-loopback address gets a
 /// fake listening socket, so a test can hand it a client from any address.
-class _Net extends IOOverrides {
+base class _Net extends IOOverrides {
   final connects = <String>[];
   final servers = <_FakeServerSocket>[];
 

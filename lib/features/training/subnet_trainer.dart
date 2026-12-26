@@ -915,7 +915,7 @@ class _SubnetTrainerState extends State<SubnetTrainer> {
       backgroundColor: TdcColors.surfaceAlt,
       side: BorderSide(color: selected ? TdcColors.accent : TdcColors.border),
       labelStyle: TextStyle(
-          color: selected ? TdcColors.textPrimary : TdcColors.textSecondary,
+          color: selected ? TdcColors.bg : TdcColors.textSecondary,
           fontSize: 13),
     );
   }

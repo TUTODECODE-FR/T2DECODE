@@ -202,7 +202,7 @@ class _ProfessionalLabScreenState extends State<ProfessionalLabScreen> {
               crossAxisCount: crossCount,
               mainAxisSpacing: 14,
               crossAxisSpacing: 14,
-              mainAxisExtent: 160,
+              mainAxisExtent: 184,
             ),
             itemCount: tools.length,
             itemBuilder: (context, k) {
@@ -1003,19 +1003,23 @@ class _LabStatCard extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 18),
             const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(value,
-                    style: TextStyle(
-                        color: color,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15)),
-                Text(label,
-                    style: const TextStyle(
-                        color: TdcColors.textMuted, fontSize: 11)),
-              ],
-            ),
+            Flexible(
+                child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(value,
+                            style: TextStyle(
+                                color: color,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15)),
+                        Text(label,
+                            style: const TextStyle(
+                                color: TdcColors.textMuted, fontSize: 11)),
+                      ],
+                    ))),
           ],
         ),
       ),
