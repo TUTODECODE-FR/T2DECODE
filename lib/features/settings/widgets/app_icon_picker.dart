@@ -152,9 +152,8 @@ class _AppIconPickerState extends State<AppIconPicker> {
             spacing: 16,
             runSpacing: 16,
             children: <Widget>[
-              for (final AppIconVariant v
-                  in kAppIconVariants
-                      .where((AppIconVariant v) => v.groupKey == g))
+              for (final AppIconVariant v in kAppIconVariants
+                  .where((AppIconVariant v) => v.groupKey == g))
                 _IconTile(
                   variant: v,
                   selected: v.key == _shown,

@@ -14,6 +14,7 @@ class AppIconVariant {
   });
 
   final String key;
+
   /// Cle de traduction du nom affiche.
   final String labelKey;
 
