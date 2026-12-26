@@ -27,11 +27,231 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+        </activity>
+        <!-- icones-alternatives:debut (genere) -->
+        <activity-alias
+            android:name=".DEFAULT"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".clair"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_clair"
+            android:roundIcon="@mipmap/ic_launcher_clair_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".couleur"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_couleur"
+            android:roundIcon="@mipmap/ic_launcher_couleur_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".inverse"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_inverse"
+            android:roundIcon="@mipmap/ic_launcher_inverse_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".printemps"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_printemps"
+            android:roundIcon="@mipmap/ic_launcher_printemps_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".ete"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_ete"
+            android:roundIcon="@mipmap/ic_launcher_ete_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".automne"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_automne"
+            android:roundIcon="@mipmap/ic_launcher_automne_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".hiver"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_hiver"
+            android:roundIcon="@mipmap/ic_launcher_hiver_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".fetes"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_fetes"
+            android:roundIcon="@mipmap/ic_launcher_fetes_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".geometrique"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_geometrique"
+            android:roundIcon="@mipmap/ic_launcher_geometrique_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".console"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_console"
+            android:roundIcon="@mipmap/ic_launcher_console_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".classique"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_classique"
+            android:roundIcon="@mipmap/ic_launcher_classique_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".chaleureux"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_chaleureux"
+            android:roundIcon="@mipmap/ic_launcher_chaleureux_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".duo"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_duo"
+            android:roundIcon="@mipmap/ic_launcher_duo_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".degrade"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_degrade"
+            android:roundIcon="@mipmap/ic_launcher_degrade_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".contour"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_contour"
+            android:roundIcon="@mipmap/ic_launcher_contour_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".neon"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_neon"
+            android:roundIcon="@mipmap/ic_launcher_neon_round"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <!-- icones-alternatives:fin -->
+
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

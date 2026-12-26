@@ -22,6 +22,7 @@ import 'package:tutodecode/core/services/tdc_dsl_parser.dart';
 import 'package:tutodecode/core/services/tdc_studio_document.dart';
 import 'package:tutodecode/core/app_version.dart';
 import './security_diagnostic_screen.dart';
+import '../widgets/app_icon_picker.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -591,6 +592,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onChanged: (val) => val != null ? settings.setAppTheme(val) : null,
           ),
         ),
+        const SizedBox(height: 24),
+        const Text('Icône de l\'application',
+            style: TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        const AppIconPicker(),
       ],
     );
   }

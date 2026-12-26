@@ -24,6 +24,9 @@ const _policyFile = 'lib/core/security/network_policy.dart';
 /// Process calls: local system commands only, no network tool.
 const _processAllowed = <String>{
   'lib/features/tools/services/anonymity_service.dart',
+  // Relance l'application elle-même après un changement d'icône : le seul
+  // binaire lancé est Platform.resolvedExecutable, sans argument ajouté.
+  'lib/core/widgets/restart_widget.dart',
 };
 
 /// Packages that can reach the network. Only `http` may be a dependency.

@@ -4,6 +4,8 @@
 // Cours .tdc de la communauté publiés sur cours.t2c, accessibles via T2C Phantom.
 
 import 'package:flutter/material.dart';
+
+import '../../core/widgets/skeleton.dart';
 import 'package:provider/provider.dart';
 import 'package:tutodecode/core/providers/settings_provider.dart';
 import 'package:tutodecode/core/services/module_service.dart';
@@ -170,6 +172,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               child: Text(_error!,
                   style: const TextStyle(color: TdcColors.warning)),
             ),
+          if (_loading && _entries == null) const SkeletonList(count: 3),
           for (final e in _entries ?? const <MarketplaceEntry>[])
             _entryCard(e, port),
         ],
