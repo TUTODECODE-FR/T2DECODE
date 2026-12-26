@@ -68,6 +68,10 @@ codesign --force --timestamp --keychain "$keychain" --entitlements "$work/app.en
 codesign --verify --strict --deep --verbose=2 "$app"
 
 pkg="$work/T2DECODE-$version.pkg"
+# productbuild ne dit pas quelles identités il voit : on l'affiche avant, pour
+# que « Could not find appropriate signing identity » soit lisible du premier coup.
+echo "Identités du trousseau temporaire :"
+security find-identity -v -p basic "$keychain" || true
 productbuild --component "$app" /Applications --sign "$MAS_INSTALLER_IDENTITY" --keychain "$keychain" "$pkg"
 pkgutil --check-signature "$pkg"
 
