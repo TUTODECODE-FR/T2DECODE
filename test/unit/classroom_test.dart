@@ -81,7 +81,7 @@ void Function(HttpRequest) _moved(int status, String to) => (req) {
 
 /// Records the hosts the app connects to and refuses every connection that
 /// is not loopback, so no test reaches another machine.
-class _Connects extends IOOverrides {
+base class _Connects extends IOOverrides {
   final hosts = <String>[];
 
   bool _record(Object host) {

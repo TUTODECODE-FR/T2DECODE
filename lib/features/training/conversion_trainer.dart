@@ -1397,7 +1397,7 @@ class _ConversionTrainerState extends State<ConversionTrainer> {
       selectedColor: TdcColors.accentDim,
       side: BorderSide(color: selected ? TdcColors.accent : TdcColors.border),
       labelStyle: TextStyle(
-          color: selected ? TdcColors.accent : TdcColors.textSecondary,
+          color: selected ? TdcColors.bg : TdcColors.textSecondary,
           fontSize: 12),
     );
   }

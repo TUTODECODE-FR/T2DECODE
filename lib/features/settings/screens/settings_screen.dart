@@ -111,11 +111,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               Icon(icon, color: TdcColors.accent, size: 20),
               const SizedBox(width: 12),
-              Text(title,
-                  style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: TdcColors.textPrimary)),
+              Expanded(
+                child: Text(title,
+                    style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: TdcColors.textPrimary)),
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -255,6 +257,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: settings.tutorPersonality,
           decoration:
               InputDecoration(labelText: 'settings.ai.personality'.tr()),

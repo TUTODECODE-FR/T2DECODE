@@ -1417,7 +1417,7 @@ class _RoutingTrainerState extends State<RoutingTrainer> {
         selectedColor: TdcColors.accentDim,
         backgroundColor: TdcColors.surfaceAlt,
         labelStyle: TextStyle(
-            color: selected ? TdcColors.accent : TdcColors.textSecondary,
+            color: selected ? TdcColors.bg : TdcColors.textSecondary,
             fontSize: 13),
         side: BorderSide(color: selected ? TdcColors.accent : TdcColors.border),
       );

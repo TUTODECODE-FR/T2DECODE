@@ -535,15 +535,22 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: Row(
                   children: [
-                    Text(
-                      isNewUser ? 'COMMENCEZ ICI' : 'REPRENDRE LA PROGRESSION',
-                      style: TextStyle(
-                        color: TdcColors.accent,
-                        fontWeight: FontWeight.w900,
-                        fontSize: compact
-                            ? TdcText.body(context)
-                            : TdcText.h3(context),
-                        letterSpacing: 0.8,
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          isNewUser
+                              ? 'COMMENCEZ ICI'
+                              : 'REPRENDRE LA PROGRESSION',
+                          style: TextStyle(
+                            color: TdcColors.accent,
+                            fontWeight: FontWeight.w900,
+                            fontSize: compact
+                                ? TdcText.body(context)
+                                : TdcText.h3(context),
+                            letterSpacing: 0.8,
+                          ),
+                        ),
                       ),
                     ),
                     if (isNewUser) ...[
@@ -621,7 +628,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Text(
                   course == null
                       ? '0 parcours démarré'
-                      : '$done sur $total ${_formatChapters(total)}',
+                      : '$done sur ${_formatChapters(total)}',
                   style: TextStyle(
                     color: TdcColors.textSecondary,
                     fontSize: TdcText.caption(context),
@@ -1123,30 +1130,34 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         SizedBox(width: TdcAdaptive.space(context, TdcSpacing.sm)),
-        Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Container(
-            padding: EdgeInsets.symmetric(
-                horizontal: TdcAdaptive.padding(context, 7),
-                vertical: TdcAdaptive.padding(context, 3)),
-            decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(5)),
-            child: Text(_levelLabel(course.level),
-                style: TextStyle(
-                    color: color,
-                    fontSize: TdcText.label(context),
-                    fontWeight: FontWeight.w600)),
-          ),
-          SizedBox(height: TdcAdaptive.space(context, 6)),
-          Tooltip(
-            message: sourceTooltip,
-            child: Icon(sourceIcon,
-                size: TdcAdaptive.icon(context, 16), color: sourceColor),
-          ),
-          SizedBox(height: TdcAdaptive.space(context, 6)),
-          Icon(Icons.chevron_right,
-              color: TdcColors.textMuted, size: TdcAdaptive.icon(context, 18)),
-        ]),
+        FittedBox(
+            fit: BoxFit.scaleDown,
+            child:
+                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Container(
+                padding: EdgeInsets.symmetric(
+                    horizontal: TdcAdaptive.padding(context, 7),
+                    vertical: TdcAdaptive.padding(context, 3)),
+                decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(5)),
+                child: Text(_levelLabel(course.level),
+                    style: TextStyle(
+                        color: color,
+                        fontSize: TdcText.label(context),
+                        fontWeight: FontWeight.w600)),
+              ),
+              SizedBox(height: TdcAdaptive.space(context, 6)),
+              Tooltip(
+                message: sourceTooltip,
+                child: Icon(sourceIcon,
+                    size: TdcAdaptive.icon(context, 16), color: sourceColor),
+              ),
+              SizedBox(height: TdcAdaptive.space(context, 6)),
+              Icon(Icons.chevron_right,
+                  color: TdcColors.textMuted,
+                  size: TdcAdaptive.icon(context, 18)),
+            ])),
       ],
     );
   }

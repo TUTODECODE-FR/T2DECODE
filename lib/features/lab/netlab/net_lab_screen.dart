@@ -382,9 +382,14 @@ class _NetLabScreenState extends State<NetLabScreen> {
         // plus étroite que la topologie prévue ; les câbles suivent d.x/d.y.
         final maxX = box.maxWidth - _nodeSize - 56;
         final maxY = box.maxHeight - _nodeSize - 40;
-        for (final d in _topo.devices.values) {
-          if (maxX > 0 && d.x > maxX) d.x = maxX;
-          if (maxY > 0 && d.y > maxY) d.y = maxY;
+        // Réduction proportionnelle : ramener chaque appareil au bord les
+        // superposait sur téléphone.
+        final devices = _topo.devices.values;
+        final farX = devices.fold<double>(0, (m, d) => d.x > m ? d.x : m);
+        final farY = devices.fold<double>(0, (m, d) => d.y > m ? d.y : m);
+        for (final d in devices) {
+          if (maxX > 0 && farX > maxX) d.x *= maxX / farX;
+          if (maxY > 0 && farY > maxY) d.y *= maxY / farY;
         }
         return ClipRect(
           child: Stack(children: [

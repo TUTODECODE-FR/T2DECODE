@@ -234,37 +234,46 @@ class _ChapterScreenState extends State<ChapterScreen> {
                       style: TextStyle(fontSize: 11)),
                 ),
               const SizedBox(width: 8),
-              Flexible(
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.pushNamed(context, '/ghost_ai');
-                  },
-                  icon: const Icon(
-                    Icons.smart_toy_outlined,
-                    size: 14,
-                    color: Colors.black,
-                  ),
-                  label: const Text(
-                    'Poser une question à Ghost AI',
-                    style: TextStyle(
-                      fontFamily: 'Aileron',
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
+              // Téléphone : icône seule, le libellé ne tient pas sur la ligne.
+              if (MediaQuery.sizeOf(context).width < 600)
+                IconButton(
+                  tooltip: 'Poser une question à Ghost AI',
+                  onPressed: () => Navigator.pushNamed(context, '/ai'),
+                  icon: const Icon(Icons.smart_toy_outlined,
+                      size: 20, color: TdcColors.accent),
+                )
+              else
+                Flexible(
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.pushNamed(context, '/ai');
+                    },
+                    icon: const Icon(
+                      Icons.smart_toy_outlined,
+                      size: 14,
                       color: Colors.black,
                     ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: TdcColors.accent,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
+                    label: const Text(
+                      'Poser une question à Ghost AI',
+                      style: TextStyle(
+                        fontFamily: 'Aileron',
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
                     ),
-                    elevation: 0,
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: TdcColors.accent,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
+                      ),
+                      elevation: 0,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         ),
