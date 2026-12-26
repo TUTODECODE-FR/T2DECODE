@@ -14,7 +14,7 @@
 set -euo pipefail
 
 app=${1:?chemin du .app}; version=${2:?version X.Y.Z}; build=${3:?numéro de build}
-bundle_id=${BUNDLE_ID:-org.t2decode.app}
+bundle_id=${BUNDLE_ID:-com.tutodecode.mac}
 for v in MAS_APP_CERT_P12_BASE64 MAS_INSTALLER_CERT_P12_BASE64 MAS_CERT_PASSWORD MAS_PROVISION_PROFILE_BASE64 \
 	MAS_APP_IDENTITY MAS_INSTALLER_IDENTITY ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64; do
 	if [ -z "${!v:-}" ]; then echo "::warning::secret $v absent : pas d'envoi à l'App Store"; exit 0; fi

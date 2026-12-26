@@ -533,6 +533,10 @@ jobs:
             app "T2DECODE.app"
 
             zap trash: [
+              "~/Library/Application Support/com.tutodecode.mac",
+              "~/Library/Preferences/com.tutodecode.mac.plist",
+              "~/Library/Saved Application State/com.tutodecode.mac.savedState",
+              # versions 1.0.17 et antérieures
               "~/Library/Application Support/org.t2decode.app",
               "~/Library/Preferences/org.t2decode.app.plist",
               "~/Library/Saved Application State/org.t2decode.app.savedState",
