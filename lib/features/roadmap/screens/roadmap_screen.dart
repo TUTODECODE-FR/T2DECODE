@@ -389,19 +389,27 @@ class _RoadmapScreenState extends State<RoadmapScreen>
             children: [
               const Icon(Icons.schedule, color: TdcColors.textMuted, size: 14),
               const SizedBox(width: 6),
-              Text(
-                'Durée estimée : ${path.duration}',
-                style:
-                    const TextStyle(color: TdcColors.textMuted, fontSize: 12),
+              Flexible(
+                child: Text(
+                  'Durée estimée : ${path.duration}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style:
+                      const TextStyle(color: TdcColors.textMuted, fontSize: 12),
+                ),
               ),
               const Spacer(),
               if (total > 0) ...[
-                Text(
-                  '${(percent * 100).round()}% complété',
-                  style: TextStyle(
-                    color: path.color,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
+                Flexible(
+                  child: Text(
+                    '${(percent * 100).round()}% complété',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: path.color,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -444,12 +452,16 @@ class _RoadmapScreenState extends State<RoadmapScreen>
             children: [
               Icon(Icons.bolt, color: path.color, size: 18),
               const SizedBox(width: 8),
-              const Text(
-                'Compétences visées',
-                style: TextStyle(
-                  color: TdcColors.textPrimary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
+              const Expanded(
+                child: Text(
+                  'Compétences visées',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: TdcColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
                 ),
               ),
             ],
@@ -479,12 +491,16 @@ class _RoadmapScreenState extends State<RoadmapScreen>
                       ),
                     ),
                     const SizedBox(width: 7),
-                    Text(
-                      e.value,
-                      style: TextStyle(
-                        color: path.color,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        e.value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: path.color,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

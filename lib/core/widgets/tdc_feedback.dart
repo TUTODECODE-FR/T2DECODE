@@ -204,11 +204,15 @@ class _TdcActionButtonState extends State<TdcActionButton> {
                 ),
         ),
         const SizedBox(width: TdcSpacing.sm),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: TdcType.sm,
-            fontWeight: FontWeight.w600,
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: TdcType.sm,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],

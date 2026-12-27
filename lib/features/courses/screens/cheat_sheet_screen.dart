@@ -281,27 +281,32 @@ class _CheatSheetScreenState extends State<CheatSheetScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Stats header
-          Row(
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                '$filteredCount',
-                style: const TextStyle(
-                    color: TdcColors.accent,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '$filteredCount',
+                    style: const TextStyle(
+                        color: TdcColors.accent,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    'cheat_sheets.total'.plural(totalEntries),
+                    style: const TextStyle(
+                        color: TdcColors.textMuted, fontSize: 12),
+                  ),
+                ],
               ),
-              Text(
-                'cheat_sheets.total'.plural(totalEntries),
-                style:
-                    const TextStyle(color: TdcColors.textMuted, fontSize: 12),
-              ),
-              const Spacer(),
               // Légende danger level
               _DangerLegend(level: 1, label: 'cheat_sheets.danger.normal'.tr()),
-              const SizedBox(width: 10),
               _DangerLegend(
                   level: 2, label: 'cheat_sheets.danger.caution'.tr()),
-              const SizedBox(width: 10),
               _DangerLegend(
                   level: 3, label: 'cheat_sheets.danger.critical'.tr()),
             ],

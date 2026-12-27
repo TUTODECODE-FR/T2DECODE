@@ -535,15 +535,21 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: Row(
                   children: [
-                    Text(
-                      isNewUser ? 'COMMENCEZ ICI' : 'REPRENDRE LA PROGRESSION',
-                      style: TextStyle(
-                        color: TdcColors.accent,
-                        fontWeight: FontWeight.w900,
-                        fontSize: compact
-                            ? TdcText.body(context)
-                            : TdcText.h3(context),
-                        letterSpacing: 0.8,
+                    Flexible(
+                      child: Text(
+                        isNewUser
+                            ? 'COMMENCEZ ICI'
+                            : 'REPRENDRE LA PROGRESSION',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: TdcColors.accent,
+                          fontWeight: FontWeight.w900,
+                          fontSize: compact
+                              ? TdcText.body(context)
+                              : TdcText.h3(context),
+                          letterSpacing: 0.8,
+                        ),
                       ),
                     ),
                     if (isNewUser) ...[
@@ -874,7 +880,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 .toList());
 
     final double itemHeight = crossAxisCount == 1
-        ? TdcAdaptive.space(context, 100)
+        ? TdcAdaptive.space(context, 116)
         : TdcAdaptive.space(context, 195);
 
     if (courses.isEmpty) {

@@ -260,13 +260,30 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
   Widget build(BuildContext context) {
     return Consumer<GhostLinkService>(
       builder: (context, gl, _) {
+        // Arrêté : le panneau a une hauteur fixe qui déborde sur un petit
+        // écran, donc on le fait défiler. En marche, la liste des pairs
+        // s'étire (Expanded) et ne doit pas être dans un défilement.
+        if (!gl.isRunning) {
+          return TdcPageWrapper(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(gl),
+                  const SizedBox(height: 24),
+                  _buildOfflinePanel(gl),
+                ],
+              ),
+            ),
+          );
+        }
         return TdcPageWrapper(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(gl),
               const SizedBox(height: 24),
-              if (!gl.isRunning) _buildOfflinePanel(gl) else _buildPeerList(gl),
+              _buildPeerList(gl),
             ],
           ),
         );
@@ -330,15 +347,19 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [
-          const Text('Ghost Link',
-              style: TextStyle(
-                  color: TdcColors.textPrimary,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold)),
-          const SizedBox(width: 8),
-          _StatusBadge(running: gl.isRunning),
-        ]),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const Text('Ghost Link',
+                style: TextStyle(
+                    color: TdcColors.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold)),
+            _StatusBadge(running: gl.isRunning),
+          ],
+        ),
         const SizedBox(height: 2),
         Text(
           gl.isRunning ? 'IP: ${gl.localIp}' : 'Messagerie P2P locale',
@@ -354,12 +375,20 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
               activeThumbColor: _color,
             ),
           ),
-          Text(gl.stealthMode ? 'Mode Stealth ACTIF' : 'Mode Découverte PUBLIC',
-              style: TextStyle(
-                  color:
-                      gl.stealthMode ? TdcColors.success : TdcColors.textMuted,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold)),
+          Flexible(
+            child: Text(
+                gl.stealthMode
+                    ? 'Mode Stealth ACTIF'
+                    : 'Mode Découverte PUBLIC',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    color: gl.stealthMode
+                        ? TdcColors.success
+                        : TdcColors.textMuted,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold)),
+          ),
         ]),
       ],
     );

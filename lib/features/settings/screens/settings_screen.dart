@@ -112,11 +112,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               Icon(icon, color: TdcColors.accent, size: 20),
               const SizedBox(width: 12),
-              Text(title,
-                  style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: TdcColors.textPrimary)),
+              Expanded(
+                child: Text(title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: TdcColors.textPrimary)),
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -207,6 +211,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 }
 
                 return DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: selectedValue,
                   decoration:
                       InputDecoration(labelText: 'settings.ai.model'.tr()),
@@ -221,7 +226,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               }),
             ),
             const SizedBox(width: 16),
-            Container(
+            Flexible(
+                child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: (_status?.running ?? false)
@@ -230,6 +236,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 borderRadius: TdcRadius.sm,
               ),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
                       (_status?.running ?? false)
@@ -240,22 +247,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ? TdcColors.info
                           : TdcColors.textMuted),
                   const SizedBox(width: 8),
-                  Text(
-                      (_status?.running ?? false)
-                          ? 'settings.ai.connected'.tr()
-                          : 'settings.ai.offline'.tr(),
-                      style: TextStyle(
-                          color: (_status?.running ?? false)
-                              ? TdcColors.info
-                              : TdcColors.textSecondary,
-                          fontSize: 12)),
+                  Flexible(
+                    child: Text(
+                        (_status?.running ?? false)
+                            ? 'settings.ai.connected'.tr()
+                            : 'settings.ai.offline'.tr(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            color: (_status?.running ?? false)
+                                ? TdcColors.info
+                                : TdcColors.textSecondary,
+                            fontSize: 12)),
+                  ),
                 ],
               ),
-            ),
+            )),
           ],
         ),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: settings.tutorPersonality,
           decoration:
               InputDecoration(labelText: 'settings.ai.personality'.tr()),
@@ -633,7 +645,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const Icon(HeroiconsOutline.identification,
                       size: 14, color: TdcColors.accent),
                   const SizedBox(width: 8),
-                  Text('settings.about.legal'.tr()),
+                  Flexible(
+                    child: Text('settings.about.legal'.tr(),
+                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
                 ],
               ),
             ),
@@ -645,7 +660,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const Icon(HeroiconsOutline.bugAnt,
                       size: 14, color: TdcColors.warning),
                   const SizedBox(width: 8),
-                  Text('settings.about.report_bug'.tr()),
+                  Flexible(
+                    child: Text('settings.about.report_bug'.tr(),
+                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
                 ],
               ),
             ),
@@ -657,14 +675,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const Icon(HeroiconsOutline.beaker,
                       size: 14, color: TdcColors.success),
                   const SizedBox(width: 8),
-                  Text('settings.about.become_tester'.tr()),
+                  Flexible(
+                    child: Text('settings.about.become_tester'.tr(),
+                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
                 ],
               ),
             ),
           ],
         ),
         const SizedBox(height: 16),
-        Row(
+        Wrap(
+          spacing: 4,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text('settings.about.software'.tr(),
                 style: const TextStyle(
