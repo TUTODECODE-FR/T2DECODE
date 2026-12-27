@@ -3,6 +3,7 @@
 // Feature: courses — Data layer
 // Loads and owns the Course/Chapter data model.
 import 'dart:convert';
+import 'dart:io' show gzip;
 import 'course_lab.dart';
 export 'course_lab.dart';
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
@@ -146,8 +147,15 @@ class Course {
     return course;
   }
 
-  /// Cours au format .tdc : `assets/courses/<langue>/*.tdc` (une version par langue,
-  /// même nom de fichier). Un cours absent dans la langue demandée est pris en français.
+  /// Dossier des cours embarqués, compressés en gzip. Les sources lisibles
+  /// restent `assets/courses/<langue>/*.tdc` ; `scripts/compresser_cours.py`
+  /// produit les archives. Apple refuse un asset dont le contenu ressemble à
+  /// du code exécutable (erreur 90035), ce que la compression évite.
+  static const String _dossierCompresse = 'assets/cours-compresses';
+
+  /// Cours au format .tdc : `assets/cours-compresses/<langue>/*.tdc.gz` (une version
+  /// par langue, même nom de fichier). Un cours absent dans la langue demandée est
+  /// pris en français.
   static Future<List<Course>> loadAll([String locale = 'fr']) async {
     final remplaces = <String>{};
     final tdc = await _loadTdc(locale, remplaces);
@@ -169,19 +177,21 @@ class Course {
       final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
       tous = manifest
           .listAssets()
-          .where((a) => a.startsWith('assets/courses/') && a.endsWith('.tdc'))
+          .where((a) =>
+              a.startsWith('$_dossierCompresse/') && a.endsWith('.tdc.gz'))
           .toList();
     } catch (_) {
       return const [];
     }
-    String nom(String a) => a.substring(a.lastIndexOf('/') + 1);
+    String nom(String a) =>
+        a.substring(a.lastIndexOf('/') + 1, a.length - '.gz'.length);
     final parLangue = <String, String>{
-      for (final a in tous.where((a) => a.startsWith('assets/courses/fr/')))
+      for (final a in tous.where((a) => a.startsWith('$_dossierCompresse/fr/')))
         nom(a): a,
     };
     if (locale != 'fr') {
       for (final a
-          in tous.where((a) => a.startsWith('assets/courses/$locale/'))) {
+          in tous.where((a) => a.startsWith('$_dossierCompresse/$locale/'))) {
         parLangue[nom(a)] = a;
       }
     }
@@ -189,7 +199,9 @@ class Course {
     final cours = <Course>[];
     for (final n in noms) {
       try {
-        final texte = await rootBundle.loadString(parLangue[n]!);
+        final octets = await rootBundle.load(parLangue[n]!);
+        final texte = utf8.decode(gzip.decode(octets.buffer
+            .asUint8List(octets.offsetInBytes, octets.lengthInBytes)));
         // Courses shipped inside the app are the association's own (covered by
         // the asset integrity check); only user-imported files stay EXTERNAL.
         final m = TdcDslParser.parse(texte);

@@ -42,6 +42,19 @@ void main() {
     expect(fichiers.where((f) => f.path.contains('/fr/')), isNotEmpty);
   });
 
+  test('archives embarquées à jour (scripts/compresser_cours.py)', () {
+    for (final f in fichiers) {
+      final archive = File(
+          f.path.replaceFirst('assets/courses/', 'assets/cours-compresses/') +
+              '.gz');
+      expect(archive.existsSync(), isTrue,
+          reason: '${archive.path} manque : lancer '
+              'python3 scripts/compresser_cours.py');
+      expect(gzip.decode(archive.readAsBytesSync()), f.readAsBytesSync(),
+          reason: '${archive.path} ne correspond plus à ${f.path}');
+    }
+  });
+
   for (final f in fichiers) {
     test('cours valide : ${f.path}', () {
       final course = Course.fromMap(TdcDslParser.parse(f.readAsStringSync()));
