@@ -18,6 +18,15 @@ class LessonSegment {
 
 final RegExp _headingLine = RegExp(r'^#{2,3}\s+(.+?)\s*$');
 
+// Titres (en minuscules) d'un exercice et de sa correction : ceux des cours
+// français, puis ceux de leurs traductions anglaises.
+const List<String> _exerciseHeadings = [
+  'à toi de jouer',
+  'a toi de jouer',
+  'your turn',
+];
+const List<String> _correctionHeadings = ['correction', 'solution'];
+
 /// Découpe le Markdown d'un chapitre aux titres `##` / `###`.
 /// Les blocs de code ``` ne sont jamais coupés.
 List<LessonSegment> splitLessonSegments(String markdown) {
@@ -31,9 +40,9 @@ List<LessonSegment> splitLessonSegments(String markdown) {
     buffer.clear();
     if (text.isEmpty) return;
     final h = (heading ?? '').toLowerCase();
-    final kind = h.startsWith('correction')
+    final kind = _correctionHeadings.any(h.startsWith)
         ? LessonSegmentKind.correction
-        : h.startsWith('à toi de jouer') || h.startsWith('a toi de jouer')
+        : _exerciseHeadings.any(h.startsWith)
             ? LessonSegmentKind.exercise
             : LessonSegmentKind.prose;
     segments.add(LessonSegment(kind, text, heading: heading));
