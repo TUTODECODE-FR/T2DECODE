@@ -6,14 +6,10 @@ import 'package:flutter/material.dart';
 import '../data/course_repository.dart';
 import 'package:tutodecode/core/services/storage_service.dart';
 import 'package:tutodecode/core/services/module_service.dart';
-import 'dart:convert';
-import 'package:tutodecode/core/services/phantom_cache_service.dart';
-import 'package:tutodecode/core/security/phantom_trust_validator.dart';
 
 class CoursesProvider with ChangeNotifier {
   final StorageService _storage = StorageService();
   final ModuleService _moduleService = ModuleService();
-  late final PhantomCacheService _phantomService;
 
   List<Course> _courses = [];
   List<String> _completed = [];
@@ -27,7 +23,6 @@ class CoursesProvider with ChangeNotifier {
   String _currentLocale = 'fr';
 
   CoursesProvider() {
-    _phantomService = PhantomCacheService(PhantomTrustValidator());
     _load();
   }
 
@@ -40,9 +35,7 @@ class CoursesProvider with ChangeNotifier {
   })  : _courses = List<Course>.from(courses),
         _currentCourseId = courseId,
         _currentChapterId = chapterId,
-        _loaded = true {
-    _phantomService = PhantomCacheService(PhantomTrustValidator());
-  }
+        _loaded = true;
 
   void updateLocale(String locale) {
     if (_currentLocale != locale) {
@@ -162,39 +155,6 @@ class CoursesProvider with ChangeNotifier {
     }
   }
 
-  Future<void> loadFromPhantomCache(String passphrase) async {
-    try {
-      _errorMessage = null;
-      _isUpdating = true;
-      notifyListeners();
-
-      // Pour l'exemple, on cherche un fichier "courses_index.json" dans le cache T2C-Phantom
-      final jsonStr = await _phantomService.readDecryptedString(
-        'courses_index.json',
-        passphrase,
-      );
-      if (jsonStr != null) {
-        final decoded = json.decode(jsonStr) as List;
-        // Cache courses never inherit the association's author or signature
-        // (GHSA-6pmq-c995-qp68): they are shown as third-party content.
-        final phantomCourses =
-            decoded.map((e) => Course.fromMap(phantomCourseMap(e))).toList();
-
-        // Fusion des cours existants avec les cours Phantom
-        _courses = [..._courses, ...phantomCourses];
-      } else {
-        throw Exception(
-          "Impossible de lire le cache Phantom ou mot de passe incorrect.",
-        );
-      }
-    } catch (e) {
-      _errorMessage = "Erreur Phantom: $e";
-    } finally {
-      _isUpdating = false;
-      notifyListeners();
-    }
-  }
-
   Future<void> _load() async {
     try {
       _errorMessage = null;
@@ -218,19 +178,4 @@ class CoursesProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-}
-
-/// Strips any claimed author or signature from a course read from the
-/// T2C-Phantom cache and marks it as third-party (`EXTERNAL`).
-@visibleForTesting
-Map<String, dynamic> phantomCourseMap(Object? raw) {
-  final m = Map<String, dynamic>.from(raw as Map);
-  m
-    ..remove('author')
-    ..remove('signedBy')
-    ..remove('signed_by');
-  final keywords = List<String>.from(m['keywords'] ?? const []);
-  if (!keywords.contains('EXTERNAL')) keywords.add('EXTERNAL');
-  m['keywords'] = keywords;
-  return m;
 }

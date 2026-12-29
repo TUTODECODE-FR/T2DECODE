@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:heroicons_flutter/heroicons_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:tutodecode/core/security/network_policy.dart';
+import 'package:tutodecode/core/services/phantom_courses_service.dart';
+import 'package:tutodecode/core/services/storage_service.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/features/courses/providers/courses_provider.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
@@ -18,15 +20,23 @@ class PhantomDiagnosticScreen extends StatefulWidget {
       _PhantomDiagnosticScreenState();
 }
 
+/// Issue de la dernière recherche de cours.
+enum _Outcome {
+  installed,
+  upToDate,
+  unreachable,
+  badSignature,
+  refused,
+  failed
+}
+
 class _PhantomDiagnosticScreenState extends State<PhantomDiagnosticScreen> {
-  final TextEditingController _passphraseController = TextEditingController();
-
   bool _isLoading = false;
-  bool _showPassphrase = false;
 
-  /// null = not tried yet, true = vault opened, false = could not open it.
-  bool? _ok;
-  int _added = 0;
+  /// null = pas encore cherché depuis l’ouverture.
+  _Outcome? _outcome;
+  CoursUpdate? _update;
+  String _refusal = '';
   DateTime? _lastCheck;
   final List<String> _details = [];
 
@@ -47,96 +57,98 @@ class _PhantomDiagnosticScreenState extends State<PhantomDiagnosticScreen> {
     setState(() => _details.add(message));
   }
 
-  Future<void> _connectAndLoad() async {
-    final passphrase = _passphraseController.text;
+  /// Même chemin que la vérification automatique (au lancement et toutes les
+  /// 10 minutes) : http://cours.t2c/cours.tdc par le proxy de T2C Phantom,
+  /// signature TUTODECODE vérifiée avant installation.
+  Future<void> _searchCourses() async {
     final coursesProvider = context.read<CoursesProvider>();
-    final before = coursesProvider.courses.length;
     _details.clear();
-    _log(passphrase.isEmpty
-        ? 'Clé de coffre vide : essai avec la clé de cet ordinateur.'
-        : 'Essai avec la phrase secrète saisie.');
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _update = null;
+    });
+    _Outcome outcome;
     try {
-      await coursesProvider.loadFromPhantomCache(passphrase);
-      final error = coursesProvider.errorMessage;
-      if (error != null) _log(error);
-      if (!mounted) return;
-      setState(() {
-        _ok = error == null;
-        _added = coursesProvider.courses.length - before;
-        _lastCheck = DateTime.now();
-        if (error != null) _showPassphrase = true;
-      });
-      if (error == null) {
-        _log('Coffre ouvert, manifeste signé vérifié, $_added cours ajoutés.');
+      if (!await StorageService().getPhantomCourses()) {
+        _refusal =
+            'L’option « Cours depuis T2C Phantom » est désactivée dans les Réglages.';
+        outcome = _Outcome.refused;
+      } else {
+        final port = await StorageService().getPhantomProxyPort();
+        _log('Lecture de ${PhantomCoursesService.sigUrl} par le proxy local '
+            '(127.0.0.1:$port).');
+        final update = await PhantomCoursesService.checkForUpdates(
+            proxyPort: port, reportUnreachable: true);
+        if (update == null) {
+          _log('La version installée est la plus récente.');
+          outcome = _Outcome.upToDate;
+        } else {
+          _log('Signature vérifiée : ${update.total} cours, '
+              '${update.changed} modifié(s).');
+          await coursesProvider.reload();
+          _update = update;
+          outcome = _Outcome.installed;
+        }
       }
+    } on NetworkBlockedException catch (e) {
+      _refusal = '${e.decision.message} : aucune requête n’a été faite.';
+      outcome = _Outcome.refused;
+    } on PhantomUnreachableException catch (e) {
+      _log('$e');
+      outcome = _Outcome.unreachable;
+    } on FormatException catch (e) {
+      _log(e.message);
+      outcome = _Outcome.badSignature;
     } catch (e) {
       _log('$e');
-      if (mounted) {
-        setState(() {
-          _ok = false;
-          _showPassphrase = true;
-        });
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+      outcome = _Outcome.failed;
+    }
+    if (!mounted) return;
+    setState(() {
+      _outcome = outcome;
+      _lastCheck = DateTime.now();
+      _isLoading = false;
+    });
+  }
+
+  String _date(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+
+  String _summary() {
+    final at = _time(_lastCheck!);
+    switch (_outcome!) {
+      case _Outcome.installed:
+        final u = _update!;
+        return '${u.changed <= 0 ? 'Aucun cours modifié' : '${u.changed} cours ajouté${u.changed > 1 ? 's' : ''} ou mis à jour'} · version du ${_date(u.version)} (${u.total} cours) · vérifié à $at';
+      case _Outcome.upToDate:
+        return 'Vos cours sont déjà à jour · vérifié à $at';
+      case _Outcome.unreachable:
+        return 'T2C Phantom ne répond pas · essai à $at';
+      case _Outcome.badSignature:
+        return 'Fichier reçu refusé : signature invalide · essai à $at';
+      case _Outcome.refused:
+        return 'Recherche non faite · $at';
+      case _Outcome.failed:
+        return 'La recherche a échoué · essai à $at';
     }
   }
 
-  @override
-  void dispose() {
-    _passphraseController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _editPath(BuildContext context, PhantomProvider phantom) async {
-    final TextEditingController pathCtrl =
-        TextEditingController(text: phantom.activePath);
-    final newPath = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: TdcColors.surface,
-        title: const Text('Modifier le chemin du cache',
-            style: TextStyle(color: TdcColors.accent, fontFamily: 'Courier')),
-        content: TextField(
-          controller: pathCtrl,
-          style: const TextStyle(
-              color: TdcColors.textPrimary, fontFamily: 'Courier'),
-          decoration: InputDecoration(
-            labelText: 'Chemin absolu',
-            labelStyle: const TextStyle(color: TdcColors.textSecondary),
-            hintText: phantom.defaultPath,
-            hintStyle: const TextStyle(color: TdcColors.textMuted),
-            enabledBorder: const OutlineInputBorder(
-                borderSide: BorderSide(color: TdcColors.border)),
-            focusedBorder: const OutlineInputBorder(
-                borderSide: BorderSide(color: TdcColors.accent)),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('ANNULER',
-                style: TextStyle(color: TdcColors.textMuted)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, ''),
-            child: const Text('PAR DÉFAUT',
-                style: TextStyle(color: TdcColors.textMuted)),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, pathCtrl.text),
-            style: ElevatedButton.styleFrom(
-                backgroundColor: TdcColors.accent,
-                foregroundColor: TdcColors.bg),
-            child: const Text('SAUVEGARDER'),
-          ),
-        ],
-      ),
-    );
-
-    if (newPath != null) {
-      await phantom.updateCustomPath(newPath.isEmpty ? null : newPath);
+  /// Explication affichée sous le bouton quand la recherche n’a rien donné.
+  String? _help() {
+    switch (_outcome) {
+      case _Outcome.unreachable:
+        return 'Le proxy local de T2C Phantom ne répond pas. '
+            'Lancez T2C Phantom, attendez qu’il soit connecté, puis relancez la recherche.';
+      case _Outcome.badSignature:
+        return 'Le fichier de cours reçu n’est pas signé par TUTODECODE ou a été modifié. '
+            'Rien n’a été installé ; vos cours actuels sont conservés.';
+      case _Outcome.refused:
+        return _refusal;
+      case _Outcome.failed:
+        return 'T2C Phantom a répondu, mais cours.t2c n’a pas pu être lu. '
+            'Réessayez dans quelques minutes.';
+      default:
+        return null;
     }
   }
 
@@ -147,7 +159,8 @@ class _PhantomDiagnosticScreenState extends State<PhantomDiagnosticScreen> {
   Widget build(BuildContext context) {
     final phantom = context.watch<PhantomProvider>();
     final installed = phantom.isRunning;
-    final path = phantom.activePath;
+    final ok = _outcome == _Outcome.installed || _outcome == _Outcome.upToDate;
+    final help = _help();
 
     return Container(
       color: TdcColors.bg,
@@ -182,11 +195,11 @@ class _PhantomDiagnosticScreenState extends State<PhantomDiagnosticScreen> {
                   ),
                   child: Row(children: [
                     TdcMascot(
-                      pose: installed
-                          ? (_ok == true
-                              ? TdcMascotPose.happy
-                              : TdcMascotPose.network)
-                          : TdcMascotPose.offline,
+                      pose: ok
+                          ? TdcMascotPose.happy
+                          : (installed
+                              ? TdcMascotPose.network
+                              : TdcMascotPose.offline),
                       size: 64,
                     ),
                     const SizedBox(width: TdcSpacing.md),
@@ -208,9 +221,7 @@ class _PhantomDiagnosticScreenState extends State<PhantomDiagnosticScreen> {
                                 ? (installed
                                     ? 'Aucune recherche faite depuis l’ouverture.'
                                     : 'Installez T2C Phantom pour recevoir des cours partagés. Tout le reste fonctionne sans lui.')
-                                : (_ok == true
-                                    ? '${_added <= 0 ? 'Aucun nouveau cours' : '$_added nouveau${_added > 1 ? 'x' : ''} cours ajouté${_added > 1 ? 's' : ''}'} · vérifié à ${_time(_lastCheck!)}'
-                                    : 'Le coffre n’a pas pu être ouvert · essai à ${_time(_lastCheck!)}'),
+                                : _summary(),
                             style: const TextStyle(
                                 color: TdcColors.textMuted,
                                 fontSize: TdcType.sm),
@@ -221,28 +232,15 @@ class _PhantomDiagnosticScreenState extends State<PhantomDiagnosticScreen> {
                   ]),
                 ),
                 const SizedBox(height: TdcSpacing.md),
-                Wrap(
-                  spacing: TdcSpacing.sm,
-                  runSpacing: TdcSpacing.sm,
-                  children: [
-                    TdcActionButton(
-                      primary: true,
-                      icon: TdcIcons.download,
-                      label: 'Chercher de nouveaux cours',
-                      doneLabel: 'Terminé',
-                      confirm: false,
-                      onPressed:
-                          installed && !_isLoading ? _connectAndLoad : null,
-                    ),
-                    if (!_showPassphrase)
-                      TextButton(
-                        onPressed: () => setState(() => _showPassphrase = true),
-                        child: const Text(
-                            'J’ai protégé le coffre par une phrase secrète'),
-                      ),
-                  ],
+                TdcActionButton(
+                  primary: true,
+                  icon: TdcIcons.download,
+                  label: 'Chercher de nouveaux cours',
+                  doneLabel: 'Terminé',
+                  confirm: false,
+                  onPressed: _isLoading ? null : _searchCourses,
                 ),
-                if (_ok == false) ...[
+                if (help != null) ...[
                   const SizedBox(height: TdcSpacing.md),
                   Container(
                     padding: const EdgeInsets.all(TdcSpacing.md),
@@ -250,34 +248,21 @@ class _PhantomDiagnosticScreenState extends State<PhantomDiagnosticScreen> {
                       color: TdcColors.infoDim,
                       border: Border.all(color: TdcColors.border),
                     ),
-                    child: const Row(
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(TdcIcons.info, color: TdcColors.info, size: 20),
-                        SizedBox(width: TdcSpacing.sm),
+                        const Icon(TdcIcons.info,
+                            color: TdcColors.info, size: 20),
+                        const SizedBox(width: TdcSpacing.sm),
                         Expanded(
                           child: Text(
-                            'Le coffre de T2C Phantom n’a pas pu être ouvert avec la clé de cet ordinateur. '
-                            'Si vous avez choisi une phrase secrète dans T2C Phantom, saisissez-la ci-dessous, puis relancez la recherche.',
-                            style: TextStyle(
+                            help,
+                            style: const TextStyle(
                                 color: TdcColors.textSecondary,
                                 fontSize: TdcType.sm),
                           ),
                         ),
                       ],
-                    ),
-                  ),
-                ],
-                if (_showPassphrase) ...[
-                  const SizedBox(height: TdcSpacing.md),
-                  TextField(
-                    controller: _passphraseController,
-                    obscureText: true,
-                    onSubmitted: (_) => _connectAndLoad(),
-                    decoration: const InputDecoration(
-                      labelText: 'Phrase secrète du coffre (facultative)',
-                      helperText:
-                          'Celle choisie dans T2C Phantom. Elle reste sur cet ordinateur.',
                     ),
                   ),
                 ],
@@ -291,19 +276,6 @@ class _PhantomDiagnosticScreenState extends State<PhantomDiagnosticScreen> {
                         style: TextStyle(
                             color: TdcColors.textMuted, fontSize: TdcType.sm)),
                     children: [
-                      Row(children: [
-                        Expanded(
-                          child: SelectableText('Dossier du coffre : $path',
-                              style: TdcType.mono),
-                        ),
-                        IconButton(
-                          icon: const Icon(HeroiconsOutline.pencilSquare,
-                              size: 16),
-                          color: TdcColors.textSecondary,
-                          onPressed: () => _editPath(context, phantom),
-                          tooltip: 'Modifier le dossier',
-                        ),
-                      ]),
                       for (final d in _details)
                         Align(
                           alignment: Alignment.centerLeft,
@@ -312,7 +284,8 @@ class _PhantomDiagnosticScreenState extends State<PhantomDiagnosticScreen> {
                             child: SelectableText('› $d', style: TdcType.mono),
                           ),
                         ),
-                      if (_ok == false)
+                      if (_outcome == _Outcome.badSignature ||
+                          _outcome == _Outcome.failed)
                         Align(
                           alignment: Alignment.centerLeft,
                           child: TextButton.icon(
@@ -320,7 +293,7 @@ class _PhantomDiagnosticScreenState extends State<PhantomDiagnosticScreen> {
                               context,
                               TdcBugReport(
                                 where: 'T2C Phantom',
-                                summary: 'Coffre Phantom illisible',
+                                summary: 'Cours T2C Phantom non installés',
                                 details: _details.join('\n'),
                               ),
                             ),

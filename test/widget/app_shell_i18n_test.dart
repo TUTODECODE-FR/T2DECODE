@@ -796,6 +796,7 @@ void main() {
       'settings',
       'roadmap',
       'lab',
+      't2net',
       'ghost_link',
       'phantom',
     ];
