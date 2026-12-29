@@ -17,7 +17,7 @@ By the end, you will be able to:
 
 Each chapter contains tested examples, at least one practical exercise with its solution, and a bank of questions drawn at random. The commands are written for Debian 12 or Ubuntu 24.04 (GNU grep), Python 3, Node.js and PowerShell.
 
-Prerequisites: know how to open a terminal and run a simple command (cd, ls, cat). Some knowledge of Python or JavaScript helps for chapters 5 to 8, but is not required.
+Prerequisites: know how to open a terminal and run a simple command (cd, ls, cat). Some exercises in chapters 4 to 9 use Python. If you do not know it yet, read the solution, run it, then change the pattern. To run a Python example, save it in a file such as `test.py` and type `python3 test.py`.
 """
   category: "programming"
   level: "beginner"
@@ -30,18 +30,18 @@ Prerequisites: know how to open a terminal and run a simple command (cd, ls, cat
     duration: "30min"
     content: """
 ### The problem
-You have to find, in a 50,000-line log, all the IP addresses that failed an SSH login. Or check that a postal code typed into a form really contains five digits. Or replace every date `2026-11-26` in a file with `26/11/2026`. Searching for an exact word is not enough: you do not know the addresses in advance, only their **shape**.
+You have to find all the IP addresses that failed an SSH login (a remote connection to the server) in a 50,000-line log (a file where a server writes down what happens). Or check that a postal code typed into a form really contains five digits. Or replace every date `2026-11-26` in a file with `26/11/2026`. Searching for an exact word is not enough: you do not know the addresses in advance, only their **shape**.
 
-A **regular expression** (often shortened to **regex** or **regexp**) is a short piece of text that describes a shape of text. The regex engine goes through the text and reports every place that fits the description: we say that the pattern **matches**.
+A **regular expression** (often shortened to **regex** or **regexp**) is a short piece of text that describes a shape of text. The regex engine (the part of the program that does the search) goes through the text and reports every place that fits the description: we say that the pattern **matches**.
 
 Regexes are used everywhere:
 • in the terminal: `grep`, `sed`, `awk`, `less` (search with `/`);
 • in programming languages: Python (`re`), JavaScript (`RegExp`), PHP (`preg_match`), Java, C#, PowerShell;
-• in editors: VS Code, Notepad++, vim (the ".*" or "Regex" box in the search);
-• in network and security tools: application firewall rules, fail2ban, SIEM filters, web form validation.
+• in editors: VS Code and Notepad++ (the ".*" or "Regular expression" option in the search), vim (search with `/`);
+• in network and security tools: application firewall rules, fail2ban (blocks addresses that fail to log in too often), SIEM filters (a SIEM collects the logs of many machines and raises alerts), web form validation.
 
 ### Literal characters
-Most characters stand for themselves. The pattern `Failed` matches the text "Failed", at that place, with that case. The pattern `port 22` matches "port 22", space included. By default, the search is **case-sensitive**: `failed` does not find "Failed".
+Most characters stand for themselves. The pattern `Failed` matches the text "Failed", with the same uppercase and lowercase letters. The pattern `port 22` matches "port 22", space included. By default, the search is **case-sensitive**: uppercase and lowercase letters are different, so `failed` does not find "Failed".
 
 A regex looks for a match **anywhere** in the line: `cat` matches in "cat", in "bobcat" and in "catfish". To require a whole word or a whole line, you will need anchors (chapter 4).
 
@@ -54,7 +54,7 @@ A few characters have a special meaning. They are the **metacharacters**:
 | `*` | the previous item 0 or more times | `ab*c` | ac, abc, abbbc |
 | `+` | the previous item 1 or more times | `ab+c` | abc, abbbc (not ac) |
 | `?` | the previous item 0 or 1 time | `colou?r` | color, colour |
-| `[ ]` | one character from a list | `gr[ae]y` | gray, grey |
+| `[ ]` | one character from a list (`[0-9]` is any digit from 0 to 9) | `gr[ae]y` | gray, grey |
 | `^` | start of line | `^Nov` | lines that start with Nov |
 | `$` | end of line | `ssh2$` | lines that end with ssh2 |
 | `( )` | group | `(ab)+` | ab, abab |
@@ -67,7 +67,7 @@ The **vertical bar** is also a metacharacter: it expresses an alternative (or). 
 To search for a metacharacter as an ordinary character, you put a **backslash** `\` in front of it. This is called **escaping**.
 • `192.168.1.1` also matches "192x168y1z1", because each dot stands for any character.
 • `192\.168\.1\.1` only matches "192.168.1.1".
-• To search for "3+2", write `3\+2`; for "(note)", write `\(note\)` in extended syntax.
+• With `grep -E` (extended syntax), write `3\+2` to search for "3+2" and `\(note\)` for "(note)". With plain `grep`, do not add the backslash: write `3+2` and `(note)`, because `+`, `?`, `( )`, `{ }` and the vertical bar are ordinary characters there (chapter 3).
 • To search for a backslash itself, write `\\`.
 
 Forgetting to escape the dot is the most common mistake: the pattern "works" on your examples, but also accepts wrong text.
@@ -83,12 +83,13 @@ grep -n 'Failed' /var/log/auth.log      # -n: line number
 grep -v '^#' /etc/ssh/sshd_config       # -v: lines that do NOT match
 grep -o 'port [0-9]*' file.txt          # -o: only the matching part
 grep -F '192.168.1.1' file.txt          # -F: fixed text, no metacharacters
+grep -E 'ab+c' file.txt                 # -E: extended syntax, where + ? ( ) { } are special (chapter 3)
 ```
 
-On Debian 12, SSH messages are in the systemd journal; you read them with `journalctl -u ssh` and you can send the output to grep: `journalctl -u ssh | grep 'Failed'`. If the `rsyslog` package is installed, they are also in `/var/log/auth.log`.
+On Debian 12, SSH messages are in the systemd journal; you read them with `journalctl -u ssh` and you can send the output to grep: `journalctl -u ssh | grep 'Failed'`. Here, `|` is outside the quotes: it is the shell's pipe, which passes the output of one command to the next, not the "or" of a regex. If the `rsyslog` package is installed, they are also in `/var/log/auth.log`. If access is denied or nothing is displayed, try with `sudo` at the start: `sudo journalctl -u ssh | grep 'Failed'` or `sudo grep 'Failed' /var/log/auth.log`. If there is still nothing, there are probably no failures to show.
 
 ### Test before you trust
-Always test a regex on examples **that must match** and on examples **that must not match**. Create a small test file:
+Always test a regex on examples **that must match** and on examples **that must not match**. Create a small test file, in a directory used only for this course. `printf` writes text, `\n` starts a new line, and `>` sends the result to a file. Careful: if the file already exists, `>` erases its old content:
 
 ```bash
 printf 'cat\nbobcat\ncatfish\ncamel\nCAT\n' > animals.txt
@@ -104,7 +105,7 @@ grep -i 'cat' animals.txt   # the same, plus CAT
 ### Solution
 1. `printf '192.168.1.1\n192x168y1z1\n10.0.0.1\n192.168.10.1\n' > ips.txt`, then `grep '^192\.168\.1\.1$' ips.txt`. The escaped dots rule out `192x168y1z1`. `10.0.0.1` and `192.168.10.1` do not contain the sequence `192.168.1.1`. Without anchors, `grep '192\.168\.1\.1'` would give the same result here, but it would also accept `192.168.1.10` or `192.168.1.100`: the anchors `^` (start) and `$` (end) require the whole line, so get into the habit of adding them.
 2. `abc` and `a.c` match (the dot stands for b, then it stands for the dot). `ac` does not match: the dot requires exactly one character. Neither does `aXXc`: there are two characters between a and c. On two lines, grep works line by line: neither "a" nor "c" matches on its own.
-3. `$` means "end of line": the pattern searches for "price: 10" at the end of a line. You must escape the dollar sign: `grep 'price: 10\$' file`, or use `grep -F 'price: 10$' file`. The single quotes are essential, otherwise the shell would try to interpret `$`.
+3. `$` means "end of line": the pattern searches for "price: 10" at the end of a line. You must escape the dollar sign: `grep 'price: 10\$' file`, or use `grep -F 'price: 10$' file`. Keep the single quotes: with double quotes, the shell removes the backslash, and grep receives `price: 10$`, the pattern that does not work.
 """
 
     codeblock "bash" {
@@ -140,7 +141,7 @@ printf '192.168.1.1\n192x168y1z1\n' | grep '192\.168\.1\.1'   # only the first o
         + "any single character (except the newline)"
         - "zero or more characters"
         - "the end of the line"
-        explanation: "The dot stands for exactly one character, whatever it is. For a real dot, you must escape it: \\. ; zero or more characters is written .* and the end of line $."
+        explanation: "The dot stands for exactly one character, whatever it is. For a real dot, put a backslash in front of it. The pattern .* means zero or more characters, and the sign $ means the end of the line."
       }
       question "Which pattern only matches the address 10.0.0.1 written with real dots?" {
         - "10.0.0.1"
@@ -194,9 +195,9 @@ printf '192.168.1.1\n192x168y1z1\n' | grep '192\.168\.1\.1'   # only the first o
       question "You are searching for 'price: 10$'. Which pattern is correct?" {
         - "price: 10$"
         + "price: 10\\$"
-        - "price: 10.$"
+        - "price: 10/$"
         - "^price: 10$"
-        explanation: "$ is an end-of-line anchor. To find the dollar character, you escape it: \\$. The other patterns search for 'price: 10' at the end of a line, or for any character followed by the end of the line."
+        explanation: "$ is an end-of-line anchor. To find the dollar character, you escape it: \\$. In the other patterns, $ is still an anchor. The forward slash / does not escape anything."
       }
       question "Does the search grep Error find the line 'ERROR disk'?" {
         - "yes, grep always ignores case"
@@ -218,19 +219,19 @@ A **character class** is written between square brackets and matches **a single 
 • `gr[ae]y`: gray or grey, but not groy.
 • `[0-9]`: a digit; the hyphen between two characters indicates a **range**.
 • `[a-z]`, `[A-Z]`, `[a-zA-Z0-9]`: a lowercase letter, an uppercase letter, a letter or a digit.
-• `[0-9a-fA-F]`: a hexadecimal digit (handy for MAC and IPv6 addresses).
+• `[0-9a-fA-F]`: a hexadecimal digit, so 0 to 9 or a to f, lowercase or uppercase (handy for MAC and IPv6 addresses).
 
 What is inside the brackets is read differently from the rest of the regex:
 • the dot, the star, the plus sign or the question mark are **ordinary** characters there: `[.?]` matches a dot or a question mark;
 • the hyphen is a range, except in first or last position: `[-a-z]` or `[a-z-]` accept the hyphen;
-• `]` goes in first position to be literal: `[]a]`.
+• `]` goes in first position to be literal: `[]a]` matches `]` or a. In JavaScript, write `[\]a]` instead.
 
 ### Negated class
 A `^` placed **just after** the opening bracket inverts the class: `[^0-9]` matches a character that is **not** a digit. Anywhere else, `^` is an ordinary character in the class (`[a^b]`).
 
-The negated class is very useful for "everything up to the next delimiter": `"[^"]*"` matches a text between double quotes without spilling over to the next quote. Remember this reflex, it is useful in all logs.
+The negated class is very useful for "everything up to the next delimiter": `"[^"]*"` matches a text between double quotes without spilling over to the next quote. Read it from left to right: a quote, then as many characters as possible that are not quotes, then a quote. Remember this pattern, it is useful in all logs.
 
-Careful, a negated class still matches **one** character: `[^0-9]` does not match an empty string.
+Careful, a negated class still matches **one** character: `[^0-9]` does not match an empty string (a **string** is a piece of text; an empty one has no characters).
 
 ### Shorthands
 Most modern engines offer abbreviations:
@@ -241,10 +242,10 @@ Most modern engines offer abbreviations:
 | `\w` | a word character: letter, digit or `_` | `\W` |
 | `\s` | a whitespace character: space, tab, newline | `\S`: anything but whitespace |
 
-These shorthands exist in Python, JavaScript, PowerShell (.NET) and `grep -P`. But **not all of them in grep -E**: GNU grep recognizes `\w`, `\W`, `\s` and `\S`, but **not `\d`**. Since grep 3.8 (Debian 12 has version 3.8), `grep -E '\d'` displays a warning `stray \ before d` and simply searches for the letter d. In grep, write `[0-9]` or `[[:digit:]]`.
+These shorthands exist in Python, JavaScript, PowerShell (.NET) and `grep -P` (the `-P` option gives grep a syntax close to Python's, chapter 7). But **not all of them in grep -E**: GNU grep (the grep of Debian and Ubuntu) recognizes `\w`, `\W`, `\s` and `\S`, but **not `\d`**. `grep -E '\d'` simply searches for the letter d, and on Debian or Ubuntu no message warns you (other systems display `stray \ before d`). In grep, write `[0-9]` or `[[:digit:]]`.
 
 ### POSIX classes
-Unix tools (grep, sed, awk) know class names, to be placed **inside** square brackets:
+POSIX is a standard for Unix systems. Tools that follow it (grep, sed, awk) know class names, to be placed **inside** square brackets:
 
 | POSIX class | Content |
 |---|---|
@@ -261,15 +262,16 @@ So you write `[[:digit:]]` (two pairs of brackets: the POSIX class inside a clas
 
 ### The dot and accented letters
 • The dot matches any character **except the newline** (in grep, this makes no difference: it reads line by line). In Python and JavaScript, the DOTALL option (`re.S`) or the `s` flag makes it accept the newline too.
-• `[a-z]` does not contain é, è, à or ç. So `[a-z]` is not enough for a French first name.
-• In Python, `\w` and `\d` are **Unicode** by default: `\w` accepts "élève", and `\d` even accepts Eastern Arabic digits such as ١٢. The `re.ASCII` option limits them to ASCII.
-• In JavaScript, `\w` and `\d` are **ASCII**: `/\w+/.exec("élève")[0]` returns only `l`.
+• In Python and JavaScript, `[a-z]` does not contain é, è, à or ç: it is not enough for a French first name. In grep, the result depends on the system language: do not rely on it.
+• In Python, `\w` and `\d` are **Unicode** by default (they know the letters and digits of very many languages): `\w` accepts "élève", and `\d` even accepts Eastern Arabic digits such as ١٢. The `re.ASCII` option limits them to ASCII (the basic characters, without accents).
+• In JavaScript, a pattern is written between two `/`, and `\w` and `\d` are **ASCII**: `/\w+/.exec("élève")[0]` returns only `l`.
 
 ### Tested examples
 ```bash
 printf 'gray\ngrey\ngroy\n' | grep 'gr[ae]y'                  # gray, grey
 printf 'A1\nB2\nC\n' | grep '[0-9]'                            # A1, B2
-printf 'abc\n123\na1\n' | grep -x '[^0-9]*'                    # abc (line without a digit)
+printf 'abc\n123\na1\n' | grep -x '[^0-9]*'                    # abc (line without a digit; -x: the whole line must match)
+# 2 hexadecimal digits, then 5 times: a colon and 2 hexadecimal digits
 printf 'mac 00:1a:2B:3c:4d:5e\n' | grep -oE '[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}'
 grep -E '[[:space:]]+$' script.sh                              # lines with trailing whitespace
 ```
@@ -284,13 +286,14 @@ grep -E '[[:space:]]+$' script.sh                              # lines with trai
 1. `[aeiouyAEIOUY]` (or `[aeiouy]` with the -i option of grep).
 2. `grep -E '[A-F][0-9]{3}' rooms.txt`. If the number must be a whole word, add `-w`: otherwise "XB2045" would also match.
 3. `^[^;]*`: from the start of the line, as many characters as possible that are not semicolons. With grep: `grep -o '^[^;]*' file.csv`.
-4. `\d` does not exist in the extended syntax of grep: grep 3.8 and later warns `stray \ before d` and searches for the letter d 5 times. Fixes: `grep -E '[0-9]{5}' addresses.txt`, or `grep -E '[[:digit:]]{5}' addresses.txt`, or `grep -P '\d{5}' addresses.txt`.
+4. `\d` does not exist in the extended syntax of grep: grep searches for the letter d 5 times, with no warning on Debian and Ubuntu. Fixes: `grep -E '[0-9]{5}' addresses.txt`, or `grep -E '[[:digit:]]{5}' addresses.txt`, or `grep -P '\d{5}' addresses.txt`.
 """
 
     codeblock "python" {
       title: "Unicode and ASCII differences in Python"
       code: """
 import re
+# re.findall lists all the matches; the r keeps the backslashes as they are (chapter 7)
 print(re.findall(r"\w+", "élève"))               # ['élève']
 print(re.findall(r"\w+", "élève", re.ASCII))     # ['l', 've']
 print(re.findall(r"\d+", "a ١٢ 34"))             # ['١٢', '34']
@@ -331,10 +334,10 @@ print(re.findall(r'"[^"]*"', 'a "x" b "y"'))     # ['"x"', '"y"']
       }
       question "What happens with grep -E and the pattern \\d+ on Debian 12?" {
         - "grep finds the numbers in the file"
-        + "grep warns 'stray \\ before d' and searches for the letter d"
+        + "grep searches for the letter d, not for digits"
         - "grep refuses to start"
         - "grep turns on Perl mode automatically"
-        explanation: "GNU grep does not know \\d in either basic or extended syntax. Since version 3.8, it reports the useless backslash and treats \\d as the letter d. You must write [0-9], [[:digit:]] or switch to grep -P."
+        explanation: "GNU grep does not know \\d in either basic or extended syntax. It treats \\d as the letter d, with no error message on Debian and Ubuntu. You must write [0-9], [[:digit:]] or switch to grep -P."
       }
       question "How do you correctly write the POSIX class for digits in grep?" {
         - "[:digit:]"
@@ -375,15 +378,15 @@ print(re.findall(r'"[^"]*"', 'a "x" b "y"'))     # ['"x"', '"y"']
         - "[0-9]{2}"
         - "[a-f]{2}"
         + "[0-9a-fA-F]{2}"
-        - "[0-F]{2}"
-        explanation: "A hexadecimal digit is a digit from 0 to 9 or a letter from a to f, lowercase or uppercase. [0-F] is a range of ASCII codes that also contains : ; < = > ? @ ; so it is wrong."
+        - "[0-9A-F]{2}"
+        explanation: "A hexadecimal digit is a digit from 0 to 9 or a letter from a to f, lowercase or uppercase. [0-9A-F] rejects lowercase letters, so it rejects 1a."
       }
-      question "Does the pattern [a-z]+ accept the whole first name 'Zoë'?" {
+      question "In Python, does the pattern [a-z]+ accept the whole first name 'Zoë'?" {
         - "yes, accents are included in a-z"
         + "no: Z is uppercase, and ë is not in the range a-z"
-        - "yes, if you add the -i option"
+        - "yes, if you add the re.I option"
         - "no, because + accepts only one character"
-        explanation: "a-z only covers the 26 lowercase ASCII letters. Even with -i (which deals with the uppercase letter), ë is still rejected. You must add the accented letters to the class, or use \\w or [[:alpha:]] depending on the tool."
+        explanation: "a-z only covers the 26 lowercase ASCII letters. Even with re.I (which ignores case), ë is still rejected. You must add the accented letters to the class, or use \\w."
       }
     }
   }
@@ -421,12 +424,12 @@ grep 'a+' file           # BRE: searches for the text "a+"!
 grep -E 'a+' file        # ERE: one or more a
 ```
 
-Tip: **always use `grep -E`** when your pattern contains quantifiers or groups. The commands `egrep` and `fgrep` are obsolete: since grep 3.8, they display a warning and point to `grep -E` and `grep -F`.
+Tip: **always use `grep -E`** when your pattern contains quantifiers or groups. The commands `egrep` and `fgrep` are obsolete: use `grep -E` and `grep -F` instead. Some systems display a warning, but Debian and Ubuntu do not.
 
 ### Greedy by default
 Quantifiers are **greedy**: they take as many characters as possible, then give some back only if the rest of the pattern fails. This is **backtracking**.
 
-With the text `<b>bold</b>` and the pattern `<.+>`:
+Take the text `<b>bold</b>`: `<b>` and `</b>` are HTML tags that put text in bold. With the pattern `<.+>`:
 1. `<` matches the first character;
 2. `.+` swallows all the rest of the line: `b>bold</b>`;
 3. a `>` is still needed: the engine steps back one character and finds the final `>`;
@@ -437,7 +440,7 @@ A `?` placed **after** a quantifier makes it **lazy** (or non-greedy): it takes 
 
 With `<.+?>`, the result is `<b>`: the engine stops at the first possible `>`.
 
-Lazy quantifiers exist in Python, JavaScript, PowerShell and `grep -P`. They **do not exist** in POSIX BRE or ERE: `grep -E '<.+?>'` does not behave lazily. In grep, the portable solution is the **negated class**: `<[^>]+>` is bound to stop at the first `>`. It is also faster, because it causes almost no backtracking.
+Lazy quantifiers exist in Python, JavaScript, PowerShell and `grep -P`. They **do not exist** in POSIX BRE or ERE: `grep -E '<.+?>'` does not behave lazily. In grep, the portable solution is the **negated class**: `<[^>]+>` is bound to stop at the first `>`. In Python, in JavaScript and with `grep -P`, it is also often faster.
 
 ### Choosing the right quantifier
 • Known number (postal code): `{5}`.
@@ -463,6 +466,7 @@ Lazy quantifiers exist in Python, JavaScript, PowerShell and `grep -P`. They **d
       code: """
 import re
 text = "<b>bold</b>"
+# re.search finds the first match; .group() gives its text
 print(re.search(r"<.+>", text).group())      # <b>bold</b>  (greedy)
 print(re.search(r"<.+?>", text).group())     # <b>          (lazy)
 print(re.search(r"<[^>]+>", text).group())   # <b>          (negated class)
@@ -520,7 +524,7 @@ print(re.findall(r"colou?r", "color colour colouur"))  # ['color', 'colour']
         + "by writing *?"
         - "by writing ?*"
         - "with the re.LAZY option"
-        explanation: "A ? added just after the quantifier makes it lazy: *?, +?, ??, {n,m}?. ?* would mean 'zero or one time, repeated'. The re.LAZY option does not exist."
+        explanation: "A ? added just after the quantifier makes it lazy: *?, +?, ??, {n,m}?. ?* causes a syntax error. The re.LAZY option does not exist."
       }
       question "Which solution works in grep -E to stop at the first > of a tag?" {
         - "<.+?>"
@@ -536,7 +540,7 @@ print(re.findall(r"colou?r", "color colour colouur"))  # ['color', 'colour']
         - "['12', '123']"
         explanation: "{2,4} is greedy: in 12345, it takes 4 digits (1234). The remaining 5, on its own, is not enough for a minimum of 2. The single 1 is rejected too."
       }
-      question "Which pattern accepts both http and https, followed by ://?" {
+      question "Which pattern accepts http and https followed by ://, and nothing else?" {
         - "https*://"
         + "https?://"
         - "http(s)+://"
@@ -550,19 +554,19 @@ print(re.findall(r"colou?r", "color colour colouur"))  # ['color', 'colour']
         - "reading the text from right to left"
         explanation: "A greedy quantifier takes the maximum, then gives back characters one by one if the rest of the pattern fails. This mechanism explains the results and, in extreme cases, the slowness studied in chapter 6."
       }
-      question "Which commands have long been obsolete and display a warning since grep 3.8?" {
+      question "Which commands are obsolete and replaced by options of grep?" {
         - "grep -E and grep -F"
         + "egrep and fgrep"
         - "grep -P and grep -o"
         - "sed -E and awk"
-        explanation: "egrep and fgrep are old names for grep -E and grep -F. GNU grep 3.8 displays an obsolescence warning when you run them. The -E and -F options are the correct forms."
+        explanation: "egrep and fgrep are old names for grep -E and grep -F. They still work, but do not use them in your scripts any more. The -E and -F options are the correct forms."
       }
-      question "Which pattern matches 'aa', 'aaa' or 'aaaa', but not 'a' (without anchors, in ERE)?" {
+      question "Which pattern covers the whole of 'aa', 'aaa' or 'aaaa', but not 'a' (in ERE)?" {
         - "a{1,4}"
         + "a{2,4}"
         - "a{4}"
         - "a{2}"
-        explanation: "{2,4} accepts between 2 and 4 a's. a{1,4} would also accept a single a, a{4} would require exactly four a's, a{2} exactly two (even though it finds aa inside aaa)."
+        explanation: "{2,4} accepts between 2 and 4 a's. a{1,4} would also accept a single a, a{4} would require exactly four a's, a{2} exactly two: in aaa, it only covers aa."
       }
     }
   }
@@ -596,6 +600,8 @@ grep -Ev '^[[:space:]]*(#|$)' /etc/ssh/sshd_config   # config without comments o
 grep -c '^$' file.txt                                 # number of empty lines
 ```
 
+Read the first pattern from left to right: `^` is the start of the line, `[[:space:]]*` is some whitespace or none, and `(#|$)` means "a hash sign or the end of the line". It describes comments and empty lines, and `-v` keeps all the other lines.
+
 Careful: `^` has two meanings. At the start of a regex, it is an anchor; just after `[`, it negates the class. `^[^#]` means "a line that starts with something other than a hash sign".
 
 ### Word boundaries
@@ -617,7 +623,7 @@ In Python, `$` matches at the end of the string **and just before a final newlin
 • validate with `re.fullmatch(pattern, text)`, which requires **all** of the text to match;
 • or end the pattern with `\Z`, which only matches at the real end of the string (Python 3.14 also adds the spelling `\z`).
 
-In JavaScript, without the `m` flag, `$` only matches at the real end: `/^\d{5}$/.test("13480\n")` returns `false`.
+PowerShell (.NET) and PHP have the same trap, but there the real end is written `\z`, with a small z. In JavaScript, without the `m` flag, `$` only matches at the real end: `/^\d{5}$/.test("13480\n")` returns `false`.
 
 Note: since Python 3.15, `re.match` has a new name, `re.prefixmatch`. The old name is still available; this course uses `re.match` and above all `re.fullmatch`.
 
@@ -729,7 +735,7 @@ grep -E '\b22\b' ports.txt   # like -w
       question "Which pattern finds empty lines?" {
         - "^ $"
         + "^$"
-        - "$^"
+        - "^.$"
         - "\\n"
         explanation: "^$ describes a line where the end comes immediately after the start. ^ $ requires a space. grep works line by line and removes the newline: \\n is no use for finding empty lines."
       }
@@ -764,19 +770,20 @@ The vertical bar `|` separates choices: `cat|dog|rabbit`. It has the **lowest pr
 • `^(cat|dog)$` means "a line that is exactly cat or dog".
 • `gr(a|e)y` is equivalent to `gr[ae]y`. When the choices are single characters, the class is simpler and faster.
 
-The engine tries the choices from left to right and keeps the **first** one that works (Python, JavaScript, PCRE). With `Jan|January` on "January", Python finds "Jan". Put the longest choice first, or anchor the pattern. GNU grep, however, keeps the longest match (POSIX rule).
+The engine tries the choices from left to right and keeps the **first** one that works (Python, JavaScript, and PCRE, the engine of `grep -P`). With `Jan|January` on "January", Python finds "Jan". Put the longest choice first, or anchor the pattern. `grep -E`, however, keeps the longest match (POSIX rule).
 
 ### Non-capturing groups and named groups
 • `(?:...)` groups **without capturing**: useful when you only want to repeat or alternate. Available in Python, JavaScript, PCRE (`grep -P`) and .NET, but **not** in `grep -E`.
-• A **named group** gives a name instead of a number, which is easier to read (here `year`):
+• A **named group** has a name, which is easier to read than a number (here `year`):
   - Python: `(?P<year>[0-9]{4})`, used with `m.group("year")`;
   - JavaScript and .NET: `(?<year>[0-9]{4})`, used with `m.groups.year` or `$Matches.year`.
   Careful: Python refuses the form `(?<year>...)` with the error `unknown extension ?<y`.
 
 ### Backreferences
-Inside the pattern itself, `\1` means "the same text as the one captured by group 1". `\b(\w+) \1\b` finds a repeated word: "the the", "is is". GNU grep also accepts `\1` with `-E` (GNU extension, not portable). Python also has the named form `(?P=name)`, JavaScript `\k<name>`.
+Inside the pattern itself, `\1` means "the same text as the one captured by group 1". `\b(\w+) \1\b` finds a repeated word (a word, a space, then the same word again): "the the", "is is". GNU grep also accepts `\1` with `-E` (GNU extension, not portable). Python also has the named form `(?P=name)`, JavaScript `\k<name>`.
 
 ### Replacing with captures
+`sed` is a terminal command that changes text line by line. `s/pattern/replacement/` means: replace what the pattern finds with the replacement.
 | Tool | Replacement | Group 1 | Named group | All the text found |
 |---|---|---|---|---|
 | `sed -E` | `s/pattern/replacement/` | `\1` | no | `&` |
@@ -784,7 +791,7 @@ Inside the pattern itself, `\1` means "the same text as the one captured by grou
 | JavaScript | `text.replace(re, repl)` | `$1` | `$<name>` | `$&` |
 | PowerShell | `$text -replace 'pattern','repl'` | `$1` | `${name}` | `$0` |
 
-Tested examples:
+Tested examples. In the first one, group 1 is the year, group 2 the month and group 3 the day; `\3/\2/\1` writes them in the opposite order:
 ```bash
 echo '2026-11-26' | sed -E 's#([0-9]{4})-([0-9]{2})-([0-9]{2})#\3/\2/\1#'   # 26/11/2026
 echo 'Dalton John' | sed -E 's/(\w+) (\w+)/\2 \1/'                          # John Dalton
@@ -792,7 +799,7 @@ echo 'Dalton John' | sed -E 's/(\w+) (\w+)/\2 \1/'                          # Jo
 With sed, using `#` as the separator avoids escaping the `/` of the replacement. Add `-i` only after checking the result on screen: `-i` modifies the file with no way back (keep a copy with `-i.bak`).
 
 ### The findall trap with groups
-In Python, `re.findall` returns **the content of the groups** when the pattern has some: with `([0-9]{1,3}\.){3}[0-9]{1,3}` on `203.0.113.45`, you get `['113.']`, not the address. Solutions: a non-capturing group `(?:...)`, or `re.finditer` and `m.group(0)`. With several groups, `findall` returns a list of tuples, which is handy for extracting several fields at once.
+In Python, `re.findall` returns **the content of the groups** when the pattern has some: with `([0-9]{1,3}\.){3}[0-9]{1,3}` on `203.0.113.45`, you get `['113.']`, not the address, because a repeated group keeps only its last value. Solutions: a non-capturing group `(?:...)`, or `re.finditer` and `m.group(0)`. With several groups, `findall` returns a list of tuples (for each match, its groups between parentheses), which is handy for extracting several fields at once.
 
 In JavaScript, `text.match(/.../g)` returns only the whole matches; for the groups of each match, use `text.matchAll(/.../g)`.
 
@@ -811,7 +818,7 @@ line = "Failed password for invalid user admin from 198.51.100.7 port 40022 ssh2
 m = re.search(r"Failed password for (?:invalid user )?(?P<user>\S+) from (?P<ip>\S+)", line)
 print(m.group("user"), m.group("ip"))   # admin 198.51.100.7
 ```
-The non-capturing group `(?:invalid user )?` makes the text "invalid user" optional; it only appears for an account that does not exist.
+The non-capturing group `(?:invalid user )?` makes the text "invalid user" optional; it only appears for an account that is unknown or not allowed.
 3. `^(yes|no|maybe)$`. Without the parentheses, `^yes|no|maybe$` would accept "yes, thank you" or "I do not know".
 4. `grep -E '\b(\w+) \1\b' text.txt` (GNU grep). It finds "the the" and "is is".
 """
@@ -893,7 +900,7 @@ print(re.findall(r"(\w+)=(\d+)", "width=20 height=10"))  # [('width', '20'), ('h
         - "January"
         - "Jan and January"
         - "nothing"
-        explanation: "Python, JavaScript and PCRE try the choices from left to right and stop at the first one that succeeds. You must write January|Jan, or anchor the pattern. GNU grep, which follows the POSIX longest-match rule, would find January."
+        explanation: "Python, JavaScript and PCRE try the choices from left to right and stop at the first one that succeeds. You must write January|Jan, or anchor the pattern. grep -E, which follows the POSIX longest-match rule, would find January."
       }
       question "In sed, what does & stand for in the replacement?" {
         - "group 1"
@@ -942,7 +949,7 @@ A **lookaround** (a kind of assertion) checks what is before or after the curren
 
 Examples (tested in Python):
 • `\d+(?= EUR)` on `10 EUR and 20 USD and 30 EUR` finds `10` and `30`: only the amounts in euros, without the currency.
-• `(?<=from )[0-9.]+(?= port)` extracts the IP address from an SSH line, without the words around it.
+• `(?<=from )\S+(?= port)` extracts the IP address from an SSH line, without the words around it.
 • `(?<!-)\b\d+` on `-5 and 7` finds only `7`: a number not preceded by a minus sign.
 
 ### Where lookarounds exist
@@ -953,20 +960,20 @@ Examples (tested in Python):
 ### \K in grep -P
 PCRE offers `\K`: "forget everything matched so far". With `grep -oP`, it is the shortest way to extract a value that comes after a keyword:
 ```bash
-journalctl -u ssh | grep -oP 'from \K[0-9.]+'    # only the IP addresses
+journalctl -u ssh | grep -oP 'from \K\S+(?= port)'    # the IP addresses (IPv4 and IPv6); chapter 8 shows a trap
 ```
 
 ### Validating several rules at once
-Lookaheads can be chained at the start of a pattern, each one testing a rule on the whole string:
+Lookaheads can be chained at the start of a pattern, each one testing a rule on the whole string. For example, `(?=.*[a-z])` means "there is a lowercase letter somewhere in the text"; then the engine goes back to the start for the next rule:
 ```text
 ^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{12,}$
 ```
 "at least one lowercase letter, at least one uppercase letter, at least one digit, at least 12 characters". This is a teaching example: for passwords, length matters more than composition rules. Do not set a maximum length that is too short, and do not block special characters or spaces.
 
 ### When a regex brings down a server: ReDoS
-Backtracking engines (Python, JavaScript, PCRE, Java, .NET) try every way of making a pattern match before concluding that it fails. For some patterns, the number of ways **explodes** with the length of the text. An attacker then sends a text built on purpose, and the processor stays stuck: this is **ReDoS** (Regular expression Denial of Service), described by OWASP.
+Backtracking engines (Python, JavaScript, PCRE, Java, .NET) try every way of making a pattern match before concluding that it fails. For some patterns, the number of ways **explodes** with the length of the text. An attacker then sends a text built on purpose, and the processor stays stuck: this is **ReDoS** (Regular expression Denial of Service), described by OWASP (an organization that publishes free guides on web security).
 
-Dangerous patterns contain a **repeated group** that itself contains a repetition, or an alternative whose choices overlap. Examples given by OWASP:
+Dangerous patterns often contain a **repeated group** that itself contains a repetition, or an alternative whose choices overlap. For example, `(a+)+` can split `aaa` in 4 ways: `aaa`, `aa` then `a`, `a` then `aa`, or `a` three times. With one more letter there are 8 ways, then 16, and so on. Examples given by OWASP:
 • `(a+)+$`
 • `([a-zA-Z]+)*$`
 • `(a|aa)+$`
@@ -979,20 +986,20 @@ Good practices:
 • prefer negated classes and bounded quantifiers (`{1,64}`) to `.*`;
 • **limit the length** of the input before applying the regex;
 • never build a regex from text supplied by the user (in Python, `re.escape(text)` makes it literal);
-• use an engine without backtracking when possible: RE2 (Google's library) and GNU grep, as long as the pattern has no backreference, do not suffer this explosion; .NET lets you set a maximum time (timeout);
-• since Python 3.11, atomic groups `(?>...)` and possessive quantifiers `*+`, `++`, `?+` forbid backtracking in part of the pattern.
+• use an engine without backtracking when possible: RE2 (Google's library) and GNU grep (without `-P`), as long as the pattern has no backreference, do not suffer this explosion; .NET lets you set a maximum time (timeout);
+• since Python 3.11, atomic groups `(?>...)` and possessive quantifiers `*+`, `++`, `?+` forbid backtracking in part of the pattern (advanced: you do not need them in this course).
 
 ### Your turn
 1. Write a Python pattern that finds prices in euros written the French way, `12,50 €` (a comma before the cents), and returns only the number (`12,50`).
 2. With `grep -oP`, extract the user name from each line `Accepted publickey for alice from 192.0.2.10 port 51000 ssh2`.
 3. Is this email address validation pattern dangerous: `^([a-zA-Z0-9]+)*@example\.com$`? What do you suggest?
-4. Write a pattern that finds the word `password` when it is **not** followed by `=` (to spot the configuration lines where the word appears in a comment).
+4. Write a pattern that finds the word `password` when it is **not** followed by `=` (an `=` placed just after the word).
 
 ### Solution
 1. `re.findall(r"\d+(?:,\d{2})?(?= €)", "Total: 12,50 € then 3 €")` returns `['12,50', '3']`. The lookahead requires the space and the symbol without including them.
-2. `grep -oP 'Accepted \S+ for \K\S+' file`, or `grep -oP '(?<=for )\w+(?= from)' file`. Result: `alice`.
+2. `grep -oP 'Accepted publickey for \K\S+' file`. Result: `alice`. The pattern `(?<=for )\w+(?= from)` also gives `alice` on this line, but in a whole log it also takes names from the `Failed password` lines.
 3. Yes: `([a-zA-Z0-9]+)*` is a repeated group that contains a repetition. With a long sequence of letters without `@`, the time explodes. Fix: `^[a-zA-Z0-9]+@example\.com$`: no more nesting, and a part before the `@` that can no longer be empty. Also check a maximum length before applying the pattern.
-4. `password(?!=)` in Python, JavaScript or `grep -P`. To allow spaces: `password(?!\s*=)`.
+4. `\bpassword\b(?!=)` in Python, JavaScript or `grep -P`. With `\b`, the pattern does not find `passwords`. To allow spaces before the `=`: `\bpassword\b(?!\s*=)`.
 """
 
     codeblock "python" {
@@ -1002,7 +1009,7 @@ import re, time
 print(re.findall(r"\d+(?= EUR)", "10 EUR and 20 USD and 30 EUR"))    # ['10', '30']
 print(re.findall(r"(?<!-)\b\d+", "-5 and 7"))               # ['7']
 line = "Nov 26 10:16:30 srv sshd[1240]: Accepted publickey for alice from 192.0.2.10 port 51000 ssh2"
-print(re.search(r"(?<=from )[0-9.]+(?= port)", line).group())   # 192.0.2.10
+print(re.search(r"(?<=from )\S+(?= port)", line).group())   # 192.0.2.10
 
 for n in (18, 20, 22, 24):            # do not go any higher
     start = time.time()
@@ -1041,7 +1048,7 @@ for n in (18, 20, 22, 24):            # do not go any higher
         - "because the re.M flag is missing"
         explanation: "Python requires the content of a lookbehind to match a fixed length, and displays 'look-behind requires fixed-width pattern'. (?<=ab|cd) is accepted, because both choices are 2 characters long."
       }
-      question "What does \\K do in the command grep -oP with the pattern 'from \\K[0-9.]+'?" {
+      question "With grep -oP and the pattern 'from \\K\\S+(?= port)', what does \\K do?" {
         - "it makes the pattern case-insensitive"
         + "it removes from the match everything before it, here 'from '"
         - "it adds a newline"
@@ -1090,7 +1097,7 @@ for n in (18, 20, 22, 24):            # do not go any higher
         - "it rejects digits"
         explanation: "The lookahead checks from the start that a digit appears somewhere, without consuming anything. Then .{12,} requires at least 12 characters over the whole line."
       }
-      question "According to the course's measurement, what does the time of (a+)+$ on a sequence of a's followed by ! do when you add a letter?" {
+      question "The course measures the time of (a+)+$ on a text such as aaaa!. What happens to this time when you add one more a?" {
         - "it increases by one millisecond"
         - "it stays constant"
         + "it roughly doubles"
@@ -1116,13 +1123,13 @@ There is not just one regex syntax, but closely related families. A pattern that
 | `+` `?` `{n,m}` `( )` special | with a backslash (GNU) | yes | yes |
 | `\d` | no | no | yes |
 | `\w` `\s` `\b` | yes (GNU) | yes (GNU) | yes |
-| classes `[[:digit:]]` | yes | yes | grep -P yes; Python and JS no |
+| classes `[[:digit:]]` | yes | yes | grep -P yes; Python, JS and .NET no |
 | lazy `*?` | no | no | yes |
 | non-capturing group `(?:...)` | no | no | yes |
-| lookarounds `(?=...)` `(?<=...)` | no | no | yes (Python: fixed lookbehind) |
+| lookarounds `(?=...)` `(?<=...)` | no | no | yes (in a lookbehind, Python: fixed length; grep -P: no `+` or `*`) |
 | backreference `\1` | yes | yes (GNU) | yes |
 
-In the tables of this course, "GNU" marks a GNU grep extension: it works on Debian and Ubuntu, but not necessarily with the grep of macOS or BusyBox.
+In the tables of this course, "GNU" marks a GNU grep extension: it works on Debian and Ubuntu, but not necessarily with the grep of macOS or of BusyBox (a set of small commands for small devices, such as routers).
 
 ### grep: the options to remember
 | Option | Effect |
@@ -1139,18 +1146,18 @@ In the tables of this course, "GNU" marks a GNU grep extension: it works on Debi
 | `-r` | search in a directory and its subdirectories |
 | `-l` | display only the names of the files that contain a match |
 
-The exit code of grep is useful in scripts: `0` if at least one line matches, `1` if none does, `2` in case of an error (missing file, invalid pattern).
+The exit code of grep (a number that every command gives back when it ends) is useful in scripts: `0` if at least one line matches, `1` if none does, `2` in case of an error (missing file, invalid pattern).
 ```bash
 if grep -qE '^PermitRootLogin[[:space:]]+no' /etc/ssh/sshd_config; then
-  echo "root SSH login forbidden"
+  echo "found: PermitRootLogin no"
 fi
 ```
-`-q` (quiet) displays nothing: only the exit code counts.
+`-q` (quiet) displays nothing: only the exit code counts. Careful: this test reads only one file, and a file in `/etc/ssh/sshd_config.d/` can still allow root. To see the real setting: `sudo sshd -T | grep -i permitrootlogin`.
 
 ### Python: always raw strings
 In Python, write patterns in **raw strings**: `r"\d+"`. In a normal string, Python itself interprets some backslashes **before** the `re` module does:
 • `"\b"` becomes the backspace character, and `re.search("\bcat\b", "the cat")` finds nothing;
-• `"\d"` causes a warning `SyntaxWarning: invalid escape sequence '\d'` since Python 3.12.
+• `"\d"` causes a `SyntaxWarning` (invalid escape sequence) since Python 3.12.
 
 The main functions:
 | Function | Role |
@@ -1169,10 +1176,10 @@ Options: `re.I` (case), `re.M` (multiline), `re.S` (the dot accepts the newline)
 ### JavaScript: literal or constructor
 • Literal: `/\d{4}-\d{2}/g`, the usual form.
 • Constructor: `new RegExp("\\d{4}-\\d{2}", "g")`; the pattern is a string, so **every backslash is doubled**.
-• Flags: `g` (all matches), `i` (case), `m` (multiline), `s` (the dot accepts the newline), `u` (Unicode), `v` (extended Unicode), `y` (sticky), `d` (group indices).
+• Flags: `g` (all matches), `i` (case), `m` (multiline), `s` (the dot accepts the newline), `u` (Unicode), `v` (extended Unicode), `y` (sticky), `d` (group indices). Remember the first four; the others are rare.
 • Methods: `re.test(t)` (true or false), `re.exec(t)`, `t.match(re)`, `t.matchAll(re)`, `t.replace(re, r)`, `t.split(re)`.
 
-Classic trap: a regex with the `g` flag remembers the position of the last match (`lastIndex`). Reused with `test()`, it gives alternating results:
+Classic trap: a regex with the `g` flag remembers the position of the last match (`lastIndex`). With `test()`, the next search starts from that position, not from the beginning. So here the second call finds nothing:
 ```javascript
 const re = /a/g;
 re.test("a");   // true  (lastIndex moves to 1)
@@ -1181,10 +1188,10 @@ re.test("a");   // false (the search starts again from position 1)
 For validation, do not use the `g` flag.
 
 ### PowerShell: .NET, case-insensitive by default
-• `-match` tests a string and fills the automatic variable `$Matches`: `'2026-11-26' -match '(\d{4})-(\d{2})'` returns `True`, and `$Matches[1]` is `2026`.
+• `-match` tests a string and fills the automatic variable `$Matches`: `'2026-11-26' -match '(\d{4})-(\d{2})'` returns `True`, and `$Matches[1]` is `2026`. If the test fails, `$Matches` keeps its old value: first check that `-match` returned `True`.
 • `-match` and `-replace` **ignore case** by default; `-cmatch` and `-creplace` respect it.
 • `-replace` uses `$1`: write the replacement between **single quotes** (`'$2/$1'`), otherwise PowerShell replaces `$1` with an empty variable.
-• `Select-String` is the equivalent of grep, also case-insensitive by default (option `-CaseSensitive`):
+• `Select-String` is the equivalent of grep, also case-insensitive by default (option `-CaseSensitive`). Below, the part after the pipe displays only the first text found in each line:
 ```powershell
 Select-String -Path .\auth.txt -Pattern 'from (\d{1,3}\.){3}\d{1,3}' | ForEach-Object { $_.Matches[0].Value }
 'Dalton John' -replace '(\w+) (\w+)', '$2 $1'      # John Dalton
@@ -1194,7 +1201,7 @@ Select-String -Path .\auth.txt -Pattern 'from (\d{1,3}\.){3}\d{1,3}' | ForEach-O
 1. Translate the Python pattern `r"\b\d{1,3}(?:\.\d{1,3}){3}\b"` for `grep -E`.
 2. This Python code finds nothing: `re.findall("\bport\b", "port 22")`. Why? Fix it.
 3. In PowerShell, write a command that turns `2026-11-26` into `26/11/2026`.
-4. A Bash script must display "password forbidden" if the file `/etc/ssh/sshd_config` contains an uncommented line `PasswordAuthentication yes`. Write the test.
+4. A Bash script must display "warning: password login is allowed" if the file `/etc/ssh/sshd_config` contains an uncommented line `PasswordAuthentication yes`. Write the test.
 
 ### Solution
 1. `grep -E '\b[0-9]{1,3}(\.[0-9]{1,3}){3}\b'`: `\d` becomes `[0-9]` and the non-capturing group becomes an ordinary group (grep -E does not know `(?:`).
@@ -1202,11 +1209,11 @@ Select-String -Path .\auth.txt -Pattern 'from (\d{1,3}\.){3}\d{1,3}' | ForEach-O
 3. `'2026-11-26' -replace '(\d{4})-(\d{2})-(\d{2})', '$3/$2/$1'` (single quotes required around the replacement).
 4.
 ```bash
-if grep -qE '^[[:space:]]*PasswordAuthentication[[:space:]]+yes' /etc/ssh/sshd_config; then
-  echo "password forbidden"
+if grep -qiE '^[[:space:]]*PasswordAuthentication[[:space:]]+yes' /etc/ssh/sshd_config; then
+  echo "warning: password login is allowed"
 fi
 ```
-The `^[[:space:]]*` rejects commented-out lines (`#PasswordAuthentication yes`) while accepting indentation. Note: on Debian, files in `/etc/ssh/sshd_config.d/` can also set this option; the command `sshd -T` (as root) displays the configuration actually applied.
+The `^[[:space:]]*` rejects commented-out lines (`#PasswordAuthentication yes`) while accepting indentation. `-i` is useful because sshd ignores case in keywords. If no line sets this option, its default value is `yes`. Note: on Debian, files in `/etc/ssh/sshd_config.d/` can also set this option; the command `sshd -T` (as root) displays the configuration actually applied.
 """
 
     codeblock "javascript" {
@@ -1320,16 +1327,16 @@ console.log(new RegExp("\\d{3}").test("port 443"));    // true (doubled backslas
 1. **Write examples**: what must match, what must not match, the edge cases.
 2. **Write the simplest pattern** that separates these two lists.
 3. **Test** it on the examples (a small file and grep, or a few lines of Python).
-4. **Decide** whether a regex is enough: for a complete check (real date, valid IP address), a real parser does better.
+4. **Decide** whether a regex is enough: for a complete check (real date, valid IP address), a real parser (a tool made to read this kind of data) does better.
 
 ### IPv4 addresses
 **To search** a log, a simple pattern is enough:
 ```text
 \b([0-9]{1,3}\.){3}[0-9]{1,3}\b
 ```
-It also accepts `999.1.1.1`, but in a log this does not matter: you are searching, not validating.
+Read it from left to right: three times "1 to 3 digits and a dot", then 1 to 3 digits. The `\b` on each side avoids starting or stopping in the middle of a number. This pattern also accepts `999.1.1.1`, but in a log this does not matter: you are searching, not validating.
 
-**To validate**, each of the 4 numbers (the octets) must stay between 0 and 255. Split it into cases:
+**To validate**, each of the 4 numbers (the octets) must stay between 0 and 255. A regex sees digits, not the value of a number, so you split it into cases:
 | Case | Pattern |
 |---|---|
 | 250 to 255 | `25[0-5]` |
@@ -1341,40 +1348,40 @@ The complete octet: `(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])` (vertical bars
 
 In Python, the safest choice is still the standard module `ipaddress`: `ipaddress.ip_address("192.168.1.1")` accepts IPv4 and IPv6 and raises `ValueError` otherwise. For IPv6, a complete regex is very long: always use a parser.
 
-The examples in this course use the ranges reserved for documentation (RFC 5737): `192.0.2.0/24`, `198.51.100.0/24` and `203.0.113.0/24`.
+The examples in this course use the ranges reserved for documentation by RFC 5737 (the RFCs are the public documents that describe how the Internet works). `/24` means that the first three numbers do not change: `192.0.2.0/24`, `198.51.100.0/24` and `203.0.113.0/24`.
 
 ### Dates
 • ISO 8601 (`2026-11-26`): `[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])`.
 • French (`26/11/2026`): `(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}`.
 
-These patterns reject `32/01/2026` and `00/12/2026`, but **accept `31/02/2026`**: a regex does not know the calendar. For real validation, in Python: `datetime.strptime(s, "%d/%m/%Y")` raises `ValueError` for 31 February.
+For the day, the three choices mean: 01 to 09, 10 to 29, then 30 or 31. For the month, the two choices mean: 01 to 09, then 10 to 12. The French pattern rejects `32/01/2026` and `00/12/2026`, but **accepts `31/02/2026`**: a regex does not know the calendar. For real validation, in Python: `datetime.strptime(s, "%d/%m/%Y")` raises `ValueError` for 31 February.
 
 ### SSH logs
-The useful lines of `journalctl -u ssh` (Debian, Ubuntu) look like this:
+The useful lines of `journalctl -u ssh` (Debian, Ubuntu) look like this. Each line starts with the date, the machine (`srv`) and the program (`sshd`); look at the text after that. `Accepted publickey` is a successful login with an SSH key instead of a password:
 ```text
 Nov 26 10:15:02 srv sshd[1234]: Failed password for root from 203.0.113.45 port 52114 ssh2
 Nov 26 10:15:09 srv sshd[1236]: Failed password for invalid user admin from 198.51.100.7 port 40022 ssh2
 Nov 26 10:15:12 srv sshd[1238]: Invalid user test from 203.0.113.45 port 52200
 Nov 26 10:16:30 srv sshd[1240]: Accepted publickey for alice from 192.0.2.10 port 51000 ssh2: ED25519 SHA256:k3Yt
 ```
-"invalid user" indicates an account that does not exist on the server: this is typical of a bot trying common names.
+"invalid user" indicates an account that the server does not know, or that is not allowed to log in: this is typical of a bot trying common names. Careful: the attacker chooses this name, and can put a space or a fake address in it. The patterns below can then miss the line or display the fake address: with the name `bob from 10.0.0.1`, the first one displays `10.0.0.1`. Before you block an address, read the whole line: in these SSH lines, the real address is the last one.
 
 ```bash
 # addresses that failed a password, from the most active to the least active
-journalctl -u ssh | grep -oP 'Failed password for (invalid user )?\S+ from \K[0-9.]+' | sort | uniq -c | sort -rn
+journalctl -u ssh | grep -oP 'Failed password for (invalid user )?\S+ from \K\S+' | sort | uniq -c | sort -rn
 # non-existent accounts that were tried
 journalctl -u ssh | grep -oP 'Invalid user \K\S+' | sort | uniq -c | sort -rn
 # successful logins
-journalctl -u ssh | grep -E 'Accepted (password|publickey) for'
+journalctl -u ssh | grep ']: Accepted .* for '     # ]: comes just before the message, as in sshd[1240]: Accepted
 ```
-`sort | uniq -c` counts identical lines (uniq only groups neighboring lines, hence the first `sort`), then `sort -rn` sorts by number, highest first.
+In the first pattern, `(invalid user )?` is a piece of text that may be missing, the first `\S+` is the account name, `\K` forgets everything before it, and the second `\S+` is the address, IPv4 or IPv6. Then `sort | uniq -c` counts identical lines (uniq only groups neighboring lines, hence the first `sort`), then `sort -rn` sorts by number, highest first. For the address, do not write `[0-9.]+`: an IPv6 address would be cut.
 
 ### Web logs
 A line in the combined format of Apache or nginx:
 ```text
 203.0.113.7 - - [26/Nov/2026:10:15:03 +0100] "GET /admin HTTP/1.1" 404 196 "-" "curl/8.5.0"
 ```
-The HTTP status code follows the quote that closes the request:
+The HTTP status code (here `404`, page not found) follows the quote that closes the request. In the first pattern below, `\K` forgets the quote and the space, `[0-9]{3}` is the code, and `(?= )` checks that a space follows:
 ```bash
 grep -oP '" \K[0-9]{3}(?= )' access.log | sort | uniq -c        # number of responses per code
 grep -E '" [45][0-9]{2} ' access.log                              # client (4xx) and server (5xx) errors
@@ -1387,26 +1394,26 @@ Rules taken from the OWASP cheat sheet on input validation:
 • pattern **anchored on the whole text** (`fullmatch`, or `^...$` without the `m` flag in JavaScript);
 • **maximum length** checked before the regex;
 • validation **on the server side**: validation in the browser (HTML `pattern` attribute, JavaScript) is easy to bypass, it is only there for the user's convenience;
-• format validation does not replace protections against injection: prepared SQL statements, escaping on output.
+• format validation does not replace protections against injection (an attacker hides code in the input): prepared SQL statements, escaping on output.
 
 Examples of patterns for French form fields:
 | Field | Pattern (to apply to the whole text) | Remark |
 |---|---|---|
 | postal code | `[0-9]{5}` | does not prove that the code exists |
 | phone | `0[1-9]([ .]?[0-9]{2}){4}` | accepts 0612345678 and 06 12 34 56 78 |
-| user ID | `[a-z][a-z0-9_]{2,15}` | a letter, then 3 to 16 characters in total |
-| email address | `[^@\s]+@[^@\s]+\.[^@\s]+` | rough check |
+| user ID | `[a-z][a-z0-9_]{2,15}` | starts with a letter; 3 to 16 characters in total |
+| email address | `[^@\s]+@[^@\s]+\.[^@\s]+` | rough check; for Python, JavaScript or `grep -P`, not `grep -E` |
 
 For an email address, a "perfect" regex does not exist in practice: the complete grammar (RFC 5321 and 5322) is too rich. OWASP advises a simple check or a maintained library, then **proof** that the person receives the messages: a confirmation email with a single-use link.
 
 ### Your turn
 1. In the SSH log sample file above (copy it into `auth.txt`), count the `Failed password` attempts per IP address. What result do you expect?
 2. Write a Python function `is_valid_ipv4(s)` with a regex, then a second version with `ipaddress`. Test them on `192.168.1.1`, `256.1.1.1`, `192.168.1`, `192.168.01.1`.
-3. Write a command that displays the distinct IP addresses present in `access.log`, one per line.
+3. Write a command that displays the distinct IP addresses present in `access.log`, one per line (hint: `sort -u` sorts the lines and removes duplicates).
 4. The school's registration form checks the postal code in JavaScript with `/[0-9]{5}/.test(postalCode)`. Find two flaws and fix them.
 
 ### Solution
-1. Command: `grep -oP 'Failed password for (invalid user )?\S+ from \K[0-9.]+' auth.txt | sort | uniq -c | sort -rn`. On the four sample lines, you get `1 203.0.113.45` and `1 198.51.100.7`: the `Invalid user` and `Accepted publickey` lines do not contain "Failed password". The more complete file in the code block below gives `3 203.0.113.45`, `1 198.51.100.7` and `1 192.0.2.10`.
+1. Command: `grep -oP 'Failed password for (invalid user )?\S+ from \K\S+' auth.txt | sort | uniq -c | sort -rn`. On the four sample lines, you get `1 203.0.113.45` and `1 198.51.100.7`: the `Invalid user` and `Accepted publickey` lines do not contain "Failed password". The more complete file in the code block below gives `3 203.0.113.45`, `1 198.51.100.7` and `1 192.0.2.10`.
 2.
 ```python
 import re, ipaddress
@@ -1422,8 +1429,8 @@ def is_valid_ipv4_v2(s):
 for t in ["192.168.1.1", "256.1.1.1", "192.168.1", "192.168.01.1"]:
     print(t, is_valid_ipv4(t), is_valid_ipv4_v2(t))  # True True, then False False three times
 ```
-In an f-string, the braces of the quantifier `{3}` are doubled: `{{3}}`. The `ipaddress` module also rejects leading zeros (`192.168.01.1`) since Python 3.9.5, because they are ambiguous (some tools read them as octal).
-3. `grep -oE '^[0-9.]+' access.log | sort -u`. The address is the first field of each line.
+In an f-string, the braces of the quantifier `{3}` are doubled: `{{3}}`. The `ipaddress` module also rejects leading zeros (`192.168.01.1`) since Python 3.9.5, because they are ambiguous (some tools read them as octal numbers, in base 8).
+3. `grep -oE '^\S+' access.log | sort -u`. The address is the first field of each line: `^\S+` takes everything up to the first whitespace, for IPv4 and IPv6.
 4. Flaw 1: no anchors, so `134800` or `abc13480` get through; write `/^[0-9]{5}$/.test(postalCode)`. Flaw 2: the check only exists in the browser; the server must do the check again, because anyone can send the request without going through the form.
 """
 
@@ -1440,20 +1447,26 @@ Nov 26 10:17:01 srv sshd[1238]: Failed password for invalid user test from 203.0
 Nov 26 10:18:44 srv sshd[1250]: Failed password for bob from 192.0.2.10 port 51500 ssh2
 EOF
 grep -c 'Failed password' auth.txt        # 5
-grep -oP 'Failed password for (invalid user )?\S+ from \K[0-9.]+' auth.txt | sort | uniq -c | sort -rn
+grep -oP 'Failed password for (invalid user )?\S+ from \K\S+' auth.txt | sort | uniq -c | sort -rn
 #   3 203.0.113.45 / 1 198.51.100.7 / 1 192.0.2.10 (the order of ties may vary)
 grep -oP 'Invalid user \K\S+' auth.txt    # test
+cat > access.log <<'EOF'
+203.0.113.7 - - [26/Nov/2026:10:15:03 +0100] "GET /admin HTTP/1.1" 404 196 "-" "curl/8.5.0"
+203.0.113.7 - - [26/Nov/2026:10:15:04 +0100] "GET /wp-login.php HTTP/1.1" 404 196 "-" "curl/8.5.0"
+192.0.2.10 - - [26/Nov/2026:10:20:11 +0100] "GET /index.html HTTP/1.1" 200 5120 "-" "Mozilla/5.0"
+EOF
+grep -oP '" \K[0-9]{3}(?= )' access.log | sort | uniq -c   # code 200 once, code 404 twice
 """
     }
 
     quiz {
       pick: 5
-      question "Which pattern matches an IPv4 address octet between 250 and 255?" {
+      question "Which pattern accepts the numbers from 250 to 255, and nothing else?" {
         - "2[0-5][0-5]"
         + "25[0-5]"
         - "25[0-9]"
         - "[2][5][0-5]{2}"
-        explanation: "25 followed by a digit from 0 to 5 gives 250 to 255. 2[0-5][0-5] would reject 206 to 209 and would be incomplete; 25[0-9] would accept 256 to 259."
+        explanation: "25 followed by a digit from 0 to 5 gives 250 to 255. 2[0-5][0-5] would also accept 200 or 245; 25[0-9] would also accept 256 to 259."
       }
       question "Does the pattern \\b([0-9]{1,3}\\.){3}[0-9]{1,3}\\b accept 999.1.1.1?" {
         + "yes: it is fine for searching a log, not for validating"
@@ -1478,14 +1491,14 @@ grep -oP 'Invalid user \K\S+' auth.txt    # test
       }
       question "What does 'Failed password for invalid user admin' mean in an SSH log?" {
         - "the admin account exists but its password has expired"
-        + "someone tried to log in with an admin account that does not exist on the server"
+        + "someone tried the name admin, which is unknown or not allowed on this server"
         - "the admin account was blocked by fail2ban"
         - "the server refuses password authentication"
-        explanation: "invalid user indicates an account name unknown to the system. A series of these lines with common names (admin, test, oracle) points to a bot testing credentials."
+        explanation: "invalid user indicates an account that the server does not know, or one that is not allowed to log in with SSH. A series of these lines with common names (admin, test, oracle) points to a bot testing credentials."
       }
       question "Which command extracts only the IP addresses from the 'Failed password' lines?" {
         - "grep 'Failed password' auth.txt"
-        + "grep -oP 'Failed password for (invalid user )?\\S+ from \\K[0-9.]+' auth.txt"
+        + "grep -oP 'Failed password for (invalid user )?\\S+ from \\K\\S+' auth.txt"
         - "grep -c 'from' auth.txt"
         - "grep -E 'Failed|from' auth.txt"
         explanation: "-o displays only the matching part, and \\K removes the beginning ('Failed password for … from '): the address remains. The other commands display whole lines or a number."
@@ -1502,7 +1515,7 @@ grep -oP 'Invalid user \K\S+' auth.txt    # test
         + "a simple format check, then a confirmation email"
         - "rejecting all addresses that contain a dot"
         - "no check at all, to respect privacy"
-        explanation: "The complete grammar of addresses is too rich for a reliable regex. A simple check avoids glaring typos, and only a confirmation message proves that the address is valid and belongs to the person."
+        explanation: "The complete grammar of addresses is too rich for a reliable regex. A simple check avoids glaring typos, and a confirmation link, once clicked, shows that the person receives the messages sent to that address."
       }
       question "Why do the examples use addresses such as 203.0.113.45 or 198.51.100.7?" {
         - "they are private addresses like 192.168.0.0/16"
@@ -1518,7 +1531,7 @@ grep -oP 'Invalid user \K\S+' auth.txt    # test
         - "0[1-9] [0-9]{8}"
         explanation: "After 0 and a digit from 1 to 9, the group repeated 4 times accepts an optional separator (space or dot) then two digits. 0[0-9]{9} rejects spaces; [0-9 ]{10} accepts any mix of 10 characters."
       }
-      question "Which command lists the distinct IP addresses in a web log in combined format?" {
+      question "Your web log, in combined format, contains only IPv4 addresses. Which command lists each of them once?" {
         - "grep -c '^[0-9.]+' access.log"
         + "grep -oE '^[0-9.]+' access.log | sort -u"
         - "grep -v '^[0-9.]+' access.log"
@@ -1550,11 +1563,11 @@ grep -oP 'Invalid user \K\S+' auth.txt    # test
 The school's Debian server hosts SSH access for the teachers and a small website. You have to give the IT team a reproducible **log analysis report**, using only regular expressions:
 • grep commands for a quick first overview;
 • a Python script that produces a readable report;
-• an anonymized version of the log, to pass it on without spreading the full addresses;
+• a version of the log with partly masked addresses, to pass it on without spreading the full addresses;
 • a validation function for the form where someone types an IP address to watch;
-• an acceptance test sheet.
+• an acceptance test sheet: a list of tests which show that the work does what was asked.
 
-Work on the files `auth.txt` and `access.txt` of chapter 8, or on the real output of `journalctl -u ssh` from a virtual machine of your own. Never run an analysis or a test on a server that does not belong to you.
+Work on the files `auth.txt` and `access.log` created in the code block of chapter 8, or on the real output of `journalctl -u ssh` from a virtual machine of your own. Never run an analysis or a test on a server that does not belong to you.
 
 ### Step 1: the quick overview with grep
 Write, test and note the result of each command:
@@ -1566,7 +1579,7 @@ Write, test and note the result of each command:
 • web requests to well-known administration pages (`/wp-login.php`, `/admin`).
 
 ### Step 2: the Python script
-The script reads a file line by line and applies three compiled patterns with **named groups**: failure, non-existent account, success. It counts the failures per address and flags those that reach a threshold.
+The script reads a file line by line and applies three compiled patterns (prepared once, then reused) with **named groups**: failure, non-existent account, success. It counts the failures per address and flags those that reach a threshold.
 
 ```python
 import re
@@ -1574,10 +1587,10 @@ import sys
 from collections import Counter
 
 FAILURE = re.compile(
-    r"Failed password for (?:invalid user )?(?P<user>\S+) from (?P<ip>[0-9.]+) port (?P<port>[0-9]+)"
+    r"^[^\]]*\]: Failed password for (?:invalid user )?(?P<user>.+) from (?P<ip>\S+) port (?P<port>[0-9]+)"
 )
-UNKNOWN = re.compile(r"Invalid user (?P<user>\S+) from (?P<ip>[0-9.]+)")
-SUCCESS = re.compile(r"Accepted (?P<method>password|publickey) for (?P<user>\S+) from (?P<ip>[0-9.]+)")
+UNKNOWN = re.compile(r"^[^\]]*\]: Invalid user (?P<user>.*) from (?P<ip>\S+)")
+SUCCESS = re.compile(r"^[^\]]*\]: Accepted (?P<method>password|publickey) for (?P<user>\S+) from (?P<ip>\S+)")
 
 failures_by_ip, unknown_accounts, successes = Counter(), Counter(), []
 with open(sys.argv[1], encoding="utf-8") as f:
@@ -1593,13 +1606,13 @@ THRESHOLD = 3
 print("Failures per address:")
 for ip, n in failures_by_ip.most_common():
     alert = "  <- to watch" if n >= THRESHOLD else ""
-    print(f"  {ip:<16}{n}{alert}")
+    print(f"  {ip:<15} {n}{alert}")
 print("Non-existent accounts tried:", dict(unknown_accounts))
 print("Successful logins:")
 for user, ip, method in successes:
     print(f"  {user} from {ip} ({method})")
 ```
-To run it: `python3 analyze.py auth.txt`. On the sample file, the output is:
+Save the script as `analyze.py`, then run: `python3 analyze.py auth.txt`. On the sample file, the output is:
 ```text
 Failures per address:
   203.0.113.45    3  <- to watch
@@ -1609,14 +1622,20 @@ Non-existent accounts tried: {'test': 1}
 Successful logins:
   alice from 192.0.2.10 (publickey)
 ```
-The `:=` operator (Python 3.8 and later) assigns and tests in a single line; `m["ip"]` is equivalent to `m.group("ip")`.
+The `admin` account is not in the list of non-existent accounts: for this list, the script reads only the `Invalid user` lines (with a capital I), and the sample contains none for `admin`.
 
-### Step 3: anonymize before sharing
+An attacker can type anything as an account name, even text that looks like a log message. Two details of the patterns protect the report:
+• `^[^\]]*\]: ` reads from the start of the line to the first `]: `. The words `Failed`, `Invalid` or `Accepted` must come just after it, where the sshd message starts. Without this, the name `Accepted password for root from 192.0.2.99` could make a false successful login appear.
+• in `FAILURE`, `.+` is greedy: the address read is the one after the last `from`, written by sshd.
+
+The `:=` operator (Python 3.8 and later) assigns and tests in a single line; `m["ip"]` is equivalent to `m.group("ip")`. `Counter` keeps one counter per address or per account, and `sys.argv[1]` is the file name that you type after `analyze.py`.
+
+### Step 3: mask the addresses before sharing
 A log contains personal data (IP addresses, user names). Before attaching it to a report, keep only what is useful. Here, we replace the last octet of each address with 0:
 ```bash
 sed -E 's/\b([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})\.[0-9]{1,3}\b/\1.0/g' auth.txt > auth-masked.txt
 ```
-`203.0.113.45` becomes `203.0.113.0`. The `g` flag replaces all the addresses on the line, not just the first one. Check the result with `grep -cE '\.[1-9][0-9]*\b port' auth-masked.txt`, which must display 0. Careful: truncating an address makes identification harder without making it impossible; this is partial pseudonymization, not full anonymization within the meaning of the GDPR.
+`203.0.113.45` becomes `203.0.113.0`. The `g` flag replaces all the addresses on the line, not just the first one. Check the result with `grep -cE '\b([0-9]{1,3}\.){3}[1-9][0-9]*\b' auth-masked.txt`, which counts the lines where an IPv4 address still ends with a number other than 0. It must display 0. Careful: truncating an address makes identification harder without making it impossible; this is only partial pseudonymization (some of the data is masked, but other information could still lead to the person). Real anonymization, as the GDPR (the European law on personal data) understands it, makes that impossible in practice. User names (alice, bob) and IPv6 addresses are not changed: replace them too, with other `sed` commands, before you share the file.
 
 ### Step 4: validate the input of an address to watch
 The form of the internal tool asks for an IPv4 address. Write `is_valid_ipv4(s)` with:
@@ -1628,10 +1647,10 @@ The form of the internal tool asks for an IPv4 address. Write `is_valid_ipv4(s)`
 | Test | Command or input | Expected |
 |---|---|---|
 | Total failures | `grep -c 'Failed password' auth.txt` | `5` |
-| Most active address | first line of the `uniq -c` sort | `3 203.0.113.45` |
+| Most active address | first line of the failures per address, sorted (step 1) | `3 203.0.113.45` |
 | Non-existent account | `grep -oP 'Invalid user \K\S+' auth.txt` | `test` |
 | Script | `python3 analyze.py auth.txt` | 203.0.113.45 marked "to watch" |
-| Anonymization | `grep -c '203.0.113.45' auth-masked.txt` | `0` |
+| Masked addresses | `grep -cF '203.0.113.45' auth-masked.txt` | `0` |
 | Validation, correct | `is_valid_ipv4("192.168.1.1")` | `True` |
 | Validation, octet | `is_valid_ipv4("256.1.1.1")` | `False` |
 | Validation, newline | `is_valid_ipv4("10.0.0.1\n")` | `False` |
@@ -1645,7 +1664,7 @@ Carry out steps 1 to 5. Then work through these three situations:
 
 ### Solution
 Checkpoints:
-• step 1: `grep -oP 'Failed password for (invalid user )?\S+ from \K[0-9.]+' auth.txt | sort | uniq -c | sort -rn`; `grep -oP '" \K[0-9]{3}(?= )' access.txt | sort | uniq -c`; `grep -E '"(GET|POST) /(wp-login\.php|admin)' access.txt`;
+• step 1: `grep -oP 'Failed password for (invalid user )?\S+ from \K\S+' auth.txt | sort | uniq -c | sort -rn`; `grep -oP '" \K[0-9]{3}(?= )' access.log | sort | uniq -c` (200 once, 404 twice); `grep -E '"(GET|POST) /(wp-login\.php|admin)' access.log` (2 lines);
 • step 2: the three patterns are compiled only once, as raw strings, and the group `(?:invalid user )?` is non-capturing;
 • step 3: the `g` flag of sed is there; without it, only the first address of each line would be changed;
 • step 4:
@@ -1665,8 +1684,8 @@ def is_valid_ipv4(s):
 
 Situations:
 1. Read a real line from the server and compare it with the pattern: one difference in the text is enough (two spaces, another message such as `Failed publickey`, or a file being read that is not the one you think). Test the pattern on its own on a copied line: `echo 'line' | grep -P 'pattern'`. Also check that the script really reads the output of `journalctl` (redirected into a file) and not an empty `auth.txt`.
-2. The pattern is too broad (it accepts `2026` or `1.2.3.4.5.6`) and dangerous: `(\d+\.?)+` is a repeated group that contains a repetition, with an optional dot. On a long sequence of digits with no complete match, backtracking explodes (ReDoS). Keep `\b([0-9]{1,3}\.){3}[0-9]{1,3}\b` for searching, or the strict pattern for validating.
-3. The lines start with `Nov 26 10:15:02`: the pattern `^\w{3} +\d{1,2} (?P<hour>\d{2}):` captures the hour. ` +` and `\d{1,2}` accept both ways of writing the day: `Nov 06` (journalctl) and `Nov  6` with two spaces (classic syslog file). Add a `Counter` per hour in the failure branch.
+2. The pattern is too broad (it accepts `2026` or `1.2.3.4.5.6`) and dangerous: `(\d+\.?)+` is a repeated group that contains a repetition, with an optional dot. For a simple search, it answers quickly. But if you use it to validate the whole text (`fullmatch`, or `^` and `$`), a long sequence of digits followed by a letter makes backtracking explode (ReDoS). Keep `\b([0-9]{1,3}\.){3}[0-9]{1,3}\b` for searching, or the strict pattern for validating.
+3. The lines start with `Nov 26 10:15:02`: the pattern `^\w{3} +\d{1,2} (?P<hour>\d{2}):` captures the hour. ` +` and `\d{1,2}` accept both ways of writing the day: `Nov 06` (journalctl) and `Nov  6` with two spaces (classic syslog file). On a system in French, journalctl may write `nov. 26`, which this pattern does not find. Put `LC_ALL=C` in front of the command to get dates in English: `LC_ALL=C journalctl -u ssh`. Add a `Counter` per hour in the failure branch.
 
 ### Going further
 • GNU Grep Manual, Free Software Foundation: https://www.gnu.org/software/grep/manual/
@@ -1681,11 +1700,11 @@ Situations:
       title: "Quick acceptance test of the mini-project"
       code: """
 grep -c 'Failed password' auth.txt                                   # 5
-grep -oP 'Failed password for (invalid user )?\S+ from \K[0-9.]+' auth.txt | sort | uniq -c | sort -rn | head -1
+grep -oP 'Failed password for (invalid user )?\S+ from \K\S+' auth.txt | sort | uniq -c | sort -rn | head -1
 grep -oP 'Invalid user \K\S+' auth.txt                               # test
 python3 analyze.py auth.txt                                          # 203.0.113.45 to watch
 sed -E 's/\b([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})\.[0-9]{1,3}\b/\1.0/g' auth.txt > auth-masked.txt
-grep -c '203.0.113.45' auth-masked.txt                              # 0
+grep -cF '203.0.113.45' auth-masked.txt                              # 0
 """
     }
 
@@ -1740,7 +1759,7 @@ grep -c '203.0.113.45' auth-masked.txt                              # 0
         - "{ip}[0-9.]+"
         explanation: "Python uses (?P<name>...). The form (?<name>...) is the one of JavaScript and .NET; Python refuses it."
       }
-      question "Why is the g flag essential in the anonymization sed command?" {
+      question "Why is the g flag essential in the sed command that masks the addresses?" {
         - "to ignore case"
         + "to replace all the addresses on a line"
         - "to change the file in place"
@@ -1749,10 +1768,10 @@ grep -c '203.0.113.45' auth-masked.txt                              # 0
       }
       question "Which pattern is vulnerable to ReDoS?" {
         - "\\b([0-9]{1,3}\\.){3}[0-9]{1,3}\\b"
-        + "(\\d+\\.?)+"
+        + "^(\\d+\\.?)+$"
         - "^[0-9]{5}$"
         - "\"[^\"]*\""
-        explanation: "(\\d+\\.?)+ repeats a group that itself contains a repetition, and the optional dot makes it possible to split a sequence of digits in a very large number of ways. The other patterns are bounded or have no nesting."
+        explanation: "^(\\d+\\.?)+$ repeats a group that itself contains a repetition, and the optional dot makes it possible to split a sequence of digits in a very large number of ways. The other patterns are bounded or have no nesting."
       }
       question "Why test len(s) > 15 before the regex in is_valid_ipv4?" {
         - "because the regex cannot count"
@@ -1815,7 +1834,7 @@ grep -c '203.0.113.45' auth-masked.txt                              # 0
         + "to pass on less personal data"
         - "to make the log compatible with Windows"
         - "because grep cannot read full addresses"
-        explanation: "An IP address can identify a person. Keeping the network (203.0.113.0) is often enough for the analysis. It is not full anonymization, but it reduces exposure."
+        explanation: "An IP address can identify a person. Keeping the first three numbers (203.0.113) is often enough for the analysis. It is not full anonymization, but it reduces exposure."
       }
       question "In PowerShell, which operation respects case?" {
         - "-match"
@@ -1856,6 +1875,8 @@ Phone: 06 12 34 56 78
       hint: "The spaces around it avoid finding 404 elsewhere: grep ' 404 ' /var/log/nginx/access.log > ~/report/404.txt"
       contains: ["~/report/404.txt", "/wp-login.php"]
       contains: ["~/report/404.txt", "/admin/config.php"]
+      contains: ["~/report/404.txt", "/.env"]
+      notcontains: ["~/report/404.txt", "/index.html"]
       notcontains: ["~/report/404.txt", "/courses.html"]
     }
     step {
@@ -1863,11 +1884,12 @@ Phone: 06 12 34 56 78
       hint: """^ = start of line, {1,3} = from 1 to 3 times: grep -oE '^[0-9]{1,3}(\.[0-9]{1,3}){3}' /var/log/nginx/access.log | sort | uniq > ~/report/ips.txt"""
       contains: ["~/report/ips.txt", "203.0.113.45"]
       contains: ["~/report/ips.txt", "192.0.2.33"]
+      contains: ["~/report/ips.txt", "198.51.100.7"]
       notcontains: ["~/report/ips.txt", "GET"]
     }
     step {
-      task: "Write into ~/report/emails.txt the valid email addresses found in ~/leak.txt (one per line)."
-      hint: """grep -oE '[a-z0-9._-]+@[a-z0-9.-]+\.[a-z]{2,}' ~/leak.txt > ~/report/emails.txt"""
+      task: "Write into ~/report/emails.txt the correctly written email addresses found in ~/leak.txt (one per line)."
+      hint: """The name, then @, then the domain, which ends with a dot and at least 2 letters: grep -oE '[a-z0-9._-]+@[a-z0-9.-]+\.[a-z]{2,}' ~/leak.txt > ~/report/emails.txt"""
       contains: ["~/report/emails.txt", "maria.duncan@example.com"]
       contains: ["~/report/emails.txt", "support-team@example.org"]
       notcontains: ["~/report/emails.txt", "(at)"]
@@ -1875,6 +1897,6 @@ Phone: 06 12 34 56 78
     }
     debrief: """Three habits: **anchor** the pattern (`^`, spaces around a code), **repeat** with `{n,m}` and `+`, and **extract only the match** with `grep -o`.
 
-The 404 requests for `/wp-login.php`, `/.env` or `/admin/config.php` are typical of a **bot looking for known vulnerabilities**: the site does not have them, but the address 203.0.113.45 is worth watching."""
+The 404 requests for `/wp-login.php`, `/.env` or `/admin/config.php` are typical of a **bot looking for known vulnerabilities**: the server answered "page not found", but the address 203.0.113.45 is worth watching. Email addresses from a leak are personal data: if you find a real leak, tell the people in charge of the affected site or service, do not keep a copy, and do not spread the data."""
   }
 }
