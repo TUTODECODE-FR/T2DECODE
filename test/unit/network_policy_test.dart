@@ -838,8 +838,7 @@ void main() {
       expect(gl.isRunning, isFalse);
     });
 
-    test('Offline mode closes Ghost Link connections to public addresses',
-        () async {
+    test('Offline mode keeps Ghost Link LAN connections', () async {
       final gl = GhostLinkService();
       addTearDown(gl.stop);
       expect(await gl.start(), isTrue);
@@ -849,13 +848,15 @@ void main() {
         ..accept(public)
         ..accept(lan);
       await _settle();
-      expect(public.finished, isFalse);
+      // Protocol v4: Ghost Link is LAN-only, a public client is refused at
+      // once (it used to be closed only when Offline mode was turned on).
+      expect(public.finished, isTrue);
+      expect(public.written, isEmpty);
 
       _settings(offline: true);
       NetworkPolicy.notifyChanged();
       await _settle(300);
       expect(gl.isRunning, isTrue);
-      await public.done.timeout(const Duration(seconds: 1));
       expect(lan.destroyed, isFalse);
     });
   });
@@ -913,25 +914,21 @@ void main() {
       expect(public.destroyed, isTrue);
       expect(public.written, isEmpty);
       expect(lan.destroyed, isFalse);
-      // The handshake is sealed (protocol v3): only its envelope is visible.
-      expect(lan.written, contains('secure_msg'));
+      // Protocol v4: the server only says hello (its nonce) before the
+      // client's handshake; nothing sealed is sent yet.
+      expect(lan.written, contains('"type":"hello"'));
+      expect(lan.written, isNot(contains('secure_msg')));
     });
 
-    test('a packet is not sent once the settings refuse its peer', () async {
+    test('a public client is refused even with no setting', () async {
+      // Protocol v4: Ghost Link is a LAN service, whatever the settings.
       final gl = GhostLinkService();
       expect(await gl.start(), isTrue);
       final public = _FakeSocket(_public);
       _net.servers.single.accept(public);
       await _settle();
-      final before = public.written;
-      expect(before, isNotEmpty); // accepted with no setting on
-
-      // Changed behind the service's back: the send path checks by itself.
-      _settings(offline: true);
-      await gl.requestRemoteInfo(_peer(_public));
-      await _settle();
-      expect(public.written, before);
       expect(public.destroyed, isTrue);
+      expect(public.written, isEmpty);
     });
 
     test('Offline: no message is sent to a public address', () async {

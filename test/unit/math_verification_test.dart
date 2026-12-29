@@ -363,20 +363,24 @@ void main() {
 
     test('[PROOF] every single-bit change of a sealed message is refused',
         () async {
-      final wire = jsonDecode((await codec(room).seal({'t': 'hi'})).wire)
-          as Map<String, dynamic>;
+      const chal = '0123456789abcdef0123456789abcdef';
+      final wire =
+          jsonDecode((await codec(room).seal({'t': 'hi'}, chal: chal)).wire)
+              as Map<String, dynamic>;
       final receiver = codec(room);
       for (final field in ['iv', 'mac', 'ct']) {
         final raw = base64Decode(wire[field] as String);
         for (var bit = 0; bit < raw.length * 8; bit++) {
           raw[bit >> 3] ^= 1 << (bit & 7);
-          final r = await receiver.open({...wire, field: base64Encode(raw)});
+          final r = await receiver
+              .open({...wire, field: base64Encode(raw)}, chal: chal);
           raw[bit >> 3] ^= 1 << (bit & 7);
           if (r.rejection != GhostRejection.tampered) fail('$field bit $bit');
         }
       }
-      expect((await receiver.open(wire)).isOk, isTrue);
-      expect((await receiver.open(wire)).rejection, GhostRejection.replay);
+      expect((await receiver.open(wire, chal: chal)).isOk, isTrue);
+      expect((await receiver.open(wire, chal: chal)).rejection,
+          GhostRejection.replay);
     });
 
     test('[PROOF] changing any field of a discovery announce is refused',
