@@ -47,17 +47,19 @@ A LAN usually belongs to whoever uses it (the school buys its own cables and swi
 ### The hardware, from your computer to the Internet
 **The network card** (NIC, Network Interface Card) connects the host to the network: an RJ45 socket for wired Ethernet, an antenna for Wi-Fi. Each card has a **MAC address** (chapter 4). A laptop often has two cards: an Ethernet one and a Wi-Fi one.
 
-**The switch** connects the hosts of one LAN. It reads the destination MAC address of each frame and sends the frame only to the port where the recipient is. To do this, it learns by itself: each time a frame comes in through a port, it notes "this MAC address is behind this port" in its **MAC table**. If it does not know the destination yet, or if the frame is meant for everyone (broadcast), it copies the frame to all the other ports.
+**The switch** connects the hosts of one LAN. Data travels on the LAN in small blocks called **frames**. The switch reads the destination MAC address of each frame and sends the frame only to the port (the connector on the switch) where the recipient is. To do this, it learns by itself: each time a frame comes in through a port, it notes "this MAC address is behind this port" in its **MAC table**. If it does not know the destination yet, or if the frame is meant for everyone (broadcast), it copies the frame to all the other ports.
 
 The old **hub** copied everything to every port without reading anything. It is no longer sold, but it still shows up in exam questions.
 
-**The router** connects **different networks**: the school LAN and the Internet, or two internal networks (staff and students). It reads the destination **IP address** and uses its **routing table** to choose where to send the packet. For a computer, the router of its network is called the **default gateway**. A router stops broadcasts: a broadcast sent in the LAN does not go out to the Internet.
+**The router** connects **different networks**: the school LAN and the Internet, or two internal networks (staff and students). It reads the destination **IP address** and uses its **routing table** to choose where to send the **packet** (the block of data that travels from network to network). For a computer, the router of its network is called the **default gateway**. A router stops broadcasts: a broadcast sent in the LAN does not go out to the Internet.
 
 **The Wi-Fi access point** bridges wireless clients (IEEE 802.11 standard) and the wired network (IEEE 802.3, Ethernet). To the network, a Wi-Fi client behaves like a computer plugged into the switch.
 
-**A home router**, the all-in-one box supplied by your internet provider, packs all of this into a single case: a modem (towards the provider), a router, a small 4-port switch, a Wi-Fi access point, and often a DHCP server and a firewall.
+**A home router**, the all-in-one box supplied by your internet provider, packs all of this into a single case: a modem (towards the provider), a router, a small 4-port switch, a Wi-Fi access point, and often a DHCP server (it gives the computers their IP addresses) and a firewall (it blocks unwanted traffic).
 
 ### A typical diagram
+`192.168.1.0/24` is the address of the whole local network. Chapter 5 explains the `/24`.
+
 ```text
  PC A ────┐                                   ┌──── Internet (WAN)
  PC B ────┼── Switch ───────── Router ────────┘
@@ -115,7 +117,7 @@ The old **hub** copied everything to every port without reading anything. It is 
       }
       question "What is the main difference between a hub and a switch?" {
         - "the hub is faster because it reads nothing"
-        + "the hub copies everything to all ports, the switch sends only to the recipient's port"
+        + "the hub copies everything to all ports, the switch learns which host is behind which port"
         - "the hub works with IP addresses"
         - "the switch only works over Wi-Fi"
         explanation: "The hub simply repeats every signal on all its ports: every host receives everything, which causes collisions and makes eavesdropping easy. The switch reads the destination MAC and keeps exchanges separate."
@@ -139,7 +141,7 @@ The old **hub** copied everything to every port without reading anything. It is 
         + "no, the router stops broadcasts"
         - "yes, but only over Wi-Fi"
         - "no, the switch always blocks it"
-        explanation: "The router marks the edge of the broadcast domain: a broadcast stays in its network. The switch copies broadcasts to all its ports; it does not block them."
+        explanation: "The router marks the edge of the broadcast domain: a broadcast stays in its network. The switch copies broadcasts to all its ports except the one they came in on; it does not block them."
       }
       question "What role does a Wi-Fi access point play?" {
         - "it assigns IP addresses"
@@ -175,13 +177,15 @@ Sending a web page involves dozens of tasks: producing electrical signals, findi
 The OSI model is not a protocol that you install. It is a **way of reading a network**, very useful for classifying hardware and troubleshooting a fault.
 
 ### The 7 layers, from bottom to top
+Read one row at a time. The "Unit" column (PDU, protocol data unit) gives the name of a block of data at that layer. Layers 1 to 4 and 7 are the most useful to remember.
+
 | No. | Layer | Role | Unit (PDU) | Examples |
 |---|---|---|---|---|
-| 1 | Physical | send bits over a medium | bit | cable, fiber, radio waves, RJ45 connector, hub |
+| 1 | Physical | send bits (0s and 1s) over a cable or by radio | bit | cable, fiber, radio waves, RJ45 connector, hub |
 | 2 | Data link | send frames between neighbors on the same network, MAC addresses, error detection | frame | Ethernet, 802.11 Wi-Fi, switch |
 | 3 | Network | carry packets from one network to another, IP addresses | packet | IPv4, IPv6, ICMP, router |
 | 4 | Transport | deliver data to the right application (ports), with reliability if needed | segment (TCP), datagram (UDP) | TCP, UDP |
-| 5 | Session | open, maintain and close a dialogue | data | (barely visible: session resumption) |
+| 5 | Session | open, maintain and close a dialogue | data | (rarely seen as a separate layer) |
 | 6 | Presentation | format, encoding, compression, encryption | data | UTF-8, JPEG, TLS (often placed here) |
 | 7 | Application | service offered to the user | data | HTTP, DNS, SMTP, SSH, DHCP |
 
@@ -192,7 +196,7 @@ You open `http://intranet.school.internal`:
 • **7 Application**: the browser builds an HTTP request, `GET /`.
 • **6 Presentation**: the text is encoded in UTF-8. With HTTPS, it would be encrypted by TLS.
 • **5 Session**: the browser keeps the dialogue open to load the images on the page.
-• **4 Transport**: TCP numbers the bytes and specifies destination port 80 (the web service) and a source port chosen at random.
+• **4 Transport**: TCP numbers the data, so that it can be put back in order, and adds destination port 80 (the web service) and a source port chosen at random.
 • **3 Network**: IP adds the computer's source IP address and the server's IP address.
 • **2 Data link**: Ethernet adds the computer's MAC address and that of the next device (the server if it is in the LAN, otherwise the gateway), plus an error-checking code.
 • **1 Physical**: the card turns the frame into signals on the cable.
@@ -203,7 +207,7 @@ On the server, the path runs in reverse: each layer reads what concerns it and p
 A device is classified by the **highest** layer it reads:
 • **layer 1**: cable, repeater, hub, media converter
 • **layer 2**: switch, Wi-Fi access point, network card (it carries the MAC address)
-• **layer 3**: router, so-called "layer 3" switch (which can route between VLANs)
+• **layer 3**: router, so-called "layer 3" switch (which can also route between VLANs, separate virtual networks on the same switch)
 • **layers 4 to 7**: firewall that filters ports, web proxy, load balancer
 
 ### Troubleshooting with the layers
@@ -314,7 +318,7 @@ The model gives you a method: start at the bottom. Is the card's link light on (
     duration: "35min"
     content: """
 ### The model actually in use
-The Internet was not built from OSI but from the **TCP/IP** protocols. Their model, described in RFC 1122, has **4 layers**. It is the one that Linux, Windows, home routers and professional routers actually use.
+The Internet was not built from OSI but from the **TCP/IP** protocols. Their model, described in RFC 1122 (RFCs are the documents that define how the Internet works), has **4 layers**. It is the one that Linux, Windows, home routers and professional routers actually use.
 
 | TCP/IP layer | OSI equivalent | Protocols | Address used |
 |---|---|---|---|
@@ -337,12 +341,14 @@ Net. access  [Eth][IP ][TCP ][ HTTP request ][FCS]             frame
                   bits on the cable
 ```
 
-At the destination comes **decapsulation**: each layer reads and removes its header, then passes the content to the layer above, relying on a field that says "who is above":
+At the destination comes **decapsulation**: each layer reads and removes its header, then passes the content to the layer above, using a field that says what is inside. (A value that starts with `0x` is in hexadecimal: 16 digits, 0 to 9 then A to F. For now, just learn to recognize these values.)
 • in the Ethernet header, the **EtherType** field: `0x0800` for IPv4, `0x86DD` for IPv6, `0x0806` for ARP
 • in the IPv4 header, the **Protocol** field: `1` for ICMP, `6` for TCP, `17` for UDP
 • in the TCP or UDP header, the **destination port**: `80` for the web server, `53` for DNS
 
 ### Sizes to know
+A **byte** is a group of 8 bits. Sizes on a network are counted in bytes.
+
 | Item | Size |
 |---|---|
 | Ethernet header (dest. MAC, source MAC, EtherType) | 14 bytes |
@@ -352,27 +358,27 @@ At the destination comes **decapsulation**: each layer reads and removes its hea
 | UDP header | 8 bytes |
 | maximum data in an Ethernet frame (MTU) | 1500 bytes |
 
-The 1500-byte **MTU** (Maximum Transmission Unit) is the maximum size of the IP packet carried by an Ethernet frame. So a TCP segment on Ethernet has at most 1500 − 20 (IP) − 20 (TCP) = **1460 bytes** of data: this is the MSS (Maximum Segment Size) value that most computers announce.
+The 1500-byte **MTU** (Maximum Transmission Unit) is the maximum size of the IP packet carried by an Ethernet frame. So a TCP segment on Ethernet has at most 1500 − 20 (IP) − 20 (TCP) = **1460 bytes** of data: this is the **MSS** (Maximum Segment Size). Each computer tells the other its MSS when a TCP connection opens (chapter 6).
 
 ### A worked example
 A 400-byte HTTP request sent over Ethernet:
 • TCP segment: 20 + 400 = 420 bytes
 • IP packet: 20 + 420 = 440 bytes
 • Ethernet frame: 14 + 440 + 4 = 458 bytes on the cable (not counting the 8-byte preamble that comes before each frame)
-The headers account for 58 bytes, about 13% of the frame.
+The headers and the FCS account for 58 bytes, about 13% of the frame (58 ÷ 458).
 
 ### Do the headers change along the way?
-Yes, but not all of them. At each router, the Ethernet frame is **rebuilt**: new MAC addresses (those of the next link). The IP packet keeps its source and destination addresses (unless the home router performs NAT, network address translation). Only the **TTL** field goes down by 1 at each router. Routers do not touch the TCP segment or the data.
+Yes, but not all of them. At each router, the Ethernet frame is **rebuilt**: new MAC addresses (those of the next link). The IP packet keeps its source and destination addresses (unless the home router performs NAT: it replaces your computer's address with its own). Each router also takes 1 off the **TTL** (Time To Live), a counter that stops a lost packet from going around forever: at 0, the packet is dropped. Without NAT, routers do not touch the TCP segment or the data.
 
 ### Your turn
 1. A 30-byte DNS query is sent over UDP on Ethernet. Work out the size of the UDP datagram, of the IP packet and of the frame (FCS included).
-2. A server receives a frame whose EtherType is `0x0800`, whose IPv4 Protocol field is `6` and whose destination port is `22`. Which program will the content be handed to?
+2. A server receives a frame whose EtherType is `0x0800`, whose IPv4 Protocol field is `6` and whose destination port is `22` (the SSH service, for remote login). What does each of the three values tell the server, and which program gets the content?
 3. A packet crosses 3 routers between the computer and the server. How many times is the Ethernet header rebuilt? Do the IP addresses change (without NAT)?
 
 ### Solution
-1. UDP: 8 + 30 = 38 bytes. IP: 20 + 38 = 58 bytes. Frame: 14 + 58 + 4 = 76 bytes. The standard requires a frame of at least 64 bytes (FCS included): at 76 bytes, the minimum is already exceeded and no padding is needed. With a 2-byte query, the frame would be only 48 bytes and the card would add 16 bytes of padding.
+1. UDP: 8 + 30 = 38 bytes. IP: 20 + 38 = 58 bytes. Frame: 14 + 58 + 4 = 76 bytes. The standard requires a frame of at least 64 bytes (FCS included): at 76 bytes, the minimum is already exceeded and no padding is needed. With only 2 bytes of data instead of 30, the frame would be only 48 bytes and the card would add 16 bytes of padding.
 2. `0x0800`: IPv4. Protocol `6`: TCP. Port `22`: the SSH service. The content is handed to the SSH server (`sshd` on Linux).
-3. Each router builds a new frame for the next link: 3 rebuilds by the routers (4 links in all, so 4 different frames from end to end). The source and destination IP addresses stay the same. Only the TTL drops by 3.
+3. Each router builds a new frame for the next link: 3 rebuilds by the routers (4 links in all, so 4 different frames from end to end). The source and destination IP addresses stay the same. The TTL drops by 3.
 """
 
     quiz {
@@ -475,33 +481,33 @@ A **MAC address** (Media Access Control) identifies a network card on its local 
 
 The first 3 bytes form the **OUI** (Organizationally Unique Identifier), assigned to the manufacturer by the IEEE. The last 3 are chosen by the manufacturer. `08:00:27`, for example, belongs to VirtualBox virtual cards. Websites and the Wireshark tool can find the manufacturer from the OUI.
 
-Two bits of the first byte have a special meaning:
-• the least significant bit (I/G): when it is 1, the address is a **group** address (multicast). When it is 0, it designates a single card (unicast)
-• the next bit (U/L): when it is 1, the address is **locally administered**, meaning it was chosen by software and not burned in by the manufacturer
+Two bits of the first byte have a special meaning. To see them, write the byte in binary. Each hexadecimal digit gives 4 bits: `d` = `1101` and `a` = `1010`, so `da` = `11011010`. Look at the two bits on the right:
+• the last bit (the "least significant bit", I/G): 0 = the address of a single card (**unicast**), 1 = the address of a **group** of cards (multicast)
+• the bit just before it (U/L): 0 = address given by the manufacturer, 1 = **locally administered** address, chosen by software
 
 The address `ff:ff:ff:ff:ff:ff` (all bits set to 1) is the **broadcast** address: the frame is for every card in the LAN.
 
-A MAC address is **not** a reliable or secret identifier: it can be changed with one command, and phones, Windows and macOS use **random addresses** on Wi-Fi networks to avoid tracking. An address whose second hexadecimal digit is 2, 6, A or E (`da:a1:19:…`) has the U/L bit set to 1: it is often a random address.
+A MAC address is **not** a reliable or secret identifier: it can be changed with one command, and phones and recent Macs use **random addresses** on Wi-Fi networks to make tracking harder (Windows offers it as an option). An address whose second hexadecimal digit is 2, 6, A or E (`da:a1:19:…`) has the U/L bit set to 1: it is often a random address.
 
 ### The Ethernet frame
 ```text
 | Preamble+SFD | Dest. MAC | Source MAC | EtherType | Data (46 to 1500) | FCS |
 |    8 bytes   |  6 bytes  |  6 bytes   |  2 bytes  |                   |  4  |
 ```
-An Ethernet frame is between **64 and 1518 bytes** (from the destination MAC to the FCS), 1522 with an 802.1Q VLAN tag. If the data is shorter than 46 bytes, the card adds padding. The receiving card keeps frames that carry its own MAC, broadcasts, or a group it has joined. It ignores the others.
+The preamble and the SFD only tell the card that a frame is starting. An Ethernet frame is between **64 and 1518 bytes** (from the destination MAC to the FCS), 1522 with an 802.1Q VLAN tag. If the data is shorter than 46 bytes, the card adds padding (extra bytes with no meaning). The receiving card keeps frames that carry its own MAC, broadcasts, or a group it has joined. It ignores the others.
 
 ### ARP: finding the MAC from the IP
 The computer knows the IP address of its destination (typed in, or given by DNS) but, to build the frame, it needs a MAC address. The **ARP** protocol (Address Resolution Protocol, RFC 826) makes the link, **in IPv4 only** (IPv6 uses NDP, a different mechanism based on ICMPv6).
 
-1. The computer first checks whether the destination is **in its network** (using its mask). If it is, it looks for the destination's MAC. If not, it looks for the MAC of its **gateway**.
+1. The computer first checks whether the destination is **in its network** (its mask tells it, see chapter 5; here, both addresses start with 192.168.1). If it is, it looks for the destination's MAC. If not, it looks for the MAC of its **gateway**.
 2. It looks in its **ARP cache**. If the address is there, it uses it.
 3. Otherwise it broadcasts an **ARP request** to `ff:ff:ff:ff:ff:ff`: "Who has 192.168.1.1? Reply to 192.168.1.20".
-4. Only the machine that owns this IP replies, **in unicast**: "192.168.1.1 is at 3c:52:82:11:22:33".
+4. Only the machine that owns this IP replies, **in unicast** (only to the computer that asked): "192.168.1.1 is at 3c:52:82:11:22:33".
 5. The computer keeps the answer in its cache for a few minutes.
 
 Remember this: a computer **never** sends ARP for an Internet server. To reach `9.9.9.9`, it asks for its gateway's MAC, and the frame goes to the router.
 
-A **gratuitous ARP** is a spontaneous announcement, "my IP is at my MAC": a computer sends it at startup to detect an address conflict. ARP has no authentication: an attacker on the LAN can send fake replies and place themselves in the middle of the exchanges (ARP spoofing). Business-grade switches have a protection against this (Dynamic ARP Inspection).
+A **gratuitous ARP** is a spontaneous announcement, "my IP is at my MAC": a computer sends it when it takes an address, so that its neighbors update their caches. ARP has no authentication: an attacker on the LAN can send fake replies and place themselves in the middle of the exchanges (ARP spoofing). Many business switches have a protection (Dynamic ARP Inspection), but the administrator has to turn it on and configure it. As a user, rely on encrypted services (HTTPS, SSH) and never ignore a certificate or key warning.
 
 ### Seeing MAC addresses and the ARP cache
 On Linux:
@@ -513,6 +519,8 @@ $ ip neigh
 192.168.1.1 dev enp0s3 lladdr 3c:52:82:11:22:33 REACHABLE
 192.168.1.30 dev enp0s3 lladdr 08:00:27:aa:bb:cc STALE
 ```
+`enp0s3` is the name of the network card. Yours may be different: find it with `ip -br link` and use it in every command of this course. The MAC address is after `link/ether` or `lladdr`; ignore the rest for now.
+
 `REACHABLE`: entry confirmed recently. `STALE`: old, it will be checked again the next time it is used. `FAILED`: nobody replied. The old `arp -a` command (`net-tools` package) shows the same table.
 
 On Windows (`getmac /v` or `ipconfig /all` give the "Physical Address" of each card):
@@ -529,23 +537,26 @@ To empty the cache: `sudo ip neigh flush all` on Linux, `arp -d *` in a Windows 
 1. Find the MAC address of your network card. What is its OUI? Is the U/L bit set to 1?
 2. Empty the ARP cache, `ping` your gateway, then display the cache. What do you see appear?
 3. Then run `ping 9.9.9.9`. Does a `9.9.9.9` entry appear in the ARP cache? Why?
-4. Two computers in the LAN show the same MAC for the gateway `192.168.1.1`, but a third one shows a different MAC for the same IP. What are the two possible explanations?
+4. Two computers in the LAN show the same MAC for the gateway `192.168.1.1`, but a third one shows a different MAC for the same IP. Give two possible explanations.
 
 ### Solution
-1. Example: `08:00:27:3a:5c:e1`, OUI `08:00:27` (VirtualBox). First byte `08` = `00001000` in binary: least significant bit 0 (unicast), next bit 0 (universal address, from the manufacturer). If your address starts with `da` (`11011010`), for example, the U/L bit is 1: a local address, probably random.
+1. Example: `08:00:27:3a:5c:e1`, OUI `08:00:27` (VirtualBox). First byte `08` = `00001000` in binary: last bit 0 (a single card), bit before it 0 (address from the manufacturer). If your address starts with `da` (`11011010`), for example, the U/L bit is 1: a local address, probably random.
 2. After the `ping`, an entry for the gateway's IP appears with its MAC (`REACHABLE` on Linux, `dynamic` on Windows). The ping first triggered an ARP request.
 3. No. `9.9.9.9` is not in the local network: the computer sent its frames to the gateway's MAC, which it already had. The ARP cache only contains neighbors from the same LAN.
-4. Either two machines have been given the same IP (address conflict, for example a badly chosen static IP), or a computer in the LAN is doing ARP spoofing. You need to find who the suspicious MAC belongs to (OUI, switch MAC table) and check quickly, because the second possibility is a security incident.
+4. Either two machines have been given the same IP (address conflict, for example a badly chosen static IP), or a computer in the LAN is doing ARP spoofing. You need to find who the suspicious MAC belongs to (OUI, switch MAC table) and check quickly, because the second possibility is a security incident. Compare with the router's real MAC (LAN side, in its admin page): the two computers that agree may be the ones being fooled.
 """
 
     codeblock "bash" {
       title: "Watching ARP on Linux"
       code: """
+# Terminal 1: start the capture and leave it running (Ctrl+C to stop)
+sudo tcpdump -n -e -i enp0s3 arp
+
+# Terminal 2: during the capture. The ping makes an ARP request and its reply appear in terminal 1
 ip link show                 # MAC addresses of the cards (link/ether)
 sudo ip neigh flush all      # empty the ARP cache
-ping -c 1 192.168.1.1        # triggers an ARP request to the gateway
+ping -c 1 192.168.1.1        # use the address of your gateway (ip route shows it)
 ip neigh                     # the gateway appears with its MAC
-sudo tcpdump -n -e -i enp0s3 arp   # watch ARP requests and replies go by (Ctrl+C to stop)
 """
     }
 
@@ -589,7 +600,7 @@ sudo tcpdump -n -e -i enp0s3 arp   # watch ARP requests and replies go by (Ctrl+
       question "A computer 192.168.1.20/24 wants to reach 9.9.9.9. Which machine's MAC address does it ask for?" {
         - "that of 9.9.9.9"
         + "that of its default gateway"
-        - "that of the DNS server"
+        - "that of the switch"
         - "that of the broadcast address 192.168.1.255"
         explanation: "9.9.9.9 is not in 192.168.1.0/24: the frame has to go to the router. So the computer asks for the gateway's MAC. ARP never crosses a router."
       }
@@ -633,7 +644,7 @@ sudo tcpdump -n -e -i enp0s3 arp   # watch ARP requests and replies go by (Ctrl+
         - "it is a multicast address"
         + "the U/L bit is 1: locally administered address, probably random"
         - "the manufacturer is necessarily Apple"
-        explanation: "da = 11011010: least significant bit 0 (unicast), next bit 1 (local). Phones use these random addresses on Wi-Fi. The OUI then does not designate any manufacturer."
+        explanation: "da = 11011010: the last bit is 0 (a single card), the bit before it is 1 (address chosen by software). Phones use these random addresses on Wi-Fi. The first 3 bytes then do not tell you who made the card."
       }
     }
   }
@@ -643,7 +654,7 @@ sudo tcpdump -n -e -i enp0s3 arp   # watch ARP requests and replies go by (Ctrl+
     duration: "40min"
     content: """
 ### What a computer needs to communicate
-To get out of its network, an IPv4 computer needs **four pieces of information**, usually supplied by the DHCP server:
+To communicate with other networks, an IPv4 computer uses **four settings**, usually supplied by the DHCP server:
 | Setting | Example | Role |
 |---|---|---|
 | IP address | 192.168.1.20 | identifies the computer at the network layer |
@@ -668,7 +679,7 @@ Ethernet adapter Ethernet:
    Subnet Mask . . . . . . . . . . . : 255.255.255.0
    Default Gateway . . . . . . . . . : 192.168.1.1
 ```
-• `ipconfig /all` adds the physical address (MAC), the DHCP server, the DNS servers and the lease duration.
+• `ipconfig /all` adds the physical address (MAC), the DHCP server, the DNS servers and the lease (the period for which the address is lent to the computer).
 • `ipconfig /release` then `ipconfig /renew`, in an administrator Command Prompt: give back an address to DHCP, then request one again.
 • `ipconfig /flushdns`: empty the computer's DNS cache.
 • In PowerShell: `Get-NetIPConfiguration` gives the essentials in one go.
@@ -701,7 +712,7 @@ PING 192.168.1.1 (192.168.1.1) 56(84) bytes of data.
 --- 192.168.1.1 ping statistics ---
 3 packets transmitted, 3 received, 0% packet loss, time 2003ms
 ```
-`56(84)`: 56 bytes of data, 84 with the ICMP (8) and IP (20) headers. On Windows, `ping` sends 4 requests of 32 bytes by default, and `ping -t` runs continuously:
+`56(84)`: 56 bytes of data, 84 with the ICMP (8) and IP (20) headers. On Windows, `ping` sends 4 requests with 32 bytes of data by default, and `ping -t` runs continuously:
 ```text
 C:\> ping 192.168.1.1
 Reply from 192.168.1.1: bytes=32 time<1ms TTL=64
@@ -709,26 +720,26 @@ Reply from 192.168.1.1: bytes=32 time<1ms TTL=64
 
 ### Reading ping replies
 • `time`: round trip in milliseconds. Under 1 ms on a wired LAN, a few ms over Wi-Fi, 10 to 50 ms to a server in your own country or a nearby one.
-• `ttl`: the value left on arrival. Linux and macOS start at 64, Windows at 128. A reply with `TTL=118` probably comes from a Windows machine 10 routers away, or from a device that starts at 128.
-• `Destination Host Unreachable` (Linux) or `Destination host unreachable` (Windows), coming **from your own address**: the ARP request got no reply, so the target machine is not on the LAN.
+• `ttl`: the value left on arrival. Linux and macOS start at 64, Windows at 128. A reply with `TTL=118` probably comes from a Windows machine 10 routers away (128 − 118 = 10).
+• `Destination Host Unreachable` (Linux) or `Destination host unreachable` (Windows), coming **from your own address**: the ARP request got no reply. The target machine (or the gateway, if the address is outside the LAN) is probably off, unplugged or in another VLAN.
 • No reply (`Request timed out` on Windows): the machine is off, a router does not know how to go further, or a **firewall is blocking ICMP**. The Windows firewall blocks incoming pings by default, so an unanswered ping does not prove that a machine is off.
 
 ### The order of tests
-1. `ping 127.0.0.1`: the computer's TCP/IP stack works.
+1. `ping 127.0.0.1`: the computer's own network software (its "TCP/IP stack") works.
 2. `ping` your own IP address: the card is configured.
 3. `ping` the gateway: the LAN works (local layers 1 to 3).
 4. `ping 9.9.9.9`: the way out to the Internet works.
-5. `ping example.com`: DNS works.
+5. `ping example.com`: if an IP address appears next to the name, the computer has found the address of the site (even if the ping gets no reply).
 
 ### Your turn
 1. On your computer, find: IP, mask, gateway, DNS, MAC. Note the command you used.
-2. A Windows computer shows `IPv4 Address: 169.254.34.12` and no gateway. What happened? Which commands do you run?
+2. A Windows computer that uses DHCP shows the address `169.254.34.12` and no gateway. What happened? Which commands do you run?
 3. `ping 192.168.1.1` answers, `ping 9.9.9.9` answers, `ping example.com` shows "Ping request could not find host example.com". Where is the fault?
 4. A `ping` to a server shows `ttl=55`. How many routers did the packet probably cross on the way back, and which system runs on the server?
 
 ### Solution
 1. Windows: `ipconfig /all` gives everything ("Physical Address", "IPv4 Address", "Subnet Mask", "Default Gateway", "DNS Servers"). Linux: `ip -br a` (IP and mask), `ip route` (gateway), `resolvectl status` or `cat /etc/resolv.conf` (DNS), `ip link` (MAC).
-2. The computer received no reply from the DHCP server and gave itself an APIPA address. Check the cable or the Wi-Fi, then run `ipconfig /release` and `ipconfig /renew` in an administrator Command Prompt. If the problem persists: DHCP server stopped, scope full, or wrong VLAN configured on the switch port.
+2. The computer received no reply from the DHCP server and gave itself an APIPA address. Check the cable or the Wi-Fi, then run `ipconfig /release` and `ipconfig /renew` in an administrator Command Prompt. If the problem persists: DHCP server stopped, no free address left on it (scope full), or wrong VLAN configured on the switch port.
 3. IP connectivity is fine all the way to the Internet. The problem is name resolution. Check which DNS servers were received (`ipconfig /all`) and test them with `nslookup example.com`.
 4. The closest starting value above 55 is 64. 64 − 55 = 9 routers. The server is probably running Linux or a system that starts at 64. This is an estimate: starting values can be changed.
 """
@@ -782,21 +793,21 @@ Reply from 192.168.1.1: bytes=32 time<1ms TTL=64
         - "a router on the Internet rejected the packet"
         + "the ARP request for 192.168.1.50 got no reply in the LAN"
         - "the firewall of 192.168.1.50 is blocking ICMP"
-        explanation: "The message comes from your computer: it could not find the target's MAC, so no frame was sent. A firewall blocking ICMP would just give a timeout, because ARP would have answered."
+        explanation: "The message comes from your computer: it could not find the target's MAC, so the ping was never sent. A firewall blocking ICMP would just give a timeout, because ARP would have answered."
       }
-      question "A ping to a Windows server on the LAN gets no answer, but file sharing on that server works. Most likely explanation?" {
+      question "A ping to a Windows server on the LAN gets no answer, but the website hosted on that server opens. Most likely explanation?" {
         - "the server is off"
         - "the server's cable is damaged"
         + "the server's Windows firewall is blocking incoming ICMP requests"
         - "DNS is down"
-        explanation: "If the share responds, the server is on and reachable. The Windows firewall blocks incoming Echo Requests by default: an unanswered ping does not prove that a machine is absent."
+        explanation: "If the website responds, the server is on and reachable. The Windows firewall blocks incoming Echo Requests by default: an unanswered ping does not prove that a machine is absent."
       }
       question "Which address is NOT an RFC 1918 private address?" {
         - "10.20.30.40"
         - "172.20.1.1"
         - "192.168.0.254"
         + "172.32.1.1"
-        explanation: "The private ranges are 10.0.0.0/8, 172.16.0.0/12 (172.16 to 172.31) and 192.168.0.0/16. 172.32.1.1 is outside 172.16 to 172.31: it is a public address."
+        explanation: "Private addresses start with 10, with 172.16 to 172.31, or with 192.168. 172.32.1.1 is outside 172.16 to 172.31: it is a public address."
       }
       question "In PING 192.168.1.1 56(84) bytes of data, where does the 28-byte difference come from?" {
         - "from the Ethernet header"
@@ -827,12 +838,12 @@ Reply from 192.168.1.1: bytes=32 time<1ms TTL=64
     duration: "40min"
     content: """
 ### Why ports
-The IP address gets the packet to the right **machine**. But a server runs several services (web, SSH, DNS…) and a computer runs several applications (browser, email, updates). The **port**, a number from 0 to 65535 written in the TCP or UDP header, designates the **application**.
+The IP address gets the packet to the right **machine**. But a server runs several services (web, SSH, DNS…) and a computer runs several applications (browser, email, updates). The **port**, a number from 0 to 65535 written in the TCP or UDP header, says which **application** the data is for. It is a number, not a connector like the ports of a switch.
 
-IANA classifies ports (RFC 6335):
+IANA, the organization that keeps the official list of port numbers, sorts them into three ranges (RFC 6335):
 | Range | Name | Use |
 |---|---|---|
-| 0 to 1023 | system (well-known) ports | standard services. On Linux, you need root privileges to listen on them |
+| 0 to 1023 | system (well-known) ports | standard services. On Linux, an ordinary user cannot listen on them by default |
 | 1024 to 49151 | registered (user) ports | applications registered with IANA (3389 RDP, 3306 MySQL…) |
 | 49152 to 65535 | dynamic (ephemeral) ports | source ports chosen by the client |
 
@@ -841,34 +852,34 @@ The client picks its **source port** at random from a dynamic range: 49152 to 65
 ### Ports to know
 | Port | Transport | Service |
 |---|---|---|
-| 20, 21 | TCP | FTP (data, control) |
-| 22 | TCP | SSH, SFTP |
+| 20, 21 | TCP | FTP (file transfer: data, control; not encrypted) |
+| 22 | TCP | SSH (remote terminal), SFTP (files); encrypted |
 | 23 | TCP | Telnet (unencrypted, avoid it) |
 | 25 | TCP | SMTP (between mail servers) |
 | 53 | UDP and TCP | DNS |
 | 67, 68 | UDP | DHCP (server, client) |
-| 80 | TCP | HTTP |
-| 110 / 995 | TCP | POP3 / POP3 over TLS |
+| 80 | TCP | HTTP (web, not encrypted) |
+| 110 / 995 | TCP | POP3 (reading email) / the same, encrypted with TLS |
 | 123 | UDP | NTP (time) |
-| 143 / 993 | TCP | IMAP / IMAP over TLS |
-| 161 | UDP | SNMP |
+| 143 / 993 | TCP | IMAP (reading email) / the same, encrypted with TLS |
+| 161 | UDP | SNMP (monitoring network devices) |
 | 443 | TCP (and UDP for HTTP/3) | HTTPS |
 | 445 | TCP | SMB (Windows file sharing) |
-| 587 | TCP | mail submission by clients |
-| 3389 | TCP | RDP (Remote Desktop) |
+| 465 / 587 | TCP | sending email from an email program |
+| 3389 | TCP and UDP | RDP (Remote Desktop) |
 
 ### The socket
 A **socket** is one end of a communication: an IP address + a protocol + a port. A TCP connection is identified by five values (the "5-tuple"): protocol, source IP, source port, destination IP, destination port. Example:
 ```text
 TCP  192.168.1.20:51874  →  93.184.215.14:443
 ```
-If you open three tabs to the same site, there are three connections with three different source ports: this is what lets the computer tell the replies apart.
+If two programs connect to the same server, there are two connections with two different source ports: this is how the computer gives each reply to the right program.
 
 ### TCP: reliable and connection-oriented
 **TCP** (RFC 9293, which replaces RFC 793) guarantees that data arrives **complete, in order and without duplicates**:
 • it numbers the bytes (**sequence** numbers)
-• the receiver **acknowledges** (ACK) what it has received, and whatever is not acknowledged is sent again
-• it regulates the data rate (window, congestion control)
+• the receiver **acknowledges** (ACK) what it has received, and whatever is not acknowledged is sent again (if nothing gets through anymore, the connection ends with an error)
+• it slows down when the receiver or the network cannot keep up (window, congestion control)
 
 Before exchanging data, TCP opens a connection with the **three-way handshake**:
 ```text
@@ -877,13 +888,15 @@ Client                                Server (port 443, LISTEN state)
   ◀──────────── SYN-ACK, seq=y, ack=x+1 ──
   ── ACK, ack=y+1 ───────────────────▶      connection ESTABLISHED
 ```
-The connection is closed with **FIN** segments (each side closes its own direction). An **RST** segment cuts it off abruptly. The TCP flags are SYN, ACK, FIN, RST, PSH, URG, plus ECE and CWR for congestion management.
+How to read it: SYN means "I want to open a connection", ACK means "I received it". `x` and `y` are the starting numbers chosen by each side, and `ack=x+1` means "I received number x, I am waiting for the next one".
 
-If the target port is **closed** (no program is listening), the server answers the SYN with an **RST**: the client shows "Connection refused". If a **firewall drops** the SYN without answering, the client waits, then shows "Connection timed out". This difference helps a lot when troubleshooting.
+The connection is closed with **FIN** segments (each side closes its own direction). An **RST** segment cuts it off abruptly. These are TCP **flags**. Others exist (PSH, URG, ECE, CWR), but you do not need them in this course.
+
+If the target port is **closed** (no program is listening), the server answers the SYN with an **RST**: the client shows "Connection refused". If a **firewall drops** the SYN without answering, the client waits, then shows "Connection timed out". This difference helps a lot when troubleshooting. Be careful: some firewalls refuse instead of dropping, and the client also sees "Connection refused". To be sure, check on the server with `ss -tlnp` (see below).
 
 ### UDP: simple and fast
 **UDP** (RFC 768) sends datagrams **with no connection, no acknowledgment and no guarantee of order**. Its header is 8 bytes. It is suitable when:
-• the exchange is short (one question, one answer: DNS, DHCP, NTP)
+• the exchange is short (a few messages: DNS, DHCP, NTP)
 • real time matters more than a loss (voice over IP, video calls, games)
 • the application handles reliability itself (QUIC, the basis of HTTP/3, runs on UDP 443)
 
@@ -899,12 +912,12 @@ When a UDP datagram reaches a closed port, the machine usually replies with an I
 ### Seeing sockets: ss and netstat
 On Linux, `ss` replaces `netstat`:
 ```text
-$ ss -tlnp
+$ sudo ss -tlnp
 State   Recv-Q  Send-Q   Local Address:Port   Peer Address:Port  Process
 LISTEN  0       128            0.0.0.0:22          0.0.0.0:*      users:(("sshd",pid=612,fd=3))
 LISTEN  0       511          127.0.0.1:80          0.0.0.0:*      users:(("nginx",pid=840,fd=6))
 ```
-Options: `-t` TCP, `-u` UDP, `-l` listening sockets only, `-a` all (listening and established), `-n` numbers instead of service names, `-p` processes (needs `sudo` for those of other users). `0.0.0.0:22` listens on all addresses. `127.0.0.1:80` listens only on the loopback address, so it is **not reachable from the network**.
+Read two columns: `Local Address:Port` (where the program is listening) and `Process` (which program). Options: `-t` TCP, `-u` UDP, `-l` listening sockets only, `-a` all (listening and established), `-n` numbers instead of service names, `-p` processes (needs `sudo` for those of other users). `0.0.0.0:22` listens on all the IPv4 addresses of the machine (all its "interfaces"). `127.0.0.1:80` listens only on the loopback address, so it is **not reachable from the network**.
 
 On Windows, use `netstat -ano` (`-a` all, `-n` numeric, `-o` process ID, PID). `netstat -b`, run as administrator, gives the program name. On a Windows system in English, the states are `LISTENING`, `ESTABLISHED`, `TIME_WAIT`:
 ```text
@@ -914,15 +927,15 @@ On Windows, use `netstat -ano` (`-a` all, `-n` numeric, `-o` process ID, PID). `
 In PowerShell: `Get-NetTCPConnection -State Listen`.
 
 ### Your turn
-1. List the TCP ports listening on your computer with `ss -tlnp` or `netstat -ano`. For two of them, find the program and say whether it can be reached from the network.
-2. Open a site over HTTPS, then run `ss -tn` (or `netstat -n`). Spot the connection: IP and port on each side.
-3. A colleague has installed a test web server. From their computer, `curl http://127.0.0.1` gets an answer, but from yours, `curl http://192.168.1.40` shows "Connection refused". `ss -tlnp` on their machine shows `127.0.0.1:80`. Explain and fix.
+1. List the TCP ports listening on your computer with `sudo ss -tlnp` or `netstat -ano`. For two of them, find the program and say whether it can be reached from the network.
+2. Open a site over HTTPS, then run `ss -tn` (or `netstat -n`), which shows open connections. Spot the connection: IP and port on each side. If you cannot see it, the browser may be using UDP: try `ss -uan`. On Windows, use the example in the solution, because `netstat` does not show the other side for UDP.
+3. A colleague has installed a test web server. From their computer, `curl http://127.0.0.1` gets an answer, but from yours, `curl -v http://192.168.1.40` shows "Connection refused". `ss -tlnp` on their machine shows `127.0.0.1:80`. Explain and fix.
 4. For each service, choose TCP or UDP and justify your choice: transferring a 2 GB file, a video call, time synchronization.
 
 ### Solution
 1. Linux example: `0.0.0.0:22` with `sshd`: SSH, reachable on all interfaces (if the firewall allows it). `127.0.0.1:631` with `cupsd`: the local print service, reachable only from the machine itself. On Windows, match the PID in the last column to the program with Task Manager (Details tab) or `tasklist /fi "PID eq 1180"`.
 2. A line like `ESTAB 0 0 192.168.1.20:51874 93.184.215.14:443`: your IP and a dynamic port on one side, the server's IP and port 443 on the other.
-3. The server is listening only on the loopback address: a SYN arriving at `192.168.1.40:80` finds no program, and the machine answers with an RST, hence "Connection refused". You need to configure it to listen on `0.0.0.0:80` (or on `192.168.1.40:80`), restart it, then check that the firewall allows port 80.
+3. The server is listening only on the loopback address: a SYN arriving at `192.168.1.40:80` finds no program, and the machine answers with an RST, hence "Connection refused". You need to configure it to listen on `192.168.1.40:80` (`0.0.0.0:80` would open it on **all** the IPv4 addresses of the machine), restart it, then check that the firewall allows port 80.
 4. 2 GB file: TCP, not a single byte may be missing. Video call: UDP, a lost picture is better than a delay. Time: UDP (NTP, port 123), a short exchange of a few packets.
 """
 
@@ -1002,15 +1015,15 @@ In PowerShell: `Get-NetTCPConnection -State Listen`.
         - "SSH and HTTPS"
         + "DHCP and NTP"
         - "SMTP and IMAP"
-        - "RDP and SMB"
-        explanation: "DHCP (67/68) and NTP (123) use UDP: short exchanges, no connection. SSH, HTTPS, SMTP, IMAP, SMB and RDP (in its basic mode) use TCP."
+        - "FTP and Telnet"
+        explanation: "DHCP (67/68) and NTP (123) use UDP: short exchanges, no connection. SSH, SMTP, IMAP, FTP, Telnet and classic HTTPS use TCP."
       }
       question "How many values uniquely identify a TCP connection?" {
         - "2: source IP and destination IP"
         - "3: destination IP, destination port, protocol"
         + "5: protocol, source IP, source port, destination IP, destination port"
         - "1: the sequence number"
-        explanation: "The 5-tuple tells apart two tabs open to the same site: only the source port changes. With the IP alone, the computer would not know which tab to give the reply to."
+        explanation: "If two programs connect to the same server, only the source port changes. With the IP alone, the computer would not know which program to give the reply to."
       }
       question "Which port does Windows Remote Desktop (RDP) use?" {
         - "445"
@@ -1029,9 +1042,9 @@ In PowerShell: `Get-NetTCPConnection -State Listen`.
 ### What a packet analyzer does
 **Wireshark** (free, for Windows, Linux and macOS) records the frames that go through a network card and **decodes them layer by layer**. It is the best way to see encapsulation for real. On the command line, you use `tcpdump` or `tshark` (the text version of Wireshark).
 
-The law: capture **only** on your own computer, your lab, or a network that you administer and have permission to capture on. Intercepting other people's communications is a criminal offense (French Criminal Code, article 226-15). Other countries have their own laws. On a switch, in any case, you only see your own frames and the broadcasts.
+The law: capture **only** on your own computer, your lab, or a network that you administer and have permission to capture on. Intercepting other people's communications is a criminal offense (French Criminal Code, article 226-15). Other countries have their own laws. On a switch, you normally see only your own frames and those sent to everyone or to a group. This is not a protection: an attacker on the LAN can redirect other people's traffic to the attacker's own computer (ARP spoofing, chapter 4).
 
-Installing on Debian/Ubuntu: `sudo apt install wireshark`. The installer offers to let users in the `wireshark` group capture (add yourself with `sudo usermod -aG wireshark $USER`, then log in again). On Windows, the installer adds Npcap, the capture driver.
+Installing on Debian/Ubuntu: `sudo apt install wireshark`. The installer asks whether users without root privileges may capture. On your own computer or lab, answer **Yes**. (The default is **No**, because members of the `wireshark` group can record all the traffic of the machine.) Then add yourself to the group with `sudo usermod -aG wireshark $USER` and log in again. If you answered No, or if the question did not appear, first run `sudo dpkg-reconfigure wireshark-common`, answer **Yes**, then add yourself to the group. On Windows, the installer adds Npcap, the capture driver.
 
 ### The screen in three panes
 1. **The packet list**: columns `No.`, `Time`, `Source`, `Destination`, `Protocol`, `Length`, `Info`.
@@ -1041,16 +1054,18 @@ Installing on Debian/Ubuntu: `sudo apt install wireshark`. The installer offers 
 The `Protocol` column shows the **highest** protocol recognized: a frame that contains a DNS query appears as `DNS`, even though it also contains Ethernet, IP and UDP.
 
 ### Display filters
-You type the filter in the green bar above the list:
+You type the filter in the bar above the list (it turns green if the syntax is valid, red if it is not):
 | Filter | Shows |
 |---|---|
 | `arp` | ARP frames |
-| `icmp` | pings |
+| `icmp` | pings and ICMP error messages |
 | `dns` | DNS queries and responses |
 | `ip.addr == 192.168.1.20` | everything coming from or going to this IP |
 | `tcp.port == 443` | TCP traffic to or from port 443 |
 | `tcp.flags.syn == 1 && tcp.flags.ack == 0` | attempts to open a connection |
 | `tcp.flags.reset == 1` | refused or cut connections |
+
+In a filter, `==` means "equals", `&&` means "and", `||` means "or". A flag is 1 when it is set and 0 when it is not.
 
 Do not confuse these with **capture filters** (BPF syntax, the one used by `tcpdump`), which you enter before starting the capture: `host 192.168.1.20`, `port 53`, `arp`. They limit what gets recorded.
 
@@ -1069,21 +1084,21 @@ No. Source          Destination     Protocol Info
 ```
 How to read it:
 • frames 1 and 2: ARP. The request goes out as a broadcast, the reply comes back as unicast. There are no IP addresses in the Source/Destination columns: ARP is below IP
-• frames 3 to 5: the TCP handshake. Source port 51874 (dynamic), destination port 80. Wireshark shows **relative** sequence numbers (starting from 0) to make reading easier. The real numbers are random
+• frames 3 to 5: the TCP handshake. Source port 51874 (dynamic), destination port 80. Wireshark shows **relative** sequence numbers (starting from 0) to make reading easier. The real numbers are random. `Len=0` means "no data"; ignore `Win` for now
 • frame 6: the HTTP request. In the details, you can see the 4 layers: `Ethernet II`, `IPv4`, `TCP`, `Hypertext Transfer Protocol`
 • frame 7: `Ack=78`: the server confirms that it has received 77 bytes (1 to 77), the size of the request
 • frame 8: the response. Right-click and choose **Follow → TCP Stream** to show the whole dialogue as text
 
-Over HTTPS, you would see the TCP handshake, then `TLS` (`Client Hello`, `Server Hello`…), but the content would be unreadable: that is the point of encryption.
+Over HTTPS, you would see the TCP handshake, then `TLS` (`Client Hello`, `Server Hello`…), but the content would be unreadable: that is the point of encryption. The **name of the site** usually stays visible (in the `Client Hello` and often in the DNS query): HTTPS hides what you read, but usually not which site you visit.
 
 ### Recognizing a fault in a capture
-• SYN, then `[RST, ACK]` from the server: port closed, no service is listening.
+• SYN, then `[RST, ACK]` from the server: most often, the port is closed because no service is listening.
 • SYN repeated several times (`[TCP Retransmission]`) with no reply: a firewall is dropping the packets, or the machine is unreachable.
 • Repeated ARP requests with no reply: the machine is not on the LAN or is in another VLAN.
 • DNS query followed by `No such name`: the name does not exist.
 
 ### Your turn
-1. Start a capture on your card, then in a terminal: empty the ARP cache and run `ping -c 2` (or `ping -n 2`) to your gateway. Stop the capture and filter with `arp || icmp`. How many frames are there? Which ones are broadcasts?
+1. Start a capture (double-click your network card on the Wireshark start screen), then in a terminal: empty the ARP cache and run `ping -c 2` (or `ping -n 2`) to your gateway. Stop the capture (red square) and filter with `arp || icmp`. How many frames are there? Which ones are broadcasts?
 2. In an ICMP frame, open the details: note the EtherType, the TTL and the Protocol field of the IPv4 header.
 3. In the example capture above, frame 4 could have been `80 → 51874 [RST, ACK]`. What would that have meant?
 4. Filter a web browsing capture with `dns`. Which port and which transport protocol do the queries use?
@@ -1091,8 +1106,8 @@ Over HTTPS, you would see the TCP handshake, then `TLS` (`Client Hello`, `Server
 ### Solution
 1. One ARP request (broadcast, `Who has 192.168.1.1?`), one ARP reply (unicast), then 2 Echo Requests and 2 Echo Replies: 6 frames. Only the ARP request is a broadcast (destination `Broadcast`, that is `ff:ff:ff:ff:ff:ff`). There may be extra ARP frames, because the router sometimes checks your MAC in turn.
 2. `Type: IPv4 (0x0800)` in Ethernet II, `Time to Live: 64` (Linux) or 128 (Windows) in the request, `Protocol: ICMP (1)`.
-3. The server is reachable but no program is listening on port 80: the web server is stopped or is listening on another port or another address.
-4. Destination port 53 over UDP (`User Datagram Protocol, Src Port: 5xxxx, Dst Port: 53`). The responses come back from port 53 to the computer's dynamic port.
+3. Most often, that the server is reachable but no program is listening on port 80: the web server is stopped or is listening on another port or another address.
+4. Destination port 53 over UDP (`User Datagram Protocol, Src Port: 5xxxx, Dst Port: 53`). The responses come back from port 53 to the computer's dynamic port. If you see no `dns` frames, your browser may be encrypting its DNS queries: run `nslookup example.com` in a terminal during the capture.
 """
 
     codeblock "bash" {
@@ -1123,17 +1138,17 @@ wireshark capture.pcap                           # open the file in Wireshark
       }
       question "In the Protocol column, a frame shows DNS. What does it contain?" {
         - "only DNS data, with no headers"
-        + "Ethernet, IP, UDP and a DNS message: Wireshark shows the highest protocol"
+        + "a DNS message and its headers, usually Ethernet, IP and UDP"
         - "a badly decoded ARP frame"
         - "a TCP segment with no data"
         explanation: "The Protocol column shows the highest-level protocol recognized. The lower layers are there and visible in the details pane."
       }
-      question "A capture shows a SYN from the client, then an [RST, ACK] from the server. Diagnosis?" {
+      question "A capture shows a SYN from the client, then an [RST, ACK] from the server. Most likely explanation?" {
         - "the connection was established normally"
         - "a firewall is silently dropping the packets"
         + "the server is reachable but no service is listening on that port"
         - "DNS failed"
-        explanation: "RST in reply to the SYN means the port is closed. A firewall that drops packets produces no reply at all: you would see SYN retransmissions."
+        explanation: "An RST in reply to the SYN most often comes from a closed port. A firewall that drops packets produces no reply at all: you would see SYN retransmissions."
       }
       question "A capture shows the same SYN retransmitted several times, with no reply at all. Likely cause?" {
         + "a firewall is dropping the packets, or the machine is unreachable"
@@ -1168,14 +1183,14 @@ wireshark capture.pcap                           # open the file in Wireshark
         + "your own frames and the broadcasts of the LAN"
         - "only the router's traffic"
         - "nothing, capturing is impossible on a switch"
-        explanation: "The switch only sends to your port the frames addressed to you and the broadcasts. Seeing other people's traffic requires a mirror port configured by the administrator."
+        explanation: "Normally, the switch sends to your port only the frames addressed to you and those sent to everyone or to a group. For you to see the rest, the administrator must set up a mirror port, which receives a copy of the traffic. An attacker can get around the switch with ARP spoofing (chapter 4), so only encryption protects the content."
       }
       question "In an HTTPS capture, what can you read in clear text?" {
         - "the full content of pages and passwords"
         + "the Ethernet, IP and TCP headers, but not the application content encrypted by TLS"
         - "nothing at all, not even the IP addresses"
         - "only the MAC addresses"
-        explanation: "TLS encrypts the application data. The headers of layers 2 to 4 remain readable, because devices need them to deliver the packets."
+        explanation: "TLS encrypts the application data. The headers of layers 2 to 4 remain readable, because devices need them to deliver the packets. The name of the site is often visible too."
       }
       question "Which display filter shows attempts to open a TCP connection (first segment)?" {
         - "tcp.flags.ack == 1"
@@ -1199,7 +1214,7 @@ wireshark capture.pcap                           # open the file in Wireshark
     duration: "35min"
     content: """
 ### The method
-Faced with "it does not work", you do not test at random. You **work up the layers** from the bottom: each successful test proves that everything below it works. Write down each result.
+Faced with "it does not work", you do not test at random. You **work up the layers** from the bottom: each successful test shows that the layers it used are working. Write down each result.
 
 | Layer | Question | Linux | Windows |
 |---|---|---|---|
@@ -1209,7 +1224,7 @@ Faced with "it does not work", you do not test at random. You **work up the laye
 | 4 Transport | does the port answer? | `ss -tlnp` (server), `nc -vz host port` (client) | `Test-NetConnection host -Port 443` |
 | 7 Application | does the service answer correctly? DNS? | `curl -v`, `dig` | browser, `nslookup`, `Resolve-DnsName` |
 
-`traceroute` (Linux, package of the same name) and `tracert` (Windows) show the routers crossed: they send packets with a TTL of 1, 2, 3… and each router that brings the TTL down to 0 replies with an ICMP "Time Exceeded" message. The list of replies gives the path.
+`traceroute` (Linux, package of the same name) and `tracert` (Windows) show the routers crossed: they send packets with a TTL of 1, 2, 3… and each router that brings the TTL down to 0 replies with an ICMP "Time Exceeded" message. The list of replies gives the path. An asterisk (`*`) means "no reply in time": this is common and not necessarily a fault.
 
 ### Test-NetConnection and nc
 On Windows, in PowerShell:
@@ -1234,7 +1249,7 @@ Both tools attempt a real TCP handshake: they prove that a program is listening 
 
 **Case 2. A computer has an address, but only the LAN works.** `ping 192.168.1.1` answers, `ping 9.9.9.9` does not. `ip route` shows no `default` line: the gateway is missing (static IP typed in wrongly, DHCP without the router option). Layer 3.
 
-**Case 3. The intranet site no longer opens.** `ping intranet.school.internal` answers with the right IP (DNS and layer 3 OK). `Test-NetConnection intranet.school.internal -Port 443` gives `TcpTestSucceeded : False`. On the server, `ss -tlnp` no longer shows anything on `:443`: the web service is stopped. Layer 4/7, on the server side.
+**Case 3. The intranet site no longer opens.** `ping intranet.school.internal` answers with the right IP (DNS and layer 3 OK). `Test-NetConnection intranet.school.internal -Port 443` gives `TcpTestSucceeded : False`. On the server, `ss -tlnp` no longer shows anything on `:443`: the web service is stopped or badly configured. Layer 4/7, on the server side.
 
 ### Classic mistakes
 • Concluding "the machine is off" because it does not answer ping: the firewall may be blocking ICMP.
@@ -1248,7 +1263,7 @@ For each situation, name the layer at fault, the command that proves it and the 
 1. `ipconfig /all` shows `IPv4 Address: 192.168.1.57`, `Subnet Mask: 255.255.255.0`, `Default Gateway: 192.168.2.1`.
 2. A Linux computer: `ping 9.9.9.9` answers, `curl https://example.com` shows `Could not resolve host: example.com`.
 3. A network printer no longer responds. `arp -a` on the computer does not show it after a `ping` that fails with "Destination host unreachable".
-4. A client complains that the SSH server does not respond. `nc -vz 192.168.1.40 22` waits a long time and then shows `Connection timed out`, while `ping 192.168.1.40` answers.
+4. A user complains that the SSH server does not respond. `nc -vz 192.168.1.40 22` waits a long time and then shows `Connection timed out`, while `ping 192.168.1.40` answers.
 
 ### Solution
 1. Layer 3: the gateway `192.168.2.1` is not in the computer's network (`192.168.1.0/24`). The computer cannot reach it (no ARP possible). `ping 192.168.2.1` fails. Fix: gateway `192.168.1.1` (or the real address of the router in this network).
@@ -1287,12 +1302,12 @@ For each situation, name the layer at fault, the command that proves it and the 
         - "only DNS fails"
         explanation: "The gateway does not belong to the 192.168.1.0/24 network: the computer cannot send it any frame. Neighbors on the LAN remain directly reachable."
       }
-      question "nc -vz 192.168.1.40 22 shows Connection refused. What can you conclude?" {
+      question "nc -vz 192.168.1.40 22 shows Connection refused. Most likely explanation?" {
         - "a firewall is dropping the packets"
         + "the machine is reachable but no program is listening on port 22"
         - "the machine is off"
         - "DNS does not know 192.168.1.40"
-        explanation: "Connection refused = RST received: the machine answered, but the port is closed. A firewall that drops packets causes a timeout, and no name resolution is involved with an IP address."
+        explanation: "Connection refused: the port is most likely closed. A firewall that drops packets causes a timeout, and no name resolution is involved with an IP address."
       }
       question "A ping to a server answers, but nc -vz server 22 ends with Connection timed out. Most likely cause?" {
         - "the server's cable is unplugged"
@@ -1316,7 +1331,7 @@ For each situation, name the layer at fault, the command that proves it and the 
         explanation: "The ping to a public IP proves that layers 1 to 3 work all the way to the Internet. The failure is in the translation of the name by DNS, an application service (layer 7)."
       }
       question "Why does curl http://localhost on the server not prove that clients on the network have access to it?" {
-        + "because the test goes through the loopback and crosses neither the card, the firewall nor the network"
+        + "because the test stays inside the server and does not go through the network"
         - "because curl cannot use HTTP"
         - "because localhost is always blocked"
         - "because localhost refers to the gateway"
@@ -1351,7 +1366,13 @@ For each situation, name the layer at fault, the command that proves it and the 
     duration: "40min"
     content: """
 ### The scenario
-At school, a Linux computer in the school library has to display the intranet. You will follow the request from end to end, noting at each step the layer, the address used and the command that proves it. You can reproduce the lab with two Debian virtual machines on the same internal network: a "computer" and a "server" on which you install a web server (`sudo apt install nginx`).
+At school, a Linux computer in the school library has to display the intranet. You will follow the request from end to end, noting at each step the layer, the address used and the command that proves it. You can reproduce the lab with two Debian virtual machines on the same internal network: a "computer" and a "server" on which you install a web server. Prepare the lab in this order:
+1. While both VMs still have Internet access, install everything. On the server: `sudo apt update && sudo apt install nginx`. On the computer: `sudo apt update && sudo apt install curl tcpdump netcat-openbsd wireshark`.
+2. In the settings of each VM, connect the network card to the internal network.
+3. Give each VM an address. On the computer: `sudo ip addr add 192.168.1.20/24 dev enp0s3`. On the server: `sudo ip addr add 192.168.1.40/24 dev enp0s3`. Replace `enp0s3` with the name of your card (`ip -br a` shows it). Do this step again after a restart, or if the address disappears.
+4. On the computer, once only, write the address and the name of the site in the file `/etc/hosts`. The computer looks for names in this file too, so it can find the site without a DNS server: `echo '192.168.1.40 intranet.school.internal' | sudo tee -a /etc/hosts` (`tee -a` adds the line to the end of the file).
+
+This small lab has no router and no DNS server, so it is normal not to see them in step 1 below.
 
 ```text
 Library PC 192.168.1.20/24 ─── Switch ──── Intranet server 192.168.1.40 (nginx, port 80)
@@ -1361,13 +1382,13 @@ DNS: 192.168.1.1, name intranet.school.internal → 192.168.1.40
 ```
 
 ### Step 1: the computer's configuration (layer 3)
-`ip -br a`, `ip route`, `resolvectl status`. Note the IP, the mask, the gateway and the DNS. Check that the server is in the same network as the computer.
+`ip -br a`, `ip route`, `resolvectl status` (or `cat /etc/resolv.conf`). Note the IP, the mask, the gateway and the DNS. Check that the server is in the same network as the computer.
 
 ### Step 2: the name (application)
-`resolvectl query intranet.school.internal` (or `getent hosts intranet.school.internal`). Expected result: `192.168.1.40`. In your lab without DNS, add the line `192.168.1.40 intranet.school.internal` to `/etc/hosts` on the computer.
+`resolvectl query intranet.school.internal` (or `getent hosts intranet.school.internal`). Expected result: `192.168.1.40`. In your lab without DNS, the answer comes from the line you added to `/etc/hosts`.
 
 ### Step 3: the server's MAC (layer 2)
-The server is in the same network: the computer sends an ARP request for `192.168.1.40` (not for the gateway). `ip neigh` after the first exchange confirms it.
+The server is in the same network: the computer sends an ARP request for `192.168.1.40` (not for the gateway). Check it: `ping -c 1 192.168.1.40`, then `ip neigh`.
 
 ### Step 4: the port (layer 4)
 On the server: `sudo ss -tlnp | grep ':80'` should show `nginx` on `0.0.0.0:80`. From the computer: `nc -vz 192.168.1.40 80`.
@@ -1382,13 +1403,13 @@ Fill in a table with one line per layer: what is checked, the command, the resul
 Carry out steps 1 to 6, then answer:
 1. In your capture, which MAC and IP addresses does the `GET /` frame carry?
 2. If the intranet were hosted on another network (`10.0.5.40`), which MAC addresses would this frame carry as it leaves the computer?
-3. On the server, you replace `listen 80;` with `listen 127.0.0.1:80;` in the nginx configuration and reload. What do `ss -tlnp` and `nc -vz` from the computer show?
-4. You enable a firewall on the server that drops all incoming traffic to port 80. What does the capture on the computer side show?
+3. On the server, you replace `listen 80 default_server;` with `listen 127.0.0.1:80;` in `/etc/nginx/sites-available/default`, then restart nginx (`sudo systemctl restart nginx`). What do `ss -tlnp` on the server and `nc -vz 192.168.1.40 80` from the computer show?
+4. The web server works again. Imagine that a firewall on the server drops all incoming traffic to port 80 (you do not have to set it up). What does the capture on the computer side show?
 
 ### Solution
 1. Source MAC: the computer's. Destination MAC: the server's. Source IP `192.168.1.20`, destination IP `192.168.1.40`. Dynamic source port (for example 51874), destination port 80.
 2. Source MAC: the computer. Destination MAC: the **gateway** `192.168.1.1`. The IPs remain `192.168.1.20` → `10.0.5.40`. The router will rebuild the frame towards the `10.0.5.0` network.
-3. `ss -tlnp` shows `127.0.0.1:80`. From the computer, the SYN arrives at `192.168.1.40:80`, where nothing is listening: RST, and `nc` shows "Connection refused". Put back `listen 80;`, check with `sudo nginx -t`, then `sudo systemctl reload nginx`.
+3. `ss -tlnp` shows `127.0.0.1:80`. From the computer, the SYN arrives at `192.168.1.40:80`, where nothing is listening: RST, and `nc` shows "Connection refused". Put the old line back, check with `sudo nginx -t`, then `sudo systemctl restart nginx`. Here, `reload` is not enough: nginx would keep the old address. (A `[::]:80` line in `ss` is for IPv6.)
 4. Repeated SYNs (`[TCP Retransmission]`) with no reply, then `curl` gives up with a timeout. ARP still works (layer 2), and ping may answer if ICMP is still allowed.
 
 Sample table for the report:
@@ -1418,7 +1439,7 @@ getent hosts intranet.school.internal         # name: 192.168.1.40
 ping -c 2 192.168.1.40                        # layer 3: 0% packet loss
 ip neigh show 192.168.1.40                    # layer 2: lladdr ... REACHABLE
 nc -vz 192.168.1.40 80                        # layer 4: succeeded!
-curl -sI http://intranet.school.internal/ | head -n 1  # layer 7: HTTP/1.1 200 OK
+curl -si http://intranet.school.internal/ | head -n 1  # layer 7: HTTP/1.1 200 OK
 """
     }
 
@@ -1428,15 +1449,15 @@ curl -sI http://intranet.school.internal/ | head -n 1  # layer 7: HTTP/1.1 200 O
         - "that of 10.0.5.40"
         + "that of the gateway 192.168.1.1"
         - "ff:ff:ff:ff:ff:ff"
-        - "that of the DNS server"
-        explanation: "The destination is outside the local network: the frame goes to the router. The destination IP remains 10.0.5.40; only the MAC designates the next hop."
+        - "that of the switch"
+        explanation: "The destination is outside the local network: the frame goes to the router. The destination IP remains 10.0.5.40; the destination MAC is that of the gateway."
       }
-      question "In what order do the exchanges happen when a computer opens http://intranet.school.internal for the first time (empty cache, server in the LAN)?" {
+      question "In what order do the exchanges happen when a computer opens http://intranet.school.internal for the first time (web server in the LAN, MAC of the DNS server already known)?" {
         - "TCP, DNS, ARP, HTTP"
         + "DNS, ARP, TCP handshake, HTTP"
         - "HTTP, TCP, ARP, DNS"
         - "ARP, HTTP, DNS, TCP"
-        explanation: "You first need the IP (DNS), then the matching MAC (ARP), then you open the connection (SYN, SYN-ACK, ACK), and finally send GET. The DNS query itself may require an ARP request for the DNS server or the gateway."
+        explanation: "You first need the IP (DNS), then the matching MAC (ARP), then you open the connection (SYN, SYN-ACK, ACK), and finally send GET. If the MAC of the DNS server were not known, there would first be an ARP request to find it."
       }
       question "Which OSI layer adds the source and destination IP addresses?" {
         - "layer 2"
@@ -1478,7 +1499,7 @@ curl -sI http://intranet.school.internal/ | head -n 1  # layer 7: HTTP/1.1 200 O
         + "because it is addressed to ff:ff:ff:ff:ff:ff, the broadcast address"
         - "because ARP is a layer 3 protocol"
         - "because it does not know the IP address requested"
-        explanation: "A broadcast frame is copied to all ports. The switch does not look at the IP requested in ARP: it decides only on the destination MAC."
+        explanation: "A broadcast frame is copied to all ports except the one it came in on. The switch does not look at the IP requested in ARP: it decides only on the destination MAC."
       }
       question "Which tool proves that a TCP port is open and reachable, something ping cannot do?" {
         - "ipconfig /all"
@@ -1494,7 +1515,7 @@ curl -sI http://intranet.school.internal/ | head -n 1  # layer 7: HTTP/1.1 200 O
         - "[RST, ACK]"
         explanation: "The server replies SYN-ACK: it accepts and sends its own sequence number. The first segment is [SYN], the third [ACK]. [RST, ACK] would be a refusal."
       }
-      question "Which layer corresponds to the internet layer of the TCP/IP model?" {
+      question "Which OSI layer corresponds to the internet layer of the TCP/IP model?" {
         - "OSI layer 2"
         + "OSI layer 3"
         - "OSI layer 4"
@@ -1550,7 +1571,7 @@ curl -sI http://intranet.school.internal/ | head -n 1  # layer 7: HTTP/1.1 200 O
         - "SNMP"
         explanation: "DNS uses port 53 over UDP for most queries and over TCP for large responses. DHCP uses 67/68, NTP 123, SNMP 161, all over UDP."
       }
-      question "How many bytes of headers do TCP, IPv4 and Ethernet (FCS included) add, without options?" {
+      question "How many bytes do TCP, IPv4 and Ethernet (FCS included) add, without options?" {
         - "40"
         - "48"
         + "58"
@@ -1570,7 +1591,7 @@ curl -sI http://intranet.school.internal/ | head -n 1  # layer 7: HTTP/1.1 200 O
   lab {
     id: "lab-reseau-inventaire"
     title: "Network inventory of a server"
-    scenario: """You are handed the server `t2decode`. Before anything else, you draw up its **network inventory**: its IP address (layer 3) and its **listening ports** (layer 4), that is, the services that can be reached."""
+    scenario: """You are handed the server `t2decode`. Before anything else, you draw up its **network inventory**: its IP address (layer 3) and its **listening ports** (layer 4), that is, the services waiting for a connection."""
     step {
       task: "Display the machine's IP addresses."
       hint: "ip a (or ip addr)"
@@ -1583,7 +1604,7 @@ curl -sI http://intranet.school.internal/ | head -n 1  # layer 7: HTTP/1.1 200 O
     }
     step {
       task: "Write into ~/inventory.txt only the 'LISTEN' lines from ss, then append the IPv4 line of eth0."
-      hint: "ss -tlnp | grep LISTEN > ~/inventory.txt ; ip a | grep 'inet 192' >> ~/inventory.txt"
+      hint: "| grep keeps only the lines that contain a word, > writes them to a file, >> adds to the end of a file, ; separates two commands, ~ is your home directory. The command: ss -tlnp | grep LISTEN > ~/inventory.txt ; ip a | grep 'inet 192' >> ~/inventory.txt"
       contains: ["~/inventory.txt", "0.0.0.0:22"]
       contains: ["~/inventory.txt", "127.0.0.1:3306"]
       contains: ["~/inventory.txt", "192.168.1.10"]
@@ -1591,11 +1612,11 @@ curl -sI http://intranet.school.internal/ | head -n 1  # layer 7: HTTP/1.1 200 O
     }
     step {
       task: "Only one service listens solely on the machine itself (127.0.0.1). Write its port number into ~/local.txt."
-      hint: "Look at the Local Address column: 127.0.0.1:PORT can only be reached from the server."
+      hint: "Look at the Local Address column: 127.0.0.1:PORT can only be reached from the server. To write the number: echo PORT > ~/local.txt"
       contains: ["~/local.txt", "3306"]
     }
-    debrief: """`0.0.0.0:22` means "reachable on **all** interfaces": SSH and the web (80) are exposed to the network. `127.0.0.1:3306` (MySQL) is reachable **only locally**: this is good practice for a database.
+    debrief: """`0.0.0.0:22` means "listening on **all** the IPv4 addresses of the machine": SSH and the web (80) are open to the network, unless a firewall blocks them. `127.0.0.1:3306` (MySQL) is reachable **only locally**: this is good practice for a database.
 
-Every listening port is a way in: an inventory like this one is the first step before configuring a firewall."""
+Every port open to the network is a possible way in: an inventory like this one is the first step before configuring a firewall."""
   }
 }
