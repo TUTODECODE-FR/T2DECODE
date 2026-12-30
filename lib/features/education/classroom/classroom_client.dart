@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cryptography/cryptography.dart' show SimpleKeyPair;
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart' as http;
 
@@ -22,7 +23,12 @@ class StudentQuestion {
   final int points;
 
   const StudentQuestion(
-      this.id, this.text, this.choices, this.multiple, this.points);
+    this.id,
+    this.text,
+    this.choices,
+    this.multiple,
+    this.points,
+  );
 
   factory StudentQuestion.fromJson(Map m) => StudentQuestion(
         m['id'] as String,
@@ -39,14 +45,11 @@ class StudentQuiz {
   final List<StudentQuestion> questions;
   const StudentQuiz(this.id, this.title, this.questions);
 
-  factory StudentQuiz.fromJson(Map m) => StudentQuiz(
-        m['id'] as String,
-        m['title'] as String,
-        [
-          for (final q in m['questions'] as List)
-            StudentQuestion.fromJson(q as Map)
-        ],
-      );
+  factory StudentQuiz.fromJson(Map m) =>
+      StudentQuiz(m['id'] as String, m['title'] as String, [
+        for (final q in m['questions'] as List)
+          StudentQuestion.fromJson(q as Map),
+      ]);
 }
 
 /// État renvoyé par l'enseignant.
@@ -57,11 +60,18 @@ class StudentView {
   final int? points;
   final int? total;
   const StudentView(
-      this.state, this.submitted, this.quiz, this.points, this.total);
+    this.state,
+    this.submitted,
+    this.quiz,
+    this.points,
+    this.total,
+  );
 
   factory StudentView.fromJson(Map<String, dynamic> m) => StudentView(
-        ClassState.values.firstWhere((s) => s.name == m['state'],
-            orElse: () => ClassState.closed),
+        ClassState.values.firstWhere(
+          (s) => s.name == m['state'],
+          orElse: () => ClassState.closed,
+        ),
         m['submitted'] == true,
         m['quiz'] is Map ? StudentQuiz.fromJson(m['quiz'] as Map) : null,
         m['points'] as int?,
@@ -82,6 +92,9 @@ class ClassroomClient {
   http.Client? _http;
   List<InternetAddress> _addrs = const [];
   SessionCrypto? _crypto;
+  SessionCrypto? _group;
+  List<int>? _serverKey;
+  String? _tid;
   String? _token;
   String? name;
 
@@ -91,8 +104,10 @@ class ClassroomClient {
 
   /// Analyse une adresse saisie : « 192.168.1.10 », « 192.168.1.10:5000 »,
   /// « [fe80::1]:5000 », « prof.local ». Port par défaut si absent.
-  static Uri? parseAddress(String input,
-      {int defaultPort = ClassProtocol.defaultPort}) {
+  static Uri? parseAddress(
+    String input, {
+    int defaultPort = ClassProtocol.defaultPort,
+  }) {
     var s = input.trim();
     if (s.isEmpty) return null;
     if (!s.contains('://')) {
@@ -104,20 +119,27 @@ class ClassroomClient {
     if (u == null || u.host.isEmpty || u.scheme != 'http') return null;
     // Uri masque le port 80 explicite (port par défaut de http) : on relit
     // le port écrit dans la saisie.
-    final explicit =
-        RegExp(r'^http://(?:\[[^\]]*\]|[^/:?#]+):(\d+)').firstMatch(s);
+    final explicit = RegExp(
+      r'^http://(?:\[[^\]]*\]|[^/:?#]+):(\d+)',
+    ).firstMatch(s);
     final port =
         explicit != null ? (int.tryParse(explicit[1]!) ?? -1) : defaultPort;
     if (!ClassProtocol.validPort(port)) return null;
     return Uri(scheme: 'http', host: u.host, port: port);
   }
 
+  /// [code] : code complet affiché au tableau (code + empreinte de
+  /// l'enseignant, 20 caractères). L'empreinte authentifie le poste
+  /// enseignant : un autre poste, même s'il connaît le code, est refusé (F3).
   Future<void> connect(String code) async {
-    final norm = SessionCrypto.normalizeCode(code);
-    if (norm == null) {
+    final full = SessionCrypto.normalizeFullCode(code);
+    if (full == null) {
       throw const ClassroomException(
-          'Code de session invalide (12 caractères, ex. ABCD-EFGH-JKMN).');
+        'Code de session invalide (20 caractères, ex. ABCD-EFGH-JKMN-PQRS-TVWX).',
+      );
     }
+    final norm = full.substring(0, SessionCrypto.codeLength);
+    final fp = full.substring(SessionCrypto.codeLength);
     final r = await _request('GET', ClassProtocol.hello);
     final Object? m;
     try {
@@ -127,17 +149,64 @@ class ClassroomClient {
     }
     if (m is! Map || m['app'] != ClassProtocol.app || m['sid'] is! String) {
       throw const ClassroomException(
-          'Cette adresse n’est pas un poste enseignant T2DECODE.');
+        'Cette adresse n’est pas un poste enseignant T2DECODE.',
+      );
     }
     if (m['v'] != ClassProtocol.version) {
       throw const ClassroomException(
-          'Versions différentes : mettez T2DECODE à jour des deux côtés.');
+        'Versions différentes : mettez T2DECODE à jour des deux côtés.',
+      );
     }
-    _crypto = await SessionCrypto.derive(norm, m['sid'] as String);
+    final List<int> pk;
+    try {
+      pk = base64.decode(m['pk'] as String);
+    } catch (_) {
+      throw const ClassroomException('Réponse inattendue de l’enseignant.');
+    }
+    if (pk.length != 32 || await SessionCrypto.fingerprint(pk) != fp) {
+      throw const ClassroomException(
+        'Ce poste n’est pas celui du tableau (empreinte différente) : '
+        'vérifiez l’adresse et le code complet.',
+      );
+    }
+    _serverKey = pk;
+    _group = await SessionCrypto.derive(norm, m['sid'] as String);
+    _crypto = _group;
+    _tid = null;
   }
 
   Future<String> join(String studentName) async {
-    final r = await _post(ClassProtocol.join, {'name': studentName});
+    final group = _group;
+    final serverKey = _serverKey;
+    if (group == null || serverKey == null) {
+      throw const ClassroomException('Pas connecté.');
+    }
+    // Clé éphémère de l'élève : après l'admission, tout est scellé avec une
+    // clé que seuls l'élève et l'enseignant connaissent (F2, F4).
+    _crypto = group;
+    _tid = null;
+    final SimpleKeyPair kp = await SessionCrypto.newKeyPair();
+    final pub = await SessionCrypto.publicBytes(kp);
+    final r = await _post(ClassProtocol.join, {
+      'name': studentName,
+      'ck': base64.encode(pub),
+    });
+    final tid = r['tid'];
+    if (r['token'] is! String || tid is! String || r['name'] is! String) {
+      throw const ClassroomException('Réponse invalide de l’enseignant.');
+    }
+    try {
+      _crypto = await SessionCrypto.deriveStudent(
+        sessionId: group.sessionId,
+        mine: kp,
+        peerPublic: serverKey,
+        clientPublic: pub,
+        serverPublic: serverKey,
+      );
+    } on SessionCryptoException {
+      throw const ClassroomException('Réponse invalide de l’enseignant.');
+    }
+    _tid = tid;
     _token = r['token'] as String;
     name = r['name'] as String;
     return name!;
@@ -147,12 +216,16 @@ class ClassroomClient {
       StudentView.fromJson(await _post(ClassProtocol.quiz, {'token': _token}));
 
   Future<StudentView> submit(
-      String quizId, Map<String, List<int>> answers) async {
-    return StudentView.fromJson(await _post(ClassProtocol.submit, {
-      'token': _token,
-      'quizId': quizId,
-      'answers': answers,
-    }));
+    String quizId,
+    Map<String, List<int>> answers,
+  ) async {
+    return StudentView.fromJson(
+      await _post(ClassProtocol.submit, {
+        'token': _token,
+        'quizId': quizId,
+        'answers': answers,
+      }),
+    );
   }
 
   void close() => _http?.close();
@@ -170,14 +243,18 @@ class ClassroomClient {
       throw ClassroomException(e.decision.message);
     } on SocketException {
       throw const ClassroomException(
-          'Poste enseignant injoignable (même réseau ? adresse et port ?).');
+        'Poste enseignant injoignable (même réseau ? adresse et port ?).',
+      );
     }
   }
 
   /// Sends a [method] request for [path] to the teacher's machine, with [body]
   /// as JSON if given. Redirects are not followed: a 3xx answer is an error.
-  Future<http.Response> _request(String method, String path,
-      {String? body}) async {
+  Future<http.Response> _request(
+    String method,
+    String path, {
+    String? body,
+  }) async {
     await _allowed();
     final req = http.Request(method, base.resolve(path))
       ..followRedirects = false;
@@ -186,7 +263,8 @@ class ClassroomClient {
       req.body = body;
     }
     final r = await _send(
-        () async => http.Response.fromStream(await _http!.send(req)));
+      () async => http.Response.fromStream(await _http!.send(req)),
+    );
     if (r.statusCode >= 300 && r.statusCode < 400) {
       throw const ClassroomException('Réponse inattendue de l’enseignant.');
     }
@@ -200,17 +278,24 @@ class ClassroomClient {
       throw const ClassroomException('L’enseignant ne répond pas.');
     } on SocketException {
       throw const ClassroomException(
-          'Poste enseignant injoignable (même réseau ? adresse et port ?).');
+        'Poste enseignant injoignable (même réseau ? adresse et port ?).',
+      );
     } on http.ClientException {
       throw const ClassroomException('Connexion interrompue.');
     }
   }
 
   Future<Map<String, dynamic>> _post(
-      String path, Map<String, dynamic> payload) async {
+    String path,
+    Map<String, dynamic> payload,
+  ) async {
     final c = _crypto;
     if (c == null) throw const ClassroomException('Pas connecté.');
-    final env = await c.seal(payload, ClassProtocol.requestLabel(path));
+    final env = await c.seal(
+      payload,
+      ClassProtocol.requestLabel(path),
+      tid: _tid,
+    );
     final r = await _request('POST', path, body: jsonEncode(env));
     if (r.bodyBytes.length > 2 * 1024 * 1024) {
       throw const ClassroomException('Réponse trop volumineuse.');
@@ -242,6 +327,9 @@ class ClassroomClient {
     const m = {
       'nom invalide': 'Nom invalide (1 à 60 caractères).',
       'classe complète': 'La classe est complète.',
+      'trop d’inscriptions':
+          'Trop d’inscriptions depuis ce poste : demandez à l’enseignant.',
+      'clé invalide': 'Échange de clés refusé : rejoignez à nouveau.',
       'inconnu': 'Session inconnue : rejoignez à nouveau.',
       'épreuve fermée': 'L’épreuve n’est pas ouverte.',
       'déjà envoyée': 'Votre copie a déjà été envoyée.',
@@ -273,6 +361,12 @@ class TeacherDiscovery {
   bool _internetAllowed = true;
   final _changes = StreamController<List<DiscoveredTeacher>>.broadcast();
 
+  /// Annonces tolérées par source et par période de 3 s (F26).
+  static const maxPerSourceRate = 20;
+  static const maxPerHost = 3;
+  static const maxEntries = 50;
+  final Map<String, int> _rate = {};
+
   TeacherDiscovery({this.port = ClassProtocol.discoveryPort});
 
   Stream<List<DiscoveredTeacher>> get changes => _changes.stream;
@@ -284,15 +378,20 @@ class TeacherDiscovery {
     if (!(await NetworkPolicy.check(NetKind.local)).allowed) return false;
     _internetAllowed = (await NetworkPolicy.check(NetKind.internet)).allowed;
     try {
-      final s = await RawDatagramSocket.bind(InternetAddress.anyIPv4, port,
-          reuseAddress: true);
+      final s = await RawDatagramSocket.bind(
+        InternetAddress.anyIPv4,
+        port,
+        reuseAddress: true,
+      );
       _sock = s;
       s.listen((ev) {
         if (ev != RawSocketEvent.read) return;
         final d = s.receive();
         if (d != null) _onDatagram(d);
       });
+      NetworkPolicy.changes.addListener(_enforcePolicy);
       _prune = Timer.periodic(const Duration(seconds: 3), (_) {
+        _rate.clear();
         final limit = DateTime.now().subtract(const Duration(seconds: 10));
         final before = _found.length;
         _found.removeWhere((_, t) => t.lastSeen.isBefore(limit));
@@ -304,8 +403,25 @@ class TeacherDiscovery {
     }
   }
 
+  /// Zero Network / offline settings apply to a socket that is already open
+  /// (F39): listening stops as soon as the local network is forbidden.
+  Future<void> _enforcePolicy() async {
+    if (_sock == null) return;
+    if (!(await NetworkPolicy.check(NetKind.local)).allowed) {
+      stop();
+      _emit();
+      return;
+    }
+    _internetAllowed = (await NetworkPolicy.check(NetKind.internet)).allowed;
+  }
+
   void _onDatagram(Datagram d) {
     if (d.data.length > 2048) return;
+    // Limite de débit par source, avant tout décodage.
+    final src = d.address.address;
+    final n = _rate[src] ?? 0;
+    if (n >= maxPerSourceRate || (n == 0 && _rate.length >= 512)) return;
+    _rate[src] = n + 1;
     try {
       final m = jsonDecode(utf8.decode(d.data));
       if (m is! Map ||
@@ -332,9 +448,34 @@ class TeacherDiscovery {
         existing.lastSeen = DateTime.now();
         return;
       }
-      if (_found.length >= 50) return;
+      // Un même hôte ne remplit pas la liste : au plus [maxPerHost] entrées.
+      if (_found.values.where((t) => t.host == host).length >= maxPerHost) {
+        return;
+      }
+      if (_found.length >= maxEntries) {
+        // Pleine : on évince l'entrée la plus ancienne de l'hôte qui en
+        // occupe le plus, au lieu de refuser la nouvelle annonce.
+        final perHost = <String, int>{};
+        for (final t in _found.values) {
+          perHost[t.host] = (perHost[t.host] ?? 0) + 1;
+        }
+        final biggest = perHost.entries.reduce(
+          (a, b) => b.value > a.value ? b : a,
+        );
+        if (biggest.value <= 1) return;
+        final victim =
+            _found.entries.where((e) => e.value.host == biggest.key).reduce(
+                  (a, b) => b.value.lastSeen.isBefore(a.value.lastSeen) ? b : a,
+                );
+        _found.remove(victim.key);
+      }
       _found[key] = DiscoveredTeacher(
-          host, p, clip(m['name']), clip(m['quiz']), DateTime.now());
+        host,
+        p,
+        clip(m['name']),
+        clip(m['quiz']),
+        DateTime.now(),
+      );
       _emit();
     } catch (_) {
       // Annonce malformée : ignorée.
@@ -346,6 +487,8 @@ class TeacherDiscovery {
   }
 
   void stop() {
+    NetworkPolicy.changes.removeListener(_enforcePolicy);
+    _rate.clear();
     _prune?.cancel();
     _sock?.close();
     _sock = null;

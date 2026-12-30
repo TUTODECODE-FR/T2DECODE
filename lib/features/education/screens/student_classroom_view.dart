@@ -229,8 +229,8 @@ class _StudentClassroomViewState extends State<StudentClassroomView>
         textCapitalization: TextCapitalization.characters,
         autocorrect: false,
         decoration: const InputDecoration(
-            labelText: 'Code de session (au tableau)',
-            hintText: 'ABCD-EFGH-JKMN',
+            labelText: 'Code de session complet (au tableau)',
+            hintText: 'ABCD-EFGH-JKMN-PQRS-TVWX',
             border: OutlineInputBorder()),
       ),
       const SizedBox(height: 12),

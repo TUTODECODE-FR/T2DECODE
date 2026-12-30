@@ -358,7 +358,7 @@ class _LiveSession extends StatelessWidget {
             const SizedBox(height: 8),
             FittedBox(
               child: SelectableText(
-                SessionCrypto.formatCode(s.code),
+                SessionCrypto.formatCode(s.fullCode),
                 style: theme.textTheme.displaySmall?.copyWith(
                     fontFamily: 'monospace', fontWeight: FontWeight.bold),
               ),
@@ -369,7 +369,7 @@ class _LiveSession extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
                 'Les élèves du même réseau voient ce poste automatiquement. '
-                'Le code chiffre tous les échanges.',
+                'Le code d’admission chiffre l’inscription ; chaque élève a ensuite sa propre clé.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall),
           ]),
