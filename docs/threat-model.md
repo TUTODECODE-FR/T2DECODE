@@ -15,7 +15,7 @@ Le modèle de menace se concentre sur :
 - Le système d'exploitation hôte n'est pas déjà entièrement compromis.
 - Les utilisateurs installent les artefacts depuis les releases officielles sur GitHub.
 - Les vérifications (`SHA256SUMS.txt`) sont effectuées avant l'installation dans les contextes sensibles.
-- Ollama s'exécute sur un point de terminaison local de confiance configuré par l'utilisateur.
+- Ollama s'exécute sur un point de terminaison local de confiance configuré par l'utilisateur. Ce point de terminaison n'est pas authentifié : sur un appareil partagé ou sous Android, un autre processus peut occuper `127.0.0.1:11434` et lire les questions ou injecter des réponses. Les réponses de l'IA ne sont donc pas vérifiées et ne doivent pas être exécutées sans relecture. Ne jamais définir `OLLAMA_ORIGINS=*` ; n'exposer Ollama (`OLLAMA_HOST`) que sur un VPN ou un réseau de confiance.
 
 ## Menaces Principales
 
@@ -27,6 +27,7 @@ Le modèle de menace se concentre sur :
 | T4 | Compromission de la chaîne d'approvisionnement CI/CD | Élevé | Actions épinglées, runners isolés, workflow limité au tag de release |
 | T5 | Contenu de module malveillant ou dangereux | Moyen | Chargement local uniquement, feuille de route pour le contenu signé, processus de revue manuelle |
 | T6 | Abus du LAN en mode Ghost Link | Moyen | Portée limitée au réseau local, messagerie chiffrée, activation contrôlée par l'utilisateur |
+| T7 | Serveur Ollama usurpé ou non authentifié (processus local, LAN) | Faible à moyen | Boucle locale ou réseau local uniquement, lecture des sondes plafonnée, guide sans `OLLAMA_ORIGINS=*`, avertissement dans l'écran de configuration ; pas d'authentification (limite connue) |
 
 ## Matrice de Contrôles
 

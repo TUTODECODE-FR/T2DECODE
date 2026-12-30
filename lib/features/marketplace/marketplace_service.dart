@@ -12,6 +12,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:tutodecode/core/security/network_policy.dart';
 import 'package:tutodecode/core/services/tdc_dsl_parser.dart';
+import 'package:tutodecode/features/courses/data/course_repository.dart';
 
 /// Site .t2c du catalogue (résolu uniquement par le proxy Phantom local).
 const String marketplaceHost = 'http://cours.t2c';
@@ -73,7 +74,9 @@ class MarketplaceEntry {
       author: s('author').isEmpty ? 'Communauté' : s('author'),
       level: s('level'),
       category: s('category'),
-      official: raw['official'] == true,
+      // Le catalogue n'est pas authentifié : son champ « official » est ignoré,
+      // aucun badge officiel n'est jamais accordé d'après lui.
+      official: false,
       sha256: hash,
       size: size,
       file: file,
@@ -159,6 +162,18 @@ class MarketplaceService {
         .map(MarketplaceEntry.tryFromMap)
         .whereType<MarketplaceEntry>()
         .toList();
+  }
+
+  /// Id du cours intégré que [tdc] écraserait, sinon `null`. Un cours de la
+  /// marketplace (non signé) ne doit jamais remplacer un cours livré avec
+  /// l'application : [loaded] est la liste courante des cours.
+  static String? builtinCollision(String tdc, Iterable<Course> loaded) {
+    final data = TdcDslParser.parse(tdc);
+    final id = '${data['id']}';
+    for (final c in loaded) {
+      if (c.id == id && !c.keywords.contains('EXTERNAL')) return id;
+    }
+    return null;
   }
 
   /// Télécharge le .tdc et vérifie empreinte + format avant tout import.

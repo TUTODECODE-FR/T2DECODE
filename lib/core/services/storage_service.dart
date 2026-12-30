@@ -166,8 +166,13 @@ class StorageService {
   Future<void> setTutorPersonality(String value) =>
       setString(_tutorPersonalityKey, value);
 
-  Future<double> getTerminalFontSize() =>
-      getDouble(_terminalFontSizeKey, defaultValue: 14.0);
+  Future<double> getTerminalFontSize() async => sanitizeTerminalFontSize(
+      await getDouble(_terminalFontSizeKey, defaultValue: 14.0));
+
+  /// Taille de police du terminal bornée à la plage de l'écran Réglages
+  /// (10-24) ; toute valeur non finie retombe sur 14.
+  static double sanitizeTerminalFontSize(double v) =>
+      v.isFinite ? v.clamp(10.0, 24.0).toDouble() : 14.0;
 
   Future<void> setTerminalFontSize(double value) =>
       setDouble(_terminalFontSizeKey, value);
@@ -240,8 +245,23 @@ class StorageService {
     await _secure.write(key: _historyKey, value: jsonEncode(list));
   }
 
+  /// Remplace l'historique (restauration d'une sauvegarde) dans le stockage
+  /// sécurisé, comme [pushSearchHistory], et supprime toute copie en clair.
+  Future<void> setSearchHistory(List<String> items, {int max = 20}) async {
+    final list = items.map((q) => q.trim()).where((q) => q.isNotEmpty).toList();
+    if (list.length > max) list.removeRange(max, list.length);
+    await _secure.write(key: _historyKey, value: jsonEncode(list));
+    await _removePlainHistory();
+  }
+
+  Future<void> _removePlainHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_historyKey);
+  }
+
   Future<void> clearSearchHistory() async {
     await _secure.delete(key: _historyKey);
+    await _removePlainHistory();
   }
 
   // --- Multi-tools permissions ---

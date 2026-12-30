@@ -820,7 +820,7 @@ class _AIConfigScreenState extends State<AIConfigScreen> {
           _buildRemoteTip(
             context,
             '1. Configuration du Serveur (IMPORTANT)',
-            'Par défaut, Ollama refuse les connexions externes. Sur le serveur, vous DEVEZ définir ces variables d\'environnement :',
+            'Par défaut, Ollama refuse les connexions externes. Sur le serveur, définissez cette variable d\'environnement. N\'ajoutez pas OLLAMA_ORIGINS=* : l\'application n\'en a pas besoin et cela ouvrirait l\'API à tous les sites web que vous visitez. Ollama n\'a pas d\'authentification : ne l\'exposez que sur un VPN ou un réseau de confiance. Sur un poste partagé ou Android, une autre application peut occuper le port 11434 : ne faites pas confiance aux réponses sans les relire.',
             Icons.settings_suggest,
           ),
           Container(
@@ -832,8 +832,6 @@ class _AIConfigScreenState extends State<AIConfigScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildEnvLine('OLLAMA_HOST', '0.0.0.0'),
-                const SizedBox(height: 4),
-                _buildEnvLine('OLLAMA_ORIGINS', '*'),
               ],
             ),
           ),

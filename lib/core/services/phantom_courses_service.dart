@@ -158,13 +158,26 @@ class PhantomCoursesService {
     }
   }
 
+  /// Date `issued` minimale acceptée (secondes Unix) : référence embarquée dans
+  /// le binaire, pour que l'anti-retour arrière tienne même sans
+  /// .t2c-cours-version.json (première installation, fichier effacé).
+  /// À remonter à chaque release avec la date du dernier cours.tdc signé.
+  static const int minIssued = 1765100000;
+
+  /// Référence anti-retour arrière : le plus récent de [minIssued] et de la
+  /// valeur locale ([stored], 0 si absente ou illisible).
+  @visibleForTesting
+  static int effectiveVersion(int stored) =>
+      stored > minIssued ? stored : minIssued;
+
   static Future<int> _installedVersion(Directory dir) async {
     try {
       final v =
           json.decode(await File('${dir.path}/$_versionFile').readAsString());
-      return v is Map && v['issued'] is int ? v['issued'] as int : 0;
+      return effectiveVersion(
+          v is Map && v['issued'] is int ? v['issued'] as int : 0);
     } catch (_) {
-      return 0;
+      return minIssued;
     }
   }
 
