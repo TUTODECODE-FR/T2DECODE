@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tutodecode/core/services/phantom_courses_service.dart';
 
 void main() {
+  antiRollbackTests();
   final v = json.decode(
           File('test/fixtures/ml_dsa87_vectors.json').readAsStringSync())
       as Map<String, dynamic>;
@@ -60,5 +61,18 @@ void main() {
     expect(PhantomCoursesService.rootPublicKeyHex.length, 64);
     final pqRoot = PhantomCoursesService.rootPQPublicKeyHex;
     expect(pqRoot.isEmpty || pqRoot.length == 2 * 2592, isTrue);
+  });
+}
+
+void antiRollbackTests() {
+  test('F43 : la référence ne descend jamais sous la date embarquée', () {
+    expect(PhantomCoursesService.effectiveVersion(0),
+        PhantomCoursesService.minIssued);
+    expect(PhantomCoursesService.effectiveVersion(1),
+        PhantomCoursesService.minIssued);
+    expect(
+        PhantomCoursesService.effectiveVersion(
+            PhantomCoursesService.minIssued + 5),
+        PhantomCoursesService.minIssued + 5);
   });
 }
