@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart' as http;
 import 'package:tutodecode/core/security/network_policy.dart';
@@ -84,13 +85,33 @@ class OllamaService {
   static http.Client _client(List<InternetAddress> addrs) =>
       http.IOClient(NetworkPolicy.httpClient(() => addrs));
 
+  /// Taille maximale d'une réponse de sonde (/api/version, /api/tags).
+  static const int maxProbeBytes = 256 * 1024;
+
+  /// Lit [stream] en s'arrêtant (erreur) au-delà de [max] octets, pour qu'un
+  /// serveur local malveillant ne puisse pas remplir la mémoire.
+  @visibleForTesting
+  static Future<List<int>> readCapped(Stream<List<int>> stream, int max) async {
+    final out = <int>[];
+    await for (final chunk in stream) {
+      out.addAll(chunk);
+      if (out.length > max) {
+        throw const FormatException('Réponse Ollama trop volumineuse');
+      }
+    }
+    return out;
+  }
+
   // GET without following redirects: a 3xx answer is reported as an error.
   static Future<http.Response> _get(
       Uri uri, List<InternetAddress> addrs) async {
     final client = _client(addrs);
     try {
       final req = http.Request('GET', uri)..followRedirects = false;
-      return await http.Response.fromStream(await client.send(req));
+      final streamed = await client.send(req);
+      final body = await readCapped(streamed.stream, maxProbeBytes);
+      return http.Response.bytes(body, streamed.statusCode,
+          headers: streamed.headers, request: req);
     } finally {
       client.close();
     }
