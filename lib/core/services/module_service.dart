@@ -38,6 +38,55 @@ class ModuleService {
       unicode: true,
       caseSensitive: false);
 
+  static const _confusables = {
+    '\u0410': 'A',
+    '\u0412': 'B',
+    '\u0415': 'E',
+    '\u041A': 'K',
+    '\u041C': 'M',
+    '\u041D': 'H',
+    '\u041E': 'O',
+    '\u0420': 'P',
+    '\u0421': 'C',
+    '\u0422': 'T',
+    '\u0425': 'X',
+    '\u0391': 'A',
+    '\u0392': 'B',
+    '\u0395': 'E',
+    '\u039F': 'O',
+    '\u03A4': 'T',
+    '0': 'O',
+    '1': 'I',
+    '3': 'E',
+    '5': 'S',
+  };
+
+  /// Vrai si [name] ressemble au nom de l'association ou de l'application
+  /// (TUTODECODE, T2DECODE, RNA, variantes avec caractère invisible, espaces,
+  /// homoglyphes cyrilliques/grecs, chiffres à la place de lettres, pleine
+  /// chasse). Sert à ne jamais laisser un cours importé se faire passer pour
+  /// un cours officiel.
+  static bool impersonatesBrand(String name) {
+    final b = StringBuffer();
+    for (final r in name.runes) {
+      var c = r;
+      if (c >= 0xFF01 && c <= 0xFF5E) c -= 0xFEE0; // pleine chasse
+      var ch = String.fromCharCode(c).toUpperCase();
+      ch = _confusables[ch] ?? ch;
+      // On ne garde que les lettres/chiffres ASCII : espaces, ponctuation et
+      // caractères invisibles (Cf) sont ignorés.
+      if (RegExp(r'^[A-Z0-9]$').hasMatch(ch)) b.write(ch);
+    }
+    final t = b.toString();
+    return t.contains('TUTODECODE') ||
+        t.contains('TUTODEC0DE') ||
+        t.contains('T2DECODE') ||
+        t.contains('TTDECODE') ||
+        t.contains('T2CPHANTOM') ||
+        t.contains('WIE4OII896') || // W134011896 après repli des chiffres
+        t.contains('ASSOCIATIONTUTO');
+  }
+
   /// Cours lu dans un fichier de modules. Hors livraison vérifiée, le fichier
   /// n'est cru ni sur sa signature ni s'il se dit écrit par l'association.
   Course _courseFrom(Map<String, dynamic> data, String fileName) {
@@ -45,8 +94,9 @@ class ModuleService {
     final m = Map<String, dynamic>.from(data)
       ..remove('signedBy')
       ..remove('signed_by');
-    if ('${m['author']}'.toUpperCase().contains('TUTODECODE')) {
+    if (impersonatesBrand('${m['author']} ${m['creator']}')) {
       m.remove('author');
+      m.remove('creator');
     }
     m['keywords'] = {
       ...List<String>.from(m['keywords'] ?? const []),

@@ -302,7 +302,14 @@ String? _attribution(Course course) {
   final signed = course.signedBy?.trim();
   if (signed != null && signed.isNotEmpty) return signed;
   final author = course.author?.trim();
-  if (author != null && author.isNotEmpty) return author;
+  if (author != null && author.isNotEmpty) {
+    // Cours importé : l'auteur est déclaré par le fichier, jamais vérifié.
+    if (course.keywords.contains('EXTERNAL')) {
+      return 'Importé · auteur déclaré, non vérifié : $author';
+    }
+    return author;
+  }
+  if (course.keywords.contains('EXTERNAL')) return 'Importé · non vérifié';
   return null;
 }
 
