@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:tutodecode/core/providers/settings_provider.dart';
 import 'package:tutodecode/core/services/module_service.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
+import 'package:tutodecode/features/courses/data/course_repository.dart';
 import 'package:tutodecode/features/courses/providers/courses_provider.dart';
 
 import 'marketplace_service.dart';
@@ -63,6 +64,12 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
     final courses = context.read<CoursesProvider?>();
     try {
       final tdc = await _service(port).download(e);
+      final clash = MarketplaceService.builtinCollision(
+          tdc, courses?.courses ?? const <Course>[]);
+      if (clash != null) {
+        throw MarketplaceException(
+            "ce cours reprend l'id d'un cours intégré (« $clash ») : refusé.");
+      }
       if (widget.installer != null) {
         await widget.installer!(tdc);
       } else {
@@ -110,8 +117,10 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                 fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         const Text(
-          'Cours .tdc publiés par la communauté sur cours.t2c, relus et approuvés '
-          "par l'association. Accès uniquement via T2C Phantom : sans Phantom, "
+          'Cours .tdc publiés par la communauté sur cours.t2c. Contenu NON VÉRIFIÉ : '
+          "le catalogue n'est pas signé, rien ne garantit l'auteur ni le contenu. "
+          "Relis un cours avant de t'y fier et n'exécute jamais une commande sans "
+          "la comprendre. Accès uniquement via T2C Phantom : sans Phantom, "
           "rien ne sort de ton appareil.",
           style: TextStyle(color: TdcColors.textSecondary, height: 1.4),
         ),
@@ -245,8 +254,8 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
-          // Le catalogue n'est pas signé : ne rien promettre de plus.
-          official ? 'Catalogue TUTODECODE' : 'Communauté (approuvé)',
+          // Le catalogue n'est pas signé : aucun badge officiel, jamais.
+          'Communauté · non vérifié',
           style: TextStyle(
               color: TdcColors.info, fontSize: 11, fontWeight: FontWeight.w600),
         ),
