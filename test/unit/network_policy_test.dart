@@ -651,8 +651,8 @@ void main() {
       final c = ClassroomClient(Uri.parse('http://localhost:${l.server.port}'));
       addTearDown(c.close);
       // The listener is not a teacher post: only the request counts here.
-      await expectLater(
-          c.connect('ABCD-EFGH-JKMN-PQRS-TVWX'), throwsA(isA<ClassroomException>()));
+      await expectLater(c.connect('ABCD-EFGH-JKMN-PQRS-TVWX'),
+          throwsA(isA<ClassroomException>()));
       expect(l.hits, 1);
     });
 
@@ -662,8 +662,8 @@ void main() {
       _settings(offline: true);
       final c = ClassroomClient(Uri.parse('http://localhost:${l.server.port}'));
       addTearDown(c.close);
-      await expectLater(
-          c.connect('ABCD-EFGH-JKMN-PQRS-TVWX'), throwsA(isA<ClassroomException>()));
+      await expectLater(c.connect('ABCD-EFGH-JKMN-PQRS-TVWX'),
+          throwsA(isA<ClassroomException>()));
       expect(l.hits, 1);
       // The name is looked up once, by the policy: the request goes to an
       // address literal, never to the name again.
