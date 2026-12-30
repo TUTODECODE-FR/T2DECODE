@@ -647,7 +647,7 @@ void main() {
       addTearDown(c.close);
       // The listener is not a teacher post: only the request counts here.
       await expectLater(
-          c.connect('ABCD-EFGH-JKMN'), throwsA(isA<ClassroomException>()));
+          c.connect('ABCD-EFGH-JKMN-PQRS-TVWX'), throwsA(isA<ClassroomException>()));
       expect(l.hits, 1);
     });
 
@@ -658,7 +658,7 @@ void main() {
       final c = ClassroomClient(Uri.parse('http://localhost:${l.server.port}'));
       addTearDown(c.close);
       await expectLater(
-          c.connect('ABCD-EFGH-JKMN'), throwsA(isA<ClassroomException>()));
+          c.connect('ABCD-EFGH-JKMN-PQRS-TVWX'), throwsA(isA<ClassroomException>()));
       expect(l.hits, 1);
       // The name is looked up once, by the policy: the request goes to an
       // address literal, never to the name again.
@@ -990,7 +990,7 @@ void main() {
       final c = ClassroomClient(Uri.parse(l.base));
       addTearDown(c.close);
       await expectLater(
-        c.connect('ABCD-EFGH-JKMN'),
+        c.connect('ABCD-EFGH-JKMN-PQRS-TVWX'),
         throwsA(isA<ClassroomException>()
             .having((e) => e.toString(), 'message', contains(_zeroText))),
       );
@@ -1003,7 +1003,7 @@ void main() {
         final c = ClassroomClient(Uri.parse('http://$teacher:5000'));
         addTearDown(c.close);
         await expectLater(
-          c.connect('ABCD-EFGH-JKMN'),
+          c.connect('ABCD-EFGH-JKMN-PQRS-TVWX'),
           throwsA(isA<ClassroomException>()
               .having((e) => e.toString(), 'message', contains(_offlineText))),
         );

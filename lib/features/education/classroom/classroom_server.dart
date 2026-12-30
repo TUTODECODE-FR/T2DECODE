@@ -7,6 +7,8 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:cryptography/cryptography.dart' show SimpleKeyPair;
+
 import 'classroom_models.dart';
 import 'classroom_store.dart';
 import 'session_crypto.dart';
@@ -15,7 +17,9 @@ import 'package:tutodecode/core/security/network_policy.dart';
 /// Protocole du mode classe (v1).
 abstract class ClassProtocol {
   static const app = 't2decode-classe';
-  static const version = 1;
+  // v2 : clé par élève (X25519) et clé de session de l'enseignant épinglée
+  // par son empreinte. Incompatible avec la v1 (clé de groupe seule).
+  static const version = 2;
   static const defaultPort = 47801;
   static const discoveryPort = 47800;
   static const maxBodyBytes = 64 * 1024;
@@ -38,16 +42,36 @@ class ClassSession {
   final String className;
   final ClassQuiz quiz;
   final SessionCrypto crypto;
+  final SimpleKeyPair _keys;
+  final List<int> publicKey;
+
+  /// Empreinte de la clé de session, à afficher avec le code (F3).
+  final String fingerprint;
   final DateTime createdAt;
   ClassState state = ClassState.waiting;
   final Map<String, StudentRecord> _byToken = {};
+
+  /// Clé propre à chaque élève, retrouvée par son identifiant public (`tid`).
+  final Map<String, _Member> _byTid = {};
 
   /// Nonces des requêtes déjà traitées : une requête captée sur le Wi-Fi ne
   /// peut pas être rejouée. Seul un porteur du code peut en ajouter.
   final Set<String> _seenNonces = {};
 
-  ClassSession._(this.id, this.code, this.className, this.quiz, this.crypto,
-      this.createdAt);
+  ClassSession._(
+    this.id,
+    this.code,
+    this.className,
+    this.quiz,
+    this.crypto,
+    this._keys,
+    this.publicKey,
+    this.fingerprint,
+    this.createdAt,
+  );
+
+  /// Ce que l'enseignant affiche au tableau : code + empreinte.
+  String get fullCode => code + fingerprint;
 
   List<StudentRecord> get students => _byToken.values.toList();
 
@@ -72,6 +96,9 @@ class ClassroomServer {
   final int discoveryPort;
   final bool broadcast;
 
+  /// Élèves inscrits au plus par adresse IP (F12, F25).
+  final int maxPerIp;
+
   HttpServer? _http;
   RawDatagramSocket? _udp;
   Timer? _beacon;
@@ -84,6 +111,7 @@ class ClassroomServer {
     required this.store,
     this.discoveryPort = ClassProtocol.discoveryPort,
     this.broadcast = true,
+    this.maxPerIp = 3,
     Random? rng,
   }) : _rng = rng ?? Random.secure();
 
@@ -109,8 +137,20 @@ class ClassroomServer {
     final code = SessionCrypto.newCode(_rng);
     final sid = SessionCrypto.newSessionId(_rng);
     final crypto = await SessionCrypto.derive(code, sid);
+    final keys = await SessionCrypto.newKeyPair();
+    final pub = await SessionCrypto.publicBytes(keys);
+    final fp = await SessionCrypto.fingerprint(pub);
     final s = ClassSession._(
-        sid, code, className.trim(), quiz, crypto, DateTime.now());
+      sid,
+      code,
+      className.trim(),
+      quiz,
+      crypto,
+      keys,
+      pub,
+      fp,
+      DateTime.now(),
+    );
     final http = await HttpServer.bind(InternetAddress.anyIPv4, port);
     http.idleTimeout = const Duration(seconds: 20);
     http.autoCompress = false;
@@ -178,14 +218,16 @@ class ClassroomServer {
         if (s == null || p == null) return;
         try {
           udp.send(
-            utf8.encode(jsonEncode({
-              't2d': ClassProtocol.app,
-              'v': ClassProtocol.version,
-              'name': s.className,
-              'quiz': s.quiz.title,
-              'port': p,
-              'sid': s.id,
-            })),
+            utf8.encode(
+              jsonEncode({
+                't2d': ClassProtocol.app,
+                'v': ClassProtocol.version,
+                'name': s.className,
+                'quiz': s.quiz.title,
+                'port': p,
+                'sid': s.id,
+              }),
+            ),
             InternetAddress('255.255.255.255'),
             discoveryPort,
           );
@@ -243,8 +285,9 @@ class ClassroomServer {
       return _reply(res, HttpStatus.forbidden, {'error': 'origine refusée'});
     }
     // Offline mode: only loopback / local-network pupils.
-    final peer =
-        await NetworkPolicy.checkPeer(req.connectionInfo?.remoteAddress);
+    final peer = await NetworkPolicy.checkPeer(
+      req.connectionInfo?.remoteAddress,
+    );
     if (!peer.allowed) {
       return _reply(res, HttpStatus.forbidden, {'error': peer.message});
     }
@@ -260,6 +303,7 @@ class ClassroomServer {
         'v': ClassProtocol.version,
         'sid': s.id,
         'name': s.className,
+        'pk': base64.encode(s.publicKey),
       });
     }
     const posts = {
@@ -279,8 +323,9 @@ class ClassroomServer {
     }
     final body = await _readBody(req);
     if (body == null) {
-      return _reply(
-          res, HttpStatus.requestEntityTooLarge, {'error': 'trop volumineux'});
+      return _reply(res, HttpStatus.requestEntityTooLarge, {
+        'error': 'trop volumineux',
+      });
     }
     final Object? envelope;
     try {
@@ -288,9 +333,21 @@ class ClassroomServer {
     } catch (_) {
       return _reply(res, HttpStatus.badRequest, {'error': 'JSON invalide'});
     }
+    // `join` : clé de groupe (le code). Le reste : clé propre à l'élève.
+    var crypto = s.crypto;
+    _Member? member;
+    if (path != ClassProtocol.join) {
+      final tid = envelope is Map ? envelope['tid'] : null;
+      member = tid is String ? s._byTid[tid] : null;
+      if (member == null) {
+        guard.failure();
+        return _reply(res, HttpStatus.unauthorized, {'error': 'code invalide'});
+      }
+      crypto = member.crypto;
+    }
     final Map<String, dynamic> payload;
     try {
-      payload = await s.crypto.open(envelope, ClassProtocol.requestLabel(path));
+      payload = await crypto.open(envelope, ClassProtocol.requestLabel(path));
     } on SessionCryptoException {
       guard.failure();
       return _reply(res, HttpStatus.unauthorized, {'error': 'code invalide'});
@@ -300,14 +357,17 @@ class ClassroomServer {
     if (!s._seenNonces.add(base64.encode(bind))) {
       return _reply(res, HttpStatus.conflict, {'error': 'rejeu'});
     }
-    final r = await _dispatch(s, path, payload, ip);
+    final r = await _dispatch(s, path, payload, ip, member);
     final status = r.status;
     final out = r.body;
     if (!identical(_session, s)) {
       return _reply(res, HttpStatus.serviceUnavailable, {'error': 'fermé'});
     }
-    final sealed =
-        await s.crypto.seal(out, ClassProtocol.responseLabel(path), bind: bind);
+    final sealed = await crypto.seal(
+      out,
+      ClassProtocol.responseLabel(path),
+      bind: bind,
+    );
     _reply(res, status, sealed);
   }
 
@@ -322,29 +382,74 @@ class ClassroomServer {
   }
 
   Future<_Reply> _dispatch(
-      ClassSession s, String path, Map<String, dynamic> p, String ip) async {
+    ClassSession s,
+    String path,
+    Map<String, dynamic> p,
+    String ip,
+    _Member? member,
+  ) async {
     switch (path) {
       case ClassProtocol.join:
         return _join(s, p, ip);
       case ClassProtocol.quiz:
-        final st = s._byToken[p['token']];
+        final st = _studentOf(s, p, member);
         if (st == null) return _Reply(HttpStatus.forbidden, _err('inconnu'));
         return _Reply(HttpStatus.ok, _quizView(s, st));
       default:
-        return _submit(s, p);
+        return _submit(s, p, member);
     }
+  }
+
+  /// Le jeton doit être celui de l'élève dont la clé a servi à sceller.
+  StudentRecord? _studentOf(
+    ClassSession s,
+    Map<String, dynamic> p,
+    _Member? member,
+  ) {
+    if (member == null || p['token'] != member.token) return null;
+    return s._byToken[member.token];
   }
 
   Map<String, dynamic> _err(String e) => {'error': e};
 
   Future<_Reply> _join(
-      ClassSession s, Map<String, dynamic> p, String ip) async {
+    ClassSession s,
+    Map<String, dynamic> p,
+    String ip,
+  ) async {
     final name = cleanStudentName(p['name']);
     if (name == null) {
       return _Reply(HttpStatus.badRequest, _err('nom invalide'));
     }
+    final ck = p['ck'];
+    final List<int> clientPub;
+    try {
+      clientPub = base64.decode(ck as String);
+    } catch (_) {
+      return _Reply(HttpStatus.badRequest, _err('clé invalide'));
+    }
+    if (clientPub.length != 32) {
+      return _Reply(HttpStatus.badRequest, _err('clé invalide'));
+    }
+    final SessionCrypto studentCrypto;
+    try {
+      studentCrypto = await SessionCrypto.deriveStudent(
+        sessionId: s.id,
+        mine: s._keys,
+        peerPublic: clientPub,
+        clientPublic: clientPub,
+        serverPublic: s.publicKey,
+      );
+    } on SessionCryptoException {
+      return _Reply(HttpStatus.badRequest, _err('clé invalide'));
+    }
+    // Contrôles après les `await` : pas de dépassement par requêtes parallèles.
     if (s._byToken.length >= ClassLimits.maxStudents) {
       return _Reply(HttpStatus.forbidden, _err('classe complète'));
+    }
+    // Une seule machine ne peut pas occuper toutes les places (F12, F25).
+    if (s._byToken.values.where((e) => e.ip == ip).length >= maxPerIp) {
+      return _Reply(HttpStatus.forbidden, _err('trop d’inscriptions'));
     }
     final taken = s._byToken.values.map((e) => e.name).toSet();
     var unique = name;
@@ -352,6 +457,7 @@ class ClassroomServer {
       unique = '$name ($i)';
     }
     final token = _randomToken(32);
+    final tid = _randomToken(12);
     final record = StudentRecord(
       id: _randomToken(6),
       name: unique,
@@ -359,9 +465,10 @@ class ClassroomServer {
       joinedAt: DateTime.now(),
     );
     s._byToken[token] = record;
+    s._byTid[tid] = _Member(token, studentCrypto);
     await _persist();
     _changes.add(null);
-    return _Reply(HttpStatus.ok, {'token': token, 'name': unique});
+    return _Reply(HttpStatus.ok, {'token': token, 'tid': tid, 'name': unique});
   }
 
   Map<String, dynamic> _quizView(ClassSession s, StudentRecord st) => {
@@ -374,8 +481,12 @@ class ClassroomServer {
         },
       };
 
-  Future<_Reply> _submit(ClassSession s, Map<String, dynamic> p) async {
-    final st = s._byToken[p['token']];
+  Future<_Reply> _submit(
+    ClassSession s,
+    Map<String, dynamic> p,
+    _Member? member,
+  ) async {
+    final st = _studentOf(s, p, member);
     if (st == null) return _Reply(HttpStatus.forbidden, _err('inconnu'));
     if (s.state != ClassState.open) {
       return _Reply(HttpStatus.forbidden, _err('épreuve fermée'));
@@ -426,6 +537,13 @@ class _IpGuard {
       _blockedUntil = DateTime.now().add(const Duration(minutes: 1));
     }
   }
+}
+
+/// Jeton et clé propre d'un élève inscrit.
+class _Member {
+  final String token;
+  final SessionCrypto crypto;
+  const _Member(this.token, this.crypto);
 }
 
 class _Reply {
