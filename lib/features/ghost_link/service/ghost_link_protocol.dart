@@ -24,6 +24,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:crypto/crypto.dart' as pkg_crypto;
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart' show compute;
 
 /// v4: channel-bound envelopes, fixed-format ids, domain-separated salt and
 /// 600k PBKDF2 iterations. v3 peers are refused (their keys differ anyway).
@@ -50,6 +51,18 @@ const String _kDomain = 'T2DECODE/GhostLink/v4';
 // and the fact that no packet sealed with the room key is ever sent to a
 // peer that has not proved it knows that key first (no offline oracle).
 final List<int> _kRoomKeySalt = utf8.encode('TUTODECODE_GHOSTLINK_V4_SALT');
+
+Future<List<int>> _pbkdf2RoomKey(List<Object> args) async {
+  final k = await Pbkdf2(
+    macAlgorithm: Hmac.sha256(),
+    iterations: args[1] as int,
+    bits: 256,
+  ).deriveKey(
+    secretKey: SecretKey(utf8.encode(args[0] as String)),
+    nonce: _kRoomKeySalt,
+  );
+  return k.extractBytes();
+}
 
 final RegExp _kHexId32 = RegExp(r'^[0-9a-f]{32}$');
 final RegExp _kHexId16 = RegExp(r'^[0-9a-f]{16}$');
@@ -81,15 +94,9 @@ class GhostRoomKeys {
     String password, {
     int iterations = ghostLinkPbkdf2Iterations,
   }) async {
-    final master = await Pbkdf2(
-      macAlgorithm: Hmac.sha256(),
-      iterations: iterations,
-      bits: 256,
-    ).deriveKey(
-      secretKey: SecretKey(utf8.encode(password)),
-      nonce: _kRoomKeySalt,
-    );
-    return fromMasterKey(master);
+    // 600k itérations en Dart pur : hors du fil de l'interface.
+    final masterBytes = await compute(_pbkdf2RoomKey, [password, iterations]);
+    return fromMasterKey(SecretKey(masterBytes));
   }
 
   static Future<GhostRoomKeys> fromMasterKey(SecretKey master) async {
