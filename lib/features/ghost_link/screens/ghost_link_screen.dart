@@ -582,6 +582,16 @@ class _PeerCard extends StatelessWidget {
                             color: TdcColors.textMuted,
                             fontFamily: 'monospace',
                             fontSize: 12)),
+                    if (!peer.id.startsWith('manual_') &&
+                        peer.id.length > 8) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                          'empreinte …${peer.id.substring(peer.id.length - 8)}',
+                          style: const TextStyle(
+                              color: TdcColors.textMuted,
+                              fontFamily: 'monospace',
+                              fontSize: 11)),
+                    ],
                     if (peer.isPinned) ...[
                       const SizedBox(width: 6),
                       Icon(Icons.push_pin,

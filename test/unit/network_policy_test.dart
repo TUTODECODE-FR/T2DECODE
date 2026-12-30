@@ -23,6 +23,7 @@ import 'package:tutodecode/features/education/classroom/classroom_models.dart';
 import 'package:tutodecode/features/education/classroom/classroom_server.dart';
 import 'package:tutodecode/features/education/classroom/classroom_store.dart';
 import 'package:tutodecode/features/ghost_ai/service/ollama_service.dart';
+import 'package:tutodecode/features/ghost_link/service/ghost_link_protocol.dart';
 import 'package:tutodecode/features/ghost_link/service/ghost_link_service.dart';
 import 'package:tutodecode/features/netkit/screens/netkit_screen.dart';
 
@@ -174,6 +175,10 @@ class _FakeSocket extends Stream<Uint8List> implements Socket {
   }
 
   final _input = StreamController<Uint8List>();
+
+  /// Lines sent by the peer after the connection was accepted.
+  void feed(String line) =>
+      _input.add(Uint8List.fromList(utf8.encode('$line\n')));
   final _out = BytesBuilder();
   final _done = Completer<void>();
   bool destroyed = false;
@@ -913,8 +918,10 @@ void main() {
       expect(public.destroyed, isTrue);
       expect(public.written, isEmpty);
       expect(lan.destroyed, isFalse);
-      // The handshake is sealed (protocol v3): only its envelope is visible.
-      expect(lan.written, contains('secure_msg'));
+      // Protocol v4: only a random challenge goes out until the client has
+      // proved the room key; nothing sealed is sent to an unknown host.
+      expect(lan.written, contains('challenge'));
+      expect(lan.written, isNot(contains('secure_msg')));
     });
 
     test('a packet is not sent once the settings refuse its peer', () async {
@@ -923,8 +930,21 @@ void main() {
       final public = _FakeSocket(_public);
       _net.servers.single.accept(public);
       await _settle();
+      // The peer proves the room key with a sealed handshake bound to the
+      // challenge it was given: only then does the service talk back.
+      final nonce = (jsonDecode(public.written.trim().split('\n').first)
+          as Map<String, dynamic>)['nonce'] as String;
+      final codec = GhostLinkCodec(
+        keys: await GhostRoomKeys.derive(gl.roomPassword),
+        identity: await GhostDeviceIdentity.fromSeed(List<int>.filled(32, 7)),
+      );
+      public.feed('{"type":"challenge","nonce":"${'ab' * 16}"}');
+      public.feed(
+          (await codec.seal({'type': 'handshake', 'name': 'P'}, channel: nonce))
+              .wire);
+      await _settle(500);
       final before = public.written;
-      expect(before, isNotEmpty); // accepted with no setting on
+      expect(before, contains('secure_msg')); // accepted with no setting on
 
       // Changed behind the service's back: the send path checks by itself.
       _settings(offline: true);
