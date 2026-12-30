@@ -5,7 +5,6 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import './storage_service.dart';
 import '../security/ollama_host.dart';
@@ -220,7 +219,9 @@ class BackupService {
         await _storage.setTutorPersonality(personality);
       }
       final font = settings['terminalFontSize'];
-      if (font is num) await _storage.setTerminalFontSize(font.toDouble());
+      if (font is num && font.isFinite && font >= 10 && font <= 24) {
+        await _storage.setTerminalFontSize(font.toDouble());
+      }
       final termTheme = settings['terminalTheme']?.toString();
       if (termTheme != null) await _storage.setTerminalTheme(termTheme);
       final appTheme = settings['appTheme']?.toString();
@@ -241,9 +242,8 @@ class BackupService {
       }
       final hist = search['history'];
       if (hist is List) {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setStringList(
-            'search_history', hist.map((e) => e.toString()).toList());
+        // Stockage sécurisé, comme l'historique saisi normalement (jamais en clair).
+        await _storage.setSearchHistory(hist.map((e) => e.toString()).toList());
       }
     }
 
