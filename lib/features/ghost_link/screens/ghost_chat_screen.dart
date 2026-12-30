@@ -106,6 +106,53 @@ class _GhostChatScreenState extends State<GhostChatScreen> {
     await gl.sendFile(widget.peer);
   }
 
+  /// Empreinte de la clé du pair : le nom et l'IP sont choisis par le pair,
+  /// seule l'empreinte prouve à qui l'on parle. À comparer à voix haute avec
+  /// celle affichée sur l'autre appareil.
+  Widget _fingerprintBar(GhostLinkService gl) {
+    final fp = gl.peerFingerprint(widget.peer);
+    final verified = gl.isVerified(fp);
+    final warnings = <String>[
+      if (gl.identityConflict(widget.peer.ip))
+        'Une autre empreinte a parlé depuis cette adresse : ses messages sont écartés.',
+      if (gl.hasDuplicateName(widget.peer))
+        'Un autre pair porte le même nom : fiez-vous à l\'empreinte.',
+    ];
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      decoration: const BoxDecoration(
+        color: TdcColors.surface,
+        border: Border(bottom: BorderSide(color: TdcColors.border)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child: SelectableText(
+              fp == null
+                  ? 'Empreinte du pair : inconnue (pas encore de message signé)'
+                  : 'Empreinte du pair : ${ghostLinkFormatFingerprint(fp)}',
+              style: const TextStyle(
+                  color: TdcColors.textMuted,
+                  fontFamily: 'monospace',
+                  fontSize: 11),
+            ),
+          ),
+          if (fp != null)
+            TextButton(
+              onPressed: () => gl.setVerified(fp, !verified),
+              child: Text(
+                  verified ? 'Retirer la vérification' : 'Marquer vérifiée',
+                  style: const TextStyle(fontSize: 11)),
+            ),
+        ]),
+        for (final w in warnings)
+          Text(w,
+              style: const TextStyle(color: TdcColors.danger, fontSize: 11)),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<GhostLinkService>(
@@ -150,7 +197,10 @@ class _GhostChatScreenState extends State<GhostChatScreen> {
                         color: TdcColors.success.withValues(alpha: 0.7),
                         size: 12),
                     const SizedBox(width: 4),
-                    Text('Sécurisé (AES)',
+                    Text(
+                        gl.isVerified(gl.peerFingerprint(widget.peer))
+                            ? 'Sécurisé (AES), empreinte vérifiée'
+                            : 'Chiffré (AES), empreinte non vérifiée',
                         style: TextStyle(
                             color: TdcColors.success.withValues(alpha: 0.7),
                             fontSize: 11,
@@ -174,6 +224,8 @@ class _GhostChatScreenState extends State<GhostChatScreen> {
                 ),
               ]),
             ),
+
+            _fingerprintBar(gl),
 
             // Messages
             Expanded(
@@ -340,7 +392,10 @@ class _MessageBubble extends StatelessWidget {
                   if (!isOwn)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(message.fromName,
+                      child: Text(
+                          message.fromId.length >= 4
+                              ? '${message.fromName} · ${message.fromId.substring(message.fromId.length - 4)}'
+                              : message.fromName,
                           style: TextStyle(
                               color: accentColor,
                               fontSize: 11,
