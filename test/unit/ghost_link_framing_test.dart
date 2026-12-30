@@ -108,6 +108,17 @@ Future<void> _until(bool Function() cond, {Duration? timeout}) async {
   }
 }
 
+/// Le port TCP est fixe : test/screenshots/ghost_link_room_test.dart, lancé en
+/// parallèle par `flutter test`, peut l'occuper quelques secondes. On attend
+/// qu'il se libère au lieu d'échouer (ou de parler au service de l'autre test).
+Future<bool> _startWithRetry(GhostLinkService service) async {
+  for (var i = 0; i < 120; i++) {
+    if (await service.start(name: 'Receiver')) return true;
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+  return false;
+}
+
 void main() {
   // The service binds 0.0.0.0:54322 (and UDP 54321); neither is configurable.
   // Discovery announces stay off (stealth mode is the default), so nothing is
@@ -119,7 +130,7 @@ void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
     expect(
-      await service.start(name: 'Receiver'),
+      await _startWithRetry(service),
       isTrue,
       reason: service.lastStartError,
     );
@@ -493,7 +504,8 @@ void main() {
     expect(prefs.getKeys().where((k) => k.contains('fallback')), isEmpty);
     final id = service.localId;
     await service.stop();
-    expect(await service.start(name: 'Receiver'), isTrue);
+    expect(await _startWithRetry(service), isTrue,
+        reason: service.lastStartError);
     expect(service.roomPassword, _password);
     expect(service.localId, id);
   });

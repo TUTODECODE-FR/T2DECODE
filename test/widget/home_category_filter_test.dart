@@ -4,7 +4,6 @@
 // Home screen category chips (HOME-001): each chip must list the courses
 // whose data `category` it stands for.
 
-import 'dart:convert';
 import 'dart:io';
 
 // ignore: implementation_imports
@@ -19,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tutodecode/core/providers/search_provider.dart';
 import 'package:tutodecode/core/providers/settings_provider.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
+import 'package:tutodecode/core/services/tdc_dsl_parser.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/features/courses/data/course_repository.dart';
 import 'package:tutodecode/features/courses/providers/courses_provider.dart';
@@ -37,9 +37,9 @@ void main() {
       const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
       (MethodCall call) async => null,
     );
-    final fr = jsonDecode(
-      File('assets/translations/fr.json').readAsStringSync(),
-    ) as Map<String, dynamic>;
+    final fr = TdcDslParser.parseTranslations(
+      File('assets/translations/fr.tdc').readAsStringSync(),
+    );
     Localization.load(const Locale('fr'), translations: Translations(fr));
     bundled = await Course.loadAll('fr');
   });

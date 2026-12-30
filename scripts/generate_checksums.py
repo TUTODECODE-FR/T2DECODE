@@ -4,9 +4,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = [
-    ROOT / 'assets' / 'courses' / 'courses_fr.json',
-    ROOT / 'assets' / 'courses' / 'courses_en.json',
+# Cours embarqués : lancer scripts/compresser_cours.py avant ce script.
+ASSETS = sorted((ROOT / 'assets' / 'cours-compresses').glob('*/*.tdc.gz')) + [
     ROOT / 'assets' / 'cheat_sheets.json',
     ROOT / 'assets' / 'netkit_cheat_sheets.json',
     ROOT / 'assets' / 'manifest.json',

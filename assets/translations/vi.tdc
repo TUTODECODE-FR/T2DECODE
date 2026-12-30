@@ -1,0 +1,647 @@
+tdc-version: 2
+type: translations
+
+translations "vi" {
+  app {
+    title: "T2DECODE"
+  }
+  menu {
+    home: "Trang chủ"
+    tools: "Công cụ"
+    cheat_sheets: "Bảng tra cứu nhanh"
+    netkit: "NetKit"
+    ai_chat: "Ghost AI"
+    settings: "Cài đặt"
+    roadmap: "Lộ trình"
+    lab: "T2C Lab"
+    ghost_link: "Ghost Link"
+    marketplace: "Chợ ứng dụng"
+    phantom: "T2C-Phantom"
+  }
+  language {
+    select_title: "Chọn ngôn ngữ của bạn"
+  }
+  home {
+    title: "Trang chủ"
+    tagline: "Học. Xây dựng. Thấu hiểu."
+    integrity_alert: "Cảnh báo toàn vẹn: một số tài nguyên có vẻ đã bị sửa đổi."
+    banner {
+      title: "HỌC.\nXÂY DỰNG.\nTHẤU HIỂU."
+      subtitle: "Hiểu về máy tính. Tự xây dựng công cụ của riêng bạn. Giành lại quyền kiểm soát."
+      explore: "Khám phá"
+    }
+    progress {
+      chapters_ratio: "{completed}/{total} chương"
+      overall: "Tiến độ tổng thể"
+      resume: "Tiếp tục tiến độ"
+      start: "Sẵn sàng bắt đầu"
+      start_desc: "Chọn một lộ trình và bắt đầu ngay từ màn hình chính."
+      continue_btn: "Tiếp tục"
+      explore_btn: "Khám phá"
+    }
+    ai_panel {
+      title: "Gia sư AI"
+      open_chat: "Mở trò chuyện"
+      optional: "Trợ lý AI cục bộ (tùy chọn)."
+      configure: "Cấu hình"
+    }
+    ghost_link {
+      title: "Ghost Link"
+      open_chat: "Mở trò chuyện"
+      desc: "Trò chuyện P2P được mã hóa trong mạng cục bộ của bạn."
+      start: "Bắt đầu"
+    }
+    sections {
+      courses: "Lộ trình CNTT"
+      my_courses: "Khóa học của tôi"
+      course_meta: "{category} · {count} chương"
+      simulations: "Mô phỏng nghề nghiệp"
+      my_progress: "Tiến độ của tôi"
+      tools_services: "Công cụ & Dịch vụ"
+      start_first_course: "Hãy bắt đầu khóa học đầu tiên của bạn!"
+    }
+  }
+  shell {
+    nav {
+      home: "Trang chủ & khóa học"
+      tools: "Tiện ích & mạng"
+      cheat_sheets: "Bảng tra cứu nhanh"
+      netkit: "Tính toán IP & CIDR"
+      ai_chat: "Gia sư cục bộ (Ollama)"
+      settings: "Tùy chọn & mô-đun"
+      roadmap: "Cây chương trình học"
+      lab: "Trình mô phỏng & sandbox"
+      ghost_link: "Trò chuyện & nhắn tin P2P qua LAN"
+      phantom: "Tự động cập nhật khóa học"
+      marketplace: "Khóa học cộng đồng (cours.t2c)"
+    }
+    status {
+      ai_connected: "Ghost AI: Đã kết nối với Ollama cục bộ"
+      ai_offline: "Ghost AI: Chưa kết nối (T2DECODE hoạt động 100% không cần AI)"
+      phantom_running: "T2C-Phantom: Terminal đang hoạt động"
+      phantom_ready: "T2C-Phantom: Terminal cục bộ sẵn sàng"
+      network_off: "Ngoại tuyến"
+      zero_network_on: "Ngoại tuyến: Đã bật chế độ Zero Network"
+    }
+    breadcrumb {
+      ai_config: "Cài đặt AI"
+      dashboard: "Chẩn đoán"
+      course: "Khóa học"
+    }
+    action {
+      back: "Quay lại"
+      menu: "Menu"
+      search: "Tìm kiếm"
+    }
+    search {
+      trigger: "Tìm kiếm…"
+      hint: "Trang, khóa học hoặc lệnh…"
+      favorites: "YÊU THÍCH"
+      history: "LỊCH SỬ"
+      pages: "TRANG"
+      results: "KẾT QUẢ"
+      run: "Tìm lại"
+      no_results: "Không tìm thấy kết quả cho “{query}”"
+      unfavorite: "Xóa khỏi mục yêu thích"
+      favorite: "Thêm vào mục yêu thích"
+      no_results_hint: "Hãy thử từ ngắn hơn hoặc một trong các gợi ý sau."
+      empty_title: "Bạn đang tìm gì?"
+      empty_subtitle: "Trang, khóa học và lệnh, ngay cả khi ngoại tuyến."
+      favorite_added: "Đã thêm vào mục yêu thích"
+      favorite_removed: "Đã xóa khỏi mục yêu thích"
+      shortcut: "⌘K"
+      kind_course: "KHÓA HỌC"
+      kind_chapter: "CHƯƠNG"
+      kind_cheat: "BẢNG TRA CỨU"
+    }
+    sidebar {
+      badge: "NGOẠI TUYẾN"
+      progress: "TIẾN ĐỘ"
+      chapters {
+        zero: "{done}/{total} chương"
+        other: "{done}/{total} chương"
+      }
+    }
+    sidebar_label {
+      home: "TRANG CHỦ"
+      tools: "CÔNG CỤ"
+      cheat_sheets: "BẢNG TRA CỨU"
+      netkit: "NETKIT"
+      ai_chat: "GHOST AI"
+      settings: "CÀI ĐẶT"
+      roadmap: "LỘ TRÌNH"
+      lab: "T2C LAB"
+      ghost_link: "GHOST LINK"
+      phantom: "T2C-PHANTOM"
+      marketplace: "CHỢ ỨNG DỤNG"
+    }
+    ai {
+      checking: "Đang kiểm tra…"
+      ready: "AI cục bộ đã sẵn sàng"
+      optional: "AI cục bộ (tùy chọn)"
+      models {
+        zero: "{} mô hình"
+        other: "{} mô hình"
+      }
+      configure: "Nhấn để cấu hình Ollama"
+    }
+  }
+  settings {
+    title: "Cài đặt & Minh bạch"
+    diagnostic {
+      link: "Chẩn đoán bảo mật"
+      link_desc: "Nhật ký cục bộ, trạng thái máy chủ và xác thực mô-đun"
+      title: "Chẩn đoán bảo mật"
+      logs: "NHẬT KÝ BẢO MẬT (CỤC BỘ)"
+      no_events: "Không phát hiện sự kiện đáng ngờ."
+      network: "Trạng thái mạng"
+      network_value: "Nghiêm ngặt (chỉ HTTPS)"
+      hosts: "Máy chủ được phép"
+      hosts_value: "GitHub, Ollama (cục bộ)"
+      modules: "Xác thực mô-đun"
+      modules_value: "Đang bật (Cấu trúc + SHA)"
+    }
+    network {
+      title: "Quản lý minh bạch mạng"
+      zero_network: "Chế độ Zero Network (Bảo mật tối đa)"
+      zero_network_desc: "Chặn mọi yêu cầu HTTP (bao gồm GitHub và Ollama) trên tất cả nền tảng"
+      offline: "Chế độ ngoại tuyến toàn cục"
+      offline_desc: "Chặn mọi nỗ lực kết nối (bao gồm cập nhật)"
+      phantom: "Khóa học từ T2C Phantom"
+      phantom_desc: "Khi khởi động, kiểm tra phiên bản cours.tdc mới hơn trên cours.t2c qua T2C Phantom (mạng ẩn danh, không dùng GitHub). Chữ ký TUTODECODE được xác minh; sẽ đề nghị khởi động lại."
+      remote_updates_off: "Đã tắt cập nhật từ xa: không đồng bộ qua mạng."
+      zero_network_warning: "Đã tắt mạng: đồng bộ và AI từ xa/cục bộ qua HTTP sẽ không hoạt động."
+    }
+    modules {
+      installed: "Mô-đun đã cài đặt"
+      id: "ID: {id}"
+      delete_confirm: "Xóa mô-đun {title}?"
+      delete: "Xóa mô-đun"
+    }
+    ai {
+      title: "Cài đặt AI cục bộ (Ghost AI)"
+      server_url: "Địa chỉ máy chủ Ollama"
+      model: "Chọn mô hình"
+      connected: "Đã phát hiện Ollama"
+      offline: "Không phát hiện Ollama"
+      personality: "Phong cách gia sư"
+      personality_direct: "Trực tiếp (Đưa ra đáp án)"
+      personality_socratic: "Socratic (Gợi mở, không đưa lời giải)"
+      server_url_hint: "Trên thiết bị này hoặc mạng cục bộ. Nhấn Enter để xác nhận."
+      server_url_saved: "Đã lưu địa chỉ Ollama"
+    }
+    privacy {
+      title: "Dữ liệu & Quyền riêng tư (Trình dọn dẹp)"
+      clear_chat: "Dọn bộ nhớ đệm"
+      clear_chat_desc: "Xóa lịch sử trò chuyện cục bộ"
+      chat_cleared: "Đã xóa lịch sử."
+      reset_progress: "Đặt lại tiến độ"
+      reset_progress_desc: "Bắt đầu lại từ đầu (21 khóa học)"
+      reset_progress_confirm: "Đặt lại tiến độ?"
+      progress_reset: "Đã đặt lại tiến độ."
+      import_course: "Nhập khóa học / mô-đun (.tdc, .json)"
+      import_course_desc: "Nhập khóa học tạo bằng TDC-SDK (.tdc) hoặc mô-đun bên ngoài"
+      export: "Xuất dữ liệu"
+      export_desc: "Xuất tiến độ + cài đặt ra tệp mã hóa (AES) bằng mật khẩu"
+      import: "Nhập dữ liệu"
+      import_desc: "Khôi phục tiến độ + cài đặt từ bản sao lưu đã mã hóa"
+    }
+    backup {
+      password_title: "Mật khẩu sao lưu"
+      password: "Mật khẩu"
+      confirm_password: "Xác nhận mật khẩu"
+      exported: "Đã xuất bản sao lưu (đã mã hóa)."
+      file_type: "Tệp TutoDeCode (.tdc, .json)"
+      invalid_file: "Tệp không hợp lệ (trống hoặc lớn hơn 10 MB)."
+      restored: "Đã khôi phục bản sao lưu thành công."
+      import_failed: "Nhập thất bại: {error}"
+    }
+    import {
+      course_imported_modules: "Đã nhập thành công khóa học \"{title}\" vào các mô-đun của bạn!"
+      course_imported: "Đã nhập thành công khóa học \"{title}\"!"
+      not_listed: "Mô-đun chưa được thêm vào danh sách khóa học."
+    }
+    workshop {
+      title: "Tùy chỉnh không gian làm việc"
+      terminal_style: "Kiểu terminal"
+      font_size: "{size}px"
+      theme: "Giao diện ứng dụng"
+      theme_light: "Sáng"
+      theme_dark: "Tối"
+      theme_system: "Tự động"
+    }
+    about {
+      title: "Hiệp hội & Thông tin pháp lý"
+      association: "Hiệp hội TUTODECODE (Luật 1901)"
+      association_desc: "Tổ chức phi lợi nhuận hoạt động vì giáo dục số và tự do công nghệ."
+      legal: "Thông tin hiệp hội & pháp lý"
+      report_bug: "Báo lỗi / vấn đề"
+      become_tester: "Trở thành người thử nghiệm"
+      software: "PHẦN MỀM: "
+      license: "GIẤY PHÉP: "
+      license_id: "GPL-3.0-only"
+      version: "Phiên bản: {version}"
+    }
+    bug_report {
+      title: "Báo cáo sự cố"
+      intro: "Để đảm bảo ẩn danh và tôn trọng quyền riêng tư (Zero Tracking), lỗi được báo cáo qua các kênh chính thức của chúng tôi:"
+      channels: "• Kho GitLab chính thức:\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n• Bản sao GitHub:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n• Hỗ trợ trực tiếp từ Hiệp hội:\n  contact@tutodecode.org"
+    }
+    tester {
+      intro: "Hãy giúp chúng tôi cải thiện T2DECODE: khoảng 20 phút, không cần tài khoản hay đăng ký. Hướng dẫn sẽ nêu rõ nội dung cần thử nghiệm và cách gửi phản hồi cho chúng tôi."
+      links: "• Hướng dẫn cho người thử nghiệm (tiếng Pháp):\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n• Biểu mẫu phản hồi:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n• Qua email:\n  contact@tutodecode.org"
+      mail_subject: "Tiêu đề email: [Test T2DECODE v{version}]"
+    }
+    dialog {
+      cancel: "Hủy"
+      ok: "OK"
+      confirm: "Xác nhận"
+      close: "Đóng"
+    }
+    toggle_on: "{title}: bật"
+    toggle_off: "{title}: tắt"
+    app_icon {
+      title: "Biểu tượng ứng dụng"
+      follow_season: "Theo mùa"
+      follow_season_hint: "Biểu tượng tự thay đổi: hiện tại là {}."
+      restart_title: "Khởi động lại ngay?"
+      restart_now: "Khởi động lại"
+      restart_later: "Để sau"
+      changed_launcher: "Đã đổi biểu tượng. Cần khởi động lại ứng dụng để mọi thứ được cập nhật."
+      changed_in_app: "Đã lưu lựa chọn. Khởi động lại sẽ áp dụng biểu tượng mới cho toàn bộ ứng dụng."
+      platform_note: "Trên nền tảng này, biểu tượng trên màn hình nền lấy từ gói đã cài đặt: lựa chọn chỉ áp dụng trong ứng dụng."
+      group {
+        essentials: "Cơ bản"
+        seasons: "Các mùa"
+        typography: "Phông chữ"
+        effects: "Hiệu ứng"
+      }
+      variant {
+        sombre: "Tối"
+        clair: "Sáng"
+        couleur: "Màu dự án"
+        inverse: "Đảo màu"
+        printemps: "Xuân"
+        ete: "Hè"
+        automne: "Thu"
+        hiver: "Đông"
+        fetes: "Lễ hội"
+        geometrique: "Hình học"
+        console: "Console"
+        classique: "Cổ điển"
+        chaleureux: "Ấm áp"
+        duo: "Hai tông màu"
+        degrade: "Chuyển sắc"
+        contour: "Viền"
+        neon: "Neon"
+      }
+    }
+  }
+  cheat_sheets {
+    empty: "Không tìm thấy lệnh nào"
+    critical_banner {
+      zero: "{} lệnh cần hiểu rõ trước khi chạy (được đánh dấu “Nguy hiểm”)."
+      other: "{} lệnh cần hiểu rõ trước khi chạy (được đánh dấu “Nguy hiểm”)."
+    }
+    total {
+      zero: " / {} lệnh"
+      other: " / {} lệnh"
+    }
+    danger {
+      normal: "Bình thường"
+      caution: "Thận trọng"
+      critical: "Nguy hiểm"
+    }
+    search_hint: "Tìm một lệnh…"
+    copy: "Sao chép lệnh"
+    category {
+      all: "TẤT CẢ"
+      red_team: "Red Team"
+      blue_team: "Blue Team"
+      sysadmin: "Quản trị hệ thống"
+      cloud: "Cloud"
+      security: "BẢO MẬT"
+      network: "MẠNG"
+      linux: "LINUX"
+      windows: "WINDOWS"
+      docker: "DOCKER"
+      git: "GIT"
+      security_entry: "Bảo mật"
+      network_entry: "Mạng"
+      git_entry: "Git"
+      text: "Văn bản"
+      diagnostic: "Chẩn đoán"
+      diagnostic_caps: "CHẨN ĐOÁN"
+      dns: "DNS"
+      web: "Web"
+      wireless: "Không dây"
+      wireless_caps: "KHÔNG DÂY"
+      interface: "GIAO DIỆN MẠNG"
+      routing: "ĐỊNH TUYẾN"
+      ports: "CỔNG"
+      scan: "QUÉT"
+    }
+    detail {
+      title: "Chi tiết lệnh"
+      description: "MÔ TẢ"
+      common_options: "TÙY CHỌN THƯỜNG DÙNG"
+      examples: "VÍ DỤ SỬ DỤNG"
+      reference: "THAM CHIẾU KỸ THUẬT"
+      terminal: "terminal — bash"
+      table_argument: "Đối số"
+      table_description: "Mô tả"
+      level_safe: "AN TOÀN"
+      level_caution: "THẬN TRỌNG"
+      level_critical: "NGUY HIỂM"
+    }
+  }
+  dashboard {
+    shell_title: "Bảng điều khiển NOC"
+    eyebrow: "Trung tâm vận hành mạng"
+    title: "Chẩn đoán thời gian thực"
+    stats {
+      cpu_load: "Tải CPU"
+      ram_usage: "Mức dùng RAM"
+      ai_models: "Mô hình AI"
+      models_active {
+        zero: "{} đang hoạt động"
+        other: "{} đang hoạt động"
+      }
+    }
+    services {
+      title: "Trạng thái dịch vụ"
+      ollama_api: "Ollama API"
+      peers {
+        zero: "{} thiết bị ngang hàng"
+        other: "{} thiết bị ngang hàng"
+      }
+      inactive: "Không hoạt động"
+      local_storage: "Lưu trữ cục bộ"
+      ok: "OK"
+      error: "LỖI"
+    }
+    recent {
+      title: "Phiên gần đây"
+      ghost_link_event: "Đã thiết lập kết nối"
+      ollama: "Ollama"
+      ollama_event: "Sinh văn bản bằng Phi-3"
+      minutes_ago {
+        zero: "{} phút"
+        other: "{} phút"
+      }
+    }
+    tools {
+      title: "Công cụ nhanh"
+      clean_tmp: "Dọn /tmp"
+      clean_tmp_done: "Mô phỏng: đã dọn thư mục /tmp."
+      system_logs: "Nhật ký hệ thống"
+      logs_title: "Nhật ký hệ thống (Mô phỏng)"
+      close: "Đóng"
+    }
+  }
+  admin {
+    shell_title: "Quản trị"
+    eyebrow: "Kế hoạch bộ điều khiển mạng"
+    title: "Bảng quản trị"
+    broadcast {
+      title: "Điều khiển phát sóng (mô phỏng)"
+      subtitle: "Phát thông báo khẩn tới tất cả các nút"
+    }
+  }
+  widgets {
+    tool_header {
+      how_it_works: "CÁCH HOẠT ĐỘNG"
+    }
+  }
+  tools {
+    toolbox {
+      title: "Hộp công cụ"
+      subtitle: "Toàn bộ tiện ích CNTT của bạn, 100% ngoại tuyến. Không dữ liệu nào rời khỏi máy."
+      stat_tools {
+        zero: "công cụ"
+        other: "công cụ"
+      }
+      stat_simulators {
+        zero: "trình mô phỏng"
+        other: "trình mô phỏng"
+      }
+      search_hint: "Tìm công cụ hoặc tính năng…"
+      filter_all: "Tất cả"
+      filter_simulators: "Trình mô phỏng"
+      favorites_title: "Yêu thích"
+      favorites_count {
+        zero: "{} công cụ bạn đã ghim"
+        other: "{} công cụ bạn đã ghim"
+      }
+      category_count {
+        zero: "{} công cụ"
+        other: "{} công cụ"
+      }
+      search_results: "Kết quả tìm kiếm"
+      found_count {
+        zero: "Tìm thấy {} công cụ"
+        other: "Tìm thấy {} công cụ"
+      }
+      simulators_title: "Trình mô phỏng tương tác"
+      simulators_count {
+        zero: "Có {} mô phỏng"
+        other: "Có {} mô phỏng"
+      }
+      no_results_title: "Không có kết quả"
+      no_results_body: "Không có công cụ hoặc trình mô phỏng nào khớp với \"{query}\"."
+      footer: "100% ngoại tuyến · Không dữ liệu nào rời khỏi thiết bị · Không theo dõi · Mã nguồn mở GPL-3.0"
+      sim_badge: "MÔ PHỎNG"
+      unfavorite: "Xóa khỏi mục yêu thích"
+      favorite: "Ghim vào mục yêu thích"
+    }
+    category {
+      network: "Mạng & IP"
+      security: "Bảo mật & Mật mã"
+      system: "Hệ thống & HĐH"
+      dev: "Phát triển & Mã"
+      reference: "Tham chiếu"
+    }
+    ip_calc {
+      title: "Máy tính IP / CIDR"
+      description: "Tính nhanh mạng con IPv4, mặt nạ và dải địa chỉ."
+      breadcrumb: "Tính IP"
+    }
+    ports {
+      title: "Danh mục cổng"
+      description: "Tra cứu nhanh các cổng TCP/UDP phổ biến nhất, theo dịch vụ."
+      breadcrumb: "Cổng"
+    }
+    dns {
+      title: "Tham chiếu DNS"
+      description: "Các loại bản ghi DNS (A, MX, TXT, CNAME, PTR…) và cách dùng thực tế."
+      breadcrumb: "DNS"
+    }
+    bandwidth {
+      title: "Băng thông & thời gian tải xuống"
+      description: "Tính thời gian truyền từ tốc độ mạng và dung lượng tệp."
+      breadcrumb: "Băng thông"
+    }
+    http_status {
+      title: "Mã trạng thái HTTP"
+      description: "Tham chiếu đầy đủ mã trạng thái HTTP kèm mẹo khắc phục sự cố."
+      breadcrumb: "HTTP"
+    }
+    raid {
+      title: "Máy tính RAID"
+      description: "Dung lượng khả dụng và khả năng chịu lỗi của RAID 0, 1, 5, 6, 10."
+      breadcrumb: "RAID"
+    }
+    password_gen {
+      title: "Trình tạo mật khẩu"
+      description: "Tạo mật khẩu mạnh với entropy được tính toán. 100% cục bộ, không gửi đi bất cứ gì."
+      breadcrumb: "Mật khẩu"
+    }
+    hash {
+      title: "Trình tạo hash"
+      description: "Tính hash MD5, SHA-1 và SHA-256 của một văn bản. Tìm hiểu về hàm băm mật mã."
+      breadcrumb: "Hash"
+    }
+    anonymity {
+      title: "Định danh mạng & Quyền riêng tư"
+      description: "Thông tin mạng cục bộ: tên máy chủ, MAC, người dùng, IPv6/mDNS/TTL."
+      breadcrumb: "Định danh mạng"
+    }
+    ssh {
+      title: "Trợ lý SSH"
+      description: "Hướng dẫn đầy đủ về ~/.ssh/config, khóa Ed25519, máy chủ bastion và các thực hành bảo mật tốt nhất."
+      breadcrumb: "SSH"
+    }
+    safe_tools {
+      title: "Bộ công cụ an toàn"
+      description: "Chẩn đoán mạng/hệ thống/lưu trữ trong sandbox, không chạy lệnh tùy ý."
+      breadcrumb: "Công cụ an toàn"
+      network_off: "Đã tắt mạng"
+      intro: "Chỉ các công cụ trong danh sách cho phép, không thực thi lệnh tùy ý. Mọi thứ hoạt động ngoại tuyến."
+      intro_web: "Web: một số tính năng lưu trữ cục bộ bị trình duyệt giới hạn."
+      permissions: "Quyền (Sandbox)"
+      perm_network: "Mạng (chỉ đọc)"
+      perm_network_desc: "Hiển thị trạng thái sóng vô tuyến và IP cục bộ"
+      perm_system: "Hệ thống (chỉ đọc)"
+      perm_system_desc: "Hiển thị thông tin thiết bị"
+      perm_system_desc_web: "Hiển thị thông tin trình duyệt"
+      perm_storage: "Lưu trữ (chỉ đọc)"
+      perm_storage_desc: "Đo dung lượng mà ứng dụng sử dụng"
+      logs_cleared: "Đã xóa nhật ký công cụ."
+      clear_logs: "Xóa nhật ký"
+      net_diag: "Chẩn đoán mạng"
+      net_diag_desc: "Kết nối + IP/SSID (nếu có)"
+      device_info: "Thông tin hệ thống"
+      device_info_desc: "Kiểu máy, HĐH, phiên bản, v.v."
+      device_info_desc_web: "Trình duyệt, nền tảng"
+      storage: "Lưu trữ ứng dụng"
+      storage_desc: "Mô-đun, bản sao lưu, ảnh chụp nhanh"
+      run: "Chạy"
+      close: "Đóng"
+      connectivity: "Kết nối: {types}"
+      wifi: "Wi‑Fi: {name}"
+      ip: "IP: {ip}"
+      size_modules: "Mô-đun: {size}"
+      size_backups: "Bản sao lưu: {size}"
+      size_snapshots: "Ảnh chụp nhanh: {size}"
+      unit_b: "B"
+      unit_kb: "KB"
+      unit_mb: "MB"
+      unit_gb: "GB"
+      conn_bluetooth: "Bluetooth"
+      conn_wifi: "Wi‑Fi"
+      conn_ethernet: "Ethernet"
+      conn_mobile: "Dữ liệu di động"
+      conn_none: "Không có"
+      conn_vpn: "VPN"
+      conn_satellite: "Vệ tinh"
+      conn_other: "Khác"
+      field_browser: "Trình duyệt"
+      field_platform: "Nền tảng"
+      field_model: "Kiểu máy"
+      field_brand: "Hãng"
+      field_sdk_int: "Mức API Android"
+      field_system: "Hệ thống"
+      field_version: "Phiên bản"
+      field_os: "HĐH"
+      field_arch: "Kiến trúc"
+      field_computer_name: "Tên máy tính"
+      field_build_number: "Số bản dựng"
+      field_name: "Bản phân phối"
+      field_id: "ID bản phân phối"
+      field_user_agent: "User agent"
+    }
+    chmod {
+      title: "Máy tính Chmod"
+      description: "Tính và trực quan hóa quyền Unix (755 ↔ rwxr-xr-x), kèm giải thích."
+      breadcrumb: "Chmod"
+    }
+    cron {
+      title: "Biểu thức Cron"
+      description: "Giải mã và thử nghiệm các biểu thức lập lịch hệ thống (crontab)."
+      breadcrumb: "Cron"
+    }
+    syslog {
+      title: "Mức Syslog"
+      description: "Tham chiếu 8 mức nghiêm trọng của RFC 5424 để lọc và hiểu nhật ký."
+      breadcrumb: "Syslog"
+    }
+    archive {
+      title: "Tra cứu nhanh lưu trữ nén"
+      description: "Các lệnh tar, rsync và zip, kèm ví dụ có chú thích cho sao lưu và truyền tệp."
+      breadcrumb: "Lưu trữ nén"
+    }
+    survival {
+      title: "Hướng dẫn xử lý sự cố khẩn cấp"
+      description: "Hướng dẫn khẩn cấp để khắc phục các lỗi nghiêm trọng (Windows, Mac, Linux)."
+      breadcrumb: "Khẩn cấp"
+    }
+    hardware {
+      title: "Tham chiếu phần cứng"
+      description: "Mã bíp BIOS, các cổng thông dụng, đầu nối và tài liệu tham khảo phần cứng."
+      breadcrumb: "Phần cứng"
+    }
+    json {
+      title: "Trình định dạng JSON"
+      description: "Xác thực, định dạng và rút gọn JSON. Phát hiện lỗi cú pháp."
+      breadcrumb: "JSON"
+    }
+    regex {
+      title: "Trình thử Regex"
+      description: "Thử biểu thức chính quy với tô sáng cú pháp và giải thích các nhóm."
+      breadcrumb: "Regex"
+    }
+    base64 {
+      title: "Bộ mã hóa Base64"
+      description: "Mã hóa và giải mã văn bản/dữ liệu bằng Base64. Tìm hiểu mã hóa nhị phân sang văn bản."
+      breadcrumb: "Base64"
+    }
+    ascii {
+      title: "ASCII / Hex / Nhị phân"
+      description: "Chuyển đổi giữa văn bản, thập lục phân, nhị phân và thập phân. Nền tảng về cách máy tính biểu diễn dữ liệu."
+      breadcrumb: "ASCII"
+    }
+    cyber_converter {
+      title: "Bộ chuyển đổi Cyber"
+      description: "Chuyển đổi nhanh giữa ASCII, Hex, Base64, nhị phân và mã hóa URL."
+      breadcrumb: "Chuyển đổi Cyber"
+    }
+    scripts {
+      title: "Script hữu ích"
+      description: "Thư viện script Batch, PowerShell và Bash có chú thích để tự động hóa."
+      breadcrumb: "Script"
+    }
+    glossary {
+      title: "Thuật ngữ công nghệ"
+      description: "Định nghĩa rõ ràng các thuật ngữ CNTT cho mọi trình độ."
+      breadcrumb: "Thuật ngữ"
+    }
+    data_converter {
+      title: "Bộ chuyển đổi dữ liệu"
+      description: "Chuyển đổi đơn vị lưu trữ (byte, KB, MB, GB, TB) không sai sót."
+      breadcrumb: "Bộ chuyển đổi"
+    }
+  }
+  common {
+    continue: "Tiếp tục"
+  }
+}

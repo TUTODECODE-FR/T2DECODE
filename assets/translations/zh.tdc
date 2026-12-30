@@ -1,0 +1,647 @@
+tdc-version: 2
+type: translations
+
+translations "zh" {
+  app {
+    title: "T2DECODE"
+  }
+  menu {
+    home: "首页"
+    tools: "工具"
+    cheat_sheets: "速查表"
+    netkit: "NetKit"
+    ai_chat: "Ghost AI"
+    settings: "设置"
+    roadmap: "路线图"
+    lab: "T2C Lab"
+    ghost_link: "Ghost Link"
+    marketplace: "应用市场"
+    phantom: "T2C-Phantom"
+  }
+  language {
+    select_title: "选择语言"
+  }
+  home {
+    title: "首页"
+    tagline: "学习。创造。理解。"
+    integrity_alert: "完整性警告：部分资源似乎已被修改。"
+    banner {
+      title: "学习。\n创造。\n理解。"
+      subtitle: "理解计算机，打造自己的工具，夺回掌控权。"
+      explore: "探索"
+    }
+    progress {
+      chapters_ratio: "已完成 {completed} / {total} 章"
+      overall: "总体进度"
+      resume: "继续学习"
+      start: "准备开始"
+      start_desc: "选择一条学习路径，直接从首页开始。"
+      continue_btn: "继续"
+      explore_btn: "探索"
+    }
+    ai_panel {
+      title: "AI 导师"
+      open_chat: "打开聊天"
+      optional: "可选的本地 AI 助手。"
+      configure: "配置"
+    }
+    ghost_link {
+      title: "Ghost Link"
+      open_chat: "打开聊天"
+      desc: "局域网内的加密 P2P 聊天。"
+      start: "开始"
+    }
+    sections {
+      courses: "IT 学习路径"
+      my_courses: "我的课程"
+      course_meta: "{category} · {count} 章"
+      simulations: "职业模拟"
+      my_progress: "我的进度"
+      tools_services: "工具与服务"
+      start_first_course: "开始你的第一门课程！"
+    }
+  }
+  shell {
+    nav {
+      home: "首页与课程"
+      tools: "实用工具与网络"
+      cheat_sheets: "快速参考表"
+      netkit: "IP 与 CIDR 计算"
+      ai_chat: "本地导师（Ollama）"
+      settings: "偏好设置与模块"
+      roadmap: "课程树"
+      lab: "模拟器与沙盒"
+      ghost_link: "P2P 局域网聊天与消息"
+      phantom: "课程自动更新"
+      marketplace: "社区课程（cours.t2c）"
+    }
+    status {
+      ai_connected: "Ghost AI：已连接本地 Ollama"
+      ai_offline: "Ghost AI：未连接（T2DECODE 无需 AI 也能 100% 正常使用）"
+      phantom_running: "T2C-Phantom：终端运行中"
+      phantom_ready: "T2C-Phantom：本地终端就绪"
+      network_off: "离线"
+      zero_network_on: "离线：已启用零网络模式"
+    }
+    breadcrumb {
+      ai_config: "AI 设置"
+      dashboard: "诊断"
+      course: "课程"
+    }
+    action {
+      back: "返回"
+      menu: "菜单"
+      search: "搜索"
+    }
+    search {
+      trigger: "搜索…"
+      hint: "页面、课程或命令…"
+      favorites: "收藏"
+      history: "历史记录"
+      pages: "页面"
+      results: "结果"
+      run: "重新搜索"
+      no_results: "未找到与“{query}”相关的内容"
+      unfavorite: "取消收藏"
+      favorite: "添加到收藏"
+      no_results_hint: "试试更短的词，或下面的建议。"
+      empty_title: "你在找什么？"
+      empty_subtitle: "页面、课程和命令，离线可用。"
+      favorite_added: "已添加到收藏"
+      favorite_removed: "已从收藏中移除"
+      shortcut: "⌘K"
+      kind_course: "课程"
+      kind_chapter: "章节"
+      kind_cheat: "速查表"
+    }
+    sidebar {
+      badge: "离线"
+      progress: "进度"
+      chapters {
+        zero: "已完成 {done} / {total} 章"
+        other: "已完成 {done} / {total} 章"
+      }
+    }
+    sidebar_label {
+      home: "首页"
+      tools: "工具"
+      cheat_sheets: "速查表"
+      netkit: "NETKIT"
+      ai_chat: "GHOST AI"
+      settings: "设置"
+      roadmap: "路线图"
+      lab: "T2C LAB"
+      ghost_link: "GHOST LINK"
+      phantom: "T2C-PHANTOM"
+      marketplace: "应用市场"
+    }
+    ai {
+      checking: "检查中…"
+      ready: "本地 AI 已就绪"
+      optional: "可选的本地 AI"
+      models {
+        zero: "{} 个模型"
+        other: "{} 个模型"
+      }
+      configure: "点击配置 Ollama"
+    }
+  }
+  settings {
+    title: "设置与透明度"
+    diagnostic {
+      link: "安全诊断"
+      link_desc: "本地日志、主机状态和模块验证"
+      title: "安全诊断"
+      logs: "安全日志（本地）"
+      no_events: "未检测到可疑事件。"
+      network: "网络状态"
+      network_value: "严格（仅限 HTTPS）"
+      hosts: "允许的主机"
+      hosts_value: "GitHub、Ollama（本地）"
+      modules: "模块验证"
+      modules_value: "已启用（结构 + SHA）"
+    }
+    network {
+      title: "网络透明度管理"
+      zero_network: "零网络模式（超高安全）"
+      zero_network_desc: "在所有平台上阻止所有 HTTP 请求（包括 GitHub 和 Ollama）"
+      offline: "全局离线模式"
+      offline_desc: "阻止所有连接尝试（包括更新）"
+      phantom: "来自 T2C Phantom 的课程"
+      phantom_desc: "启动时，通过 T2C Phantom（匿名网络，不经 GitHub）检查 cours.t2c 上是否有更新版本的 cours.tdc。已验证 TUTODECODE 签名；会提示重启。"
+      remote_updates_off: "远程更新已禁用：不进行网络同步。"
+      zero_network_warning: "网络已禁用：同步以及基于 HTTP 的远程/本地 AI 均无法使用。"
+    }
+    modules {
+      installed: "已安装的模块"
+      id: "ID：{id}"
+      delete_confirm: "删除模块 {title}？"
+      delete: "删除模块"
+    }
+    ai {
+      title: "本地 AI 设置（Ghost AI）"
+      server_url: "Ollama 服务器地址"
+      model: "模型选择"
+      connected: "已检测到 Ollama"
+      offline: "未检测到 Ollama"
+      personality: "导师风格"
+      personality_direct: "直接型（直接给出答案）"
+      personality_socratic: "苏格拉底式（引导而不直接给出解答）"
+      server_url_hint: "本机或局域网内。按 Enter 确认。"
+      server_url_saved: "Ollama 地址已保存"
+    }
+    privacy {
+      title: "数据与隐私（清理器）"
+      clear_chat: "缓存清理"
+      clear_chat_desc: "清除本地聊天记录"
+      chat_cleared: "记录已清除。"
+      reset_progress: "重置进度"
+      reset_progress_desc: "从头开始（21 门课程）"
+      reset_progress_confirm: "重置进度？"
+      progress_reset: "进度已重置。"
+      import_course: "导入课程/模块（.tdc、.json）"
+      import_course_desc: "导入用 TDC-SDK 创建的课程（.tdc）或外部模块"
+      export: "数据导出"
+      export_desc: "使用密码将进度和设置导出为加密文件（AES）"
+      import: "数据导入"
+      import_desc: "从加密备份中恢复进度和设置"
+    }
+    backup {
+      password_title: "备份密码"
+      password: "密码"
+      confirm_password: "确认密码"
+      exported: "备份已导出（已加密）。"
+      file_type: "TutoDeCode 文件（.tdc、.json）"
+      invalid_file: "文件无效（为空或大于 10 MB）。"
+      restored: "备份恢复成功。"
+      import_failed: "导入失败：{error}"
+    }
+    import {
+      course_imported_modules: "课程“{title}”已成功导入到你的模块中！"
+      course_imported: "课程“{title}”导入成功！"
+      not_listed: "该模块未添加到课程列表。"
+    }
+    workshop {
+      title: "工作区自定义"
+      terminal_style: "终端样式"
+      font_size: "{size}px"
+      theme: "应用主题"
+      theme_light: "浅色"
+      theme_dark: "深色"
+      theme_system: "自动"
+    }
+    about {
+      title: "协会与法律声明"
+      association: "TUTODECODE 协会（1901 年法）"
+      association_desc: "致力于数字教育和技术自由的非营利组织。"
+      legal: "协会信息与法律声明"
+      report_bug: "报告错误/问题"
+      become_tester: "成为测试员"
+      software: "软件："
+      license: "许可证："
+      license_id: "GPL-3.0-only"
+      version: "版本：{version}"
+    }
+    bug_report {
+      title: "报告问题"
+      intro: "为保证匿名性并尊重隐私（零跟踪），错误请通过我们的官方渠道报告："
+      channels: "• 官方 GitLab 仓库：\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n• GitHub 镜像：\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n• 协会直接支持：\n  contact@tutodecode.org"
+    }
+    tester {
+      intro: "帮助我们改进 T2DECODE：约 20 分钟，无需账号或注册。指南会说明测试内容以及如何向我们反馈。"
+      links: "• 测试员指南（法语）：\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n• 反馈表单：\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n• 通过电子邮件：\n  contact@tutodecode.org"
+      mail_subject: "邮件主题：[Test T2DECODE v{version}]"
+    }
+    dialog {
+      cancel: "取消"
+      ok: "确定"
+      confirm: "确认"
+      close: "关闭"
+    }
+    toggle_on: "{title}：开"
+    toggle_off: "{title}：关"
+    app_icon {
+      title: "应用图标"
+      follow_season: "跟随季节"
+      follow_season_hint: "图标会自动更换：当前为 {}。"
+      restart_title: "立即重启？"
+      restart_now: "重启"
+      restart_later: "稍后"
+      changed_launcher: "图标已更改。需重启应用才能完全生效。"
+      changed_in_app: "选择已保存。重启后新图标将应用于整个应用。"
+      platform_note: "在此平台上，桌面图标来自已安装的软件包：所选图标仅在应用内生效。"
+      group {
+        essentials: "基础"
+        seasons: "季节"
+        typography: "字体"
+        effects: "效果"
+      }
+      variant {
+        sombre: "深色"
+        clair: "浅色"
+        couleur: "项目配色"
+        inverse: "反色"
+        printemps: "春"
+        ete: "夏"
+        automne: "秋"
+        hiver: "冬"
+        fetes: "节日"
+        geometrique: "几何"
+        console: "控制台"
+        classique: "经典"
+        chaleureux: "暖色"
+        duo: "双色"
+        degrade: "渐变"
+        contour: "轮廓"
+        neon: "霓虹"
+      }
+    }
+  }
+  cheat_sheets {
+    empty: "未找到命令"
+    critical_banner {
+      zero: "有 {} 条命令需要在执行前充分理解（标记为“危险”）。"
+      other: "有 {} 条命令需要在执行前充分理解（标记为“危险”）。"
+    }
+    total {
+      zero: " / {} 条命令"
+      other: " / {} 条命令"
+    }
+    danger {
+      normal: "普通"
+      caution: "谨慎"
+      critical: "危险"
+    }
+    search_hint: "搜索命令…"
+    copy: "复制命令"
+    category {
+      all: "全部"
+      red_team: "红队"
+      blue_team: "蓝队"
+      sysadmin: "系统管理"
+      cloud: "云"
+      security: "安全"
+      network: "网络"
+      linux: "LINUX"
+      windows: "WINDOWS"
+      docker: "DOCKER"
+      git: "GIT"
+      security_entry: "安全"
+      network_entry: "网络"
+      git_entry: "Git"
+      text: "文本"
+      diagnostic: "诊断"
+      diagnostic_caps: "诊断"
+      dns: "DNS"
+      web: "Web"
+      wireless: "无线"
+      wireless_caps: "无线"
+      interface: "接口"
+      routing: "路由"
+      ports: "端口"
+      scan: "扫描"
+    }
+    detail {
+      title: "命令详情"
+      description: "说明"
+      common_options: "常用选项"
+      examples: "使用示例"
+      reference: "技术参考"
+      terminal: "终端 — bash"
+      table_argument: "参数"
+      table_description: "说明"
+      level_safe: "安全"
+      level_caution: "谨慎"
+      level_critical: "危险"
+    }
+  }
+  dashboard {
+    shell_title: "NOC 仪表盘"
+    eyebrow: "网络运维中心"
+    title: "实时诊断"
+    stats {
+      cpu_load: "CPU 负载"
+      ram_usage: "内存使用"
+      ai_models: "AI 模型"
+      models_active {
+        zero: "{} 个运行中"
+        other: "{} 个运行中"
+      }
+    }
+    services {
+      title: "服务状态"
+      ollama_api: "Ollama API"
+      peers {
+        zero: "{} 个节点"
+        other: "{} 个节点"
+      }
+      inactive: "未启用"
+      local_storage: "本地存储"
+      ok: "正常"
+      error: "错误"
+    }
+    recent {
+      title: "最近会话"
+      ghost_link_event: "连接已建立"
+      ollama: "Ollama"
+      ollama_event: "Phi-3 生成"
+      minutes_ago {
+        zero: "{} 分钟"
+        other: "{} 分钟"
+      }
+    }
+    tools {
+      title: "快捷工具"
+      clean_tmp: "清理 /tmp"
+      clean_tmp_done: "模拟：/tmp 目录已清理。"
+      system_logs: "系统日志"
+      logs_title: "系统日志（模拟）"
+      close: "关闭"
+    }
+  }
+  admin {
+    shell_title: "管理"
+    eyebrow: "网络控制器方案"
+    title: "管理面板"
+    broadcast {
+      title: "广播控制（模拟）"
+      subtitle: "向所有节点广播紧急消息"
+    }
+  }
+  widgets {
+    tool_header {
+      how_it_works: "工作原理"
+    }
+  }
+  tools {
+    toolbox {
+      title: "工具箱"
+      subtitle: "所有 IT 实用工具，100% 离线。数据不会离开你的设备。"
+      stat_tools {
+        zero: "个工具"
+        other: "个工具"
+      }
+      stat_simulators {
+        zero: "个模拟器"
+        other: "个模拟器"
+      }
+      search_hint: "搜索工具或功能…"
+      filter_all: "全部"
+      filter_simulators: "模拟器"
+      favorites_title: "收藏"
+      favorites_count {
+        zero: "你固定的 {} 个工具"
+        other: "你固定的 {} 个工具"
+      }
+      category_count {
+        zero: "{} 个工具"
+        other: "{} 个工具"
+      }
+      search_results: "搜索结果"
+      found_count {
+        zero: "找到 {} 个工具"
+        other: "找到 {} 个工具"
+      }
+      simulators_title: "交互式模拟器"
+      simulators_count {
+        zero: "有 {} 个可用模拟"
+        other: "有 {} 个可用模拟"
+      }
+      no_results_title: "无结果"
+      no_results_body: "没有与“{query}”匹配的工具或模拟器。"
+      footer: "100% 离线 · 数据不离开你的设备 · 零跟踪 · 开源 GPL-3.0"
+      sim_badge: "模拟"
+      unfavorite: "取消收藏"
+      favorite: "固定到收藏"
+    }
+    category {
+      network: "网络与 IP"
+      security: "安全与加密"
+      system: "系统与操作系统"
+      dev: "开发与代码"
+      reference: "参考资料"
+    }
+    ip_calc {
+      title: "IP / CIDR 计算器"
+      description: "快速计算 IPv4 子网、掩码和地址范围。"
+      breadcrumb: "IP 计算"
+    }
+    ports {
+      title: "端口目录"
+      description: "按服务快速查阅最常见的 TCP/UDP 端口。"
+      breadcrumb: "端口"
+    }
+    dns {
+      title: "DNS 参考"
+      description: "DNS 记录类型（A、MX、TXT、CNAME、PTR…）及其实际用途。"
+      breadcrumb: "DNS"
+    }
+    bandwidth {
+      title: "带宽与下载时间"
+      description: "根据网速和文件大小计算传输时间。"
+      breadcrumb: "带宽"
+    }
+    http_status {
+      title: "HTTP 状态码"
+      description: "完整的 HTTP 状态码参考，附排错提示。"
+      breadcrumb: "HTTP"
+    }
+    raid {
+      title: "RAID 计算器"
+      description: "RAID 0、1、5、6、10 的可用容量和容错能力。"
+      breadcrumb: "RAID"
+    }
+    password_gen {
+      title: "密码生成器"
+      description: "生成带熵值计算的强密码。100% 本地，不发送任何数据。"
+      breadcrumb: "密码"
+    }
+    hash {
+      title: "哈希生成器"
+      description: "计算文本的 MD5、SHA-1 和 SHA-256 哈希值。了解加密哈希。"
+      breadcrumb: "哈希"
+    }
+    anonymity {
+      title: "网络身份与隐私"
+      description: "本地网络信息：主机名、MAC、用户、IPv6/mDNS/TTL。"
+      breadcrumb: "网络身份"
+    }
+    ssh {
+      title: "SSH 助手"
+      description: "~/.ssh/config、Ed25519 密钥、堡垒机和安全最佳实践完整指南。"
+      breadcrumb: "SSH"
+    }
+    safe_tools {
+      title: "安全多功能工具"
+      description: "在沙盒中进行网络/系统/存储诊断，无需运行任意命令。"
+      breadcrumb: "安全工具"
+      network_off: "网络已禁用"
+      intro: "仅限白名单工具，不执行任意命令。一切均可离线使用。"
+      intro_web: "Web：部分本地存储功能受浏览器限制。"
+      permissions: "权限（沙盒）"
+      perm_network: "网络（只读）"
+      perm_network_desc: "显示无线电状态和本地 IP"
+      perm_system: "系统（只读）"
+      perm_system_desc: "显示设备信息"
+      perm_system_desc_web: "显示浏览器信息"
+      perm_storage: "存储（只读）"
+      perm_storage_desc: "测量应用占用的空间"
+      logs_cleared: "工具日志已清除。"
+      clear_logs: "清除日志"
+      net_diag: "网络诊断"
+      net_diag_desc: "连通性 + IP/SSID（如可用）"
+      device_info: "系统信息"
+      device_info_desc: "型号、操作系统、版本等。"
+      device_info_desc_web: "浏览器、平台"
+      storage: "应用存储"
+      storage_desc: "模块、备份、快照"
+      run: "运行"
+      close: "关闭"
+      connectivity: "连接方式：{types}"
+      wifi: "Wi‑Fi：{name}"
+      ip: "IP：{ip}"
+      size_modules: "模块：{size}"
+      size_backups: "备份：{size}"
+      size_snapshots: "快照：{size}"
+      unit_b: "B"
+      unit_kb: "KB"
+      unit_mb: "MB"
+      unit_gb: "GB"
+      conn_bluetooth: "蓝牙"
+      conn_wifi: "Wi‑Fi"
+      conn_ethernet: "以太网"
+      conn_mobile: "移动数据"
+      conn_none: "无"
+      conn_vpn: "VPN"
+      conn_satellite: "卫星"
+      conn_other: "其他"
+      field_browser: "浏览器"
+      field_platform: "平台"
+      field_model: "型号"
+      field_brand: "品牌"
+      field_sdk_int: "Android API 级别"
+      field_system: "系统"
+      field_version: "版本"
+      field_os: "操作系统"
+      field_arch: "架构"
+      field_computer_name: "计算机名称"
+      field_build_number: "构建号"
+      field_name: "发行版"
+      field_id: "发行版 ID"
+      field_user_agent: "用户代理"
+    }
+    chmod {
+      title: "Chmod 计算器"
+      description: "计算并可视化 Unix 权限（755 ↔ rwxr-xr-x），附说明。"
+      breadcrumb: "Chmod"
+    }
+    cron {
+      title: "Cron 表达式"
+      description: "解析并测试系统计划任务表达式（crontab）。"
+      breadcrumb: "Cron"
+    }
+    syslog {
+      title: "Syslog 级别"
+      description: "RFC 5424 的 8 个严重级别参考，用于过滤和理解日志。"
+      breadcrumb: "Syslog"
+    }
+    archive {
+      title: "归档速查"
+      description: "tar、rsync 和 zip 命令，附用于备份和传输的带注释示例。"
+      breadcrumb: "归档"
+    }
+    survival {
+      title: "救急指南"
+      description: "修复严重故障的应急指南（Windows、Mac、Linux）。"
+      breadcrumb: "救急"
+    }
+    hardware {
+      title: "硬件参考"
+      description: "BIOS 蜂鸣码、常见接口、连接器和硬件参考资料。"
+      breadcrumb: "硬件"
+    }
+    json {
+      title: "JSON 格式化工具"
+      description: "验证、格式化和压缩 JSON。检测语法错误。"
+      breadcrumb: "JSON"
+    }
+    regex {
+      title: "正则表达式测试器"
+      description: "测试正则表达式，支持语法高亮和分组说明。"
+      breadcrumb: "正则"
+    }
+    base64 {
+      title: "Base64 编码器"
+      description: "用 Base64 编码和解码文本/数据。了解二进制到文本的编码。"
+      breadcrumb: "Base64"
+    }
+    ascii {
+      title: "ASCII / 十六进制 / 二进制"
+      description: "在文本、十六进制、二进制和十进制之间转换。机器表示数据的基础。"
+      breadcrumb: "ASCII"
+    }
+    cyber_converter {
+      title: "Cyber 转换器"
+      description: "在 ASCII、十六进制、Base64、二进制和 URL 编码之间快速转换。"
+      breadcrumb: "Cyber 转换"
+    }
+    scripts {
+      title: "实用脚本"
+      description: "带注释的 Batch、PowerShell 和 Bash 自动化脚本库。"
+      breadcrumb: "脚本"
+    }
+    glossary {
+      title: "技术术语表"
+      description: "面向各层次读者的 IT 术语清晰释义。"
+      breadcrumb: "术语表"
+    }
+    data_converter {
+      title: "数据转换器"
+      description: "准确转换存储单位（字节、KB、MB、GB、TB）。"
+      breadcrumb: "转换器"
+    }
+  }
+  common {
+    continue: "继续"
+  }
+}

@@ -2,11 +2,10 @@
 // Copyright (C) 2026 TUTODECODE Association <contact@tutodecode.org>
 
 // The NOC dashboard, the admin screen and the tool explainer header follow the
-// active locale. English expectations come from assets/translations/en.json,
+// active locale. English expectations come from assets/translations/en.tdc,
 // so that wording changes do not break the test; French expectations are
 // today's French text, verbatim.
 
-import 'dart:convert';
 import 'dart:io';
 
 // Localization/Translations are not exported publicly (see CODING_STANDARDS §4).
@@ -20,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
+import 'package:tutodecode/core/services/tdc_dsl_parser.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/features/admin/screens/admin_screen.dart';
 import 'package:tutodecode/features/ghost_link/service/ghost_link_service.dart';
@@ -35,8 +35,7 @@ const _sources = [
 const _groups = ['dashboard', 'admin', 'widgets'];
 
 Map<String, dynamic> _load(String lang) =>
-    jsonDecode(File('$_dir/$lang.json').readAsStringSync())
-        as Map<String, dynamic>;
+    TdcDslParser.parseTranslations(File('$_dir/$lang.tdc').readAsStringSync());
 
 /// Same layering as HybridAssetLoader: `fr` first, `<lang>` merged over it.
 Map<String, dynamic> _merge(Map<String, dynamic> base, Map<String, dynamic> o) {
@@ -71,10 +70,10 @@ Object? _at(Map<String, dynamic> root, String path) {
   return cur;
 }
 
-/// Reads an English value from en.json; fails clearly if the key is missing.
+/// Reads an English value from en.tdc; fails clearly if the key is missing.
 String _enValue(String path) {
   final v = _at(_en, path);
-  if (v is! String) fail('en.json has no string "$path"');
+  if (v is! String) fail('en.tdc has no string "$path"');
   return v;
 }
 
@@ -232,8 +231,8 @@ void main() {
       for (final key in used) {
         final fr = _at(_fr, key);
         final en = _at(_en, key);
-        expect(fr, isNotNull, reason: 'fr.json lacks $key');
-        expect(en, isNotNull, reason: 'en.json lacks $key');
+        expect(fr, isNotNull, reason: 'fr.tdc lacks $key');
+        expect(en, isNotNull, reason: 'en.tdc lacks $key');
         final frForms = forms(fr);
         final enForms = forms(en);
         expect(enForms.keys.toSet(), frForms.keys.toSet(),
@@ -255,7 +254,7 @@ void main() {
       }
 
       for (final g in _groups) {
-        expect(_fr[g], isA<Map>(), reason: 'fr.json lacks group $g');
+        expect(_fr[g], isA<Map>(), reason: 'fr.tdc lacks group $g');
         expect(flat(_en[g], g), flat(_fr[g], g), reason: 'group $g');
       }
     });

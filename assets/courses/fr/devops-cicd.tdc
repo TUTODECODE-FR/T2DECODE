@@ -1,0 +1,146 @@
+tdc-version: 2
+type: course
+
+course "devops-cicd" {
+  title: "DevOps & CI/CD : Du Code à la Prod Sans Stress"
+  description: "GitHub Actions, Docker, pipelines automatisés, tests, déploiement continu. Comment les équipes pros livrent du code fiable chaque jour."
+  category: "devops"
+  level: "intermediate"
+  duration: "5h"
+  icon: "Loop"
+  keywords: ["devops", "CI/CD", "GitHub Actions", "Docker", "pipeline", "déploiement", "automatisation"]
+
+  module "qu-est-ce-cicd" {
+    title: "CI/CD : Livrer du Code sans Prier"
+    duration: "25min"
+    content: """
+# Le Vendredi à 17h — Ou Comment Ne Plus Avoir Peur de Déployer
+
+Dans une équipe sans CI/CD, le déploiement ressemble à ça :
+
+```
+Vendredi 16h45.
+"Bon, on déploie ?"
+"Euh... avec la feature de Marie qui n'est pas finie ?"
+"On attendra lundi."
+*Lundi matin : 3 hotfixes urgents + conflits partout*
+```
+
+Avec CI/CD, chaque commit en main est testé, validé, et déployé automatiquement en moins de 10 minutes. Les vendredis redeviennent des vendredis.
+
+---
+
+## CI vs CD : La Nuance
+
+```
+CI — Continuous Integration
+→ Chaque push déclenche : compilation + tests + analyse de code
+→ Si un test rate : le merge est bloqué. Jamais de code cassé en main.
+→ Outils : GitHub Actions, GitLab CI, Jenkins
+
+CD — Continuous Delivery / Deployment
+→ Delivery : build automatique prêt à déployer (humain appuie sur 'Go')
+→ Deployment : déploiement automatique en production (zéro intervention humaine)
+
+Chaîne complète :
+Commit → Tests → Build → Staging → [validation] → Production
+```
+
+---
+
+## GitHub Actions : Pipeline en YAML
+
+```yaml
+# .github/workflows/ci.yml
+name: CI Pipeline
+
+on: # Déclencheurs
+ push:
+ branches: [main, develop]
+ pull_request:
+ branches: [main]
+
+jobs:
+ test:
+ runs-on: ubuntu-latest # Runner GitHub gratuit
+
+ steps:
+ - name: Checkout du code
+ uses: actions/checkout@v4
+
+ - name: Setup Python
+ uses: actions/setup-python@v4
+ with:
+ python-version: '3.12'
+
+ - name: Installation des dépendances
+ run: pip install -r requirements.txt
+
+ - name: Linting (qualité de code)
+ run: flake8 . --max-line-length=100
+
+ - name: Tests unitaires
+ run: pytest tests/ -v --cov=src --cov-report=xml
+
+ - name: Publication du rapport de couverture
+ uses: codecov/codecov-action@v3
+
+ build-docker:
+ needs: test # Ne build que si les tests passent
+ runs-on: ubuntu-latest
+
+ steps:
+ - uses: actions/checkout@v4
+
+ - name: Build image Docker
+ run: docker build -t tutodecode:${{ github.sha }} .
+
+ - name: Push sur registry
+ run: |
+ echo ${{ secrets.DOCKER_PASSWORD }} | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
+ docker push tutodecode:${{ github.sha }}
+```
+
+---
+
+## Stratégies de Déploiement
+
+```
+Blue/Green Deployment
+→ 2 environnements identiques (Blue=actif, Green=en attente)
+→ Nouvelle version déployée sur Green
+→ Traffic basculé instantanément vers Green
+→ Blue garde l'ancienne version → rollback en 1 seconde
+
+Canary Release
+→ 5% du trafic → Nouvelle version
+→ Si OK après 30min → 20% → 50% → 100%
+→ Détection précoce des bugs sans impacter tous les users
+
+Rolling Update (Kubernetes)
+→ Mise à jour pod par pod
+→ Toujours X instances disponibles pendant la mise à jour
+→ Zéro downtime garanti
+```
+"""
+    codeblock "yaml" {
+      title: "Pipeline CI/CD complet — Test, Build, Deploy"
+      code: "# .github/workflows/full-pipeline.yml\nname: Full CD Pipeline\n\non:\n  push:\n    branches: [main]\n    tags: ['v*']  # Déclenche aussi sur les tags de version\n\nenv:\n  REGISTRY: ghcr.io\n  IMAGE_NAME: ${{ github.repository }}\n\njobs:\n  # ====== ÉTAPE 1 : Tests ======\n  quality:\n    name: Tests & Qualité\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v4\n        with: { python-version: '3.12' }\n      - run: pip install -r requirements-dev.txt\n      - run: pytest --tb=short -q\n      - run: bandit -r src/ -ll  # Scan sécurité du code\n\n  # ====== ÉTAPE 2 : Build Docker ======\n  build:\n    name: Build & Push Image\n    needs: quality\n    runs-on: ubuntu-latest\n    outputs:\n      image-tag: ${{ steps.meta.outputs.tags }}\n    \n    steps:\n      - uses: actions/checkout@v4\n      \n      - name: Métadonnées de l'image\n        id: meta\n        uses: docker/metadata-action@v5\n        with:\n          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}\n          tags: |\n            type=ref,event=branch\n            type=semver,pattern={{version}}\n            type=sha,prefix=sha-\n      \n      - name: Login au registry\n        uses: docker/login-action@v3\n        with:\n          registry: ${{ env.REGISTRY }}\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      \n      - name: Build & Push\n        uses: docker/build-push-action@v5\n        with:\n          push: true\n          tags: ${{ steps.meta.outputs.tags }}\n          cache-from: type=gha\n          cache-to: type=gha,mode=max\n\n  # ====== ÉTAPE 3 : Déploiement ======\n  deploy:\n    name: Déploiement Production\n    needs: build\n    runs-on: ubuntu-latest\n    environment: production  # Nécessite approbation manuelle\n    \n    steps:\n      - name: Déploiement via SSH\n        uses: appleboy/ssh-action@v1\n        with:\n          host: ${{ secrets.SERVER_HOST }}\n          username: deploy\n          key: ${{ secrets.SSH_PRIVATE_KEY }}\n          script: |\n            cd /opt/tutodecode\n            docker pull ${{ needs.build.outputs.image-tag }}\n            docker-compose up -d --no-deps app\n            docker system prune -f\n            echo \"Déploiement terminé : $(date)\""
+    }
+    quiz {
+      question "Quelle est la différence entre Continuous Delivery et Continuous Deployment ?" {
+        - "Ce sont des synonymes"
+        - "Delivery = déploiement automatique, Deployment = déploiement manuel"
+        + "Delivery = prêt à déployer (humain valide), Deployment = déploiement entièrement automatique"
+        - "Delivery concerne les tests, Deployment concerne le build"
+      }
+      question "Qu'est-ce qu'un Canary Release ?" {
+        - "Un déploiement qui se fait uniquement la nuit"
+        - "Un rollback automatique en cas d'erreur"
+        + "Un déploiement progressif qui expose la nouvelle version à un faible pourcentage d'utilisateurs d'abord"
+        - "Un système de notification en cas de bug en production"
+        explanation: "Le Canary (canari dans la mine) expose d'abord un faible pourcentage du trafic à la nouvelle version. Si tout va bien, le pourcentage augmente progressivement."
+      }
+    }
+  }
+}

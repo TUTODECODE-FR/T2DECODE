@@ -22,6 +22,29 @@ class TdcDslParser {
     return parser.parseCourse();
   }
 
+  /// Parses a `translations "<code>" { ... }` document (interface strings of
+  /// the app, `assets/translations/<code>.tdc`) into the nested map that
+  /// easy_localization expects. Nested blocks become nested maps:
+  ///
+  /// ```
+  /// tdc-version: 2
+  /// type: translations
+  ///
+  /// translations "fr" {
+  ///   app {
+  ///     title: "T2DECODE"
+  ///   }
+  /// }
+  /// ```
+  ///
+  /// Throws [FormatException] on a malformed document; callers fall back to
+  /// another language instead of crashing.
+  static Map<String, dynamic> parseTranslations(String source) {
+    final parser = _DslParser(_tokenize(source));
+    parser._skipStudioHeader();
+    return parser.parseTranslations();
+  }
+
   static List<_Token> _tokenize(String source) {
     final tokens = <_Token>[];
     int i = 0;
@@ -206,7 +229,8 @@ class _DslParser {
   _Token _expect(_TokenType type, [String? value]) {
     if (!_match(type, value)) {
       throw Exception(
-          'Erreur de syntaxe TDC: attendu $type ${value ?? ''}, reçu ${_current?.type} "${_current?.value}"');
+        'Erreur de syntaxe TDC: attendu $type ${value ?? ''}, reçu ${_current?.type} "${_current?.value}"',
+      );
     }
     return _consume();
   }
@@ -301,6 +325,61 @@ class _DslParser {
       'content': chapters,
       if (labs.isNotEmpty) 'labs': labs,
     };
+  }
+
+  Map<String, dynamic> parseTranslations() {
+    if (!_match(_TokenType.identifier, 'translations')) {
+      throw const FormatException('Document TDC sans bloc « translations »');
+    }
+    _consume();
+    if (_match(_TokenType.string) || _match(_TokenType.identifier)) _consume();
+    final tree = _parseTranslationBlock();
+    if (_current != null) {
+      throw FormatException(
+        'Contenu inattendu après « translations » : '
+        '${_current!.value}',
+      );
+    }
+    return tree;
+  }
+
+  /// Profondeur maximale des groupes : un fichier déposé par l'utilisateur ne
+  /// doit pas pouvoir épuiser la pile.
+  static const int _maxTranslationDepth = 16;
+
+  /// `{ key: "value"  group { ... } }`, keys unique within a block.
+  Map<String, dynamic> _parseTranslationBlock([int depth = 1]) {
+    if (depth > _maxTranslationDepth) {
+      throw const FormatException('Groupes de traductions trop imbriqués');
+    }
+    _expect(_TokenType.braceOpen, '{');
+    final map = <String, dynamic>{};
+    while (!_match(_TokenType.braceClose)) {
+      if (_current == null) {
+        throw const FormatException('Bloc de traductions non fermé');
+      }
+      if (!_match(_TokenType.identifier) && !_match(_TokenType.string)) {
+        throw FormatException(
+          'Clé de traduction attendue, reçu '
+          '${_current!.value}',
+        );
+      }
+      final key = _consume().value;
+      if (map.containsKey(key)) {
+        throw FormatException('Clé de traduction en double : $key');
+      }
+      if (_match(_TokenType.braceOpen)) {
+        map[key] = _parseTranslationBlock(depth + 1);
+        continue;
+      }
+      _optionalColon();
+      if (!_match(_TokenType.string)) {
+        throw FormatException('Texte attendu pour la clé $key');
+      }
+      map[key] = _consume().value;
+    }
+    _consume();
+    return map;
   }
 
   /// `lab { ... }` : voir lib/features/courses/data/course_lab.dart.
@@ -547,7 +626,8 @@ class _DslParser {
       } else if (!_match(_TokenType.comma)) {
         // sans ce refus, un « { » ou « : » dans une liste bouclait sans fin
         throw FormatException(
-            'Élément de liste TDC invalide : ${_current!.value}');
+          'Élément de liste TDC invalide : ${_current!.value}',
+        );
       }
       if (_match(_TokenType.comma)) {
         _consume();

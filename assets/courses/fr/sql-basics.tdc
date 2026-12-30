@@ -1,0 +1,127 @@
+tdc-version: 2
+type: course
+
+course "sql-basics" {
+  title: "SQL : Parler aux Bases de Données"
+  description: "Apprenez le langage universel des données. De SELECT * aux requêtes optimisées qui ne font pas pleurer le DBA."
+  category: "sql"
+  level: "beginner"
+  duration: "4h"
+  icon: "Database"
+  keywords: ["sql", "database", "mysql", "postgresql", "requetes"]
+
+  module "intro" {
+    title: "Principes des Bases de Données Relationnelles"
+    duration: "15min"
+    content: "# Principes des Bases de Données Relationnelles\n\nSQL (Structured Query Language) est le langage déclaratif standard pour l'interaction avec les systèmes de gestion de bases de données relationnelles (SGBDR). Une compréhension approfondie de SQL est impérative pour garantir l'intégrité, la sécurité et les performances d'accès aux données.\n\n---\n\n## Architecture Relationnelle\n\nLe modèle relationnel repose sur la structuration stricte des données en tables, reliées par des contraintes cryptographiques d'intégrité référentielle.\n\n- **Clé Primaire (Primary Key)** : Identifiant unique et immuable d'un enregistrement (souvent indexé par défaut via B-Tree).\n- **Clé Étrangère (Foreign Key)** : Référence stricte vers une clé primaire d'une autre table, garantissant l'intégrité relationnelle et interdisant les états orphelins.\n\n---\n\n## Opérations CRUD et Bonnes Pratiques\n\n| Opération | Commande SQL | Impact | Tolérance à l'erreur |\n|-----------|--------------|--------|----------|\n| **Create** | `INSERT` | Ajout d'états | Haute (rejet par contraintes) |\n| **Read** | `SELECT` | Lecture seule | Modérée (risque de full table scan) |\n| **Update** | `UPDATE` | Mutation d'états| Critique (WHERE obligatoire) |\n| **Delete** | `DELETE` | Suppression | Très critique (WHERE obligatoire) |\n\n**Avertissement de production :** Toute opération de mutation (`UPDATE`, `DELETE`) doit systématiquement être précédée d'un `SELECT` exploitant la même clause `WHERE`, afin de valider le scope de la transaction avant exécution.\n"
+    codeblock "sql" {
+      title: "Exploration SQL — premières requêtes"
+      code: """
+-- === EXPLORATION D'UNE BASE ===
+
+-- Voir toutes les bases disponibles
+SHOW DATABASES;
+
+-- Choisir la base de travail
+USE tutodecode;
+
+-- Voir toutes les tables
+SHOW TABLES;
+
+-- Comprendre la structure d'une table
+DESCRIBE users;
+-- Résultat :
+-- Field         Type          Null  Key  Default
+-- id            int(11)       NO    PRI  NULL
+-- email         varchar(255)  NO    UNI  NULL
+-- vip           tinyint(1)    YES        0
+-- created_at    datetime      YES        NULL
+
+
+-- === SELECT : LIRE LES DONNÉES ===
+
+-- ⚠️ À éviter en production (récupère tout)
+SELECT * FROM users;
+
+-- ✅ La bonne façon : colonnes explicites + limite
+SELECT id, email, created_at
+FROM users
+LIMIT 10;
+
+-- Filtrer avec WHERE
+SELECT id, email
+FROM users
+WHERE vip = true
+  AND created_at >= '2024-01-01'
+ORDER BY created_at DESC
+LIMIT 100;
+
+-- Compter les lignes (plus rapide que SELECT *)
+SELECT COUNT(*) AS total_vip
+FROM users
+WHERE vip = true;
+-- Résultat : total_vip = 1247
+
+
+-- === INSERT : AJOUTER DES DONNÉES ===
+
+-- Toujours spécifier les colonnes explicitement
+INSERT INTO users (email, vip, created_at)
+VALUES ('alice@example.com', false, NOW());
+
+-- Insérer plusieurs lignes en une fois (plus performant)
+INSERT INTO users (email, vip, created_at) VALUES
+  ('bob@example.com', false, NOW()),
+  ('carol@example.com', true, NOW()),
+  ('dan@example.com', false, NOW());
+
+
+-- === UPDATE : MODIFIER DES DONNÉES ===
+
+-- ⚠️ TOUJOURS vérifier avec SELECT d'abord :
+SELECT id, email, vip FROM users WHERE email = 'alice@example.com';
+-- Si le résultat est correct, alors :
+UPDATE users
+SET vip = true
+WHERE email = 'alice@example.com';
+-- 1 row(s) affected. (exactement ce qu'on voulait)
+
+-- ❌ CATASTROPHE sans WHERE :
+-- UPDATE users SET vip = true;
+-- → Tous les utilisateurs deviennent VIP. Irrécupérable.
+
+
+-- === DELETE : SUPPRIMER DES DONNÉES ===
+
+-- Toujours tester avec SELECT avant :
+SELECT * FROM users WHERE created_at < '2020-01-01' AND vip = false;
+-- 42 lignes. C'est bien ce qu'on veut supprimer.
+
+DELETE FROM users
+WHERE created_at < '2020-01-01'
+  AND vip = false;
+-- 42 row(s) affected.
+"""
+    }
+    quiz {
+      question "Quelle est la bonne pratique AVANT d'exécuter un DELETE ou UPDATE en production ?" {
+        - "Faire un git commit"
+        + "Exécuter d'abord un SELECT avec la même condition WHERE pour vérifier les lignes concernées"
+        - "Prévenir le client par email"
+        - "Vérifier que le serveur a assez de RAM"
+      }
+      question "Pourquoi la requête 'SELECT * FROM users JOIN orders JOIN products' était-elle catastrophique ?" {
+        - "Parce que SELECT * est interdit"
+        + "Parce que les JOINs sur de grandes tables sans index causent un full table scan, bloquant la base"
+        - "Parce qu'il manquait un point-virgule"
+        - "Parce que JOIN ne fonctionne qu'avec deux tables maximum"
+      }
+      question "Qu'est-ce qu'une clé étrangère dans une base de données relationnelle ?" {
+        - "Un mot de passe pour accéder à une table"
+        + "Une colonne qui référence la clé primaire d'une autre table, créant un lien entre elles"
+        - "Un index qui accélère les recherches"
+        - "Un type de chiffrement des données"
+      }
+    }
+  }
+}

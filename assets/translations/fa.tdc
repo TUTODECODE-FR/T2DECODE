@@ -1,0 +1,660 @@
+tdc-version: 2
+type: translations
+
+translations "fa" {
+  app {
+    title: "T2DECODE"
+  }
+  menu {
+    home: "خانه"
+    tools: "ابزارها"
+    cheat_sheets: "برگه‌های راهنما"
+    netkit: "NetKit"
+    ai_chat: "Ghost AI"
+    settings: "تنظیمات"
+    roadmap: "نقشه راه"
+    lab: "T2C Lab"
+    ghost_link: "Ghost Link"
+    marketplace: "بازارچه"
+    phantom: "T2C-Phantom"
+  }
+  language {
+    select_title: "زبان خود را انتخاب کنید"
+  }
+  home {
+    title: "خانه"
+    tagline: "بیاموز. بساز. بفهم."
+    integrity_alert: "هشدار یکپارچگی: به نظر می‌رسد برخی فایل‌ها تغییر کرده‌اند."
+    banner {
+      title: "بیاموز.\nبساز.\nبفهم."
+      subtitle: "رایانش را بفهمید. ابزارهای خودتان را بسازید. کنترل را پس بگیرید."
+      explore: "کاوش"
+    }
+    progress {
+      chapters_ratio: "{completed} از {total} فصل"
+      overall: "پیشرفت کلی"
+      resume: "ادامه پیشرفت"
+      start: "آماده شروع"
+      start_desc: "یک مسیر انتخاب کنید و مستقیماً از صفحه اصلی شروع کنید."
+      continue_btn: "ادامه"
+      explore_btn: "کاوش"
+    }
+    ai_panel {
+      title: "مربی هوشمند"
+      open_chat: "باز کردن گفتگو"
+      optional: "دستیار هوش مصنوعی محلی (اختیاری)."
+      configure: "پیکربندی"
+    }
+    ghost_link {
+      title: "Ghost Link"
+      open_chat: "باز کردن گفتگو"
+      desc: "گفتگوی رمزگذاری‌شده P2P در شبکه محلی شما."
+      start: "شروع"
+    }
+    sections {
+      courses: "مسیرهای فناوری اطلاعات"
+      my_courses: "دوره‌های من"
+      course_meta: "{category} · {count} فصل"
+      simulations: "شبیه‌سازی‌های حرفه‌ای"
+      my_progress: "پیشرفت من"
+      tools_services: "ابزارها و خدمات"
+      start_first_course: "اولین دوره خود را شروع کنید!"
+    }
+  }
+  shell {
+    nav {
+      home: "خانه و دوره‌ها"
+      tools: "ابزارهای کاربردی و شبکه"
+      cheat_sheets: "برگه‌های مرجع سریع"
+      netkit: "محاسبات IP و CIDR"
+      ai_chat: "مربی محلی (Ollama)"
+      settings: "ترجیحات و ماژول‌ها"
+      roadmap: "درخت برنامه آموزشی"
+      lab: "شبیه‌سازها و محیط آزمایش"
+      ghost_link: "گفتگو و پیام‌رسانی P2P در شبکه محلی"
+      phantom: "به‌روزرسانی خودکار دوره‌ها"
+      marketplace: "دوره‌های جامعه (cours.t2c)"
+    }
+    status {
+      ai_connected: "Ghost AI: متصل به Ollama محلی"
+      ai_offline: "Ghost AI: متصل نیست (T2DECODE بدون هوش مصنوعی هم ۱۰۰٪ کار می‌کند)"
+      phantom_running: "T2C-Phantom: ترمینال فعال"
+      phantom_ready: "T2C-Phantom: ترمینال محلی آماده است"
+      network_off: "آفلاین"
+      zero_network_on: "آفلاین: حالت شبکه صفر فعال است"
+    }
+    breadcrumb {
+      ai_config: "تنظیمات هوش مصنوعی"
+      dashboard: "عیب‌یابی"
+      course: "دوره"
+    }
+    action {
+      back: "بازگشت"
+      menu: "منو"
+      search: "جستجو"
+    }
+    search {
+      trigger: "جستجو…"
+      hint: "صفحه‌ها، دوره‌ها یا دستورها…"
+      favorites: "علاقه‌مندی‌ها"
+      history: "تاریخچه"
+      pages: "صفحه‌ها"
+      results: "نتایج"
+      run: "جستجوی دوباره"
+      no_results: "چیزی برای «{query}» پیدا نشد"
+      unfavorite: "حذف از علاقه‌مندی‌ها"
+      favorite: "افزودن به علاقه‌مندی‌ها"
+      no_results_hint: "کلمه کوتاه‌تری امتحان کنید یا یکی از این پیشنهادها را بزنید."
+      empty_title: "دنبال چه چیزی می‌گردید؟"
+      empty_subtitle: "صفحه‌ها، دوره‌ها و دستورها، بدون اینترنت."
+      favorite_added: "به علاقه‌مندی‌ها افزوده شد"
+      favorite_removed: "از علاقه‌مندی‌ها حذف شد"
+      shortcut: "⌘K"
+      kind_course: "دوره"
+      kind_chapter: "فصل"
+      kind_cheat: "برگه راهنما"
+    }
+    sidebar {
+      badge: "آفلاین"
+      progress: "پیشرفت"
+      chapters {
+        zero: "{done} از {total} فصل"
+        one: "{done} از {total} فصل"
+        other: "{done} از {total} فصل"
+      }
+    }
+    sidebar_label {
+      home: "خانه"
+      tools: "ابزارها"
+      cheat_sheets: "برگه‌های راهنما"
+      netkit: "NETKIT"
+      ai_chat: "GHOST AI"
+      settings: "تنظیمات"
+      roadmap: "نقشه راه"
+      lab: "T2C LAB"
+      ghost_link: "GHOST LINK"
+      phantom: "T2C-PHANTOM"
+      marketplace: "بازارچه"
+    }
+    ai {
+      checking: "در حال بررسی…"
+      ready: "هوش مصنوعی محلی آماده است"
+      optional: "هوش مصنوعی محلی (اختیاری)"
+      models {
+        zero: "{} مدل"
+        one: "{} مدل"
+        other: "{} مدل"
+      }
+      configure: "برای پیکربندی Ollama کلیک کنید"
+    }
+  }
+  settings {
+    title: "تنظیمات و شفافیت"
+    diagnostic {
+      link: "عیب‌یابی امنیتی"
+      link_desc: "گزارش‌های محلی، وضعیت میزبان‌ها و اعتبارسنجی ماژول‌ها"
+      title: "عیب‌یابی امنیتی"
+      logs: "گزارش‌های امنیتی (محلی)"
+      no_events: "رویداد مشکوکی شناسایی نشد."
+      network: "وضعیت شبکه"
+      network_value: "سخت‌گیرانه (فقط HTTPS)"
+      hosts: "میزبان‌های مجاز"
+      hosts_value: "GitHub، Ollama (محلی)"
+      modules: "اعتبارسنجی ماژول"
+      modules_value: "فعال (ساختار + SHA)"
+    }
+    network {
+      title: "مدیریت شفافیت شبکه"
+      zero_network: "حالت شبکه صفر (امنیت فوق‌العاده)"
+      zero_network_desc: "همه درخواست‌های HTTP (از جمله GitHub و Ollama) را در همه پلتفرم‌ها مسدود می‌کند"
+      offline: "حالت آفلاین سراسری"
+      offline_desc: "هر تلاش برای اتصال را مسدود می‌کند (از جمله به‌روزرسانی‌ها)"
+      phantom: "دوره‌ها از T2C Phantom"
+      phantom_desc: "هنگام اجرا، وجود نسخه جدیدتر cours.tdc را روی cours.t2c از طریق T2C Phantom بررسی می‌کند (شبکه ناشناس، بدون GitHub). امضای TUTODECODE تأیید می‌شود؛ راه‌اندازی مجدد پیشنهاد می‌شود."
+      remote_updates_off: "به‌روزرسانی از راه دور غیرفعال است: همگام‌سازی شبکه‌ای انجام نمی‌شود."
+      zero_network_warning: "شبکه غیرفعال است: نه همگام‌سازی و نه هوش مصنوعی راه دور/محلی روی HTTP کار می‌کند."
+    }
+    modules {
+      installed: "ماژول‌های نصب‌شده"
+      id: "شناسه: {id}"
+      delete_confirm: "ماژول {title} حذف شود؟"
+      delete: "حذف ماژول"
+    }
+    ai {
+      title: "تنظیمات هوش مصنوعی محلی (Ghost AI)"
+      server_url: "نشانی سرور Ollama"
+      model: "انتخاب مدل"
+      connected: "Ollama شناسایی شد"
+      offline: "Ollama شناسایی نشد"
+      personality: "شخصیت مربی"
+      personality_direct: "مستقیم (پاسخ را می‌دهد)"
+      personality_socratic: "سقراطی (بدون دادن پاسخ، راهنمایی می‌کند)"
+      server_url_hint: "روی این دستگاه یا شبکه محلی. با Enter تأیید کنید."
+      server_url_saved: "نشانی Ollama ذخیره شد"
+    }
+    privacy {
+      title: "داده‌ها و حریم خصوصی (پاک‌کننده)"
+      clear_chat: "پاکسازی حافظه نهان"
+      clear_chat_desc: "پاک کردن تاریخچه گفتگوی محلی"
+      chat_cleared: "تاریخچه پاک شد."
+      reset_progress: "بازنشانی پیشرفت"
+      reset_progress_desc: "شروع از صفر (۲۱ دوره)"
+      reset_progress_confirm: "پیشرفت بازنشانی شود؟"
+      progress_reset: "پیشرفت بازنشانی شد."
+      import_course: "درون‌ریزی دوره / ماژول (.tdc، .json)"
+      import_course_desc: "درون‌ریزی دوره ساخته‌شده با TDC-SDK (.tdc) یا ماژول خارجی"
+      export: "برون‌بری داده‌ها"
+      export_desc: "برون‌بری پیشرفت و تنظیمات در فایل رمزگذاری‌شده (AES) با گذرواژه"
+      import: "درون‌ریزی داده‌ها"
+      import_desc: "بازیابی پیشرفت و تنظیمات از نسخه پشتیبان رمزگذاری‌شده"
+    }
+    backup {
+      password_title: "گذرواژه پشتیبان"
+      password: "گذرواژه"
+      confirm_password: "تأیید گذرواژه"
+      exported: "نسخه پشتیبان برون‌بری شد (رمزگذاری‌شده)."
+      file_type: "فایل‌های TutoDeCode (.tdc، .json)"
+      invalid_file: "فایل نامعتبر است (خالی یا بزرگ‌تر از ۱۰ مگابایت)."
+      restored: "نسخه پشتیبان با موفقیت بازیابی شد."
+      import_failed: "درون‌ریزی ناموفق بود: {error}"
+    }
+    import {
+      course_imported_modules: "دوره «{title}» با موفقیت در ماژول‌های شما درون‌ریزی شد!"
+      course_imported: "دوره «{title}» با موفقیت درون‌ریزی شد!"
+      not_listed: "ماژول به فهرست دوره‌ها افزوده نشد."
+    }
+    workshop {
+      title: "شخصی‌سازی فضای کار"
+      terminal_style: "سبک ترمینال"
+      font_size: "{size}px"
+      theme: "پوسته برنامه"
+      theme_light: "روشن"
+      theme_dark: "تیره"
+      theme_system: "خودکار"
+    }
+    about {
+      title: "انجمن و اطلاعات حقوقی"
+      association: "انجمن TUTODECODE (قانون ۱۹۰۱ فرانسه)"
+      association_desc: "سازمان غیرانتفاعی فعال در آموزش دیجیتال و آزادی فناورانه."
+      legal: "جزئیات انجمن و اطلاعات حقوقی"
+      report_bug: "گزارش اشکال / مشکل"
+      become_tester: "آزمایش‌کننده شوید"
+      software: "نرم‌افزار: "
+      license: "پروانه: "
+      license_id: "GPL-3.0-only"
+      version: "نسخه: {version}"
+    }
+    bug_report {
+      title: "گزارش مشکل"
+      intro: "برای تضمین ناشناس‌ماندن و رعایت حریم خصوصی (بدون ردیابی)، اشکال‌ها از طریق کانال‌های رسمی ما گزارش می‌شوند:"
+      channels: "• مخزن رسمی GitLab:\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n• آینه GitHub:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n• پشتیبانی مستقیم انجمن:\n  contact@tutodecode.org"
+    }
+    tester {
+      intro: "به ما در بهبود T2DECODE کمک کنید: حدود ۲۰ دقیقه، بدون نیاز به حساب کاربری یا ثبت‌نام. راهنما توضیح می‌دهد چه چیزی را آزمایش کنید و بازخورد را چگونه برای ما بفرستید."
+      links: "• راهنمای آزمایش‌کننده (به فرانسوی):\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n• فرم بازخورد:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n• از طریق ایمیل:\n  contact@tutodecode.org"
+      mail_subject: "موضوع ایمیل: [Test T2DECODE v{version}]"
+    }
+    dialog {
+      cancel: "لغو"
+      ok: "تأیید"
+      confirm: "تأیید"
+      close: "بستن"
+    }
+    toggle_on: "{title}: روشن"
+    toggle_off: "{title}: خاموش"
+    app_icon {
+      title: "نماد برنامه"
+      follow_season: "پیروی از فصل"
+      follow_season_hint: "نماد خودش تغییر می‌کند: اکنون {}."
+      restart_title: "اکنون راه‌اندازی مجدد شود؟"
+      restart_now: "راه‌اندازی مجدد"
+      restart_later: "بعداً"
+      changed_launcher: "نماد تغییر کرد. برای به‌روز شدن همه‌چیز باید برنامه راه‌اندازی مجدد شود."
+      changed_in_app: "انتخاب ذخیره شد. با راه‌اندازی مجدد، نماد جدید در سراسر برنامه اعمال می‌شود."
+      platform_note: "در این پلتفرم نماد دسکتاپ از بسته نصب‌شده می‌آید: انتخاب شما فقط درون برنامه اعمال می‌شود."
+      group {
+        essentials: "پایه"
+        seasons: "فصل‌ها"
+        typography: "قلم‌ها"
+        effects: "جلوه‌ها"
+      }
+      variant {
+        sombre: "تیره"
+        clair: "روشن"
+        couleur: "رنگ پروژه"
+        inverse: "وارونه"
+        printemps: "بهار"
+        ete: "تابستان"
+        automne: "پاییز"
+        hiver: "زمستان"
+        fetes: "جشن‌ها"
+        geometrique: "هندسی"
+        console: "کنسول"
+        classique: "کلاسیک"
+        chaleureux: "گرم"
+        duo: "دورنگ"
+        degrade: "گرادیان"
+        contour: "دورخط"
+        neon: "نئون"
+      }
+    }
+  }
+  cheat_sheets {
+    empty: "هیچ دستوری پیدا نشد"
+    critical_banner {
+      zero: "{} دستور که پیش از اجرا باید خوب درک شوند (با برچسب «بحرانی»)."
+      one: "{} دستور که پیش از اجرا باید خوب درک شود (با برچسب «بحرانی»)."
+      other: "{} دستور که پیش از اجرا باید خوب درک شوند (با برچسب «بحرانی»)."
+    }
+    total {
+      zero: " / {} دستور"
+      one: " / {} دستور"
+      other: " / {} دستور"
+    }
+    danger {
+      normal: "عادی"
+      caution: "احتیاط"
+      critical: "بحرانی"
+    }
+    search_hint: "جستجوی دستور…"
+    copy: "کپی دستور"
+    category {
+      all: "همه"
+      red_team: "Red Team"
+      blue_team: "Blue Team"
+      sysadmin: "مدیر سیستم"
+      cloud: "ابری"
+      security: "امنیت"
+      network: "شبکه"
+      linux: "LINUX"
+      windows: "WINDOWS"
+      docker: "DOCKER"
+      git: "GIT"
+      security_entry: "امنیت"
+      network_entry: "شبکه"
+      git_entry: "Git"
+      text: "متن"
+      diagnostic: "عیب‌یابی"
+      diagnostic_caps: "عیب‌یابی"
+      dns: "DNS"
+      web: "وب"
+      wireless: "بی‌سیم"
+      wireless_caps: "بی‌سیم"
+      interface: "رابط"
+      routing: "مسیریابی"
+      ports: "پورت‌ها"
+      scan: "اسکن"
+    }
+    detail {
+      title: "جزئیات دستور"
+      description: "توضیحات"
+      common_options: "گزینه‌های رایج"
+      examples: "نمونه‌های کاربرد"
+      reference: "مرجع فنی"
+      terminal: "terminal — bash"
+      table_argument: "آرگومان"
+      table_description: "توضیحات"
+      level_safe: "ایمن"
+      level_caution: "احتیاط"
+      level_critical: "بحرانی"
+    }
+  }
+  dashboard {
+    shell_title: "داشبورد NOC"
+    eyebrow: "مرکز عملیات شبکه"
+    title: "عیب‌یابی بلادرنگ"
+    stats {
+      cpu_load: "بار CPU"
+      ram_usage: "مصرف RAM"
+      ai_models: "مدل‌های هوش مصنوعی"
+      models_active {
+        zero: "{} فعال"
+        one: "{} فعال"
+        other: "{} فعال"
+      }
+    }
+    services {
+      title: "وضعیت سرویس‌ها"
+      ollama_api: "Ollama API"
+      peers {
+        zero: "{} همتا"
+        one: "{} همتا"
+        other: "{} همتا"
+      }
+      inactive: "غیرفعال"
+      local_storage: "ذخیره‌سازی محلی"
+      ok: "OK"
+      error: "ERR"
+    }
+    recent {
+      title: "نشست‌های اخیر"
+      ghost_link_event: "اتصال برقرار شد"
+      ollama: "Ollama"
+      ollama_event: "تولید متن Phi-3"
+      minutes_ago {
+        zero: "{} دقیقه"
+        one: "{} دقیقه"
+        other: "{} دقیقه"
+      }
+    }
+    tools {
+      title: "ابزارهای سریع"
+      clean_tmp: "پاکسازی /tmp"
+      clean_tmp_done: "شبیه‌سازی: پوشه /tmp پاک شد."
+      system_logs: "گزارش‌های سیستم"
+      logs_title: "گزارش‌های سیستم (شبیه‌سازی)"
+      close: "بستن"
+    }
+  }
+  admin {
+    shell_title: "مدیریت"
+    eyebrow: "طرح کنترلر شبکه"
+    title: "پنل مدیریت"
+    broadcast {
+      title: "کنترل پخش همگانی (شبیه‌سازی)"
+      subtitle: "ارسال پیام اضطراری به همه گره‌ها"
+    }
+  }
+  widgets {
+    tool_header {
+      how_it_works: "نحوه کار"
+    }
+  }
+  tools {
+    toolbox {
+      title: "جعبه‌ابزار"
+      subtitle: "همه ابزارهای IT شما، ۱۰۰٪ آفلاین. هیچ داده‌ای از دستگاه شما خارج نمی‌شود."
+      stat_tools {
+        zero: "ابزار"
+        one: "ابزار"
+        other: "ابزار"
+      }
+      stat_simulators {
+        zero: "شبیه‌ساز"
+        one: "شبیه‌ساز"
+        other: "شبیه‌ساز"
+      }
+      search_hint: "جستجوی ابزار یا قابلیت…"
+      filter_all: "همه"
+      filter_simulators: "شبیه‌سازها"
+      favorites_title: "علاقه‌مندی‌ها"
+      favorites_count {
+        zero: "{} ابزار سنجاق‌شده شما"
+        one: "{} ابزار سنجاق‌شده شما"
+        other: "{} ابزار سنجاق‌شده شما"
+      }
+      category_count {
+        zero: "{} ابزار"
+        one: "{} ابزار"
+        other: "{} ابزار"
+      }
+      search_results: "نتایج جستجو"
+      found_count {
+        zero: "{} ابزار پیدا شد"
+        one: "{} ابزار پیدا شد"
+        other: "{} ابزار پیدا شد"
+      }
+      simulators_title: "شبیه‌سازهای تعاملی"
+      simulators_count {
+        zero: "{} شبیه‌سازی در دسترس"
+        one: "{} شبیه‌سازی در دسترس"
+        other: "{} شبیه‌سازی در دسترس"
+      }
+      no_results_title: "نتیجه‌ای نیست"
+      no_results_body: "هیچ ابزار یا شبیه‌سازی با \"{query}\" مطابقت ندارد."
+      footer: "۱۰۰٪ آفلاین · هیچ داده‌ای از دستگاه شما خارج نمی‌شود · بدون ردیابی · متن‌باز GPL-3.0"
+      sim_badge: "SIM"
+      unfavorite: "حذف از علاقه‌مندی‌ها"
+      favorite: "سنجاق به علاقه‌مندی‌ها"
+    }
+    category {
+      network: "شبکه و IP"
+      security: "امنیت و رمزنگاری"
+      system: "سیستم و OS"
+      dev: "توسعه و کد"
+      reference: "مرجع"
+    }
+    ip_calc {
+      title: "ماشین‌حساب IP / CIDR"
+      description: "زیرشبکه‌ها، ماسک‌ها و محدوده نشانی‌های IPv4 را سریع محاسبه کنید."
+      breadcrumb: "IP Calc"
+    }
+    ports {
+      title: "فهرست پورت‌ها"
+      description: "مرجع سریع رایج‌ترین پورت‌های TCP/UDP بر اساس سرویس."
+      breadcrumb: "پورت‌ها"
+    }
+    dns {
+      title: "مرجع DNS"
+      description: "انواع رکورد DNS (A، MX، TXT، CNAME، PTR…) و کاربردهای عملی آن‌ها."
+      breadcrumb: "DNS"
+    }
+    bandwidth {
+      title: "پهنای باند و زمان دانلود"
+      description: "زمان انتقال را از روی سرعت شبکه و اندازه فایل محاسبه کنید."
+      breadcrumb: "پهنای باند"
+    }
+    http_status {
+      title: "کدهای وضعیت HTTP"
+      description: "مرجع کامل کدهای وضعیت HTTP همراه با نکات عیب‌یابی."
+      breadcrumb: "HTTP"
+    }
+    raid {
+      title: "ماشین‌حساب RAID"
+      description: "ظرفیت قابل استفاده و تحمل خطا برای RAID 0، 1، 5، 6، 10."
+      breadcrumb: "RAID"
+    }
+    password_gen {
+      title: "تولیدکننده گذرواژه"
+      description: "گذرواژه‌های قوی با آنتروپی محاسبه‌شده بسازید. ۱۰۰٪ محلی، چیزی ارسال نمی‌شود."
+      breadcrumb: "گذرواژه"
+    }
+    hash {
+      title: "تولیدکننده هش"
+      description: "هش‌های MD5، SHA-1 و SHA-256 یک متن را محاسبه کنید. هش‌های رمزنگاری را بفهمید."
+      breadcrumb: "هش"
+    }
+    anonymity {
+      title: "هویت شبکه و حریم خصوصی"
+      description: "اطلاعات شبکه محلی: نام میزبان، MAC، کاربر، IPv6/mDNS/TTL."
+      breadcrumb: "هویت شبکه"
+    }
+    ssh {
+      title: "دستیار SSH"
+      description: "راهنمای کامل ~/.ssh/config، کلیدهای Ed25519، میزبان‌های bastion و بهترین روش‌های امنیتی."
+      breadcrumb: "SSH"
+    }
+    safe_tools {
+      title: "ابزارهای چندمنظوره ایمن"
+      description: "عیب‌یابی شبکه/سیستم/ذخیره‌سازی در جعبه شنی — بدون اجرای دستورهای دلخواه."
+      breadcrumb: "ابزارهای ایمن"
+      network_off: "شبکه غیرفعال است"
+      intro: "ابزارهای فهرست مجاز، بدون اجرای دستور دلخواه. همه‌چیز آفلاین کار می‌کند."
+      intro_web: "وب: برخی قابلیت‌های ذخیره‌سازی محلی به دلیل مرورگر محدود است."
+      permissions: "مجوزها (جعبه شنی)"
+      perm_network: "شبکه (فقط خواندنی)"
+      perm_network_desc: "وضعیت رادیو و IP محلی را نشان می‌دهد"
+      perm_system: "سیستم (فقط خواندنی)"
+      perm_system_desc: "اطلاعات دستگاه را نشان می‌دهد"
+      perm_system_desc_web: "اطلاعات مرورگر را نشان می‌دهد"
+      perm_storage: "ذخیره‌سازی (فقط خواندنی)"
+      perm_storage_desc: "فضای مصرفی برنامه را اندازه می‌گیرد"
+      logs_cleared: "گزارش‌های ابزار پاک شد."
+      clear_logs: "پاک کردن گزارش‌ها"
+      net_diag: "عیب‌یابی شبکه"
+      net_diag_desc: "اتصال + IP/SSID (در صورت وجود)"
+      device_info: "اطلاعات سیستم"
+      device_info_desc: "مدل، سیستم‌عامل، نسخه و غیره."
+      device_info_desc_web: "مرورگر، پلتفرم"
+      storage: "ذخیره‌سازی برنامه"
+      storage_desc: "ماژول‌ها، پشتیبان‌ها، اسنپ‌شات‌ها"
+      run: "اجرا"
+      close: "بستن"
+      connectivity: "اتصال: {types}"
+      wifi: "Wi‑Fi: {name}"
+      ip: "IP: {ip}"
+      size_modules: "ماژول‌ها: {size}"
+      size_backups: "پشتیبان‌ها: {size}"
+      size_snapshots: "اسنپ‌شات‌ها: {size}"
+      unit_b: "B"
+      unit_kb: "KB"
+      unit_mb: "MB"
+      unit_gb: "GB"
+      conn_bluetooth: "Bluetooth"
+      conn_wifi: "Wi‑Fi"
+      conn_ethernet: "Ethernet"
+      conn_mobile: "داده همراه"
+      conn_none: "هیچ"
+      conn_vpn: "VPN"
+      conn_satellite: "ماهواره"
+      conn_other: "سایر"
+      field_browser: "مرورگر"
+      field_platform: "پلتفرم"
+      field_model: "مدل"
+      field_brand: "برند"
+      field_sdk_int: "سطح API اندروید"
+      field_system: "سیستم"
+      field_version: "نسخه"
+      field_os: "سیستم‌عامل"
+      field_arch: "معماری"
+      field_computer_name: "نام رایانه"
+      field_build_number: "شماره ساخت"
+      field_name: "توزیع"
+      field_id: "شناسه توزیع"
+      field_user_agent: "User agent"
+    }
+    chmod {
+      title: "ماشین‌حساب Chmod"
+      description: "مجوزهای یونیکس را محاسبه و مصور کنید (755 ↔ rwxr-xr-x)، همراه با توضیح."
+      breadcrumb: "Chmod"
+    }
+    cron {
+      title: "عبارت Cron"
+      description: "عبارت‌های زمان‌بندی سیستم (crontab) را رمزگشایی و آزمایش کنید."
+      breadcrumb: "Cron"
+    }
+    syslog {
+      title: "سطوح Syslog"
+      description: "مرجع ۸ سطح شدت RFC 5424 برای فیلتر کردن و فهم گزارش‌ها."
+      breadcrumb: "Syslog"
+    }
+    archive {
+      title: "مرجع سریع بایگانی"
+      description: "دستورهای tar، rsync و zip، با نمونه‌های توضیح‌دار برای پشتیبان‌گیری و انتقال."
+      breadcrumb: "بایگانی"
+    }
+    survival {
+      title: "راهنماهای بقا"
+      description: "راهنماهای اضطراری برای رفع خرابی‌های بحرانی (Windows، Mac، Linux)."
+      breadcrumb: "بقا"
+    }
+    hardware {
+      title: "مرجع سخت‌افزار"
+      description: "کدهای بوق BIOS، پورت‌ها و کانکتورهای رایج و مراجع سخت‌افزاری."
+      breadcrumb: "سخت‌افزار"
+    }
+    json {
+      title: "قالب‌بند JSON"
+      description: "JSON خود را اعتبارسنجی، قالب‌بندی و فشرده کنید. تشخیص خطاهای نحوی."
+      breadcrumb: "JSON"
+    }
+    regex {
+      title: "آزمایشگر Regex"
+      description: "عبارت‌های منظم خود را با رنگ‌آمیزی نحو و توضیح گروه‌ها آزمایش کنید."
+      breadcrumb: "Regex"
+    }
+    base64 {
+      title: "کدگذار Base64"
+      description: "متن/داده خود را به Base64 کدگذاری و کدگشایی کنید. کدگذاری دودویی به متن را بفهمید."
+      breadcrumb: "Base64"
+    }
+    ascii {
+      title: "ASCII / Hex / Binary"
+      description: "تبدیل بین متن، هگزادسیمال، دودویی و دهدهی. پایه نحوه نمایش داده در ماشین‌ها."
+      breadcrumb: "ASCII"
+    }
+    cyber_converter {
+      title: "مبدل سایبری"
+      description: "تبدیل سریع بین ASCII، Hex، Base64، Binary و کدگذاری URL."
+      breadcrumb: "Cyber Conv"
+    }
+    scripts {
+      title: "اسکریپت‌های کاربردی"
+      description: "کتابخانه اسکریپت‌های Batch، PowerShell و Bash توضیح‌دار برای خودکارسازی."
+      breadcrumb: "اسکریپت‌ها"
+    }
+    glossary {
+      title: "واژه‌نامه فناوری"
+      description: "تعریف‌های روشن اصطلاحات IT برای همه سطوح."
+      breadcrumb: "واژه‌نامه"
+    }
+    data_converter {
+      title: "مبدل داده"
+      description: "واحدهای ذخیره‌سازی خود (بایت، KB، MB، GB، TB) را بدون خطا تبدیل کنید."
+      breadcrumb: "مبدل"
+    }
+  }
+  common {
+    continue: "ادامه"
+  }
+}

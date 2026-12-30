@@ -1,0 +1,117 @@
+tdc-version: 2
+type: course
+
+course "api-rest" {
+  title: "APIs REST : Construire le Web Moderne"
+  description: "Comprends et construis des APIs REST professionnelles. JSON, HTTP verbs, authentification, rate limiting — de consommateur à créateur."
+  category: "web"
+  level: "beginner"
+  duration: "4h"
+  icon: "Api"
+  keywords: ["API", "REST", "HTTP", "JSON", "backend", "web", "CRUD", "authentification"]
+
+  module "qu-est-ce-api" {
+    title: "Une API c'est Quoi ? La Métaphore du Serveur de Restaurant"
+    duration: "20min"
+    content: """
+# L'API, c'est le Serveur au Restaurant
+
+Tu es client dans un restaurant (ton application). Tu ne vas pas en cuisine préparer ton repas toi-même (la base de données). À la place, tu appelles le **serveur** — l'API — qui prend ta commande, va en cuisine, et te rapporte exactement ce que tu as demandé.
+
+```
+Client (app mobile) → API REST → Base de données
+ "Je veux la liste des cours" → SELECT * FROM courses
+ ← [{id: 1, title: 'Linux'}, ...] ←
+```
+
+---
+
+## Les 4 Verbes HTTP : CRUD
+
+```
+GET → Lire/Récupérer (R - Read)
+POST → Créer (C - Create)
+PUT → Remplacer (U - Update complet)
+PATCH → Modifier partiel (U - Update partiel)
+DELETE → Supprimer (D - Delete)
+
+Exemples concrets sur une API de cours :
+
+GET /api/cours → Liste tous les cours
+GET /api/cours/42 → Détails du cours n°42
+POST /api/cours → Créer un nouveau cours
+PUT /api/cours/42 → Remplacer entièrement le cours 42
+PATCH /api/cours/42 → Modifier seulement le titre du cours 42
+DELETE /api/cours/42 → Supprimer le cours 42
+```
+
+---
+
+## Codes HTTP : Le Langage des Statuts
+
+```
+2xx Succès
+ 200 OK → Réponse normale
+ 201 Created → Ressource créée avec succès
+ 204 No Content → Succès, rien à renvoyer (DELETE)
+
+3xx ↪ Redirection
+ 301 Moved Permanently → L'URL a changé définitivement
+ 304 Not Modified → Utilise le cache
+
+4xx Erreur CLIENT
+ 400 Bad Request → Ta requête est mal formée
+ 401 Unauthorized → Non authentifié (token manquant)
+ 403 Forbidden → Authentifié mais pas autorisé
+ 404 Not Found → Ressource introuvable
+ 429 Too Many Req → Rate limit dépassé
+
+5xx Erreur SERVEUR
+ 500 Internal Server Error → Bug côté serveur
+ 502 Bad Gateway → Serveur intermédiaire défaillant
+ 503 Service Unavailable → Serveur surchargé ou en maintenance
+```
+
+---
+
+## Structure d'une Réponse REST Professionnelle
+
+```json
+{
+ "status": "success",
+ "data": {
+ "id": 42,
+ "title": "Linux : Le Pouvoir du Terminal",
+ "level": "beginner",
+ "progress": 75
+ },
+ "meta": {
+ "timestamp": "2024-01-15T14:32:00Z",
+ "version": "v2",
+ "requestId": "a1b2c3d4"
+ }
+}
+```
+"""
+    codeblock "python" {
+      title: "API REST complète avec FastAPI"
+      code: "# Installation : pip install fastapi uvicorn\n# Lancement  : uvicorn api:app --reload\n\nfrom fastapi import FastAPI, HTTPException, status\nfrom pydantic import BaseModel\nfrom typing import Optional\nfrom datetime import datetime\n\napp = FastAPI(title=\"TUTODECODE API\", version=\"1.0.0\")\n\n# --- Modèle de données ---\nclass Cours(BaseModel):\n    title: str\n    description: str\n    level: str  # beginner | intermediate | advanced\n    duration: str\n\nclass CoursDB(Cours):\n    id: int\n    created_at: datetime\n\n# Base de données en mémoire (remplacer par PostgreSQL en prod)\ndb: dict[int, CoursDB] = {\n    1: CoursDB(id=1, title=\"Linux\", description=\"Terminal\",\n               level=\"beginner\", duration=\"6h\",\n               created_at=datetime.now()),\n    2: CoursDB(id=2, title=\"Docker\", description=\"Containers\",\n               level=\"intermediate\", duration=\"4h\",\n               created_at=datetime.now()),\n}\nnext_id = 3\n\n# --- Endpoints ---\n\n@app.get(\"/\")  # Health check\ndef root():\n    return {\"status\": \"ok\", \"message\": \"TUTODECODE API\"}\n\n@app.get(\"/api/cours\", response_model=list[CoursDB])\ndef liste_cours(level: Optional[str] = None):\n    \"\"\"Liste tous les cours, filtrables par level\"\"\"\n    cours = list(db.values())\n    if level:\n        cours = [c for c in cours if c.level == level]\n    return cours\n\n@app.get(\"/api/cours/{cours_id}\", response_model=CoursDB)\ndef get_cours(cours_id: int):\n    \"\"\"Récupère un cours par son ID\"\"\"\n    if cours_id not in db:\n        raise HTTPException(\n            status_code=status.HTTP_404_NOT_FOUND,\n            detail=f\"Cours {cours_id} introuvable\"\n        )\n    return db[cours_id]\n\n@app.post(\"/api/cours\", response_model=CoursDB, status_code=201)\ndef creer_cours(cours: Cours):\n    \"\"\"Crée un nouveau cours\"\"\"\n    global next_id\n    nouveau = CoursDB(id=next_id, created_at=datetime.now(), **cours.dict())\n    db[next_id] = nouveau\n    next_id += 1\n    return nouveau\n\n@app.delete(\"/api/cours/{cours_id}\", status_code=204)\ndef supprimer_cours(cours_id: int):\n    \"\"\"Supprime un cours\"\"\"\n    if cours_id not in db:\n        raise HTTPException(status_code=404, detail=\"Cours introuvable\")\n    del db[cours_id]\n    # 204 = No Content, on ne retourne rien\n\n# Test avec curl :\n# curl http://localhost:8000/api/cours\n# curl -X POST http://localhost:8000/api/cours -H 'Content-Type: application/json' \\\n#      -d '{\"title\":\"Python\",\"description\":\"Scripting\",\"level\":\"beginner\",\"duration\":\"5h\"}'"
+    }
+    quiz {
+      question "Quel verbe HTTP utiliser pour modifier partiellement une ressource ?" {
+        - "GET"
+        - "POST"
+        + "PATCH"
+        - "OPTIONS"
+        explanation: "PATCH modifie partiellement une ressource (seulement les champs envoyés), alors que PUT la remplace entièrement."
+      }
+      question "Que signifie le code HTTP 403 ?" {
+        - "La ressource n'existe pas"
+        - "Authentification requise (pas de token)"
+        + "Authentifié mais sans permission d'accéder à cette ressource"
+        - "Trop de requêtes envoyées"
+        explanation: "401 = non authentifié. 403 = authentifié mais interdit. La distinction est importante : 401 invite à se reconnecter, 403 dit 'tu ne passeras pas'."
+      }
+    }
+  }
+}

@@ -1,0 +1,699 @@
+tdc-version: 2
+type: translations
+
+translations "ar" {
+  app {
+    title: "T2DECODE"
+  }
+  menu {
+    home: "الرئيسية"
+    tools: "الأدوات"
+    cheat_sheets: "أوراق مرجعية"
+    netkit: "NetKit"
+    ai_chat: "Ghost AI"
+    settings: "الإعدادات"
+    roadmap: "خارطة الطريق"
+    lab: "T2C Lab"
+    ghost_link: "Ghost Link"
+    marketplace: "المتجر"
+    phantom: "T2C-Phantom"
+  }
+  language {
+    select_title: "اختر لغتك"
+  }
+  home {
+    title: "الرئيسية"
+    tagline: "تعلّم. ابنِ. افهم."
+    integrity_alert: "تنبيه سلامة: يبدو أن بعض الملفات قد عُدّلت."
+    banner {
+      title: "تعلّم.\nابنِ.\nافهم."
+      subtitle: "افهم الحوسبة. ابنِ أدواتك الخاصة. استعد السيطرة."
+      explore: "استكشف"
+    }
+    progress {
+      chapters_ratio: "{completed} من {total} فصلًا"
+      overall: "التقدم الإجمالي"
+      resume: "متابعة التقدم"
+      start: "جاهز للبدء"
+      start_desc: "اختر مسارًا وابدأ مباشرة من الشاشة الرئيسية."
+      continue_btn: "متابعة"
+      explore_btn: "استكشف"
+    }
+    ai_panel {
+      title: "المعلّم الذكي"
+      open_chat: "فتح المحادثة"
+      optional: "مساعد ذكاء اصطناعي محلي اختياري."
+      configure: "إعداد"
+    }
+    ghost_link {
+      title: "Ghost Link"
+      open_chat: "فتح المحادثة"
+      desc: "محادثة P2P مشفّرة على شبكتك المحلية."
+      start: "ابدأ"
+    }
+    sections {
+      courses: "مسارات تقنية المعلومات"
+      my_courses: "دوراتي"
+      course_meta: "{category} · {count} فصلًا"
+      simulations: "محاكاة مهنية"
+      my_progress: "تقدّمي"
+      tools_services: "الأدوات والخدمات"
+      start_first_course: "ابدأ دورتك الأولى!"
+    }
+  }
+  shell {
+    nav {
+      home: "الرئيسية والدورات"
+      tools: "أدوات مساعدة وشبكات"
+      cheat_sheets: "أوراق مرجعية سريعة"
+      netkit: "حسابات IP وCIDR"
+      ai_chat: "المعلّم المحلي (Ollama)"
+      settings: "التفضيلات والوحدات"
+      roadmap: "شجرة المنهج"
+      lab: "المحاكيات وبيئة التجربة"
+      ghost_link: "دردشة P2P ومراسلة على الشبكة المحلية"
+      phantom: "تحديثات الدورات التلقائية"
+      marketplace: "دورات المجتمع (cours.t2c)"
+    }
+    status {
+      ai_connected: "Ghost AI: متصل بـ Ollama المحلي"
+      ai_offline: "Ghost AI: غير متصل (يعمل T2DECODE بنسبة 100% دون ذكاء اصطناعي)"
+      phantom_running: "T2C-Phantom: الطرفية نشطة"
+      phantom_ready: "T2C-Phantom: الطرفية المحلية جاهزة"
+      network_off: "غير متصل"
+      zero_network_on: "غير متصل: وضع Zero Network مفعّل"
+    }
+    breadcrumb {
+      ai_config: "إعدادات الذكاء الاصطناعي"
+      dashboard: "التشخيص"
+      course: "الدورة"
+    }
+    action {
+      back: "رجوع"
+      menu: "القائمة"
+      search: "بحث"
+    }
+    search {
+      trigger: "بحث…"
+      hint: "صفحات أو دورات أو أوامر…"
+      favorites: "المفضلة"
+      history: "السجل"
+      pages: "الصفحات"
+      results: "النتائج"
+      run: "ابحث مجددًا"
+      no_results: "لا نتائج لـ «{query}»"
+      unfavorite: "إزالة من المفضلة"
+      favorite: "إضافة إلى المفضلة"
+      no_results_hint: "جرّب كلمة أقصر أو أحد هذه الاقتراحات."
+      empty_title: "عمّ تبحث؟"
+      empty_subtitle: "صفحات ودورات وأوامر، دون اتصال."
+      favorite_added: "أُضيف إلى المفضلة"
+      favorite_removed: "أُزيل من المفضلة"
+      shortcut: "⌘K"
+      kind_course: "دورة"
+      kind_chapter: "فصل"
+      kind_cheat: "ورقة مرجعية"
+    }
+    sidebar {
+      badge: "دون اتصال"
+      progress: "التقدم"
+      chapters {
+        zero: "{done} من {total} فصل"
+        one: "{done} من {total} فصل"
+        two: "{done} من {total} فصل"
+        few: "{done} من {total} فصول"
+        many: "{done} من {total} فصلًا"
+        other: "{done} من {total} فصل"
+      }
+    }
+    sidebar_label {
+      home: "الرئيسية"
+      tools: "الأدوات"
+      cheat_sheets: "أوراق مرجعية"
+      netkit: "NETKIT"
+      ai_chat: "GHOST AI"
+      settings: "الإعدادات"
+      roadmap: "خارطة الطريق"
+      lab: "T2C LAB"
+      ghost_link: "GHOST LINK"
+      phantom: "T2C-PHANTOM"
+      marketplace: "المتجر"
+    }
+    ai {
+      checking: "جارٍ الفحص…"
+      ready: "الذكاء الاصطناعي المحلي جاهز"
+      optional: "ذكاء اصطناعي محلي اختياري"
+      models {
+        zero: "{} نموذج"
+        one: "{} نموذج"
+        two: "{} نموذجان"
+        few: "{} نماذج"
+        many: "{} نموذجًا"
+        other: "{} نموذج"
+      }
+      configure: "انقر لإعداد Ollama"
+    }
+  }
+  settings {
+    title: "الإعدادات والشفافية"
+    diagnostic {
+      link: "التشخيص الأمني"
+      link_desc: "السجلات المحلية وحالة المضيفين والتحقق من الوحدات"
+      title: "التشخيص الأمني"
+      logs: "السجلات الأمنية (محلية)"
+      no_events: "لم يُكتشف أي حدث مشبوه."
+      network: "حالة الشبكة"
+      network_value: "صارمة (HTTPS فقط)"
+      hosts: "المضيفون المسموح بهم"
+      hosts_value: "GitHub وOllama (محلي)"
+      modules: "التحقق من الوحدات"
+      modules_value: "مفعّل (البنية + SHA)"
+    }
+    network {
+      title: "إدارة شفافية الشبكة"
+      zero_network: "وضع Zero Network (أمان فائق)"
+      zero_network_desc: "يحظر جميع طلبات HTTP (بما فيها GitHub وOllama) على كل المنصات"
+      offline: "وضع عدم الاتصال العام"
+      offline_desc: "يحظر كل محاولات الاتصال (بما فيها التحديثات)"
+      phantom: "دورات من T2C Phantom"
+      phantom_desc: "عند التشغيل، يتحقق من وجود إصدار أحدث من cours.tdc على cours.t2c عبر T2C Phantom (شبكة مجهولة الهوية، دون GitHub). يُتحقق من توقيع TUTODECODE؛ ويُعرض إعادة التشغيل."
+      remote_updates_off: "التحديثات عن بُعد معطّلة: لا مزامنة عبر الشبكة."
+      zero_network_warning: "الشبكة معطّلة: لن تعمل المزامنة ولا الذكاء الاصطناعي المحلي أو البعيد عبر HTTP."
+    }
+    modules {
+      installed: "الوحدات المثبّتة"
+      id: "المعرّف: {id}"
+      delete_confirm: "حذف الوحدة {title}؟"
+      delete: "حذف الوحدة"
+    }
+    ai {
+      title: "إعدادات الذكاء الاصطناعي المحلي (Ghost AI)"
+      server_url: "عنوان خادم Ollama"
+      model: "اختيار النموذج"
+      connected: "تم اكتشاف Ollama"
+      offline: "لم يتم اكتشاف Ollama"
+      personality: "شخصية المعلّم"
+      personality_direct: "مباشر (يعطي الإجابة)"
+      personality_socratic: "سقراطي (يرشد دون إعطاء الحل)"
+      server_url_hint: "على هذا الجهاز أو الشبكة المحلية. أكّد بالضغط على Enter."
+      server_url_saved: "تم حفظ عنوان Ollama"
+    }
+    privacy {
+      title: "البيانات والخصوصية (المنظّف)"
+      clear_chat: "تنظيف الذاكرة المؤقتة"
+      clear_chat_desc: "مسح سجل المحادثات المحلي"
+      chat_cleared: "تم مسح السجل."
+      reset_progress: "إعادة ضبط التقدم"
+      reset_progress_desc: "ابدأ من الصفر (21 دورة)"
+      reset_progress_confirm: "إعادة ضبط التقدم؟"
+      progress_reset: "تمت إعادة ضبط التقدم."
+      import_course: "استيراد دورة / وحدة (.tdc، .json)"
+      import_course_desc: "استيراد دورة أُنشئت بواسطة TDC-SDK (.tdc) أو وحدة خارجية"
+      export: "تصدير البيانات"
+      export_desc: "تصدير التقدم والإعدادات إلى ملف مشفّر (AES) بكلمة مرور"
+      import: "استيراد البيانات"
+      import_desc: "استعادة التقدم والإعدادات من نسخة احتياطية مشفّرة"
+    }
+    backup {
+      password_title: "كلمة مرور النسخة الاحتياطية"
+      password: "كلمة المرور"
+      confirm_password: "تأكيد كلمة المرور"
+      exported: "تم تصدير النسخة الاحتياطية (مشفّرة)."
+      file_type: "ملفات TutoDeCode (.tdc، .json)"
+      invalid_file: "ملف غير صالح (فارغ أو أكبر من 10 ميغابايت)."
+      restored: "تمت استعادة النسخة الاحتياطية بنجاح."
+      import_failed: "فشل الاستيراد: {error}"
+    }
+    import {
+      course_imported_modules: "تم استيراد الدورة \"{title}\" بنجاح إلى وحداتك!"
+      course_imported: "تم استيراد الدورة \"{title}\" بنجاح!"
+      not_listed: "لم تُضَف الوحدة إلى قائمة الدورات."
+    }
+    workshop {
+      title: "تخصيص مساحة العمل"
+      terminal_style: "نمط الطرفية"
+      font_size: "{size}px"
+      theme: "سمة التطبيق"
+      theme_light: "فاتح"
+      theme_dark: "داكن"
+      theme_system: "تلقائي"
+    }
+    about {
+      title: "الجمعية والإشعار القانوني"
+      association: "جمعية TUTODECODE (قانون 1901)"
+      association_desc: "منظمة غير ربحية مكرّسة للتعليم الرقمي والحرية التقنية."
+      legal: "تفاصيل الجمعية والإشعار القانوني"
+      report_bug: "الإبلاغ عن خطأ / مشكلة"
+      become_tester: "كن مختبِرًا"
+      software: "البرنامج: "
+      license: "الرخصة: "
+      license_id: "GPL-3.0-only"
+      version: "الإصدار: {version}"
+    }
+    bug_report {
+      title: "الإبلاغ عن مشكلة"
+      intro: "لضمان إخفاء الهوية واحترام الخصوصية (Zero Tracking)، يتم الإبلاغ عن الأخطاء عبر قنواتنا الرسمية:"
+      channels: "• مستودع GitLab الرسمي:\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n• نسخة GitHub المرآة:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n• الدعم المباشر من الجمعية:\n  contact@tutodecode.org"
+    }
+    tester {
+      intro: "ساعدنا في تحسين T2DECODE: نحو 20 دقيقة، دون حساب أو تسجيل. يشرح الدليل ما يجب اختباره وكيفية إرسال ملاحظاتك إلينا."
+      links: "• دليل المختبِر (بالفرنسية):\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n• نموذج الملاحظات:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n• بالبريد الإلكتروني:\n  contact@tutodecode.org"
+      mail_subject: "موضوع البريد: [Test T2DECODE v{version}]"
+    }
+    dialog {
+      cancel: "إلغاء"
+      ok: "موافق"
+      confirm: "تأكيد"
+      close: "إغلاق"
+    }
+    toggle_on: "{title}: مفعّل"
+    toggle_off: "{title}: معطّل"
+    app_icon {
+      title: "أيقونة التطبيق"
+      follow_season: "اتباع الموسم"
+      follow_season_hint: "تتغير الأيقونة تلقائيًا: {} حاليًا."
+      restart_title: "إعادة التشغيل الآن؟"
+      restart_now: "إعادة التشغيل"
+      restart_later: "لاحقًا"
+      changed_launcher: "تم تغيير الأيقونة. يجب إعادة تشغيل التطبيق ليتم تحديث كل شيء."
+      changed_in_app: "تم حفظ الاختيار. تطبّق إعادة التشغيل الأيقونة الجديدة في التطبيق بأكمله."
+      platform_note: "على هذه المنصة تأتي أيقونة سطح المكتب من الحزمة المثبّتة: ينطبق الاختيار داخل التطبيق."
+      group {
+        essentials: "الأساسية"
+        seasons: "المواسم"
+        typography: "الخطوط"
+        effects: "المؤثرات"
+      }
+      variant {
+        sombre: "داكن"
+        clair: "فاتح"
+        couleur: "لون المشروع"
+        inverse: "معكوس"
+        printemps: "الربيع"
+        ete: "الصيف"
+        automne: "الخريف"
+        hiver: "الشتاء"
+        fetes: "الأعياد"
+        geometrique: "هندسي"
+        console: "وحدة تحكم"
+        classique: "كلاسيكي"
+        chaleureux: "دافئ"
+        duo: "ثنائي اللون"
+        degrade: "تدرّج"
+        contour: "حدود خارجية"
+        neon: "نيون"
+      }
+    }
+  }
+  cheat_sheets {
+    empty: "لم يتم العثور على أوامر"
+    critical_banner {
+      zero: "{} أمر يجب فهمه جيدًا قبل تنفيذه (مصنّف «حرج»)."
+      one: "{} أمر يجب فهمه جيدًا قبل تنفيذه (مصنّف «حرج»)."
+      two: "{} أمران يجب فهمهما جيدًا قبل تنفيذهما (مصنّفان «حرج»)."
+      few: "{} أوامر يجب فهمها جيدًا قبل تنفيذها (مصنّفة «حرج»)."
+      many: "{} أمرًا يجب فهمها جيدًا قبل تنفيذها (مصنّفة «حرج»)."
+      other: "{} أمر يجب فهمه جيدًا قبل تنفيذه (مصنّف «حرج»)."
+    }
+    total {
+      zero: " / {} أمر"
+      one: " / {} أمر"
+      two: " / {} أمران"
+      few: " / {} أوامر"
+      many: " / {} أمرًا"
+      other: " / {} أمر"
+    }
+    danger {
+      normal: "عادي"
+      caution: "تنبيه"
+      critical: "حرج"
+    }
+    search_hint: "ابحث عن أمر…"
+    copy: "نسخ الأمر"
+    category {
+      all: "الكل"
+      red_team: "Red Team"
+      blue_team: "Blue Team"
+      sysadmin: "إدارة الأنظمة"
+      cloud: "السحابة"
+      security: "الأمان"
+      network: "الشبكة"
+      linux: "LINUX"
+      windows: "WINDOWS"
+      docker: "DOCKER"
+      git: "GIT"
+      security_entry: "الأمان"
+      network_entry: "الشبكة"
+      git_entry: "Git"
+      text: "نص"
+      diagnostic: "التشخيص"
+      diagnostic_caps: "التشخيص"
+      dns: "DNS"
+      web: "الويب"
+      wireless: "اللاسلكي"
+      wireless_caps: "اللاسلكي"
+      interface: "الواجهة"
+      routing: "التوجيه"
+      ports: "المنافذ"
+      scan: "المسح"
+    }
+    detail {
+      title: "تفاصيل الأمر"
+      description: "الوصف"
+      common_options: "الخيارات الشائعة"
+      examples: "أمثلة للاستخدام"
+      reference: "مرجع تقني"
+      terminal: "terminal — bash"
+      table_argument: "المعامل"
+      table_description: "الوصف"
+      level_safe: "آمن"
+      level_caution: "تنبيه"
+      level_critical: "حرج"
+    }
+  }
+  dashboard {
+    shell_title: "لوحة NOC"
+    eyebrow: "مركز عمليات الشبكة"
+    title: "تشخيص فوري"
+    stats {
+      cpu_load: "حمل المعالج"
+      ram_usage: "استخدام الذاكرة RAM"
+      ai_models: "نماذج الذكاء الاصطناعي"
+      models_active {
+        zero: "{} نشط"
+        one: "{} نشط"
+        two: "{} نشطان"
+        few: "{} نشطة"
+        many: "{} نشطًا"
+        other: "{} نشط"
+      }
+    }
+    services {
+      title: "حالة الخدمات"
+      ollama_api: "Ollama API"
+      peers {
+        zero: "{} نظير"
+        one: "{} نظير"
+        two: "{} نظيران"
+        few: "{} نظراء"
+        many: "{} نظيرًا"
+        other: "{} نظير"
+      }
+      inactive: "غير نشط"
+      local_storage: "التخزين المحلي"
+      ok: "OK"
+      error: "ERR"
+    }
+    recent {
+      title: "الجلسات الأخيرة"
+      ghost_link_event: "تم إنشاء الاتصال"
+      ollama: "Ollama"
+      ollama_event: "توليد Phi-3"
+      minutes_ago {
+        zero: "{} د"
+        one: "{} د"
+        two: "{} د"
+        few: "{} د"
+        many: "{} د"
+        other: "{} د"
+      }
+    }
+    tools {
+      title: "أدوات سريعة"
+      clean_tmp: "تنظيف /tmp"
+      clean_tmp_done: "محاكاة: تم تنظيف المجلد /tmp."
+      system_logs: "سجلات النظام"
+      logs_title: "سجلات النظام (محاكاة)"
+      close: "إغلاق"
+    }
+  }
+  admin {
+    shell_title: "الإدارة"
+    eyebrow: "مخطط وحدة تحكم الشبكة"
+    title: "لوحة الإدارة"
+    broadcast {
+      title: "التحكم في البث (محاكاة)"
+      subtitle: "بثّ رسالة طارئة إلى جميع العُقد"
+    }
+  }
+  widgets {
+    tool_header {
+      how_it_works: "كيف يعمل"
+    }
+  }
+  tools {
+    toolbox {
+      title: "صندوق الأدوات"
+      subtitle: "كل أدوات تقنية المعلومات لديك، دون اتصال بنسبة 100%. لا تغادر أي بيانات جهازك."
+      stat_tools {
+        zero: "أداة"
+        one: "أداة"
+        two: "أداتان"
+        few: "أدوات"
+        many: "أداة"
+        other: "أداة"
+      }
+      stat_simulators {
+        zero: "محاكي"
+        one: "محاكي"
+        two: "محاكيان"
+        few: "محاكيات"
+        many: "محاكيًا"
+        other: "محاكي"
+      }
+      search_hint: "ابحث عن أداة أو ميزة…"
+      filter_all: "الكل"
+      filter_simulators: "المحاكيات"
+      favorites_title: "المفضلة"
+      favorites_count {
+        zero: "أدواتك المثبّتة: {}"
+        one: "أداتك المثبّتة: {}"
+        two: "أداتاك المثبّتتان: {}"
+        few: "أدواتك المثبّتة: {}"
+        many: "أدواتك المثبّتة: {}"
+        other: "أدواتك المثبّتة: {}"
+      }
+      category_count {
+        zero: "{} أداة"
+        one: "{} أداة"
+        two: "{} أداتان"
+        few: "{} أدوات"
+        many: "{} أداة"
+        other: "{} أداة"
+      }
+      search_results: "نتائج البحث"
+      found_count {
+        zero: "تم العثور على {} أداة"
+        one: "تم العثور على {} أداة"
+        two: "تم العثور على {} أداتين"
+        few: "تم العثور على {} أدوات"
+        many: "تم العثور على {} أداة"
+        other: "تم العثور على {} أداة"
+      }
+      simulators_title: "محاكيات تفاعلية"
+      simulators_count {
+        zero: "{} محاكاة متاحة"
+        one: "{} محاكاة متاحة"
+        two: "{} محاكاتان متاحتان"
+        few: "{} محاكيات متاحة"
+        many: "{} محاكاة متاحة"
+        other: "{} محاكاة متاحة"
+      }
+      no_results_title: "لا نتائج"
+      no_results_body: "لا توجد أداة أو محاكي يطابق \"{query}\"."
+      footer: "دون اتصال 100% · لا تغادر أي بيانات جهازك · بلا تتبع · مفتوح المصدر GPL-3.0"
+      sim_badge: "محاكاة"
+      unfavorite: "إزالة من المفضلة"
+      favorite: "تثبيت في المفضلة"
+    }
+    category {
+      network: "الشبكة وIP"
+      security: "الأمان والتشفير"
+      system: "النظام ونظام التشغيل"
+      dev: "التطوير والبرمجة"
+      reference: "مراجع"
+    }
+    ip_calc {
+      title: "حاسبة IP / CIDR"
+      description: "احسب بسرعة شبكاتك الفرعية IPv4 والأقنعة ونطاقات العناوين."
+      breadcrumb: "حاسبة IP"
+    }
+    ports {
+      title: "دليل المنافذ"
+      description: "مرجع سريع لأشهر منافذ TCP/UDP، حسب الخدمة."
+      breadcrumb: "المنافذ"
+    }
+    dns {
+      title: "مرجع DNS"
+      description: "أنواع سجلات DNS (A وMX وTXT وCNAME وPTR…) واستخداماتها العملية."
+      breadcrumb: "DNS"
+    }
+    bandwidth {
+      title: "عرض النطاق ووقت التنزيل"
+      description: "احسب زمن النقل انطلاقًا من سرعة الشبكة وحجم الملف."
+      breadcrumb: "عرض النطاق"
+    }
+    http_status {
+      title: "رموز حالة HTTP"
+      description: "مرجع كامل لرموز حالة HTTP مع نصائح لحل المشكلات."
+      breadcrumb: "HTTP"
+    }
+    raid {
+      title: "حاسبة RAID"
+      description: "السعة القابلة للاستخدام وتحمّل الأعطال في RAID 0 و1 و5 و6 و10."
+      breadcrumb: "RAID"
+    }
+    password_gen {
+      title: "مولّد كلمات المرور"
+      description: "أنشئ كلمات مرور قوية بإنتروبيا محسوبة. محلي 100%، لا يُرسل شيء."
+      breadcrumb: "كلمة المرور"
+    }
+    hash {
+      title: "مولّد التجزئة"
+      description: "احسب تجزئات MD5 وSHA-1 وSHA-256 لنص ما. افهم دوال التجزئة التشفيرية."
+      breadcrumb: "التجزئة"
+    }
+    anonymity {
+      title: "هوية الشبكة والخصوصية"
+      description: "معلومات الشبكة المحلية: اسم المضيف وMAC والمستخدم وIPv6/mDNS/TTL."
+      breadcrumb: "هوية الشبكة"
+    }
+    ssh {
+      title: "مساعد SSH"
+      description: "دليل شامل لـ ~/.ssh/config ومفاتيح Ed25519 وخوادم الوثوق (bastion) وأفضل ممارسات الأمان."
+      breadcrumb: "SSH"
+    }
+    safe_tools {
+      title: "أدوات آمنة متعددة"
+      description: "تشخيص الشبكة/النظام/التخزين داخل بيئة معزولة، دون تنفيذ أوامر عشوائية."
+      breadcrumb: "أدوات آمنة"
+      network_off: "الشبكة معطّلة"
+      intro: "أدوات ضمن قائمة السماح، دون تنفيذ أوامر عشوائية. كل شيء يعمل دون اتصال."
+      intro_web: "الويب: بعض ميزات التخزين المحلي محدودة بسبب المتصفح."
+      permissions: "الأذونات (بيئة معزولة)"
+      perm_network: "الشبكة (للقراءة فقط)"
+      perm_network_desc: "يعرض حالة الراديو وعنوان IP المحلي"
+      perm_system: "النظام (للقراءة فقط)"
+      perm_system_desc: "يعرض معلومات الجهاز"
+      perm_system_desc_web: "يعرض معلومات المتصفح"
+      perm_storage: "التخزين (للقراءة فقط)"
+      perm_storage_desc: "يقيس المساحة التي يستخدمها التطبيق"
+      logs_cleared: "تم مسح سجلات الأدوات."
+      clear_logs: "مسح السجلات"
+      net_diag: "تشخيص الشبكة"
+      net_diag_desc: "الاتصال + IP/SSID (إن توفر)"
+      device_info: "معلومات النظام"
+      device_info_desc: "الطراز ونظام التشغيل والإصدار وغيرها."
+      device_info_desc_web: "المتصفح والمنصة"
+      storage: "تخزين التطبيق"
+      storage_desc: "الوحدات والنسخ الاحتياطية واللقطات"
+      run: "تشغيل"
+      close: "إغلاق"
+      connectivity: "الاتصال: {types}"
+      wifi: "Wi‑Fi: {name}"
+      ip: "IP: {ip}"
+      size_modules: "الوحدات: {size}"
+      size_backups: "النسخ الاحتياطية: {size}"
+      size_snapshots: "اللقطات: {size}"
+      unit_b: "B"
+      unit_kb: "KB"
+      unit_mb: "MB"
+      unit_gb: "GB"
+      conn_bluetooth: "Bluetooth"
+      conn_wifi: "Wi‑Fi"
+      conn_ethernet: "Ethernet"
+      conn_mobile: "بيانات الجوال"
+      conn_none: "لا شيء"
+      conn_vpn: "VPN"
+      conn_satellite: "قمر صناعي"
+      conn_other: "أخرى"
+      field_browser: "المتصفح"
+      field_platform: "المنصة"
+      field_model: "الطراز"
+      field_brand: "العلامة التجارية"
+      field_sdk_int: "مستوى Android API"
+      field_system: "النظام"
+      field_version: "الإصدار"
+      field_os: "نظام التشغيل"
+      field_arch: "المعمارية"
+      field_computer_name: "اسم الحاسوب"
+      field_build_number: "رقم البناء"
+      field_name: "التوزيعة"
+      field_id: "معرّف التوزيعة"
+      field_user_agent: "User agent"
+    }
+    chmod {
+      title: "حاسبة Chmod"
+      description: "احسب وتصوّر أذونات Unix (755 ↔ rwxr-xr-x) مع شروح."
+      breadcrumb: "Chmod"
+    }
+    cron {
+      title: "تعبير Cron"
+      description: "فكّ وجرّب تعبيرات جدولة نظامك (crontab)."
+      breadcrumb: "Cron"
+    }
+    syslog {
+      title: "مستويات Syslog"
+      description: "مرجع مستويات الخطورة الثمانية في RFC 5424 لتصفية السجلات وفهمها."
+      breadcrumb: "Syslog"
+    }
+    archive {
+      title: "مرجع سريع للأرشفة"
+      description: "أوامر tar وrsync وzip مع أمثلة موضّحة للنسخ الاحتياطي والنقل."
+      breadcrumb: "الأرشفة"
+    }
+    survival {
+      title: "أدلة النجاة"
+      description: "أدلة طوارئ لإصلاح الأعطال الحرجة (Windows وMac وLinux)."
+      breadcrumb: "النجاة"
+    }
+    hardware {
+      title: "مرجع العتاد"
+      description: "رموز صفير BIOS والمنافذ الشائعة والموصلات ومراجع العتاد."
+      breadcrumb: "العتاد"
+    }
+    json {
+      title: "منسّق JSON"
+      description: "تحقق من JSON وتنسيقه وتصغيره. كشف أخطاء الصياغة."
+      breadcrumb: "JSON"
+    }
+    regex {
+      title: "مختبِر Regex"
+      description: "جرّب تعابيرك النمطية مع تمييز الصياغة وشرح المجموعات."
+      breadcrumb: "Regex"
+    }
+    base64 {
+      title: "مرمّز Base64"
+      description: "رمّز نصوصك/بياناتك وفكّ ترميزها بصيغة Base64. افهم ترميز الثنائي إلى نص."
+      breadcrumb: "Base64"
+    }
+    ascii {
+      title: "ASCII / Hex / Binary"
+      description: "حوّل بين النص والنظام السداسي عشري والثنائي والعشري. أساس تمثيل الآلات للبيانات."
+      breadcrumb: "ASCII"
+    }
+    cyber_converter {
+      title: "محوّل Cyber"
+      description: "تحويل سريع بين ASCII وHex وBase64 والثنائي وترميز URL."
+      breadcrumb: "محوّل Cyber"
+    }
+    scripts {
+      title: "سكربتات مفيدة"
+      description: "مكتبة سكربتات Batch وPowerShell وBash موضّحة للأتمتة."
+      breadcrumb: "سكربتات"
+    }
+    glossary {
+      title: "قاموس تقني"
+      description: "تعريفات واضحة لمصطلحات تقنية المعلومات لجميع المستويات."
+      breadcrumb: "القاموس"
+    }
+    data_converter {
+      title: "محوّل البيانات"
+      description: "حوّل وحدات التخزين (بايت وKB وMB وGB وTB) دون أخطاء."
+      breadcrumb: "المحوّل"
+    }
+  }
+  common {
+    continue: "متابعة"
+  }
+}

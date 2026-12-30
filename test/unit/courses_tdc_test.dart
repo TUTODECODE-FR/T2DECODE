@@ -6,19 +6,52 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tutodecode/core/services/tdc_dsl_parser.dart';
 import 'package:tutodecode/features/courses/data/course_repository.dart';
 
+/// Anciens cours JSON convertis tels quels (une seule leçon) : à réécrire en
+/// cours complets. Ne pas allonger cette liste.
+const _anciensCoursCourts = {
+  'git-github',
+  'sql-basics',
+  'api-rest',
+  'devops-cicd',
+  'algorithms-thinking',
+  'rust-intro',
+};
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('loadAll : cours .tdc + anciens cours JSON non encore remplacés',
-      () async {
+  test('loadAll : tous les cours viennent des .tdc, plus aucun JSON', () async {
     final cours = await Course.loadAll('fr');
     final ids = cours.map((c) => c.id).toList();
     expect(ids.toSet().length, ids.length, reason: 'aucun cours en double');
-    expect(ids, contains('ipv6'));
-    expect(ids, contains('linux-basics'),
-        reason: 'ancien cours pas encore réécrit');
-    expect(ids, isNot(contains('bash-scripting')),
-        reason: 'remplacé par assets/courses/fr/bash-scripting.tdc');
+    // anciens cours JSON convertis par scripts/cours_json_vers_tdc.py
+    for (final id in [
+      'ipv6',
+      'linux-basics',
+      'git-github',
+      'sql-basics',
+      'api-rest',
+      'devops-cicd',
+      'algorithms-thinking',
+      'rust-intro',
+    ]) {
+      expect(ids, contains(id));
+    }
+    expect(
+      Directory('assets/courses')
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.json')),
+      isEmpty,
+      reason: 'les cours sont en .tdc',
+    );
+  });
+
+  test('un autre locale garde tous les cours (repli sur le français)',
+      () async {
+    final fr = await Course.loadAll('fr');
+    final en = await Course.loadAll('en');
+    expect(en.map((c) => c.id).toSet(), fr.map((c) => c.id).toSet());
   });
 
   test('cours livrés avec l’app : officiels, pas « importés »', () async {
@@ -59,8 +92,10 @@ void main() {
     test('cours valide : ${f.path}', () {
       final course = Course.fromMap(TdcDslParser.parse(f.readAsStringSync()));
       expect(course.title, isNotEmpty);
-      expect(course.chapters.length, greaterThanOrEqualTo(6),
-          reason: 'un cours complet a au moins 6 chapitres');
+      if (!_anciensCoursCourts.contains(course.id)) {
+        expect(course.chapters.length, greaterThanOrEqualTo(6),
+            reason: 'un cours complet a au moins 6 chapitres');
+      }
       for (final ch in course.chapters) {
         expect(ch.content.trim(), isNotEmpty, reason: 'chapitre ${ch.id} vide');
         final quiz = ch.quiz ?? const <QuizQuestion>[];

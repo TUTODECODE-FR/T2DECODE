@@ -1,0 +1,647 @@
+tdc-version: 2
+type: translations
+
+translations "ko" {
+  app {
+    title: "T2DECODE"
+  }
+  menu {
+    home: "홈"
+    tools: "도구"
+    cheat_sheets: "치트 시트"
+    netkit: "NetKit"
+    ai_chat: "Ghost AI"
+    settings: "설정"
+    roadmap: "로드맵"
+    lab: "T2C Lab"
+    ghost_link: "Ghost Link"
+    marketplace: "마켓플레이스"
+    phantom: "T2C-Phantom"
+  }
+  language {
+    select_title: "언어 선택"
+  }
+  home {
+    title: "홈"
+    tagline: "배우고. 만들고. 이해하세요."
+    integrity_alert: "무결성 경고: 일부 리소스가 수정된 것으로 보입니다."
+    banner {
+      title: "배우고.\n만들고.\n이해하세요."
+      subtitle: "컴퓨팅을 이해하고, 나만의 도구를 만들고, 주도권을 되찾으세요."
+      explore: "둘러보기"
+    }
+    progress {
+      chapters_ratio: "{total}개 챕터 중 {completed}개 완료"
+      overall: "전체 진행률"
+      resume: "학습 이어하기"
+      start: "시작할 준비가 되었습니다"
+      start_desc: "트랙을 선택하고 홈 화면에서 바로 시작하세요."
+      continue_btn: "계속"
+      explore_btn: "둘러보기"
+    }
+    ai_panel {
+      title: "AI 튜터"
+      open_chat: "채팅 열기"
+      optional: "선택형 로컬 AI 도우미입니다."
+      configure: "설정"
+    }
+    ghost_link {
+      title: "Ghost Link"
+      open_chat: "채팅 열기"
+      desc: "로컬 네트워크의 암호화된 P2P 채팅입니다."
+      start: "시작"
+    }
+    sections {
+      courses: "IT 학습 경로"
+      my_courses: "내 강좌"
+      course_meta: "{category} · {count}개 챕터"
+      simulations: "실무 시뮬레이션"
+      my_progress: "내 진행 상황"
+      tools_services: "도구 및 서비스"
+      start_first_course: "첫 번째 강좌를 시작해 보세요!"
+    }
+  }
+  shell {
+    nav {
+      home: "홈 및 강좌"
+      tools: "유틸리티 및 네트워크"
+      cheat_sheets: "빠른 참조 시트"
+      netkit: "IP 및 CIDR 계산"
+      ai_chat: "로컬 튜터(Ollama)"
+      settings: "환경설정 및 모듈"
+      roadmap: "커리큘럼 트리"
+      lab: "시뮬레이터 및 샌드박스"
+      ghost_link: "P2P LAN 채팅 및 메시지"
+      phantom: "강좌 자동 업데이트"
+      marketplace: "커뮤니티 강좌(cours.t2c)"
+    }
+    status {
+      ai_connected: "Ghost AI: 로컬 Ollama에 연결됨"
+      ai_offline: "Ghost AI: 연결되지 않음(T2DECODE는 AI 없이도 100% 작동합니다)"
+      phantom_running: "T2C-Phantom: 터미널 활성"
+      phantom_ready: "T2C-Phantom: 로컬 터미널 준비됨"
+      network_off: "오프라인"
+      zero_network_on: "오프라인: 제로 네트워크 모드 켜짐"
+    }
+    breadcrumb {
+      ai_config: "AI 설정"
+      dashboard: "진단"
+      course: "강좌"
+    }
+    action {
+      back: "뒤로"
+      menu: "메뉴"
+      search: "검색"
+    }
+    search {
+      trigger: "검색…"
+      hint: "페이지, 강좌 또는 명령어…"
+      favorites: "즐겨찾기"
+      history: "기록"
+      pages: "페이지"
+      results: "결과"
+      run: "다시 검색"
+      no_results: "“{query}”에 대한 결과가 없습니다"
+      unfavorite: "즐겨찾기에서 제거"
+      favorite: "즐겨찾기에 추가"
+      no_results_hint: "더 짧은 단어나 아래 추천어를 시도해 보세요."
+      empty_title: "무엇을 찾고 계신가요?"
+      empty_subtitle: "페이지, 강좌, 명령어를 오프라인으로 검색합니다."
+      favorite_added: "즐겨찾기에 추가했습니다"
+      favorite_removed: "즐겨찾기에서 제거했습니다"
+      shortcut: "⌘K"
+      kind_course: "강좌"
+      kind_chapter: "챕터"
+      kind_cheat: "치트 시트"
+    }
+    sidebar {
+      badge: "오프라인"
+      progress: "진행률"
+      chapters {
+        zero: "{total}개 챕터 중 {done}개 완료"
+        other: "{total}개 챕터 중 {done}개 완료"
+      }
+    }
+    sidebar_label {
+      home: "홈"
+      tools: "도구"
+      cheat_sheets: "치트 시트"
+      netkit: "NETKIT"
+      ai_chat: "GHOST AI"
+      settings: "설정"
+      roadmap: "로드맵"
+      lab: "T2C LAB"
+      ghost_link: "GHOST LINK"
+      phantom: "T2C-PHANTOM"
+      marketplace: "마켓플레이스"
+    }
+    ai {
+      checking: "확인 중…"
+      ready: "로컬 AI 준비됨"
+      optional: "선택형 로컬 AI"
+      models {
+        zero: "모델 {}개"
+        other: "모델 {}개"
+      }
+      configure: "클릭하여 Ollama 설정"
+    }
+  }
+  settings {
+    title: "설정 및 투명성"
+    diagnostic {
+      link: "보안 진단"
+      link_desc: "로컬 로그, 호스트 상태, 모듈 검증"
+      title: "보안 진단"
+      logs: "보안 로그(로컬)"
+      no_events: "의심스러운 이벤트가 감지되지 않았습니다."
+      network: "네트워크 상태"
+      network_value: "엄격(HTTPS 전용)"
+      hosts: "허용된 호스트"
+      hosts_value: "GitHub, Ollama(로컬)"
+      modules: "모듈 검증"
+      modules_value: "활성(구조 + SHA)"
+    }
+    network {
+      title: "네트워크 투명성 관리"
+      zero_network: "제로 네트워크 모드(초고보안)"
+      zero_network_desc: "모든 플랫폼에서 GitHub와 Ollama를 포함한 모든 HTTP 요청을 차단합니다"
+      offline: "전체 오프라인 모드"
+      offline_desc: "업데이트를 포함한 모든 연결 시도를 차단합니다"
+      phantom: "T2C Phantom 강좌"
+      phantom_desc: "실행 시 T2C Phantom(익명 네트워크, GitHub 미사용)을 통해 cours.t2c에 더 새로운 cours.tdc가 있는지 확인합니다. TUTODECODE 서명을 검증하며, 재시작을 안내합니다."
+      remote_updates_off: "원격 업데이트가 비활성화되었습니다: 네트워크 동기화가 없습니다."
+      zero_network_warning: "네트워크가 비활성화되었습니다: 동기화와 HTTP 기반 원격/로컬 AI가 작동하지 않습니다."
+    }
+    modules {
+      installed: "설치된 모듈"
+      id: "ID: {id}"
+      delete_confirm: "모듈 {title}을(를) 삭제하시겠습니까?"
+      delete: "모듈 삭제"
+    }
+    ai {
+      title: "로컬 AI 설정(Ghost AI)"
+      server_url: "Ollama 서버 주소"
+      model: "모델 선택"
+      connected: "Ollama 감지됨"
+      offline: "Ollama를 감지하지 못했습니다"
+      personality: "튜터 성격"
+      personality_direct: "직접형(답을 알려줌)"
+      personality_socratic: "소크라테스식(답을 주지 않고 이끌어 줌)"
+      server_url_hint: "이 기기 또는 로컬 네트워크에서. Enter로 확인하세요."
+      server_url_saved: "Ollama 주소가 저장되었습니다"
+    }
+    privacy {
+      title: "데이터 및 개인정보(클리너)"
+      clear_chat: "캐시 정리"
+      clear_chat_desc: "로컬 채팅 기록 삭제"
+      chat_cleared: "기록이 삭제되었습니다."
+      reset_progress: "진행 상황 초기화"
+      reset_progress_desc: "처음부터 다시 시작(강좌 21개)"
+      reset_progress_confirm: "진행 상황을 초기화할까요?"
+      progress_reset: "진행 상황이 초기화되었습니다."
+      import_course: "강좌/모듈 가져오기(.tdc, .json)"
+      import_course_desc: "TDC-SDK로 만든 강좌(.tdc) 또는 외부 모듈을 가져옵니다"
+      export: "데이터 내보내기"
+      export_desc: "진행 상황과 설정을 비밀번호로 암호화된 파일(AES)로 내보냅니다"
+      import: "데이터 가져오기"
+      import_desc: "암호화된 백업에서 진행 상황과 설정을 복원합니다"
+    }
+    backup {
+      password_title: "백업 비밀번호"
+      password: "비밀번호"
+      confirm_password: "비밀번호 확인"
+      exported: "백업을 내보냈습니다(암호화됨)."
+      file_type: "TutoDeCode 파일(.tdc, .json)"
+      invalid_file: "잘못된 파일입니다(비어 있거나 10MB를 초과)."
+      restored: "백업을 성공적으로 복원했습니다."
+      import_failed: "가져오기 실패: {error}"
+    }
+    import {
+      course_imported_modules: "강좌 “{title}”을(를) 모듈로 성공적으로 가져왔습니다!"
+      course_imported: "강좌 “{title}”을(를) 성공적으로 가져왔습니다!"
+      not_listed: "모듈이 강좌 목록에 추가되지 않았습니다."
+    }
+    workshop {
+      title: "작업 공간 사용자 지정"
+      terminal_style: "터미널 스타일"
+      font_size: "{size}px"
+      theme: "앱 테마"
+      theme_light: "라이트"
+      theme_dark: "다크"
+      theme_system: "자동"
+    }
+    about {
+      title: "협회 및 법적 고지"
+      association: "TUTODECODE 협회(1901년 법)"
+      association_desc: "디지털 교육과 기술적 자유를 위한 비영리 단체입니다."
+      legal: "협회 정보 및 법적 고지"
+      report_bug: "버그/문제 신고"
+      become_tester: "테스터 되기"
+      software: "소프트웨어: "
+      license: "라이선스: "
+      license_id: "GPL-3.0-only"
+      version: "버전: {version}"
+    }
+    bug_report {
+      title: "문제 신고"
+      intro: "익명성과 개인정보 보호(트래킹 제로)를 위해 버그는 공식 채널로 신고해 주세요."
+      channels: "• 공식 GitLab 저장소:\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n• GitHub 미러:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n• 협회 직접 지원:\n  contact@tutodecode.org"
+    }
+    tester {
+      intro: "T2DECODE 개선에 도움을 주세요. 약 20분이 걸리며 계정이나 가입은 필요 없습니다. 가이드에서 테스트할 내용과 피드백을 보내는 방법을 안내합니다."
+      links: "• 테스터 가이드(프랑스어):\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n• 피드백 양식:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n• 이메일:\n  contact@tutodecode.org"
+      mail_subject: "이메일 제목: [Test T2DECODE v{version}]"
+    }
+    dialog {
+      cancel: "취소"
+      ok: "확인"
+      confirm: "확인"
+      close: "닫기"
+    }
+    toggle_on: "{title}: 켜짐"
+    toggle_off: "{title}: 꺼짐"
+    app_icon {
+      title: "앱 아이콘"
+      follow_season: "계절 따라가기"
+      follow_season_hint: "아이콘이 자동으로 바뀝니다. 현재: {}."
+      restart_title: "지금 다시 시작할까요?"
+      restart_now: "다시 시작"
+      restart_later: "나중에"
+      changed_launcher: "아이콘이 변경되었습니다. 모든 것이 최신 상태가 되려면 앱을 다시 시작해야 합니다."
+      changed_in_app: "선택이 저장되었습니다. 다시 시작하면 앱 전체에 새 아이콘이 적용됩니다."
+      platform_note: "이 플랫폼에서는 바탕화면 아이콘이 설치된 패키지에서 가져옵니다. 선택은 앱 안에서만 적용됩니다."
+      group {
+        essentials: "기본"
+        seasons: "계절"
+        typography: "서체"
+        effects: "효과"
+      }
+      variant {
+        sombre: "다크"
+        clair: "라이트"
+        couleur: "프로젝트 색상"
+        inverse: "반전"
+        printemps: "봄"
+        ete: "여름"
+        automne: "가을"
+        hiver: "겨울"
+        fetes: "휴일"
+        geometrique: "기하학"
+        console: "콘솔"
+        classique: "클래식"
+        chaleureux: "따뜻한"
+        duo: "투톤"
+        degrade: "그라디언트"
+        contour: "윤곽선"
+        neon: "네온"
+      }
+    }
+  }
+  cheat_sheets {
+    empty: "명령어를 찾을 수 없습니다"
+    critical_banner {
+      zero: "실행하기 전에 충분히 이해해야 할 명령어 {}개(“위험”으로 표시됨)."
+      other: "실행하기 전에 충분히 이해해야 할 명령어 {}개(“위험”으로 표시됨)."
+    }
+    total {
+      zero: " / 명령어 {}개"
+      other: " / 명령어 {}개"
+    }
+    danger {
+      normal: "보통"
+      caution: "주의"
+      critical: "위험"
+    }
+    search_hint: "명령어 검색…"
+    copy: "명령어 복사"
+    category {
+      all: "전체"
+      red_team: "레드팀"
+      blue_team: "블루팀"
+      sysadmin: "시스템 관리"
+      cloud: "클라우드"
+      security: "보안"
+      network: "네트워크"
+      linux: "LINUX"
+      windows: "WINDOWS"
+      docker: "DOCKER"
+      git: "GIT"
+      security_entry: "보안"
+      network_entry: "네트워크"
+      git_entry: "Git"
+      text: "텍스트"
+      diagnostic: "진단"
+      diagnostic_caps: "진단"
+      dns: "DNS"
+      web: "웹"
+      wireless: "무선"
+      wireless_caps: "무선"
+      interface: "인터페이스"
+      routing: "라우팅"
+      ports: "포트"
+      scan: "스캔"
+    }
+    detail {
+      title: "명령어 상세"
+      description: "설명"
+      common_options: "주요 옵션"
+      examples: "사용 예시"
+      reference: "기술 참조"
+      terminal: "터미널 — bash"
+      table_argument: "인수"
+      table_description: "설명"
+      level_safe: "안전"
+      level_caution: "주의"
+      level_critical: "위험"
+    }
+  }
+  dashboard {
+    shell_title: "NOC 대시보드"
+    eyebrow: "네트워크 운영 센터"
+    title: "실시간 진단"
+    stats {
+      cpu_load: "CPU 부하"
+      ram_usage: "RAM 사용량"
+      ai_models: "AI 모델"
+      models_active {
+        zero: "{}개 활성"
+        other: "{}개 활성"
+      }
+    }
+    services {
+      title: "서비스 상태"
+      ollama_api: "Ollama API"
+      peers {
+        zero: "피어 {}개"
+        other: "피어 {}개"
+      }
+      inactive: "비활성"
+      local_storage: "로컬 저장소"
+      ok: "정상"
+      error: "오류"
+    }
+    recent {
+      title: "최근 세션"
+      ghost_link_event: "연결 설정됨"
+      ollama: "Ollama"
+      ollama_event: "Phi-3 생성"
+      minutes_ago {
+        zero: "{}분"
+        other: "{}분"
+      }
+    }
+    tools {
+      title: "빠른 도구"
+      clean_tmp: "/tmp 정리"
+      clean_tmp_done: "시뮬레이션: /tmp 디렉터리를 정리했습니다."
+      system_logs: "시스템 로그"
+      logs_title: "시스템 로그(시뮬레이션)"
+      close: "닫기"
+    }
+  }
+  admin {
+    shell_title: "관리"
+    eyebrow: "네트워크 컨트롤러 플랜"
+    title: "관리자 패널"
+    broadcast {
+      title: "브로드캐스트 제어(시뮬레이션)"
+      subtitle: "모든 노드에 긴급 메시지 브로드캐스트"
+    }
+  }
+  widgets {
+    tool_header {
+      how_it_works: "작동 방식"
+    }
+  }
+  tools {
+    toolbox {
+      title: "도구 상자"
+      subtitle: "모든 IT 유틸리티를 100% 오프라인으로. 데이터는 기기 밖으로 나가지 않습니다."
+      stat_tools {
+        zero: "도구"
+        other: "도구"
+      }
+      stat_simulators {
+        zero: "시뮬레이터"
+        other: "시뮬레이터"
+      }
+      search_hint: "도구나 기능 검색…"
+      filter_all: "전체"
+      filter_simulators: "시뮬레이터"
+      favorites_title: "즐겨찾기"
+      favorites_count {
+        zero: "고정한 도구 {}개"
+        other: "고정한 도구 {}개"
+      }
+      category_count {
+        zero: "도구 {}개"
+        other: "도구 {}개"
+      }
+      search_results: "검색 결과"
+      found_count {
+        zero: "도구 {}개를 찾았습니다"
+        other: "도구 {}개를 찾았습니다"
+      }
+      simulators_title: "대화형 시뮬레이터"
+      simulators_count {
+        zero: "사용 가능한 시뮬레이션 {}개"
+        other: "사용 가능한 시뮬레이션 {}개"
+      }
+      no_results_title: "결과 없음"
+      no_results_body: "“{query}”와(과) 일치하는 도구나 시뮬레이터가 없습니다."
+      footer: "100% 오프라인 · 데이터가 기기 밖으로 나가지 않음 · 트래킹 제로 · 오픈 소스 GPL-3.0"
+      sim_badge: "SIM"
+      unfavorite: "즐겨찾기에서 제거"
+      favorite: "즐겨찾기에 고정"
+    }
+    category {
+      network: "네트워크 및 IP"
+      security: "보안 및 암호"
+      system: "시스템 및 OS"
+      dev: "개발 및 코드"
+      reference: "참조"
+    }
+    ip_calc {
+      title: "IP / CIDR 계산기"
+      description: "IPv4 서브넷, 마스크, 주소 범위를 빠르게 계산합니다."
+      breadcrumb: "IP 계산"
+    }
+    ports {
+      title: "포트 디렉터리"
+      description: "서비스별로 가장 흔한 TCP/UDP 포트를 빠르게 찾아봅니다."
+      breadcrumb: "포트"
+    }
+    dns {
+      title: "DNS 참조"
+      description: "DNS 레코드 유형(A, MX, TXT, CNAME, PTR…)과 실제 활용법."
+      breadcrumb: "DNS"
+    }
+    bandwidth {
+      title: "대역폭 및 다운로드 시간"
+      description: "네트워크 속도와 파일 크기로 전송 시간을 계산합니다."
+      breadcrumb: "대역폭"
+    }
+    http_status {
+      title: "HTTP 상태 코드"
+      description: "문제 해결 팁이 포함된 HTTP 상태 코드 전체 참조."
+      breadcrumb: "HTTP"
+    }
+    raid {
+      title: "RAID 계산기"
+      description: "RAID 0, 1, 5, 6, 10의 사용 가능 용량과 장애 허용 범위."
+      breadcrumb: "RAID"
+    }
+    password_gen {
+      title: "비밀번호 생성기"
+      description: "엔트로피를 계산해 강력한 비밀번호를 만듭니다. 100% 로컬이며 아무것도 전송되지 않습니다."
+      breadcrumb: "비밀번호"
+    }
+    hash {
+      title: "해시 생성기"
+      description: "텍스트의 MD5, SHA-1, SHA-256 해시를 계산합니다. 암호화 해시를 이해해 보세요."
+      breadcrumb: "해시"
+    }
+    anonymity {
+      title: "네트워크 ID 및 개인정보"
+      description: "로컬 네트워크 정보: 호스트 이름, MAC, 사용자, IPv6/mDNS/TTL."
+      breadcrumb: "네트워크 ID"
+    }
+    ssh {
+      title: "SSH 도우미"
+      description: "~/.ssh/config, Ed25519 키, 배스천 호스트, 보안 모범 사례에 대한 완전한 가이드."
+      breadcrumb: "SSH"
+    }
+    safe_tools {
+      title: "안전한 멀티 도구"
+      description: "임의의 명령을 실행하지 않고 샌드박스에서 네트워크/시스템/저장소를 진단합니다."
+      breadcrumb: "안전 도구"
+      network_off: "네트워크 비활성화됨"
+      intro: "허용 목록에 있는 도구만 사용하며 임의 명령은 실행하지 않습니다. 모든 기능이 오프라인으로 작동합니다."
+      intro_web: "웹: 일부 로컬 저장소 기능은 브라우저에 의해 제한됩니다."
+      permissions: "권한(샌드박스)"
+      perm_network: "네트워크(읽기 전용)"
+      perm_network_desc: "무선 상태와 로컬 IP를 표시합니다"
+      perm_system: "시스템(읽기 전용)"
+      perm_system_desc: "기기 정보를 표시합니다"
+      perm_system_desc_web: "브라우저 정보를 표시합니다"
+      perm_storage: "저장소(읽기 전용)"
+      perm_storage_desc: "앱이 사용하는 공간을 측정합니다"
+      logs_cleared: "도구 로그를 삭제했습니다."
+      clear_logs: "로그 삭제"
+      net_diag: "네트워크 진단"
+      net_diag_desc: "연결 상태 + IP/SSID(가능한 경우)"
+      device_info: "시스템 정보"
+      device_info_desc: "모델, OS, 버전 등."
+      device_info_desc_web: "브라우저, 플랫폼"
+      storage: "앱 저장소"
+      storage_desc: "모듈, 백업, 스냅샷"
+      run: "실행"
+      close: "닫기"
+      connectivity: "연결: {types}"
+      wifi: "Wi‑Fi: {name}"
+      ip: "IP: {ip}"
+      size_modules: "모듈: {size}"
+      size_backups: "백업: {size}"
+      size_snapshots: "스냅샷: {size}"
+      unit_b: "B"
+      unit_kb: "KB"
+      unit_mb: "MB"
+      unit_gb: "GB"
+      conn_bluetooth: "블루투스"
+      conn_wifi: "Wi‑Fi"
+      conn_ethernet: "이더넷"
+      conn_mobile: "모바일 데이터"
+      conn_none: "없음"
+      conn_vpn: "VPN"
+      conn_satellite: "위성"
+      conn_other: "기타"
+      field_browser: "브라우저"
+      field_platform: "플랫폼"
+      field_model: "모델"
+      field_brand: "브랜드"
+      field_sdk_int: "Android API 수준"
+      field_system: "시스템"
+      field_version: "버전"
+      field_os: "OS"
+      field_arch: "아키텍처"
+      field_computer_name: "컴퓨터 이름"
+      field_build_number: "빌드 번호"
+      field_name: "배포판"
+      field_id: "배포판 ID"
+      field_user_agent: "사용자 에이전트"
+    }
+    chmod {
+      title: "Chmod 계산기"
+      description: "Unix 권한(755 ↔ rwxr-xr-x)을 설명과 함께 계산하고 시각화합니다."
+      breadcrumb: "Chmod"
+    }
+    cron {
+      title: "Cron 표현식"
+      description: "시스템 스케줄링 표현식(crontab)을 해석하고 테스트합니다."
+      breadcrumb: "Cron"
+    }
+    syslog {
+      title: "Syslog 레벨"
+      description: "로그 필터링과 이해를 위한 RFC 5424의 8가지 심각도 수준 참조."
+      breadcrumb: "Syslog"
+    }
+    archive {
+      title: "압축·보관 빠른 참조"
+      description: "백업과 전송을 위한 tar, rsync, zip 명령어와 주석이 달린 예제."
+      breadcrumb: "보관"
+    }
+    survival {
+      title: "긴급 복구 가이드"
+      description: "심각한 장애를 해결하기 위한 긴급 가이드(Windows, Mac, Linux)."
+      breadcrumb: "긴급 복구"
+    }
+    hardware {
+      title: "하드웨어 참조"
+      description: "BIOS 비프음 코드, 일반적인 포트, 커넥터 및 하드웨어 참고 자료."
+      breadcrumb: "하드웨어"
+    }
+    json {
+      title: "JSON 포맷터"
+      description: "JSON을 검증, 정렬, 압축합니다. 구문 오류를 감지합니다."
+      breadcrumb: "JSON"
+    }
+    regex {
+      title: "정규식 테스터"
+      description: "구문 강조와 그룹 설명으로 정규식을 테스트합니다."
+      breadcrumb: "정규식"
+    }
+    base64 {
+      title: "Base64 인코더"
+      description: "텍스트/데이터를 Base64로 인코딩하고 디코딩합니다. 바이너리-텍스트 인코딩을 이해해 보세요."
+      breadcrumb: "Base64"
+    }
+    ascii {
+      title: "ASCII / 16진수 / 2진수"
+      description: "텍스트, 16진수, 2진수, 10진수 간에 변환합니다. 기계가 데이터를 표현하는 방식의 기초입니다."
+      breadcrumb: "ASCII"
+    }
+    cyber_converter {
+      title: "사이버 변환기"
+      description: "ASCII, 16진수, Base64, 2진수, URL 인코딩 간 빠른 변환."
+      breadcrumb: "사이버 변환"
+    }
+    scripts {
+      title: "유용한 스크립트"
+      description: "자동화를 위한 주석이 달린 Batch, PowerShell, Bash 스크립트 라이브러리."
+      breadcrumb: "스크립트"
+    }
+    glossary {
+      title: "IT 용어집"
+      description: "모든 수준을 위한 IT 용어의 명확한 정의."
+      breadcrumb: "용어집"
+    }
+    data_converter {
+      title: "데이터 변환기"
+      description: "저장 단위(바이트, KB, MB, GB, TB)를 오류 없이 변환합니다."
+      breadcrumb: "변환기"
+    }
+  }
+  common {
+    continue: "계속"
+  }
+}

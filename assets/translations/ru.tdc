@@ -1,0 +1,686 @@
+tdc-version: 2
+type: translations
+
+translations "ru" {
+  app {
+    title: "T2DECODE"
+  }
+  menu {
+    home: "Главная"
+    tools: "Инструменты"
+    cheat_sheets: "Шпаргалки"
+    netkit: "NetKit"
+    ai_chat: "Ghost AI"
+    settings: "Настройки"
+    roadmap: "Дорожная карта"
+    lab: "T2C Lab"
+    ghost_link: "Ghost Link"
+    marketplace: "Маркетплейс"
+    phantom: "T2C-Phantom"
+  }
+  language {
+    select_title: "Выбери свой язык"
+  }
+  home {
+    title: "Главная"
+    tagline: "Учись. Создавай. Понимай."
+    integrity_alert: "Предупреждение о целостности: похоже, некоторые ресурсы были изменены."
+    banner {
+      title: "УЧИСЬ.\nСОЗДАВАЙ.\nПОНИМАЙ."
+      subtitle: "Пойми, как устроены компьютеры. Создавай собственные инструменты. Верни себе контроль."
+      explore: "Изучить"
+    }
+    progress {
+      chapters_ratio: "{completed} из {total} глав"
+      overall: "Общий прогресс"
+      resume: "Продолжить обучение"
+      start: "Готов начать"
+      start_desc: "Выбери направление и начни прямо с главного экрана."
+      continue_btn: "Продолжить"
+      explore_btn: "Изучить"
+    }
+    ai_panel {
+      title: "ИИ-наставник"
+      open_chat: "Открыть чат"
+      optional: "Необязательный локальный ИИ-помощник."
+      configure: "Настроить"
+    }
+    ghost_link {
+      title: "Ghost Link"
+      open_chat: "Открыть чат"
+      desc: "Зашифрованный P2P-чат в твоей локальной сети."
+      start: "Запустить"
+    }
+    sections {
+      courses: "IT-направления"
+      my_courses: "Мои курсы"
+      course_meta: "{category} · глав: {count}"
+      simulations: "Профессиональные симуляции"
+      my_progress: "Мой прогресс"
+      tools_services: "Инструменты и сервисы"
+      start_first_course: "Начни свой первый курс!"
+    }
+  }
+  shell {
+    nav {
+      home: "Главная и курсы"
+      tools: "Утилиты и сети"
+      cheat_sheets: "Краткие справочники"
+      netkit: "Расчёты IP и CIDR"
+      ai_chat: "Локальный наставник (Ollama)"
+      settings: "Параметры и модули"
+      roadmap: "Дерево учебной программы"
+      lab: "Симуляторы и песочница"
+      ghost_link: "P2P-чат и сообщения в LAN"
+      phantom: "Автоматическое обновление курсов"
+      marketplace: "Курсы сообщества (cours.t2c)"
+    }
+    status {
+      ai_connected: "Ghost AI: подключён к локальной Ollama"
+      ai_offline: "Ghost AI: не подключён (T2DECODE на 100% работает без ИИ)"
+      phantom_running: "T2C-Phantom: терминал активен"
+      phantom_ready: "T2C-Phantom: локальный терминал готов"
+      network_off: "Офлайн"
+      zero_network_on: "Офлайн: режим Zero Network включён"
+    }
+    breadcrumb {
+      ai_config: "Настройки ИИ"
+      dashboard: "Диагностика"
+      course: "Курс"
+    }
+    action {
+      back: "Назад"
+      menu: "Меню"
+      search: "Поиск"
+    }
+    search {
+      trigger: "Поиск…"
+      hint: "Страницы, курсы или команды…"
+      favorites: "ИЗБРАННОЕ"
+      history: "ИСТОРИЯ"
+      pages: "СТРАНИЦЫ"
+      results: "РЕЗУЛЬТАТЫ"
+      run: "Искать снова"
+      no_results: "По запросу «{query}» ничего не найдено"
+      unfavorite: "Убрать из избранного"
+      favorite: "Добавить в избранное"
+      no_results_hint: "Попробуй более короткое слово или один из этих вариантов."
+      empty_title: "Что ты ищешь?"
+      empty_subtitle: "Страницы, курсы и команды, офлайн."
+      favorite_added: "Добавлено в избранное"
+      favorite_removed: "Убрано из избранного"
+      shortcut: "⌘K"
+      kind_course: "КУРС"
+      kind_chapter: "ГЛАВА"
+      kind_cheat: "ШПАРГАЛКА"
+    }
+    sidebar {
+      badge: "ОФЛАЙН"
+      progress: "ПРОГРЕСС"
+      chapters {
+        zero: "{done} из {total} глав"
+        one: "{done} из {total} главы"
+        few: "{done} из {total} глав"
+        many: "{done} из {total} глав"
+        other: "{done} из {total} глав"
+      }
+    }
+    sidebar_label {
+      home: "ГЛАВНАЯ"
+      tools: "ИНСТРУМЕНТЫ"
+      cheat_sheets: "ШПАРГАЛКИ"
+      netkit: "NETKIT"
+      ai_chat: "GHOST AI"
+      settings: "НАСТРОЙКИ"
+      roadmap: "ДОРОЖНАЯ КАРТА"
+      lab: "T2C LAB"
+      ghost_link: "GHOST LINK"
+      phantom: "T2C-PHANTOM"
+      marketplace: "МАРКЕТПЛЕЙС"
+    }
+    ai {
+      checking: "Проверка…"
+      ready: "Локальный ИИ готов"
+      optional: "Необязательный локальный ИИ"
+      models {
+        zero: "{} моделей"
+        one: "{} модель"
+        few: "{} модели"
+        many: "{} моделей"
+        other: "{} модели"
+      }
+      configure: "Нажми, чтобы настроить Ollama"
+    }
+  }
+  settings {
+    title: "Настройки и прозрачность"
+    diagnostic {
+      link: "Диагностика безопасности"
+      link_desc: "Локальные журналы, состояние хостов и проверка модулей"
+      title: "Диагностика безопасности"
+      logs: "ЖУРНАЛЫ БЕЗОПАСНОСТИ (ЛОКАЛЬНЫЕ)"
+      no_events: "Подозрительных событий не обнаружено."
+      network: "Состояние сети"
+      network_value: "Строгий режим (только HTTPS)"
+      hosts: "Разрешённые хосты"
+      hosts_value: "GitHub, Ollama (локально)"
+      modules: "Проверка модулей"
+      modules_value: "Активна (структура + SHA)"
+    }
+    network {
+      title: "Управление сетевой прозрачностью"
+      zero_network: "Режим Zero Network (максимальная безопасность)"
+      zero_network_desc: "Блокирует все HTTP-запросы (включая GitHub и Ollama) на всех платформах"
+      offline: "Глобальный офлайн-режим"
+      offline_desc: "Блокирует любые попытки подключения (включая обновления)"
+      phantom: "Курсы через T2C Phantom"
+      phantom_desc: "При запуске проверяет наличие более новой версии cours.tdc на cours.t2c через T2C Phantom (анонимная сеть, без GitHub). Подпись TUTODECODE проверяется; предлагается перезапуск."
+      remote_updates_off: "Удалённые обновления отключены: синхронизации по сети нет."
+      zero_network_warning: "Сеть отключена: не будут работать ни синхронизация, ни удалённый/локальный ИИ по HTTP."
+    }
+    modules {
+      installed: "Установленные модули"
+      id: "ID: {id}"
+      delete_confirm: "Удалить модуль {title}?"
+      delete: "Удалить модуль"
+    }
+    ai {
+      title: "Настройки локального ИИ (Ghost AI)"
+      server_url: "Адрес сервера Ollama"
+      model: "Выбор модели"
+      connected: "Ollama обнаружена"
+      offline: "Ollama не обнаружена"
+      personality: "Характер наставника"
+      personality_direct: "Прямой (даёт ответ)"
+      personality_socratic: "Сократовский (направляет, не давая решения)"
+      server_url_hint: "На этом устройстве или в локальной сети. Подтверди клавишей Enter."
+      server_url_saved: "Адрес Ollama сохранён"
+    }
+    privacy {
+      title: "Данные и конфиденциальность (The Cleaner)"
+      clear_chat: "Очистка кэша"
+      clear_chat_desc: "Удалить локальную историю чата"
+      chat_cleared: "История очищена."
+      reset_progress: "Сбросить прогресс"
+      reset_progress_desc: "Начать с нуля (21 курс)"
+      reset_progress_confirm: "Сбросить прогресс?"
+      progress_reset: "Прогресс сброшен."
+      import_course: "Импорт курса / модуля (.tdc, .json)"
+      import_course_desc: "Импортировать курс, созданный в TDC-SDK (.tdc), или внешний модуль"
+      export: "Экспорт данных"
+      export_desc: "Экспортировать прогресс и настройки в зашифрованный файл (AES) с паролем"
+      import: "Импорт данных"
+      import_desc: "Восстановить прогресс и настройки из зашифрованной резервной копии"
+    }
+    backup {
+      password_title: "Пароль резервной копии"
+      password: "Пароль"
+      confirm_password: "Подтверди пароль"
+      exported: "Резервная копия экспортирована (зашифрована)."
+      file_type: "Файлы TutoDeCode (.tdc, .json)"
+      invalid_file: "Недопустимый файл (пустой или больше 10 МБ)."
+      restored: "Резервная копия успешно восстановлена."
+      import_failed: "Не удалось импортировать: {error}"
+    }
+    import {
+      course_imported_modules: "Курс \"{title}\" успешно импортирован в твои модули!"
+      course_imported: "Курс \"{title}\" успешно импортирован!"
+      not_listed: "Модуль не был добавлен в список курсов."
+    }
+    workshop {
+      title: "Настройка рабочего пространства"
+      terminal_style: "Стиль терминала"
+      font_size: "{size} px"
+      theme: "Тема приложения"
+      theme_light: "Светлая"
+      theme_dark: "Тёмная"
+      theme_system: "Автоматически"
+    }
+    about {
+      title: "Ассоциация и правовая информация"
+      association: "Ассоциация TUTODECODE (Loi 1901)"
+      association_desc: "Некоммерческая организация, посвящённая цифровому образованию и технологической свободе."
+      legal: "Сведения об ассоциации и правовая информация"
+      report_bug: "Сообщить об ошибке / проблеме"
+      become_tester: "Стать тестировщиком"
+      software: "ПО: "
+      license: "ЛИЦЕНЗИЯ: "
+      license_id: "GPL-3.0-only"
+      version: "Версия: {version}"
+    }
+    bug_report {
+      title: "Сообщить о проблеме"
+      intro: "Чтобы гарантировать анонимность и уважение к приватности (Zero Tracking), об ошибках сообщают через наши официальные каналы:"
+      channels: "• Официальный репозиторий GitLab:\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n• Зеркало на GitHub:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n• Прямая поддержка от ассоциации:\n  contact@tutodecode.org"
+    }
+    tester {
+      intro: "Помоги нам улучшить T2DECODE: около 20 минут, аккаунт и регистрация не нужны. В руководстве объясняется, что тестировать и как отправить нам отзыв."
+      links: "• Руководство тестировщика (на французском):\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n• Форма обратной связи:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n• По электронной почте:\n  contact@tutodecode.org"
+      mail_subject: "Тема письма: [Test T2DECODE v{version}]"
+    }
+    dialog {
+      cancel: "Отмена"
+      ok: "OK"
+      confirm: "Подтвердить"
+      close: "Закрыть"
+    }
+    toggle_on: "{title}: вкл."
+    toggle_off: "{title}: выкл."
+    app_icon {
+      title: "Значок приложения"
+      follow_season: "Следовать за сезоном"
+      follow_season_hint: "Значок меняется сам: сейчас — {}."
+      restart_title: "Перезапустить сейчас?"
+      restart_now: "Перезапустить"
+      restart_later: "Позже"
+      changed_launcher: "Значок изменён. Чтобы всё обновилось, нужно перезапустить приложение."
+      changed_in_app: "Выбор сохранён. После перезапуска новый значок появится во всём приложении."
+      platform_note: "На этой платформе значок на рабочем столе берётся из установленного пакета: выбор применяется внутри приложения."
+      group {
+        essentials: "Основные"
+        seasons: "Сезоны"
+        typography: "Шрифты"
+        effects: "Эффекты"
+      }
+      variant {
+        sombre: "Тёмный"
+        clair: "Светлый"
+        couleur: "Цвет проекта"
+        inverse: "Инвертированный"
+        printemps: "Весна"
+        ete: "Лето"
+        automne: "Осень"
+        hiver: "Зима"
+        fetes: "Праздники"
+        geometrique: "Геометрический"
+        console: "Консоль"
+        classique: "Классический"
+        chaleureux: "Тёплый"
+        duo: "Двухцветный"
+        degrade: "Градиент"
+        contour: "Контур"
+        neon: "Неон"
+      }
+    }
+  }
+  cheat_sheets {
+    empty: "Команды не найдены"
+    critical_banner {
+      zero: "Команд, которые нужно хорошо понимать перед запуском (отмечены «Критично»): {}."
+      one: "{} команда, которую нужно хорошо понимать перед запуском (отмечена «Критично»)."
+      few: "{} команды, которые нужно хорошо понимать перед запуском (отмечены «Критично»)."
+      many: "{} команд, которые нужно хорошо понимать перед запуском (отмечены «Критично»)."
+      other: "{} команды, которые нужно хорошо понимать перед запуском (отмечены «Критично»)."
+    }
+    total {
+      zero: " / {} команд"
+      one: " / {} команда"
+      few: " / {} команды"
+      many: " / {} команд"
+      other: " / {} команды"
+    }
+    danger {
+      normal: "Обычная"
+      caution: "Осторожно"
+      critical: "Критично"
+    }
+    search_hint: "Поиск команды…"
+    copy: "Копировать команду"
+    category {
+      all: "ВСЕ"
+      red_team: "Red Team"
+      blue_team: "Blue Team"
+      sysadmin: "Сисадмин"
+      cloud: "Облако"
+      security: "БЕЗОПАСНОСТЬ"
+      network: "СЕТЬ"
+      linux: "LINUX"
+      windows: "WINDOWS"
+      docker: "DOCKER"
+      git: "GIT"
+      security_entry: "Безопасность"
+      network_entry: "Сеть"
+      git_entry: "Git"
+      text: "Текст"
+      diagnostic: "Диагностика"
+      diagnostic_caps: "ДИАГНОСТИКА"
+      dns: "DNS"
+      web: "Веб"
+      wireless: "Беспроводные сети"
+      wireless_caps: "БЕСПРОВОДНЫЕ СЕТИ"
+      interface: "ИНТЕРФЕЙС"
+      routing: "МАРШРУТИЗАЦИЯ"
+      ports: "ПОРТЫ"
+      scan: "СКАНИРОВАНИЕ"
+    }
+    detail {
+      title: "Сведения о команде"
+      description: "ОПИСАНИЕ"
+      common_options: "ЧАСТЫЕ ПАРАМЕТРЫ"
+      examples: "ПРИМЕРЫ ИСПОЛЬЗОВАНИЯ"
+      reference: "ТЕХНИЧЕСКИЙ СПРАВОЧНИК"
+      terminal: "terminal — bash"
+      table_argument: "Аргумент"
+      table_description: "Описание"
+      level_safe: "БЕЗОПАСНО"
+      level_caution: "ОСТОРОЖНО"
+      level_critical: "КРИТИЧНО"
+    }
+  }
+  dashboard {
+    shell_title: "Панель NOC"
+    eyebrow: "Центр управления сетью"
+    title: "Диагностика в реальном времени"
+    stats {
+      cpu_load: "Загрузка ЦП"
+      ram_usage: "Использование ОЗУ"
+      ai_models: "ИИ-модели"
+      models_active {
+        zero: "{} активных"
+        one: "{} активна"
+        few: "{} активны"
+        many: "{} активных"
+        other: "{} активной"
+      }
+    }
+    services {
+      title: "Состояние сервисов"
+      ollama_api: "Ollama API"
+      peers {
+        zero: "{} пиров"
+        one: "{} пир"
+        few: "{} пира"
+        many: "{} пиров"
+        other: "{} пира"
+      }
+      inactive: "Неактивно"
+      local_storage: "Локальное хранилище"
+      ok: "OK"
+      error: "ОШИБКА"
+    }
+    recent {
+      title: "Недавние сеансы"
+      ghost_link_event: "Соединение установлено"
+      ollama: "Ollama"
+      ollama_event: "Генерация Phi-3"
+      minutes_ago {
+        zero: "{} мин"
+        one: "{} мин"
+        few: "{} мин"
+        many: "{} мин"
+        other: "{} мин"
+      }
+    }
+    tools {
+      title: "Быстрые инструменты"
+      clean_tmp: "Очистить /tmp"
+      clean_tmp_done: "Симуляция: каталог /tmp очищен."
+      system_logs: "Системные журналы"
+      logs_title: "Системные журналы (симуляция)"
+      close: "Закрыть"
+    }
+  }
+  admin {
+    shell_title: "Администрирование"
+    eyebrow: "План сетевого контроллера"
+    title: "Панель администратора"
+    broadcast {
+      title: "Управление рассылкой (симуляция)"
+      subtitle: "Разослать экстренное сообщение на все узлы"
+    }
+  }
+  widgets {
+    tool_header {
+      how_it_works: "КАК ЭТО РАБОТАЕТ"
+    }
+  }
+  tools {
+    toolbox {
+      title: "Набор инструментов"
+      subtitle: "Все твои IT-утилиты, 100% офлайн. Данные не покидают твой компьютер."
+      stat_tools {
+        zero: "инструментов"
+        one: "инструмент"
+        few: "инструмента"
+        many: "инструментов"
+        other: "инструмента"
+      }
+      stat_simulators {
+        zero: "симуляторов"
+        one: "симулятор"
+        few: "симулятора"
+        many: "симуляторов"
+        other: "симулятора"
+      }
+      search_hint: "Поиск инструмента или функции…"
+      filter_all: "Все"
+      filter_simulators: "Симуляторы"
+      favorites_title: "Избранное"
+      favorites_count {
+        zero: "Закреплённых инструментов: {}"
+        one: "Закреплён {} инструмент"
+        few: "Закреплено {} инструмента"
+        many: "Закреплено {} инструментов"
+        other: "Закреплено {} инструмента"
+      }
+      category_count {
+        zero: "{} инструментов"
+        one: "{} инструмент"
+        few: "{} инструмента"
+        many: "{} инструментов"
+        other: "{} инструмента"
+      }
+      search_results: "Результаты поиска"
+      found_count {
+        zero: "Найдено инструментов: {}"
+        one: "Найден {} инструмент"
+        few: "Найдено {} инструмента"
+        many: "Найдено {} инструментов"
+        other: "Найдено {} инструмента"
+      }
+      simulators_title: "Интерактивные симуляторы"
+      simulators_count {
+        zero: "Доступно симуляций: {}"
+        one: "Доступна {} симуляция"
+        few: "Доступно {} симуляции"
+        many: "Доступно {} симуляций"
+        other: "Доступно {} симуляции"
+      }
+      no_results_title: "Ничего не найдено"
+      no_results_body: "Ни один инструмент или симулятор не соответствует «{query}»."
+      footer: "100% офлайн · Данные не покидают устройство · Никакой слежки · Open Source GPL-3.0"
+      sim_badge: "SIM"
+      unfavorite: "Убрать из избранного"
+      favorite: "Закрепить в избранном"
+    }
+    category {
+      network: "Сеть и IP"
+      security: "Безопасность и криптография"
+      system: "Система и ОС"
+      dev: "Разработка и код"
+      reference: "Справочник"
+    }
+    ip_calc {
+      title: "Калькулятор IP / CIDR"
+      description: "Быстро рассчитывай подсети IPv4, маски и диапазоны адресов."
+      breadcrumb: "IP-калькулятор"
+    }
+    ports {
+      title: "Справочник портов"
+      description: "Краткий справочник самых распространённых TCP/UDP-портов по сервисам."
+      breadcrumb: "Порты"
+    }
+    dns {
+      title: "Справочник DNS"
+      description: "Типы DNS-записей (A, MX, TXT, CNAME, PTR…) и их практическое применение."
+      breadcrumb: "DNS"
+    }
+    bandwidth {
+      title: "Пропускная способность и время загрузки"
+      description: "Рассчитывай время передачи по скорости сети и размеру файла."
+      breadcrumb: "Пропускная способность"
+    }
+    http_status {
+      title: "Коды состояния HTTP"
+      description: "Полный справочник кодов состояния HTTP с советами по устранению неполадок."
+      breadcrumb: "HTTP"
+    }
+    raid {
+      title: "Калькулятор RAID"
+      description: "Полезная ёмкость и отказоустойчивость для RAID 0, 1, 5, 6, 10."
+      breadcrumb: "RAID"
+    }
+    password_gen {
+      title: "Генератор паролей"
+      description: "Создавай надёжные пароли с расчётом энтропии. 100% локально, ничего не отправляется."
+      breadcrumb: "Пароль"
+    }
+    hash {
+      title: "Генератор хешей"
+      description: "Вычисляй хеши MD5, SHA-1 и SHA-256 для текста. Пойми, что такое криптографические хеши."
+      breadcrumb: "Хеш"
+    }
+    anonymity {
+      title: "Сетевая идентичность и приватность"
+      description: "Сведения о локальной сети: имя хоста, MAC, пользователь, IPv6/mDNS/TTL."
+      breadcrumb: "Сетевая идентичность"
+    }
+    ssh {
+      title: "Помощник по SSH"
+      description: "Полное руководство по ~/.ssh/config, ключам Ed25519, бастионным хостам и лучшим практикам безопасности."
+      breadcrumb: "SSH"
+    }
+    safe_tools {
+      title: "Безопасные мультиинструменты"
+      description: "Диагностика сети, системы и хранилища в песочнице — без запуска произвольных команд."
+      breadcrumb: "Безопасные инструменты"
+      network_off: "Сеть отключена"
+      intro: "Инструменты из белого списка, без выполнения произвольных команд. Всё работает офлайн."
+      intro_web: "Веб: некоторые функции локального хранилища ограничены браузером."
+      permissions: "Разрешения (песочница)"
+      perm_network: "Сеть (только чтение)"
+      perm_network_desc: "Показывает состояние радиомодуля и локальный IP"
+      perm_system: "Система (только чтение)"
+      perm_system_desc: "Показывает сведения об устройстве"
+      perm_system_desc_web: "Показывает сведения о браузере"
+      perm_storage: "Хранилище (только чтение)"
+      perm_storage_desc: "Измеряет место, занятое приложением"
+      logs_cleared: "Журналы инструментов очищены."
+      clear_logs: "Очистить журналы"
+      net_diag: "Диагностика сети"
+      net_diag_desc: "Подключение + IP/SSID (если доступно)"
+      device_info: "Сведения о системе"
+      device_info_desc: "Модель, ОС, версия и т. д."
+      device_info_desc_web: "Браузер, платформа"
+      storage: "Хранилище приложения"
+      storage_desc: "Модули, резервные копии, снимки"
+      run: "Запустить"
+      close: "Закрыть"
+      connectivity: "Подключение: {types}"
+      wifi: "Wi‑Fi: {name}"
+      ip: "IP: {ip}"
+      size_modules: "Модули: {size}"
+      size_backups: "Резервные копии: {size}"
+      size_snapshots: "Снимки: {size}"
+      unit_b: "Б"
+      unit_kb: "КБ"
+      unit_mb: "МБ"
+      unit_gb: "ГБ"
+      conn_bluetooth: "Bluetooth"
+      conn_wifi: "Wi‑Fi"
+      conn_ethernet: "Ethernet"
+      conn_mobile: "Мобильный интернет"
+      conn_none: "Нет"
+      conn_vpn: "VPN"
+      conn_satellite: "Спутник"
+      conn_other: "Другое"
+      field_browser: "Браузер"
+      field_platform: "Платформа"
+      field_model: "Модель"
+      field_brand: "Бренд"
+      field_sdk_int: "Уровень Android API"
+      field_system: "Система"
+      field_version: "Версия"
+      field_os: "ОС"
+      field_arch: "Архитектура"
+      field_computer_name: "Имя компьютера"
+      field_build_number: "Номер сборки"
+      field_name: "Дистрибутив"
+      field_id: "ID дистрибутива"
+      field_user_agent: "User agent"
+    }
+    chmod {
+      title: "Калькулятор Chmod"
+      description: "Рассчитывай и визуализируй права Unix (755 ↔ rwxr-xr-x) с пояснениями."
+      breadcrumb: "Chmod"
+    }
+    cron {
+      title: "Выражение Cron"
+      description: "Расшифровывай и проверяй выражения планирования в системе (crontab)."
+      breadcrumb: "Cron"
+    }
+    syslog {
+      title: "Уровни Syslog"
+      description: "Справочник по 8 уровням важности RFC 5424 для фильтрации и понимания журналов."
+      breadcrumb: "Syslog"
+    }
+    archive {
+      title: "Краткий справочник по архивации"
+      description: "Команды tar, rsync и zip с комментированными примерами для резервного копирования и передачи."
+      breadcrumb: "Архивация"
+    }
+    survival {
+      title: "Руководства по выживанию"
+      description: "Экстренные руководства по устранению критических сбоев (Windows, Mac, Linux)."
+      breadcrumb: "Выживание"
+    }
+    hardware {
+      title: "Справочник по оборудованию"
+      description: "Звуковые коды BIOS, распространённые порты, разъёмы и справочные данные по оборудованию."
+      breadcrumb: "Оборудование"
+    }
+    json {
+      title: "Форматирование JSON"
+      description: "Проверяй, форматируй и минимизируй свой JSON. Обнаружение синтаксических ошибок."
+      breadcrumb: "JSON"
+    }
+    regex {
+      title: "Тестер Regex"
+      description: "Тестируй регулярные выражения с подсветкой синтаксиса и объяснением групп."
+      breadcrumb: "Regex"
+    }
+    base64 {
+      title: "Кодировщик Base64"
+      description: "Кодируй и декодируй текст и данные в Base64. Пойми, как работает кодирование двоичных данных в текст."
+      breadcrumb: "Base64"
+    }
+    ascii {
+      title: "ASCII / Hex / Binary"
+      description: "Преобразование между текстом, шестнадцатеричной, двоичной и десятичной системами. Основа того, как машины представляют данные."
+      breadcrumb: "ASCII"
+    }
+    cyber_converter {
+      title: "Кибер-конвертер"
+      description: "Быстрое преобразование между ASCII, Hex, Base64, Binary и URL-кодированием."
+      breadcrumb: "Кибер-конв."
+    }
+    scripts {
+      title: "Полезные скрипты"
+      description: "Библиотека комментированных скриптов Batch, PowerShell и Bash для автоматизации."
+      breadcrumb: "Скрипты"
+    }
+    glossary {
+      title: "Технический глоссарий"
+      description: "Понятные определения IT-терминов для любого уровня."
+      breadcrumb: "Глоссарий"
+    }
+    data_converter {
+      title: "Конвертер данных"
+      description: "Переводи единицы хранения (байты, КБ, МБ, ГБ, ТБ) без ошибок."
+      breadcrumb: "Конвертер"
+    }
+  }
+  common {
+    continue: "Продолжить"
+  }
+}

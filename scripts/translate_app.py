@@ -5,6 +5,7 @@ import os
 import sys
 
 import requests
+from traductions_tdc import lire_tdc, vers_tdc
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
 
@@ -55,16 +56,16 @@ def main():
     lang_name = sys.argv[2]
     model = sys.argv[3] if len(sys.argv) > 3 else "qwen2.5:1.5b"
     
-    base_file = "../assets/translations/fr.json"
+    base_file = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "..", "assets", "translations", "fr.tdc"
+    )
     if not os.path.exists(base_file):
-        base_file = "assets/translations/fr.json"
-        if not os.path.exists(base_file):
-            print("Erreur: Impossible de trouver fr.json")
-            sys.exit(1)
+        print("Erreur: Impossible de trouver fr.tdc")
+        sys.exit(1)
 
     print(f"[*] Chargement de {base_file}")
     with open(base_file, "r", encoding="utf-8") as f:
-        fr_data = json.load(f)
+        fr_data = lire_tdc(f.read())
 
     flat_data = flatten_json(fr_data)
     chunks = list(chunk_dict(flat_data, 40))
@@ -114,15 +115,15 @@ JSON à traduire :
     
     # Validation stricte avant écriture
     try:
-        final_str = json.dumps(final_json, ensure_ascii=False, indent=2)
-        json.loads(final_str)
-    except (TypeError, ValueError) as e:
-        print(f"[!] ERREUR CRITIQUE: Le JSON généré est invalide ({e}). Annulation.")
+        final_str = vers_tdc(lang_code, final_json)
+        lire_tdc(final_str)
+    except (TypeError, ValueError, SystemExit) as e:
+        print(f"[!] ERREUR CRITIQUE: Le .tdc généré est invalide ({e}). Annulation.")
         sys.exit(1)
         
     out_dir = os.path.expanduser("~/Documents/T2DECODE/translations")
     os.makedirs(out_dir, exist_ok=True)
-    out_path = os.path.join(out_dir, f"{lang_code}.json")
+    out_path = os.path.join(out_dir, f"{lang_code}.tdc")
     
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(final_str)

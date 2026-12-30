@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -11,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
+import 'package:tutodecode/core/services/tdc_dsl_parser.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/features/courses/data/course_repository.dart';
 import 'package:tutodecode/features/courses/providers/courses_provider.dart';
@@ -100,13 +100,8 @@ ls -la
         (MethodCall call) async => null,
       );
       await _loadScreenshotFonts();
-      final raw = await rootBundle.loadString('assets/courses/courses_fr.json');
-      final list = json.decode(raw) as List<dynamic>;
-      final map = list
-          .cast<Map>()
-          .map((item) => Map<String, dynamic>.from(item))
-          .firstWhere((item) => item['id'] == 'api-rest');
-      apiCourse = Course.fromMap(map);
+      apiCourse = Course.fromMap(TdcDslParser.parse(
+          File('assets/courses/fr/api-rest.tdc').readAsStringSync()));
     });
 
     testWidgets('renders the restaurant lesson without repeating the title', (
