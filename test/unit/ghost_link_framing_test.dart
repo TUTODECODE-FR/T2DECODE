@@ -27,10 +27,15 @@ final Future<GhostDeviceIdentity> _identity =
 final Future<GhostLinkCodec> _codec = (() async =>
     GhostLinkCodec(keys: await _keys, identity: await _identity))();
 
-/// Seals [inner] with an arbitrary codec (another room, another clock...).
-Future<String> _sealWith(
-        GhostLinkCodec codec, Map<String, dynamic> inner) async =>
-    (await codec.seal(inner)).wire;
+/// Channel nonce the service issued to the current test connection (v4: every
+/// sealed packet is signed over it).
+String? _channel;
+
+/// Seals [inner] with an arbitrary codec (another room, another clock...),
+/// for the current connection.
+Future<String> _sealWith(GhostLinkCodec codec, Map<String, dynamic> inner,
+        {String? channel}) async =>
+    (await codec.seal(inner, channel: channel ?? _channel)).wire;
 
 /// A raw TCP client that reads newline-terminated JSON packets.
 class _Client {
@@ -55,14 +60,21 @@ class _Client {
   }
 
   final Socket socket;
+  final String ownNonce = ghostLinkRandomHex(16);
   final _closed = Completer<void>();
 
   /// Completes when the service (or the network) closes the connection.
   Future<void> get closed => _closed.future;
   late final StreamIterator<String> _lines;
 
-  static Future<_Client> connect() async =>
-      _Client(await Socket.connect('127.0.0.1', 54322));
+  /// Connects, reads the service's challenge and answers with our own (the
+  /// service seals nothing for a peer that has not sent one).
+  static Future<_Client> connect() async {
+    final c = _Client(await Socket.connect('127.0.0.1', 54322));
+    _channel = (await c.next('challenge'))['nonce'] as String;
+    c.send({'type': 'challenge', 'nonce': c.ownNonce});
+    return c;
+  }
 
   /// Next packet of [type]; throws TimeoutException if none arrives, which is
   /// what happens when the peer never sends a real newline.
@@ -88,7 +100,8 @@ class _Client {
     final codec = await _codec;
     while (true) {
       final packet = await next('secure_msg', timeout: timeout);
-      final opened = (await codec.open(packet)).message;
+      final opened =
+          (await codec.open(packet, expectedChannel: ownNonce)).message;
       expect(opened, isNotNull, reason: 'service packet must open');
       if (opened!.body['type'] == innerType) return opened.body;
     }
@@ -167,7 +180,16 @@ void main() {
         timeout: const Duration(seconds: 12));
   });
 
+  test('F1: no sealed packet goes to a client that has not proved the key',
+      () async {
+    await expectLater(
+      client.next('secure_msg', timeout: const Duration(seconds: 1)),
+      throwsA(isA<TimeoutException>()),
+    );
+  });
+
   test('handshake is sealed, signed and newline-terminated', () async {
+    await client.sendSecure({'type': 'handshake', 'name': 'Alice'});
     final hs = await client.nextSecure('handshake');
     expect(hs['name'], 'Receiver');
   });
@@ -213,6 +235,7 @@ void main() {
   );
 
   test('sendMessage writes a newline-terminated secure_msg', () async {
+    await client.sendSecure({'type': 'handshake', 'name': 'Alice'});
     await client.nextSecure('handshake'); // the connection is active
     final ok = await service.sendMessage(
       GhostPeer(
@@ -488,12 +511,108 @@ void main() {
           hasLength(1));
     });
 
-    test('concurrent transfers are capped', () async {
+    test('one sender holds at most one transfer slot (F29)', () async {
       for (var i = 0; i < 6; i++) {
         await meta('f-c$i', 10);
       }
       await barrier('m-after-cap');
-      expect(service.incomingTransferCount, 4);
+      expect(service.incomingTransferCount, 1);
+    });
+  });
+
+  group('audit F24/F28/F32/F42/F9', () {
+    test('F42: a packet made for one connection is refused on another',
+        () async {
+      final forOther = await _sealWith(await _codec, {
+        ...fromMe,
+        'id': 'm-xconn',
+        'text': 'x',
+        'ts': DateTime.now().millisecondsSinceEpoch,
+      });
+      final second = await _Client.connect(); // _channel is now the second's
+      second.socket.write('$forOther\n');
+      await expectLater(
+        second.next('ack', timeout: const Duration(seconds: 1)),
+        throwsA(isA<TimeoutException>()),
+      );
+      await second.close();
+      expect(service.getConversation(peerIp).any((m) => m.id == 'm-xconn'),
+          isFalse);
+    });
+
+    test('F32: names coming from the peer are cleaned and bounded', () async {
+      await client.sendSecure({
+        'fromName': 'x' * 5000,
+        'id': 'm-longname',
+        'text': 'hi',
+        'fileName': 'f\u202E${'y' * 5000}',
+        'ts': DateTime.now().millisecondsSinceEpoch,
+      });
+      await _until(
+        () => service.getConversation(peerIp).any((m) => m.id == 'm-longname'),
+      );
+      final m = service
+          .getConversation(peerIp)
+          .firstWhere((m) => m.id == 'm-longname');
+      expect(m.fromName.length, lessThanOrEqualTo(64));
+      expect(m.fileName!.length, lessThanOrEqualTo(128));
+      expect(m.fileName, isNot(contains('\u202E')));
+    });
+
+    test('F28: another identity speaking from a bound address is dropped',
+        () async {
+      final intruder = GhostLinkCodec(
+        keys: await _keys,
+        identity: await GhostDeviceIdentity.fromSeed(List<int>.filled(32, 9)),
+      );
+      client.socket.write('${await _sealWith(intruder, {
+            'fromName': 'Professeur',
+            'id': 'm-intruder',
+            'text': 'x',
+            'ts': DateTime.now().millisecondsSinceEpoch,
+          })}\n');
+      await _until(() => service.identityConflict(peerIp));
+      expect(service.getConversation(peerIp).any((m) => m.id == 'm-intruder'),
+          isFalse);
+      // The legitimate identity is not locked out.
+      await client.sendSecure({
+        ...fromMe,
+        'id': 'm-legit-after',
+        'text': 'x',
+        'ts': DateTime.now().millisecondsSinceEpoch,
+      });
+      expect((await client.next('ack'))['id'], 'm-legit-after');
+    });
+
+    test('F24: unauthenticated connections cannot lock out a real peer',
+        () async {
+      final flood = <Socket>[];
+      for (var i = 0; i < 40; i++) {
+        flood.add(await Socket.connect('127.0.0.1', 54322));
+      }
+      // A member still gets in and is answered.
+      final member = await _Client.connect();
+      await member.sendSecure({'type': 'handshake', 'name': 'Alice'});
+      await member.nextSecure('handshake');
+      await member.close();
+      for (final f in flood) {
+        f.destroy();
+      }
+    });
+
+    test('F24: a connection that never authenticates is closed', () async {
+      final idle = await _Client.connect();
+      await idle.closed.timeout(const Duration(seconds: 15));
+    });
+
+    test('F9/F30: the UDP budget is global, not per source address', () {
+      var unknown = 0;
+      while (service.udpBudgetAllows(known: false)) {
+        if (++unknown > 100000) break;
+      }
+      expect(unknown, lessThan(1000)); // bounded...
+      // ...and it does not starve the sources of known peers.
+      expect(service.udpBudgetAllows(known: true), isTrue);
     });
   });
 
