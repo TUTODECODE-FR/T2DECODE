@@ -1611,7 +1611,7 @@ Si tu ouvres un fichier système avec `nano` sans `sudo`, tu peux le lire, mais 
         explanation: "type indique comment le shell va interpréter un nom : alias, commande interne (builtin) ou programme avec son chemin. Pour le manuel, c'est man."
       }
       question "Comment afficher rapidement le résumé des options de la commande tar ?" {
-        - "tar -?"
+        - "tar -help"
         + "tar --help"
         - "help tar"
         - "tar /help"

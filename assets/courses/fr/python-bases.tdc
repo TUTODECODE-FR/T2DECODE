@@ -32,7 +32,7 @@ Prérequis : savoir ouvrir un terminal (Linux) ou PowerShell (Windows) et taper 
     duration: "25min"
     content: """
 ### Ce qu'est Python
-Python est un langage de programmation **interprété** : tu écris un fichier texte (un script `.py`) et un programme appelé l'**interpréteur** le lit et l'exécute ligne par ligne, sans étape de compilation visible. Il est très utilisé pour automatiser l'administration système et réseau, analyser des données, écrire des outils de sécurité ou des sites web.
+Python est un langage de programmation **interprété** : tu écris un fichier texte (un script `.py`) et un programme appelé l'**interpréteur** le lit, vérifie sa **syntaxe** (les règles d'écriture de Python), puis l'exécute ligne par ligne, sans étape de compilation visible. Il est très utilisé pour automatiser l'administration système et réseau, analyser des données, écrire des outils de sécurité ou des sites web.
 
 On parle aujourd'hui uniquement de **Python 3**. Python 2 n'est plus maintenu depuis le 1er janvier 2020 : si un tutoriel écrit `print "bonjour"` sans parenthèses, il date de Python 2 et ne fonctionnera pas.
 
@@ -53,13 +53,13 @@ Depuis Python 3.14, la méthode recommandée est le **gestionnaire d'installatio
 ```powershell
 py list              # versions installées (la version par défaut est marquée)
 py install 3.14      # installer une version précise
-python --version     # lancer la version par défaut
+python --version     # afficher la version par défaut
 ```
 
-Piège classique : sur un Windows neuf, taper `python` peut ouvrir la page du Microsoft Store au lieu de lancer Python. C'est un « alias d'exécution d'application » ; il disparaît une fois Python installé, ou se désactive dans Paramètres > Applications > Paramètres avancés des applications > Alias d'exécution d'application.
+Piège classique : sur un Windows neuf, taper `python` peut ouvrir la page du Microsoft Store au lieu de lancer Python. C'est un « alias d'exécution d'application » ; c'est un raccourci créé par Windows. Installe d'abord Python. Si le Store s'ouvre encore, va dans Paramètres > Applications > Paramètres avancés des applications > Alias d'exécution d'application, et vérifie que les alias « Python (default) » sont activés.
 
 ### L'interpréteur interactif (REPL)
-Tape `python3` (Linux) ou `py` (Windows) sans argument : tu obtiens l'invite `>>>`. Chaque ligne tapée est exécutée tout de suite et son résultat affiché. C'est parfait pour tester une idée.
+Tape `python3` (Linux) ou `py` (Windows) sans argument : tu obtiens l'invite `>>>`. Chaque ligne tapée est exécutée tout de suite, et son résultat est affiché s'il y en a un. C'est parfait pour tester une idée.
 
 ```text
 >>> 2 + 3
@@ -101,7 +101,7 @@ chmod +x bonjour.py
 ./bonjour.py
 ```
 
-`/usr/bin/env python3` cherche `python3` dans le PATH, ce qui marche aussi quand Python n'est pas dans `/usr/bin`. Sous Windows, le shebang est ignoré par l'explorateur mais lu par `py`.
+`/usr/bin/env python3` cherche `python3` dans le PATH (la liste des dossiers où le système cherche les commandes), ce qui marche aussi quand Python n'est pas dans `/usr/bin`. Windows lui-même ignore le shebang, mais la commande `py` le lit.
 
 ### Lire un message d'erreur
 Quand le programme plante, Python affiche une **trace** (traceback). Lis-la **de bas en haut** : la dernière ligne donne le type d'erreur et le message, les lignes au-dessus disent où elle s'est produite.
@@ -114,7 +114,7 @@ Traceback (most recent call last):
 TypeError: can only concatenate str (not "int") to str
 ```
 
-Ici : ligne 3, on essaie de coller (concaténer) un texte et un nombre. On verra au chapitre 2 comment corriger.
+Ici, la ligne 3 du script a été modifiée exprès pour provoquer une erreur : elle essaie de coller (concaténer) un texte et un nombre. On verra au chapitre 2 comment corriger.
 
 ### L'indentation fait partie du langage
 En Python, les blocs (le contenu d'un `if`, d'une boucle, d'une fonction) sont délimités par le **décalage** des lignes, pas par des accolades. La convention est de **4 espaces** par niveau. Mélanger tabulations et espaces provoque des erreurs `IndentationError` ou `TabError` : règle ton éditeur pour insérer 4 espaces quand tu appuies sur Tab.
@@ -122,7 +122,7 @@ En Python, les blocs (le contenu d'un `if`, d'une boucle, d'une fonction) sont d
 ### À toi de jouer
 1. Vérifie la version de Python installée sur ta machine. Note la commande utilisée et le résultat.
 2. Dans l'interpréteur interactif, calcule le nombre de secondes dans une journée, puis sors proprement.
-3. Écris un script `infos.py` qui affiche la version de Python, le système d'exploitation et le nom de la machine. Indice : les modules `sys` et `platform` contiennent `sys.version`, `platform.system()` et `platform.node()`.
+3. Écris un script `infos.py` qui affiche la version de Python, le système d'exploitation et le nom de la machine. Indice : commence le script par `import sys` et `import platform`, deux lignes qui chargent des outils livrés avec Python. Tu peux ensuite afficher `sys.version`, `platform.system()` et `platform.node()`.
 4. Un camarade lance `python bonjour.py` sur un Debian 12 et obtient `bash: python: command not found`. Explique la cause et donne deux solutions.
 
 ### Correction
@@ -153,7 +153,7 @@ print("Nom de la machine :", platform.node())
         + "python3 --version"
         - "py --version"
         - "pip --version"
-        explanation: "Sur Debian et Ubuntu, l'interpréteur s'appelle python3. La commande python n'existe pas sans le paquet python-is-python3, et py est la commande du gestionnaire d'installation sous Windows. pip affiche la version de pip, pas celle de Python."
+        explanation: "Sur Debian et Ubuntu, l'interpréteur s'appelle python3. La commande python n'existe pas sans le paquet python-is-python3, et py est la commande du gestionnaire d'installation sous Windows. pip --version sert à connaître la version de pip, et pip n'est pas toujours installé."
       }
       question "Que signifie l’invite >>> dans un terminal ?" {
         - "le terminal attend une commande bash avec les droits root"
@@ -195,7 +195,7 @@ print("Nom de la machine :", platform.node())
         + "un alias d'exécution d'application redirige vers le Store tant que Python n'est pas installé"
         - "le PATH contient trop de dossiers"
         - "il faut taper python.exe en majuscules"
-        explanation: "Windows installe des alias python.exe et python3.exe qui ouvrent le Store. Ils disparaissent quand Python est installé et peuvent se désactiver dans les paramètres avancés des applications."
+        explanation: "Windows installe des alias python.exe et python3.exe qui ouvrent le Store. Si le Store s'ouvre encore après l'installation, vérifie dans les paramètres que les alias « Python (default) » sont activés."
       }
       question "Quel logiciel ne convient pas pour écrire un script Python ?" {
         - "VS Code"
@@ -254,7 +254,7 @@ Règles pour les noms :
 • lettres, chiffres et `_`, sans commencer par un chiffre (`poste2` oui, `2poste` non) ;
 • la casse compte : `Salle` et `salle` sont deux variables différentes ;
 • les mots réservés (`if`, `for`, `class`, `def`, `True`, `None`…) sont interdits ;
-• par convention (PEP 8), on écrit en minuscules avec des tirets bas : `nombre_de_postes` (snake_case).
+• par convention (PEP 8, le guide de style officiel de Python), on écrit en minuscules avec des tirets bas : `nombre_de_postes` (snake_case).
 
 ### Les types de base
 
@@ -266,7 +266,7 @@ Règles pour les noms :
 | `bool` | vrai ou faux | `True`, `False` |
 | `NoneType` | absence de valeur | `None` |
 
-La fonction `type()` donne le type d'une valeur : `type(18)` renvoie `<class 'int'>`.
+Une **fonction** est un outil tout prêt : tu écris son nom, puis, entre parenthèses, les valeurs dont elle a besoin (ses **arguments**). Elle peut te rendre (**renvoyer**) un résultat. La fonction `type()` donne le type d'une valeur : `type(18)` renvoie `<class 'int'>`.
 
 ### Les opérateurs de calcul
 
@@ -280,9 +280,9 @@ La fonction `type()` donne le type d'une valeur : `type(18)` renvoie `<class 'in
 
 Deux pièges à connaître :
 • `//` arrondit vers le bas, même pour les négatifs : `-7 // 2` vaut `-4` ;
-• les float sont stockés en binaire avec une précision limitée : `0.1 + 0.2` donne `0.30000000000000004`. Pour comparer deux float, on teste un écart (`abs(a - b) < 1e-9`) ou on utilise `math.isclose(a, b)`.
+• les float sont stockés en binaire avec une précision limitée : `0.1 + 0.2` donne `0.30000000000000004`. Pour comparer deux float, on teste si l'écart est minuscule (`abs(a - b) < 1e-9` : `abs` enlève le signe moins, et `1e-9` vaut 0,000000001) ou on utilise `math.isclose(a, b)`, après avoir écrit `import math` en haut du script.
 
-`round()` arrondit au plus proche, et **à l'entier pair** en cas d'égalité : `round(2.5)` vaut `2`, `round(3.5)` vaut `4`. C'est la règle de l'arrondi bancaire, voulue par la documentation.
+`round()` arrondit au plus proche, et **à l'entier pair** en cas d'égalité : `round(2.5)` vaut `2`, `round(3.5)` vaut `4`. Ce n'est pas un bug : cette règle s'appelle l'arrondi bancaire.
 
 ### Convertir d'un type à l'autre
 Les fonctions `int()`, `float()`, `str()` et `bool()` convertissent :
@@ -296,9 +296,9 @@ int(3.9)        # 3 : la partie décimale est coupée, pas arrondie
 int("3.5")      # ValueError : ce texte n'est pas un entier
 ```
 
-Python ne mélange pas les types sans qu'on le lui demande : `"Total : " + 5` provoque une `TypeError`. On écrit `"Total : " + str(5)`, ou mieux une f-string (chapitre 3). À l'inverse, `"5" * 3` est permis et donne `'555'` : multiplier un texte le répète.
+Python ne colle pas un nombre à un texte sans qu'on le lui demande : `"Total : " + 5` provoque une `TypeError`. On écrit `"Total : " + str(5)`, ou mieux une f-string (chapitre 3). À l'inverse, `"5" * 3` est permis et donne `'555'` : multiplier un texte le répète.
 
-`int()` sait aussi lire d'autres bases, très utile en réseau : `int("11000000", 2)` vaut `192`, `int("ff", 16)` vaut `255`. Dans l'autre sens, `bin(192)` donne `'0b11000000'` et `format(192, "08b")` donne `'11000000'` sur 8 chiffres.
+`int()` sait aussi lire un nombre écrit dans une autre base, très utile en réseau. Le **binaire** (base 2) n'utilise que les chiffres 0 et 1. L'**hexadécimal** (base 16) utilise 0 à 9, puis a à f (a vaut 10, f vaut 15). Le deuxième argument de `int()` est la base : `int("11000000", 2)` vaut `192`, `int("ff", 16)` vaut `255`. Dans l'autre sens, `bin(192)` donne `'0b11000000'` et `format(192, "08b")` donne `'11000000'` : `b` veut dire binaire, et `08` veut dire au moins 8 chiffres, avec des zéros ajoutés devant si besoin. Le préfixe `0b` signale un nombre binaire, et `0x` un nombre hexadécimal.
 
 ### Affectations pratiques
 
@@ -311,7 +311,7 @@ OCTETS_PAR_KIO = 1024   # constante : en majuscules par convention
 ```
 
 ### À toi de jouer
-1. Un fichier ISO fait 700 Mo (1 Mo = 10⁶ octets). Écris les calculs Python qui donnent son temps de transfert en secondes sur une liaison à 100 Mbit/s, sans compter les en-têtes.
+1. Un fichier ISO fait 700 Mo (1 Mo = 10⁶ octets, et 1 octet = 8 bits). Écris les calculs Python qui donnent son temps de transfert en secondes sur une liaison à 100 Mbit/s (100 × 10⁶ bits par seconde). Ne compte pas les données que le réseau ajoute.
 2. Prédis puis vérifie dans le REPL le résultat de : `17 // 5`, `17 % 5`, `2 ** 8`, `10 / 4`, `round(0.5)`, `int("0x1F", 16)`.
 3. Ce code plante. Pourquoi ? Corrige-le.
 ```python
@@ -390,7 +390,7 @@ print("Taille en Mio :", round(taille_mio, 1))      # 667.6
         - "une erreur ValueError"
         explanation: "Appliqué à un float, int() coupe la partie décimale (troncature vers zéro), il n'arrondit pas. Pour arrondir au plus proche, on utilise round(3.9), qui vaut 4."
       }
-      question "Pourquoi 0.1 + 0.2 == 0.3 renvoie-t-il False ?" {
+      question "Le signe == teste si deux valeurs sont égales. Pourquoi 0.1 + 0.2 == 0.3 renvoie-t-il False ?" {
         - "parce que == ne fonctionne pas sur les nombres"
         + "parce que les float sont stockés en binaire avec une précision limitée et la somme vaut 0.30000000000000004"
         - "parce que 0.1 et 0.2 sont des chaînes"
@@ -418,7 +418,7 @@ print("Taille en Mio :", round(taille_mio, 1))      # 667.6
         - "int(\"C0\")"
         explanation: "int(texte, 2) lit un nombre écrit en binaire : 11000000 vaut 128 + 64 = 192. int(\"192\", 2) échoue car 9 n'est pas un chiffre binaire ; int(\"C0\") échoue sans la base 16."
       }
-      question "Que donne la chaîne 5 (un texte) multipliée par l’entier 3 ?" {
+      question "Que donne '5' * 3 ?" {
         - "15"
         + "'555'"
         - "une erreur TypeError"
@@ -447,7 +447,7 @@ print("Taille en Mio :", round(taille_mio, 1))      # 667.6
     duration: "35min"
     content: """
 ### Afficher avec print
-`print()` affiche ses arguments séparés par un espace et termine par un retour à la ligne. Deux paramètres changent ce comportement :
+`print()` affiche ses arguments séparés par un espace et termine par un retour à la ligne. Deux paramètres changent ce comportement : `sep` est le texte placé entre les valeurs, et `end` le texte placé à la fin :
 
 ```python
 print("192", "168", "10", "1", sep=".")    # 192.168.10.1
@@ -481,8 +481,8 @@ print(f"{cpu=}")                         # cpu=37.4567 (pratique pour déboguer)
 |---|---|
 | `:.2f` | 2 chiffres après la virgule |
 | `:<8` `:>8` `:^8` | aligné à gauche, à droite, centré sur 8 caractères |
-| `:03d` | entier sur 3 chiffres complété par des zéros |
-| `:08b` `:x` | binaire sur 8 chiffres, hexadécimal |
+| `:03d` | entier sur au moins 3 caractères, complété par des zéros |
+| `:08b` `:x` | binaire sur au moins 8 chiffres, hexadécimal |
 
 ### Les chaînes : indices et tranches
 Une chaîne est une suite de caractères numérotés à partir de **0**. Les indices négatifs partent de la fin.
@@ -500,6 +500,7 @@ len(mot)    # 7
 Une chaîne est **immuable** : `mot[0] = "R"` provoque une `TypeError`. Pour la modifier, on en crée une nouvelle : `mot = "R" + mot[1:]`.
 
 ### Les méthodes utiles
+Une **méthode** est une fonction qui appartient à une valeur. On écrit la valeur, un point, puis la méthode : `"Admin".lower()`.
 
 | Méthode | Effet | Exemple | Résultat |
 |---|---|---|---|
@@ -515,7 +516,7 @@ Une chaîne est **immuable** : `mot[0] = "R"` provoque une `TypeError`. Pour la 
 
 L'opérateur `in` teste la présence d'un morceau : `"Failed" in ligne`.
 
-Les méthodes **renvoient** une nouvelle chaîne, elles ne modifient pas l'originale : `nom.strip()` seul ne sert à rien, il faut écrire `nom = nom.strip()`.
+Les méthodes **renvoient** un résultat, elles ne modifient pas la chaîne d'origine : `nom.strip()` seul ne sert à rien, il faut écrire `nom = nom.strip()`.
 
 ### Caractères spéciaux et chaînes brutes
 Dans une chaîne, `\n` est un retour à la ligne et `\t` une tabulation. Un chemin Windows comme `"C:\temp\notes.txt"` est donc piégé (`\t` et `\n` sont interprétés). Deux solutions : doubler les barres (`"C:\\temp\\notes.txt"`) ou utiliser une **chaîne brute** `r"C:\temp\notes.txt"`, où les barres obliques inverses sont gardées telles quelles.
@@ -523,14 +524,14 @@ Dans une chaîne, `\n` est un retour à la ligne et `\t` une tabulation. Un chem
 ### À toi de jouer
 1. Écris un script qui demande un prénom et une année de naissance, puis affiche « Bonjour Léa, tu auras 18 ans en 2026. » (calcule l'âge atteint dans l'année en cours, que tu fixes dans une variable).
 2. Un technicien colle des adresses MAC sous la forme `AA-BB-cc-dd-EE-ff`. Écris l'expression qui la transforme en `aa:bb:cc:dd:ee:ff`.
-3. À partir de `ip = "192.168.10.37"`, récupère le dernier octet sous forme d'entier, puis affiche l'adresse du réseau en /24 (`192.168.10.0`) en utilisant `split` et `join`.
+3. À partir de `ip = "192.168.10.37"`, récupère le dernier octet (le dernier des 4 nombres) sous forme d'entier, puis affiche l'adresse du réseau en /24 (`192.168.10.0`) en utilisant `split` et `join`. Indice : `split` donne une liste. Les indices et les tranches y marchent comme sur une chaîne, et `liste + ["0"]` donne une liste avec `"0"` en plus à la fin.
 4. Affiche un tableau aligné de trois postes et leur charge CPU (`PC-1` 5.2, `PC-12` 87.456, `SRV-WEB` 43.0), noms alignés à gauche sur 8 caractères, charges à droite sur 6 avec un chiffre après la virgule.
 
 ### Correction
 1. Voir le premier bloc ci-dessous. `input` renvoie une chaîne, d'où `int(...)` avant la soustraction.
 2. `mac.lower().replace("-", ":")`. On enchaîne les méthodes : chacune renvoie une nouvelle chaîne sur laquelle on appelle la suivante.
 3. `octets = ip.split(".")` donne `['192', '168', '10', '37']` ; `int(octets[-1])` vaut `37` ; `".".join(octets[:3] + ["0"])` donne `'192.168.10.0'`.
-4. `print(f"{nom:<8}{charge:>6.1f}")` pour chaque poste. Résultat :
+4. `print(f"{nom:<8}{charge:>6.1f}")` pour chaque poste. Trois lignes `print` séparées conviennent ; le bloc de code utilise une boucle `for`, que tu verras au chapitre 5. Résultat :
 ```text
 PC-1       5.2
 PC-12     87.5
@@ -577,7 +578,7 @@ for nom, charge in [("PC-1", 5.2), ("PC-12", 87.456), ("SRV-WEB", 43.0)]:
         - "une IndexError"
         explanation: "Les indices négatifs partent de la fin : -1 est le dernier caractère, ici r. Pour retourner une chaîne, on utilise la tranche [::-1]."
       }
-      question "Quel résultat donne split() sans argument sur la chaîne « espace, a, deux espaces, b, espace » ?" {
+      question "Une chaîne contient, dans cet ordre : un espace, a, deux espaces, b, un espace. Que donne split() sans argument ?" {
         - "['', 'a', '', 'b', '']"
         + "['a', 'b']"
         - "[' a', ' b ']"
@@ -598,49 +599,49 @@ for nom, charge in [("PC-1", 5.2), ("PC-12", 87.456), ("SRV-WEB", 43.0)]:
         - "une erreur, strip() exige un argument"
         explanation: "Les chaînes sont immuables : strip() renvoie une nouvelle chaîne sans modifier l'originale. Il faut écrire nom = nom.strip() pour garder le résultat."
       }
-      question "Que produit print avec les arguments 192, 168, 10, 1 (des chaînes) et sep égal à un point ?" {
+      question "Qu’affiche print('192', '168', '10', '1', sep='.') ?" {
         - "192 168 10 1"
         + "192.168.10.1"
         - "192.168.10.1."
         - "une erreur, sep n'existe pas"
         explanation: "sep remplace l'espace placé par défaut entre les arguments. Le point n'est pas ajouté à la fin : la fin de ligne est réglée par end, qui vaut \\n par défaut."
       }
-      question "Pourquoi le chemin C:\temp\notes.txt écrit dans une chaîne Python normale pose-t-il problème ?" {
+      question "Pourquoi le chemin C:\\temp\\notes.txt écrit dans une chaîne Python normale pose-t-il problème ?" {
         - "Python refuse les chemins Windows"
         + "\\t et \\n sont interprétés comme une tabulation et un retour à la ligne"
         - "les deux-points sont interdits dans une chaîne"
         - "il faut toujours écrire les chemins en majuscules"
-        explanation: "La barre oblique inverse introduit des caractères spéciaux. On écrit r\"C:\\temp\\notes.txt\" (chaîne brute) ou on double les barres. Le module pathlib évite aussi ce souci."
+        explanation: "La barre oblique inverse introduit des caractères spéciaux. On écrit r\"C:\\temp\\notes.txt\" (chaîne brute) ou on double les barres. Sous Windows, Python accepte aussi les barres normales : C:/temp/notes.txt."
       }
       question "Quelle expression transforme la chaîne AA-BB-CC en aa:bb:cc ?" {
         - "\"AA-BB-CC\".replace(\":\", \"-\").lower()"
         + "\"AA-BB-CC\".lower().replace(\"-\", \":\")"
         - "\"AA-BB-CC\".split(\":\").lower()"
         - "lower(\"AA-BB-CC\", \"-\", \":\")"
-        explanation: "replace(ancien, nouveau) remplace les tirets par des deux-points et lower() passe en minuscules ; l'ordre des deux appels importe peu ici. La première proposition inverse les arguments de replace ; une liste n'a pas de méthode lower()."
+        explanation: "replace(ancien, nouveau) remplace les tirets par des deux-points et lower() passe en minuscules ; l'ordre des deux appels importe peu ici. replace(\":\", \"-\") inverse les arguments ; une liste n'a pas de méthode lower()."
       }
-      question "Que fait la méthode join appelée sur la chaîne point, avec la liste des chaînes 10, 0, 0, 1 ?" {
+      question "Que fait la méthode join dans '.'.join(['10', '0', '0', '1']) ?" {
         - "elle renvoie ['10.0.0.1']"
         + "elle renvoie '10.0.0.1'"
         - "elle renvoie '.10.0.0.1.'"
         - "elle lève une erreur car join attend des entiers"
         explanation: "join recolle les éléments d'une liste de chaînes en plaçant le séparateur entre eux, ni au début ni à la fin. Les éléments doivent être des chaînes : join sur des entiers lève une TypeError."
       }
-      question "La variable ligne contient « Nov 26 sshd: Failed password ». Que renvoie l’expression Failed in ligne, Failed étant une chaîne ?" {
+      question "La variable ligne contient « Nov 26 sshd: Failed password ». Que renvoie l’expression 'Failed' in ligne ?" {
         + "True"
         - "False"
         - "14"
         - "une erreur"
         explanation: "L'opérateur in teste si une sous-chaîne est présente et renvoie un booléen. Pour connaître la position, on utilise find(), qui renvoie -1 si le texte est absent."
       }
-      question "La variable mot contient la chaîne eth0. Que se passe-t-il avec mot[0] = E (la chaîne E) ?" {
+      question "La variable mot contient la chaîne eth0. Que se passe-t-il avec mot[0] = 'E' ?" {
         - "mot devient 'Eth0'"
         + "une TypeError, car une chaîne est immuable"
         - "mot devient 'E'"
         - "une IndexError"
         explanation: "On ne peut pas modifier un caractère d'une chaîne existante. On construit une nouvelle chaîne : mot = \"E\" + mot[1:]."
       }
-      question "Quelle f-string affiche 007 à partir de n = 7 ?" {
+      question "Quelle f-string affiche 007 pour n = 7 et 012 pour n = 12 ?" {
         - "f\"{n:7}\""
         - "f\"{n:.3f}\""
         + "f\"{n:03d}\""
@@ -700,7 +701,7 @@ if utilisateur == "admin" and not depuis_reseau_interne:
 Python évalue au plus court : dans `a and b`, si `a` est faux, `b` n'est même pas évalué. C'est utile pour éviter une erreur : `if liste and liste[0] == "x":` ne plante pas sur une liste vide.
 
 ### Vrai et faux implicites
-Dans un `if`, toute valeur est convertie en booléen. Sont considérés comme **faux** : `False`, `None`, `0`, `0.0`, la chaîne vide `""`, la liste vide `[]`, le dictionnaire vide `{}`. Tout le reste est vrai, y compris la chaîne `"0"` et la chaîne `"False"`.
+Dans un `if`, toute valeur est convertie en booléen. Sont considérés comme **faux** : `False`, `None`, `0`, `0.0`, la chaîne vide `""`, la liste vide `[]`, le dictionnaire vide `{}`. En résumé : `False`, `None`, zéro et tout ce qui est vide sont faux ; le reste est vrai, y compris la chaîne `"0"` et la chaîne `"False"`.
 
 ```python
 reponse = input("Nom du serveur : ").strip()
@@ -724,12 +725,12 @@ match commande:
 `_` attrape tout ce qui n'a pas été reconnu, comme un `else`.
 
 ### Une situation réelle : classer un port
-L'IANA (RFC 6335) découpe les numéros de port TCP et UDP en trois plages : **0 à 1023** ports système (bien connus, comme 22 pour SSH ou 443 pour HTTPS), **1024 à 49151** ports enregistrés (3306 pour MySQL), **49152 à 65535** ports dynamiques ou privés, utilisés comme ports source temporaires. Un numéro en dehors de 0 à 65535 est invalide, car il est codé sur 16 bits.
+Un **numéro de port** indique à une machine à quel programme les données sont destinées. L'IANA, l'organisme qui tient la liste de ces numéros, les découpe en trois plages (la règle est dans la RFC 6335 ; les RFC sont les documents qui définissent le fonctionnement d'internet) : **0 à 1023** ports système (bien connus, comme 22 pour SSH ou 443 pour HTTPS), **1024 à 49151** ports enregistrés (3306 pour MySQL), **49152 à 65535** ports dynamiques ou privés, utilisés comme ports source temporaires. Un numéro en dehors de 0 à 65535 est invalide : un numéro de port a 16 bits, et 65535 est le plus grand nombre qu'on peut écrire avec 16 bits.
 
 ### À toi de jouer
-1. Écris une fonction de classement : le script demande un numéro de port, puis affiche « système », « enregistré », « dynamique ou privé » ou « invalide ».
-2. Écris une vérification de mot de passe : il doit faire au moins 12 caractères et ne pas être égal (sans tenir compte de la casse) à `motdepasse`, `azerty123456` ou au nom d'utilisateur. Affiche « accepté » ou la raison du refus.
-3. Trouve les deux erreurs de ce code :
+1. Écris un script qui classe un port : il demande un numéro de port, puis affiche « système », « enregistré », « dynamique ou privé » ou « invalide ».
+2. Écris une vérification de mot de passe : il doit faire au moins 12 caractères et ne pas être égal (sans tenir compte de la casse) à `motdepasse1234`, `azerty123456` ou au nom d'utilisateur. Affiche « accepté » ou la raison du refus. Teste-le avec un mot de passe inventé, jamais un vrai : `input` affiche à l'écran ce que tu tapes.
+3. Trouve les trois erreurs de ce code (deux empêchent le script de démarrer) :
 ```python
 note = input("Note : ")
 if note = 20
@@ -743,7 +744,7 @@ if note = 20
 ```python
 utilisateur = "lea"
 mdp = input("Mot de passe : ")
-interdits = ["motdepasse", "azerty123456", utilisateur]
+interdits = ["motdepasse1234", "azerty123456", utilisateur.lower()]
 if len(mdp) < 12:
     print("refusé : moins de 12 caractères")
 elif mdp.lower() in interdits:
@@ -751,7 +752,7 @@ elif mdp.lower() in interdits:
 else:
     print("accepté")
 ```
-La longueur minimale de 12 caractères suit la recommandation de la CNIL pour un mot de passe seul, avec des types de caractères variés.
+Les 12 caractères viennent d'un exemple de la CNIL, qui demande aussi des majuscules, des minuscules, des chiffres et des caractères spéciaux. Ce script ne le vérifie pas : il accepte `aaaaaaaaaaaa`, un très mauvais mot de passe.
 3. Il manque les deux-points à la fin du `if`, et `=` est une affectation : il faut `==`. De plus, `input` renvoie une chaîne : on compare à `"20"` ou on convertit avec `int(note) == 20`.
 4. `bool("0")` vaut `True` : c'est une chaîne non vide. `bool(0)` vaut `False` : l'entier zéro est faux.
 """
@@ -790,7 +791,7 @@ print(f"Port {port} : {categorie}")
         - "aucun"
         explanation: "Seul le premier bloc vrai est exécuté. 95 >= 70 est vrai, donc A s'affiche et le elif n'est pas testé. Il faut placer le seuil le plus élevé en premier pour obtenir B."
       }
-      question "Que vaut la comparaison de chaînes 10 < 9, les deux nombres étant écrits entre guillemets ?" {
+      question "Que vaut '10' < '9' ? Attention aux guillemets." {
         + "True"
         - "False"
         - "une TypeError"
@@ -878,7 +879,7 @@ for poste in ["PC-1", "PC-2", "PC-3"]:
 La variable `poste` prend successivement chaque valeur ; le bloc indenté est exécuté une fois par élément.
 
 ### range : compter
-`range` produit une suite d'entiers, **la borne de fin étant exclue** :
+`range` produit une suite d'entiers, **la borne de fin étant exclue**. Avec un seul nombre, c'est la fin, et on compte à partir de 0. Avec deux, ce sont le début et la fin. Le troisième est le **pas**, le nombre ajouté à chaque fois ; avec un pas négatif, on compte à l'envers :
 
 | Appel | Valeurs |
 |---|---|
@@ -944,7 +945,7 @@ for ligne in ["# commentaire", "", "192.168.10.1", "FIN", "10.0.0.1"]:
 Le schéma `while True:` avec un `break` à l'intérieur est courant pour redemander une saisie jusqu'à ce qu'elle soit valide.
 
 ### Boucles imbriquées
-Une boucle peut en contenir une autre. Exemple : toutes les adresses de deux petits réseaux.
+Une boucle peut en contenir une autre. Exemple : trois adresses dans chacun de deux réseaux.
 
 ```python
 for reseau in (10, 20):
@@ -955,7 +956,7 @@ for reseau in (10, 20):
 ### À toi de jouer
 1. Affiche la table de multiplication de 7, de 7 × 1 à 7 × 10, sous la forme `7 x 3 = 21`.
 2. Affiche les puissances de 2 de 2⁰ à 2⁸ et leur somme. Que remarques-tu sur la somme ?
-3. Écris une boucle qui demande un préfixe CIDR jusqu'à obtenir un entier entre 0 et 32. Si l'utilisateur tape autre chose que des chiffres, affiche « nombre attendu » sans planter (utilise `isdigit()`).
+3. Écris une boucle qui demande un préfixe CIDR (le nombre après le `/`, comme 24 dans `192.168.10.0/24`) jusqu'à obtenir un entier entre 0 et 32. Si l'utilisateur tape autre chose que des chiffres, affiche « nombre attendu » sans planter (utilise `isdecimal()`, qui marche comme `isdigit()` mais refuse aussi des caractères comme `²`).
 4. Dans la liste `["PC-1", "SRV-DNS", "PC-2", "SRV-WEB", "IMP-1"]`, compte et affiche les serveurs (noms qui commencent par `SRV-`).
 
 ### Correction
@@ -969,12 +970,13 @@ for n in range(9):
 print("somme :", total)    # 511
 ```
 La somme vaut 511, soit 2⁹ − 1. C'est la valeur d'un nombre de 9 bits tous à 1 ; de même, 8 bits à 1 valent 255, la plus grande valeur d'un octet.
-3. Voir le bloc ci-dessous. `isdigit()` refuse aussi le signe moins, donc une saisie négative est rejetée comme « nombre attendu ».
+3. Voir le bloc ci-dessous. `isdecimal()` refuse aussi le signe moins, donc une saisie négative est rejetée comme « nombre attendu ».
 4.
 ```python
 nb = 0
 for nom in ["PC-1", "SRV-DNS", "PC-2", "SRV-WEB", "IMP-1"]:
     if nom.startswith("SRV-"):
+        print(nom)
         nb += 1
 print("serveurs :", nb)    # 2
 ```
@@ -985,7 +987,7 @@ print("serveurs :", nb)    # 2
       code: """
 while True:
     texte = input("Préfixe CIDR (0 à 32) : ").strip()
-    if not texte.isdigit():
+    if not texte.isdecimal():
         print("nombre attendu")
         continue
     prefixe = int(texte)
@@ -1041,7 +1043,7 @@ print(f"Préfixe retenu : /{prefixe}")
         - "1 puis 2"
         explanation: "enumerate renvoie des paires (numéro, élément). start=1 fait commencer la numérotation à 1 au lieu de 0."
       }
-      question "Quelle valeur affiche ce code : total = 0 ; for n in [3, 5, 2]: total += n ; print(total) ?" {
+      question "total vaut 0 au départ. La boucle for n in [3, 5, 2]: exécute total += n à chaque tour. Qu’affiche print(total) après la boucle ?" {
         - "2"
         - "352"
         + "10"
@@ -1132,7 +1134,7 @@ Pour une copie indépendante : `b = a.copy()` ou `b = list(a)`.
 carres = [n * n for n in range(5)]                      # [0, 1, 4, 9, 16]
 serveurs = [p for p in postes if p.startswith("SRV-")]  # filtre
 ```
-C'est l'équivalent d'une boucle `for` avec `append`, en plus compact. Garde-la pour les cas simples.
+Lis la première ligne à partir de `for` : pour chaque `n` de `range(5)`, calcule `n * n` et mets le résultat dans la liste. Dans la deuxième ligne, le `if` à la fin ne garde que certains éléments. Une compréhension est l'équivalent d'une boucle `for` avec `append`, en plus compact. Garde-la pour les cas simples.
 
 ### Les tuples
 Un **tuple** s'écrit entre parenthèses et ne peut plus être modifié après sa création :
@@ -1175,7 +1177,7 @@ for nom, ip in inventaire.items():
 `keys()` donne les clés, `values()` les valeurs, `items()` les paires (clé, valeur).
 
 ### Compter avec un dictionnaire
-C'est un schéma que tu réutiliseras souvent, par exemple pour compter les adresses qui apparaissent dans un journal :
+C'est un schéma que tu réutiliseras souvent, par exemple pour compter les adresses qui apparaissent dans un journal. `compte.get(ip, 0)` lit le compte actuel, ou 0 la première fois ; ensuite on ajoute 1 et on enregistre le nouveau compte :
 
 ```python
 adresses = ["10.0.0.5", "10.0.0.7", "10.0.0.5", "10.0.0.5"]
@@ -1191,7 +1193,7 @@ Un **set** contient des éléments sans doublon et sans ordre. `set(adresses)` d
 ### À toi de jouer
 1. Crée la liste des charges `[45, 12, 93, 67, 88]`. Affiche la plus forte, la plus faible, la moyenne et la liste triée du plus grand au plus petit, sans modifier la liste d'origine.
 2. Construis un dictionnaire `inventaire` de quatre machines (nom → adresse IP). Écris une boucle qui demande un nom et affiche son adresse, ou « machine inconnue », jusqu'à ce que l'utilisateur tape une ligne vide.
-3. À partir de la liste `["ssh", "http", "ssh", "dns", "ssh", "http"]`, construis le dictionnaire du nombre d'apparitions de chaque service, puis affiche-les du plus fréquent au moins fréquent.
+3. À partir de la liste `["ssh", "http", "ssh", "dns", "ssh", "http"]`, construis le dictionnaire du nombre d'apparitions de chaque service, puis affiche-les du plus fréquent au moins fréquent. Indice : `sorted(compte.items(), key=lambda paire: paire[1], reverse=True)` trie les paires. `key` dit sur quoi trier, et `lambda paire: paire[1]` veut dire : pour chaque paire, prends son deuxième élément, ici le nombre.
 4. Que contient `a` à la fin ? `a = ["x"]` ; `b = a` ; `b.append("y")`. Comment l'éviter ?
 
 ### Correction
@@ -1240,7 +1242,7 @@ for nom, ip in sorted(inventaire.items()):
         - "une erreur"
         explanation: "sort() trie la liste sur place et renvoie None ; en réaffectant, on perd la liste. Il faut écrire postes.sort() seul, ou postes = sorted(postes)."
       }
-      question "Quelle méthode ajoute un élément à la fin d’une liste ?" {
+      question "Quelle méthode ajoute un élément à la fin d’une liste, sans indiquer de position ?" {
         - "add()"
         + "append()"
         - "push()"
@@ -1268,7 +1270,7 @@ for nom, ip in sorted(inventaire.items()):
         - "une erreur"
         explanation: "b = a ne copie pas la liste : les deux noms désignent le même objet. Pour une copie indépendante, on utilise a.copy() ou list(a)."
       }
-      question "Que teste l’expression nom in inventaire quand inventaire est un dictionnaire ?" {
+      question "La variable nom contient la chaîne SRV-WEB. Que teste l’expression nom in inventaire quand inventaire est un dictionnaire ?" {
         + "la présence de la clé SRV-WEB"
         - "la présence de la valeur SRV-WEB"
         - "la présence dans les clés et les valeurs"
@@ -1344,7 +1346,10 @@ print(nombre_hotes(24))    # 254
 print(nombre_hotes(26))    # 62
 ```
 
-• `def` + nom + parenthèses avec les **paramètres** + deux-points ;
+Un hôte est une machine du réseau. Une adresse IPv4 a 32 bits. Avec le préfixe 24, les 24 premiers bits désignent le réseau : il reste 32 − 24 = 8 bits pour les hôtes. Cela donne 2⁸ = 256 adresses. Deux ne sont pas données à des machines : la première est l'adresse du réseau, et la dernière est l'adresse de diffusion, qui atteint toutes les machines. Il en reste donc 254.
+
+Comment la fonction est écrite :
+• `def` + nom + parenthèses avec les **paramètres** (les noms des valeurs que la fonction reçoit) + deux-points ;
 • le corps est indenté ;
 • `return` renvoie le résultat et **termine** la fonction ;
 • la chaîne juste sous `def` est la **docstring** : elle documente la fonction et s'affiche avec `help(nombre_hotes)`. On l'écrit souvent avec trois guillemets doubles ; trois apostrophes fonctionnent aussi.
@@ -1386,10 +1391,10 @@ mini, maxi, moyenne = stats([12, 45, 93])
 ```
 
 ### Portée des variables
-Une variable créée dans une fonction est **locale** : elle n'existe que pendant l'appel et n'est pas visible au dehors. Une fonction peut **lire** une variable définie au niveau du script, mais pour la modifier il faudrait le mot-clé `global`, à éviter : passe plutôt la valeur en paramètre et récupère le résultat avec `return`.
+Une variable créée dans une fonction est **locale** : elle n'existe que pendant l'appel et n'est pas visible au dehors. Une fonction peut **lire** une variable définie au niveau du script, mais pour lui donner une nouvelle valeur il faudrait le mot-clé `global`, à éviter : passe plutôt la valeur en paramètre et récupère le résultat avec `return`.
 
 ### Le point d'entrée : if __name__ == "__main__"
-Un script bien rangé définit ses fonctions, puis les appelle depuis un bloc final :
+Un script bien rangé définit ses fonctions, puis les appelle depuis un bloc final. Ci-dessous, `...` est à remplacer par ton code, et `__name__` est une variable que Python crée lui-même :
 
 ```python
 def main():
@@ -1410,7 +1415,7 @@ Une bonne fonction :
 
 ### À toi de jouer
 1. Écris `prefixe_vers_masque(prefixe)` qui renvoie le masque en notation décimale pointée (`26` → `"255.255.255.192"`). Méthode : construis une chaîne de 32 caractères avec `prefixe` fois « 1 » puis des « 0 », découpe-la en 4 morceaux de 8 et convertis chaque morceau avec `int(morceau, 2)`. Si le préfixe n'est pas entre 0 et 32, lève une erreur avec `raise ValueError("…")`.
-2. Corrige `nombre_hotes` pour qu'elle traite aussi /31 (2 adresses, liaison point à point, RFC 3021) et /32 (1 adresse, hôte seul), au lieu de renvoyer 0 et -1.
+2. Corrige `nombre_hotes` pour qu'elle traite aussi /31 (2 adresses, pour une liaison entre deux appareils seulement, RFC 3021) et /32 (1 adresse, hôte seul), au lieu de renvoyer 0 et -1.
 3. Écris un `main()` qui affiche pour les préfixes 8, 20, 24, 26, 30 une ligne alignée : préfixe, masque, nombre d'hôtes.
 4. Qu'affiche ce code, et pourquoi ?
 ```python
@@ -1430,7 +1435,7 @@ print(resultat)
 /26 255.255.255.192 62 hôtes
 /30 255.255.255.252 2 hôtes
 ```
-Pour /26 : `"1" * 26 + "0" * 6` donne 32 caractères ; le dernier octet `11000000` vaut 192.
+Pour /26 : `"1" * 26 + "0" * 6` donne 32 caractères ; le dernier octet `11000000` vaut 192. Lis la ligne qui construit `octets` dans cet ordre : `range(0, 32, 8)` donne à `i` les valeurs 0, 8, 16 et 24 ; `bits[i:i + 8]` découpe un morceau de 8 caractères ; `int(…, 2)` le transforme en nombre ; `str` retransforme ce nombre en texte, car `join` n'accepte que du texte.
 4. Le code affiche `10` puis `None`. `double` affiche le résultat mais ne le renvoie pas : sans `return`, une fonction renvoie `None`. Correction : `return x * 2`.
 """
 
@@ -1566,7 +1571,7 @@ if __name__ == "__main__":
     duration: "40min"
     content: """
 ### Ouvrir un fichier avec with
-La fonction `open(chemin, mode, encoding=...)` ouvre un fichier. On l'utilise presque toujours avec `with`, qui **ferme le fichier automatiquement** à la sortie du bloc, même en cas d'erreur :
+La fonction `open(chemin, mode, encoding=...)` ouvre un fichier. On l'utilise presque toujours avec `with`, qui **ferme le fichier automatiquement** à la sortie du bloc, même en cas d'erreur. `as f` donne au fichier ouvert le nom `f` :
 
 ```python
 with open("postes.txt", "r", encoding="utf-8") as f:
@@ -1582,7 +1587,7 @@ with open("postes.txt", "r", encoding="utf-8") as f:
 
 **Attention** : ouvrir en `"w"` un fichier existant le vide immédiatement, avant même d'écrire. Pour un journal ou un rapport cumulatif, utilise `"a"`. En cas de doute, `"x"` protège contre l'écrasement.
 
-Précise toujours `encoding="utf-8"`. Jusqu'à Python 3.14, l'encodage par défaut dépendait du système (souvent cp1252 sous Windows), ce qui cassait les accents d'un fichier écrit sous Linux. Depuis Python 3.15, le mode UTF-8 est activé par défaut (PEP 686), mais l'écrire explicitement reste la bonne pratique et rend le script correct sur toutes les versions.
+Précise toujours `encoding="utf-8"`. L'**encodage** est la règle qui sert à enregistrer les lettres sous forme d'octets ; si tu lis un fichier avec le mauvais, les accents sont abîmés ou le programme s'arrête sur une erreur. Jusqu'à Python 3.14, l'encodage par défaut dépendait du système (souvent cp1252 sous Windows), ce qui cassait les accents d'un fichier écrit sous Linux. Depuis Python 3.15, le mode UTF-8 est activé par défaut (PEP 686), mais l'écrire explicitement reste la bonne pratique et rend le script correct sur toutes les versions.
 
 ### Lire ligne par ligne
 Pour un fichier qui peut être gros (un journal système), on le parcourt ligne par ligne sans tout charger en mémoire :
@@ -1652,7 +1657,7 @@ Règles de bon usage :
 • garde le bloc `try` court : seulement les lignes qui peuvent échouer ;
 • `except ValueError as erreur:` donne accès au message (`print(erreur)`) ;
 • plusieurs `except` peuvent se suivre, pour traiter différemment chaque cas ;
-• n'intercepte une erreur que si tu sais quoi en faire ; sinon, laisse-la remonter.
+• n'intercepte une erreur que si tu sais quoi en faire ; sinon, ne l'intercepte pas : le programme s'arrête et la trace te montre le problème.
 
 ### Lever ses propres erreurs
 `raise ValueError("message")` signale une donnée invalide (on l'a vu au chapitre 7). Le code qui appelle peut l'intercepter avec `try / except ValueError`.
@@ -1674,7 +1679,7 @@ abc
 4. Un camarade écrit `with open("journal.txt", "w") as f:` pour ajouter une ligne à son journal quotidien. Quel problème va-t-il découvrir le lendemain ?
 
 ### Correction
-1, 2 et 3 : voir le bloc ci-dessous. Avec le fichier de l'énoncé, l'affichage est :
+1, 2 et 3 : voir le bloc ci-dessous. Deux choses y sont nouvelles. `sys.exit(1)` arrête le programme et signale au système qu'il a échoué. `file=sys.stderr` envoie le message sur la sortie d'erreur, un canal réservé aux erreurs, qui s'affiche aussi dans le terminal. Le chapitre 9 explique `import sys`. Avec le fichier de l'énoncé, l'affichage est :
 ```text
 valide   192.168.10.1
 valide   192.168.10.80
@@ -1683,7 +1688,7 @@ invalide abc
 valide   172.16.0.5
 3 valides, 2 invalides
 ```
-`10.0.0.300` est rejetée car 300 > 255 ; `abc` est rejetée car elle n'a pas 4 morceaux. Sans `try`, une ligne comme `10.a.0.1` ferait planter le script sur `int("a")`.
+`10.0.0.300` est rejetée car 300 > 255 ; `abc` est rejetée car elle n'a pas 4 morceaux. Sans `try`, une ligne comme `10.a.0.1` ferait planter le script sur `int("a")`. `int` accepte aussi des textes comme `+1` ou `01`, qui ne sont pas corrects dans une adresse. Le test `str(valeur) != m` les refuse : pour `01`, `str(valeur)` donne `1`, qui est différent du texte du fichier. Dans un vrai script, utilise le module `ipaddress` (chapitre 9).
 4. Le mode `"w"` efface le fichier à chaque ouverture : le journal ne contient jamais que la dernière ligne. Il faut le mode `"a"` (ajout), et préciser `encoding="utf-8"`.
 """
 
@@ -1702,7 +1707,7 @@ def est_ipv4_valide(texte):
             valeur = int(m)
         except ValueError:
             return False
-        if not 0 <= valeur <= 255:
+        if not 0 <= valeur <= 255 or str(valeur) != m:
             return False
     return True
 
@@ -1751,7 +1756,7 @@ print(f"{len(valides)} valides, {nb_invalides} invalides")
       }
       question "Quelle exception lève open() en lecture sur un fichier qui n’existe pas ?" {
         - "KeyError"
-        - "IOError: no such file"
+        - "IsADirectoryError"
         + "FileNotFoundError"
         - "ValueError"
         explanation: "Ouvrir en lecture un fichier inexistant lève FileNotFoundError. Lire un fichier sans les droits lève PermissionError."
@@ -1796,23 +1801,23 @@ print(f"{len(valides)} valides, {nb_invalides} invalides")
         + "l'utilisateur n'a pas le droit de lire ce fichier"
         - "l'encodage n'est pas précisé"
         - "le fichier est trop gros"
-        explanation: "auth.log n'est lisible que par root et par le groupe adm sur Debian et Ubuntu. On lance le script avec sudo, ou on ajoute l'utilisateur au groupe adm. Un fichier absent donnerait FileNotFoundError."
+        explanation: "auth.log n'est lisible que par root et par le groupe adm sur Debian et Ubuntu. Un administrateur peut lire le journal avec sudo et l'envoyer au script, lancé sans sudo (chapitre 10) : un script lancé avec sudo peut tout modifier. Un fichier absent donnerait FileNotFoundError."
       }
-      question "Pourquoi préciser encoding=utf-8 dans open() ?" {
+      question "Pourquoi préciser encoding='utf-8' dans open() ?" {
         - "parce que sinon le fichier est ouvert en binaire"
         + "pour que les accents soient lus de la même façon sur tous les systèmes et toutes les versions de Python"
         - "parce que Python refuse d'ouvrir un fichier sans encodage"
         - "pour compresser le fichier"
-        explanation: "Avant Python 3.15, l'encodage par défaut dépendait du système (cp1252 sous Windows). L'indiquer explicitement évite les caractères abîmés et les UnicodeDecodeError."
+        explanation: "Avant Python 3.15, l'encodage par défaut dépendait du système (cp1252 sous Windows). L'indiquer évite les caractères abîmés quand le fichier est bien en UTF-8. Un fichier enregistré dans un autre encodage peut encore provoquer une UnicodeDecodeError."
       }
-      question "Avec pathlib, que représente Path(journaux) / acces.log, les deux noms étant des chaînes ?" {
+      question "Avec pathlib, que représente Path('journaux') / 'acces.log' ?" {
         - "une division, donc une erreur"
         + "le chemin journaux/acces.log, construit de façon portable"
         - "la taille du fichier divisée par celle du dossier"
         - "le contenu du fichier"
         explanation: "pathlib redéfinit l'opérateur / pour assembler des chemins, avec le bon séparateur selon le système (/ sous Linux, \\ sous Windows)."
       }
-      question "Quel mode d’ouverture refuse d’écraser un fichier existant ?" {
+      question "Quel mode d’ouverture donne une erreur si le fichier existe déjà ?" {
         - "\"w\""
         - "\"a\""
         - "\"r+\""
@@ -1847,6 +1852,7 @@ import datetime as dt             # alias : dt.date.today()
 Ne nomme jamais ton script comme un module standard (`random.py`, `math.py`, `ipaddress.py`) : `import random` chargerait ton fichier au lieu du vrai module, avec des erreurs incompréhensibles.
 
 ### Les modules à connaître pour commencer
+N'apprends pas ce tableau par cœur. Pour ce cours, retiens `sys`, `secrets`, `collections` et `ipaddress`, et reviens aux autres quand tu en auras besoin.
 
 | Module | Pour quoi faire | Exemple |
 |---|---|---|
@@ -1862,7 +1868,7 @@ Ne nomme jamais ton script comme un module standard (`random.py`, `math.py`, `ip
 | `ipaddress` | adresses et réseaux IPv4 et IPv6 | `ip_network("10.0.0.0/8")` |
 
 ### random ou secrets ?
-La documentation officielle est claire : le générateur de `random` est prévisible et **ne doit pas servir pour la sécurité**. Pour un mot de passe, un jeton ou un code de réinitialisation, utilise `secrets` :
+La documentation officielle est claire : le générateur de `random` est prévisible et **ne doit pas servir pour la sécurité**. Pour un mot de passe, un jeton (un code secret qui permet à un programme de te reconnaître) ou un code de réinitialisation, utilise `secrets`. Ci-dessous, `alphabet` contient toutes les lettres et tous les chiffres, `secrets.choice(alphabet)` en choisit un au hasard, `range(16)` répète ce choix 16 fois, et `"".join` colle les 16 caractères. `_` est le nom habituel d'une variable de boucle dont on ne se sert pas :
 
 ```python
 import secrets
@@ -1901,18 +1907,20 @@ interface.network          # 192.168.10.0/26
 ipaddress.ip_address("10.1.2.3").is_private   # True
 ```
 
-`ip_network("192.168.10.37/26")` lève une `ValueError` (« has host bits set ») : une adresse de réseau ne doit pas avoir de bits d'hôte. Utilise `ip_interface`, ou `ip_network(..., strict=False)`.
+`ip_network("192.168.10.37/26")` lève une `ValueError` (« has host bits set ») : dans une adresse de réseau, les bits d'hôte (ceux qui suivent le préfixe) doivent tous être à 0. Utilise `ip_interface`, ou `ip_network(..., strict=False)`.
 
 ### Installer des paquets externes : pip et venv
 Hors de la bibliothèque standard, des paquets se trouvent sur PyPI (requests, flask…). Sur Debian 12 et Ubuntu 23.04 et plus, `pip install` dans le Python du système est **refusé** avec l'erreur `externally-managed-environment` (PEP 668), pour protéger les outils du système. Deux bonnes solutions :
 • le paquet de la distribution, s'il existe : `sudo apt install python3-requests` ;
-• un **environnement virtuel** propre au projet :
+• un **environnement virtuel** : un dossier avec ses propres paquets, séparé du Python du système. Sur Debian et Ubuntu, lance d'abord `sudo apt install python3-venv`. Ensuite, crée l'environnement, active-le et installe le paquet :
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate        # Windows : .venv\Scripts\activate
+source .venv/bin/activate        # Linux (Windows : voir ci-dessous)
 python -m pip install requests
 ```
+
+Sous Windows, dans PowerShell, tape `python -m venv .venv`. Ensuite, écris `.\.venv\Scripts\python.exe` à la place de `python`, pour installer un paquet (`.\.venv\Scripts\python.exe -m pip install requests`) et pour lancer ton script. Il n'y a rien à activer.
 
 N'utilise pas `--break-system-packages` sauf si tu sais exactement pourquoi : tu risques de casser des outils du système. Installe uniquement des paquets connus, en vérifiant leur nom : des paquets piégés aux noms proches de paquets populaires existent sur PyPI.
 
@@ -1935,8 +1943,8 @@ Au-delà de la forme :
 Des outils vérifient le style automatiquement, comme `flake8` ou `ruff` (paquets à installer dans un environnement virtuel). Un contrôle de base est déjà fourni : `python3 -m py_compile script.py` signale les erreurs de syntaxe sans exécuter le script.
 
 ### À toi de jouer
-1. Écris `motdepasse.py` qui génère un mot de passe de la longueur passée en argument (`python3 motdepasse.py 20`), 16 par défaut, avec lettres, chiffres et ponctuation, en utilisant `secrets`. Refuse une longueur inférieure à 12.
-2. Avec `ipaddress`, affiche les 4 sous-réseaux /26 de `192.168.10.0/24`. Indice : la méthode `subnets(new_prefix=26)`.
+1. Écris `motdepasse.py` qui génère un mot de passe de la longueur passée en argument (`python3 motdepasse.py 20`), 16 par défaut, en choisissant chaque caractère au hasard parmi les lettres, les chiffres et la ponctuation (`string.punctuation`), avec `secrets`. Refuse une longueur inférieure à 12.
+2. Avec `ipaddress`, affiche les 4 sous-réseaux /26 de `192.168.10.0/24`. Indice : parcours le résultat de la méthode `subnets(new_prefix=26)` avec une boucle `for`.
 3. Réécris ce code pour qu'il soit lisible, sans changer ce qu'il fait :
 ```python
 import sys
@@ -2028,14 +2036,14 @@ if __name__ == "__main__":
         - "'scan.py'"
         + "'10.0.0.0/24'"
         - "le nombre d'arguments"
-        explanation: "sys.argv[0] est le nom du script et sys.argv[1] le premier argument. python3 n'apparaît pas dans sys.argv. Le nombre d'arguments s'obtient avec len(sys.argv)."
+        explanation: "sys.argv[0] est le nom du script et sys.argv[1] le premier argument. python3 n'apparaît pas dans sys.argv. len(sys.argv) compte aussi le nom du script : ici, il vaut 2."
       }
       question "Que se passe-t-il avec ipaddress.ip_network appliqué à la chaîne 192.168.10.37/26 ?" {
         - "rien, il renvoie 192.168.10.37/26"
-        + "une ValueError, car l'adresse a des bits d'hôte"
+        + "une ValueError, car certains bits d'hôte ne sont pas à 0"
         - "une TypeError"
         - "rien, il renvoie 192.168.10.0/26"
-        explanation: "Par défaut (strict=True), une adresse de réseau ne doit pas avoir de bits d'hôte. ip_interface(\"192.168.10.37/26\").network ou strict=False donne 192.168.10.0/26."
+        explanation: "Par défaut (strict=True), les bits d'hôte d'une adresse de réseau doivent tous être à 0. ip_interface(\"192.168.10.37/26\").network ou strict=False donne 192.168.10.0/26."
       }
       question "Sur Debian 12, pip install requests échoue avec externally-managed-environment. Quelle est la bonne réponse ?" {
         - "relancer avec sudo pip install requests"
@@ -2116,23 +2124,23 @@ if __name__ == "__main__":
     content: """
 ### Objectif
 Ce chapitre assemble tout le cours dans deux petits outils que tu peux réellement utiliser en TP ou en stage :
-• un **calculateur d'adresses IPv4** : à partir de `172.16.45.200/20`, il affiche le réseau, le masque, la diffusion, la plage des hôtes et le caractère privé ou public ;
-• un **analyseur de journal SSH** : il lit `/var/log/auth.log`, compte les échecs de connexion par adresse source et affiche les plus insistantes.
+• un **calculateur d'adresses IPv4** : à partir de `172.16.45.200/20`, il affiche le réseau, le masque, la diffusion, la plage des hôtes, et si l'adresse est privée (utilisée seulement dans les réseaux locaux) ;
+• un **analyseur de journal SSH** : il lit `/var/log/auth.log`, compte les mots de passe SSH refusés par adresse source et affiche les plus insistantes.
 
 Méthode recommandée pour chaque projet :
 1. écrire en une phrase ce que le programme reçoit et ce qu'il produit ;
 2. découper en fonctions (lire, traiter, afficher) ;
-3. tester chaque fonction dans le REPL avec des exemples dont tu connais le résultat ;
+3. tester chaque fonction dans le REPL avec des exemples dont tu connais le résultat (lance Python dans le dossier de ton script ; pour `masque.py`, tape `from masque import nombre_hotes`, puis `nombre_hotes(24)`) ;
 4. traiter les erreurs prévisibles (saisie invalide, fichier absent, droits) ;
 5. relire pour la lisibilité.
 
 ### Projet 1 : le calculateur d'adresses
-Entrée : une adresse avec son préfixe, passée en argument ou tapée au clavier. Sortie : six lignes alignées.
+Entrée : une adresse avec son préfixe, passée en argument ou tapée au clavier. Si tu oublies le préfixe, Python suppose /32, une seule adresse. Sortie : six lignes alignées.
 
 Les fonctions utiles du module `ipaddress` :
-• `ip_interface(texte)` lit « adresse/préfixe » et accepte des bits d'hôte ;
+• `IPv4Interface(texte)` lit « adresse/préfixe » comme `ip_interface` (chapitre 9), mais refuse les adresses IPv6 ;
 • `.network` donne le réseau, avec `.netmask`, `.broadcast_address` et `.hosts()` ;
-• `.ip.is_private` dit si l'adresse appartient aux plages privées (dont celles de la RFC 1918 : 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) ;
+• `.ip.is_private` dit si l'adresse est dans une plage privée (RFC 1918 : 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) ou dans certaines plages réservées, comme 127.0.0.0/8 (ta propre machine) ;
 • toute saisie incorrecte (`300.1.1.1/24`, `10.0.0.1/33`) lève une `ValueError`.
 
 Le programme complet est dans le premier bloc de code. Pour `172.16.45.200/20`, il affiche :
@@ -2146,26 +2154,27 @@ Hôtes       : 172.16.32.1 à 172.16.47.254 (4094)
 Privée      : oui
 ```
 
-Vérification à la main : /20, donc le troisième octet est découpé par blocs de 16 (256 − 240). 45 tombe dans le bloc 32 à 47 : réseau 172.16.32.0, diffusion 172.16.47.255, 2¹² − 2 = 4094 hôtes.
+Vérification à la main : le masque d'un /20 est 255.255.240.0. Son troisième nombre est 240, et 256 − 240 = 16 : les réseaux vont donc de 16 en 16 dans le troisième octet : 0, 16, 32, 48, etc. 45 est entre 32 et 47, il est donc dans le bloc qui commence à 32 : réseau 172.16.32.0, diffusion 172.16.47.255, 2¹² − 2 = 4094 hôtes.
 
-Limite à connaître : `list(reseau.hosts())` construit toute la liste en mémoire. Sur un /8 (16 777 214 hôtes), c'est lent. Une version plus solide calcule la première et la dernière adresse directement : `reseau.network_address + 1` et `reseau.broadcast_address - 1`, et le nombre d'hôtes avec `reseau.num_addresses - 2`.
+Limite à connaître : `list(reseau.hosts())` construit toute la liste en mémoire. Sur un /8 (16 777 214 hôtes), elle peut prendre plus de 1,5 Go de mémoire. Le programme refuse donc les réseaux plus grands qu'un /16, c'est-à-dire les préfixes plus petits que 16 ; tu enlèveras cette limite à l'exercice 4. Une version plus solide calcule la première et la dernière adresse directement : `reseau.network_address + 1` et `reseau.broadcast_address - 1`, et le nombre d'hôtes avec `reseau.num_addresses - 2` (sauf pour /31 et /32 : voir l'exercice 4).
 
 ### Projet 2 : l'analyseur de journal SSH
-Sur Debian et Ubuntu, le service SSH écrit ses événements dans `/var/log/auth.log` (si rsyslog est installé ; sinon ils sont dans le journal systemd, lisible avec `journalctl -u ssh`). Une tentative ratée ressemble à :
+Sur Debian et Ubuntu, le service SSH écrit ses événements dans `/var/log/auth.log` (si rsyslog est installé ; sinon ils sont dans le journal systemd, lisible avec `journalctl -u ssh`). Une tentative ratée, puis une connexion réussie, ressemblent à :
 
 ```text
 Nov 26 08:03:02 srv sshd[1215]: Failed password for invalid user admin from 198.51.100.7 port 41000 ssh2
+Nov 26 08:05:10 srv sshd[1220]: Accepted password for lea from 192.168.10.23 port 41022 ssh2
 ```
 
 Le programme :
 • reçoit le chemin du fichier en argument ;
 • lit le fichier ligne par ligne (il peut être gros) ;
-• pour chaque ligne contenant `Failed password`, extrait le mot qui suit `from` et compte avec `collections.Counter` ;
+• pour chaque ligne où le message de sshd commence par `Failed password`, extrait le mot qui suit le dernier `from` (un attaquant peut mettre « from » dans le nom d'utilisateur) et compte avec `collections.Counter` ;
 • compte aussi les connexions réussies (`Accepted`) ;
 • affiche le total et les 5 adresses les plus fréquentes ;
 • renvoie un code de sortie 2 en cas de mauvais usage, 1 si le fichier est absent ou illisible.
 
-Le programme complet est dans le second bloc de code. Sur un fichier d'essai de sept lignes, il affiche :
+Le programme complet est dans le second bloc de code. Un `Counter` est un dictionnaire où une clé absente compte pour 0 : `echecs[ip] += 1` marche donc même la première fois. `errors="replace"` évite un plantage sur un caractère illisible. `ligne.partition("]: ")` coupe la ligne en trois : le texte avant `]: ` (`debut`), puis `]: ` lui-même, puis le texte après (`message`), qui est le message de SSH. `_` est le nom habituel d'une valeur dont on n'a pas besoin, ici le `]: `. Sur un fichier d'essai de sept lignes, il affiche :
 
 ```text
 Connexions réussies : 1
@@ -2175,25 +2184,36 @@ Connexions réussies : 1
   192.168.10.23      1
 ```
 
-Lancement sur un vrai serveur : `sudo python3 analyse.py /var/log/auth.log`, car ce fichier n'est lisible que par root et le groupe adm. N'utilise ce programme que sur des machines que tu administres : un journal de connexions contient des données personnelles (identifiants, adresses IP), à traiter avec la même prudence que le reste des données du système.
+Sur Ubuntu, plusieurs échecs identiques peuvent être regroupés en une seule ligne (`message repeated 5 times`), que le programme ne compte pas : le vrai nombre peut être plus grand.
+
+Lancement sur un vrai serveur : seuls root et le groupe adm peuvent lire `/var/log/auth.log`. N'utilise `sudo` que pour lire le journal, pas pour lancer le programme : un script lancé avec `sudo` peut tout modifier sur la machine. Le signe `|` envoie le journal au programme, qui le lit sous le nom `/dev/stdin` :
+
+```bash
+sudo cat /var/log/auth.log | python3 analyse.py /dev/stdin
+# si cat dit que le fichier n'existe pas, ne tiens pas compte des 0 échecs affichés
+# et lis plutôt le journal systemd :
+sudo journalctl -u ssh | python3 analyse.py /dev/stdin
+```
+
+N'utilise ce programme que sur des machines que tu administres : un journal de connexions contient des données personnelles (identifiants, adresses IP), à traiter avec la même prudence que le reste des données du système.
 
 ### À toi de jouer
-1. Recopie les deux programmes, puis teste le calculateur avec `192.168.1.130/25`, `10.20.30.40/8`, `8.8.8.8/32` et `192.168.1.1/40`. Note les résultats.
+1. Recopie les deux programmes, puis teste le calculateur avec `192.168.1.130/25`, `10.20.30.40/16`, `8.8.8.8/32` et `192.168.1.1/40`. Note les résultats.
 2. Pour l'analyseur, crée un fichier `auth-test.log` avec au moins six lignes (échecs et réussites, trois adresses différentes) en copiant le format de l'exemple. Vérifie que le classement affiché correspond à ton comptage à la main.
-3. Améliore l'analyseur : ajoute un seuil (constante `SEUIL = 5`) et affiche « à bloquer » à côté des adresses qui dépassent ce seuil.
-4. Améliore le calculateur : sans utiliser `hosts()`, affiche la première et la dernière adresse d'hôte, pour qu'il reste rapide sur un /8. Pense au cas /31 et /32.
+3. Améliore l'analyseur : ajoute un seuil (constante `SEUIL = 5`) et affiche « à vérifier » à côté des adresses qui dépassent ce seuil.
+4. Améliore le calculateur : sans utiliser `hosts()`, affiche la première et la dernière adresse d'hôte, pour qu'il reste rapide sur un /8. Enlève ensuite la ligne `hotes = list(reseau.hosts())` et le test qui refuse les préfixes plus petits que 16. Pense au cas /31 et /32 (`reseau.prefixlen` donne le préfixe).
 
 ### Correction
-1. `192.168.1.130/25` : réseau `192.168.1.128/25`, masque `255.255.255.128`, diffusion `192.168.1.255`, hôtes `192.168.1.129` à `192.168.1.254` (126), privée. `10.20.30.40/8` : réseau `10.0.0.0/8`, masque `255.0.0.0`, diffusion `10.255.255.255`, 16 777 214 hôtes (l'affichage prend quelques secondes à cause de `list(hosts())`), privée. `8.8.8.8/32` : réseau `8.8.8.8/32`, un seul hôte `8.8.8.8`, publique (`Privée : non`). `192.168.1.1/40` : « Entrée invalide », car un préfixe IPv4 va de 0 à 32.
+1. `192.168.1.130/25` : réseau `192.168.1.128/25`, masque `255.255.255.128`, diffusion `192.168.1.255`, hôtes `192.168.1.129` à `192.168.1.254` (126), privée. `10.20.30.40/16` : réseau `10.20.0.0/16`, masque `255.255.0.0`, diffusion `10.20.255.255`, hôtes `10.20.0.1` à `10.20.255.254` (65534), privée. `8.8.8.8/32` : réseau `8.8.8.8/32`, un seul hôte `8.8.8.8`, publique (`Privée : non`). Un /31 ou un /32 n'a pas d'adresse de diffusion : ignore alors la ligne `Diffusion`, qui montre seulement la dernière adresse. `192.168.1.1/40` : « Entrée invalide », car un préfixe IPv4 va de 0 à 32.
 2. Compte à la main les lignes `Failed password` par adresse et compare : l'ordre affiché par `most_common` va du plus grand nombre au plus petit.
 3. Dans la boucle d'affichage :
 ```python
 SEUIL = 5
 for ip, nombre in echecs.most_common(5):
-    mention = "à bloquer" if nombre > SEUIL else ""
+    mention = "à vérifier" if nombre > SEUIL else ""
     print(f"  {ip:<15} {nombre:>4}  {mention}")
 ```
-L'expression `a if condition else b` choisit une valeur en une ligne. Pour bloquer réellement, on utilise un outil prévu pour cela, comme fail2ban, plutôt qu'un script maison.
+L'expression `a if condition else b` choisit une valeur en une ligne. Avant de bloquer une adresse, vérifie à qui elle est : cela peut être un collègue qui a mal tapé son mot de passe. Pour bloquer réellement, on utilise un outil prévu pour cela, comme fail2ban, plutôt qu'un script maison.
 4.
 ```python
 reseau = interface.network
@@ -2226,8 +2246,10 @@ import sys
 
 def decrire(texte):
     '''Affiche les caractéristiques d'une adresse écrite adresse/préfixe.'''
-    interface = ipaddress.ip_interface(texte)
+    interface = ipaddress.IPv4Interface(texte)
     reseau = interface.network
+    if reseau.prefixlen < 16:    # limite à enlever à l'exercice 4
+        raise ValueError("préfixe trop petit (16 au minimum)")
     hotes = list(reseau.hosts())
     print(f"Adresse     : {interface.ip}")
     print(f"Réseau      : {reseau}")
@@ -2262,13 +2284,13 @@ from collections import Counter
 
 
 def ip_de_la_ligne(ligne):
-    '''Renvoie le mot qui suit « from », ou None s'il n'y en a pas.'''
+    '''Renvoie le mot qui suit le dernier « from », ou None.'''
     mots = ligne.split()
-    if "from" in mots:
-        position = mots.index("from")
-        if position + 1 < len(mots):
-            return mots[position + 1]
-    return None
+    ip = None
+    for i, mot in enumerate(mots):
+        if mot == "from" and i + 1 < len(mots):
+            ip = mots[i + 1]    # on garde le dernier « from » de la ligne
+    return ip
 
 
 def analyser(chemin):
@@ -2277,11 +2299,16 @@ def analyser(chemin):
     reussites = 0
     with open(chemin, encoding="utf-8", errors="replace") as f:
         for ligne in f:
-            if "Failed password" in ligne:
-                ip = ip_de_la_ligne(ligne)
+            # debut : date, serveur, programme ; message : le texte après "]: "
+            debut, _, message = ligne.partition("]: ")
+            if "sshd" not in debut:
+                continue
+            if message.startswith("Failed password"):
+                ip = ip_de_la_ligne(message)
                 if ip is not None:
                     echecs[ip] += 1
-            elif "Accepted" in ligne:
+            # seulement les connexions : "Accepted password for lea"
+            elif message.startswith("Accepted ") and " for " in message:
                 reussites += 1
     return echecs, reussites
 
@@ -2296,7 +2323,7 @@ def main():
         print(f"fichier introuvable : {sys.argv[1]}", file=sys.stderr)
         sys.exit(1)
     except PermissionError:
-        print("lecture refusée : relance avec sudo", file=sys.stderr)
+        print("lecture refusée : tu n'as pas le droit de lire ce fichier", file=sys.stderr)
         sys.exit(1)
     print(f"Connexions réussies : {reussites}")
     print(f"Échecs : {sum(echecs.values())}, depuis {len(echecs)} adresses")
@@ -2353,16 +2380,16 @@ if __name__ == "__main__":
         - "parce que for est plus lisible que read()"
         explanation: "Itérer sur le fichier lit une ligne à la fois : la mémoire utilisée reste faible même pour un journal de plusieurs centaines de mégaoctets. read() charge tout d'un coup."
       }
-      question "Le script lancé sans sudo sur /var/log/auth.log s’arrête. Quelle exception faut-il intercepter pour afficher un message clair ?" {
+      question "Le fichier /var/log/auth.log existe, mais tu n’as pas le droit de le lire. Quelle exception faut-il intercepter pour afficher un message clair ?" {
         - "FileNotFoundError"
         + "PermissionError"
         - "KeyError"
         - "ValueError"
         explanation: "Le fichier existe mais n'est lisible que par root et le groupe adm : open() lève PermissionError. FileNotFoundError correspond à un chemin inexistant."
       }
-      question "Que renvoie Counter.most_common(5) ?" {
+      question "La variable echecs contient un Counter. Que renvoie echecs.most_common(5) ?" {
         - "les 5 premières clés ajoutées"
-        + "une liste des 5 paires (élément, nombre) les plus fréquentes, de la plus grande à la plus petite"
+        + "une liste d'au plus 5 paires (élément, nombre), de la plus fréquente à la moins fréquente"
         - "le nombre total d'éléments"
         - "un dictionnaire de 5 éléments triés par clé"
         explanation: "most_common(n) trie par nombre décroissant et renvoie au plus n paires. Sans argument, il renvoie toutes les paires."
@@ -2396,10 +2423,10 @@ if __name__ == "__main__":
         explanation: "La borne de fin est exclue : on obtient 1 à 254, exactement les hôtes d'un /24. Pratique pour parcourir 192.168.10.1 à 192.168.10.254."
       }
       question "Que fait le bloc final qui appelle main() si __name__ vaut __main__ ?" {
-        - "elle définit la fonction main"
-        + "elle lance main() seulement quand le fichier est exécuté directement"
-        - "elle importe le module __main__"
-        - "elle empêche l'import du fichier"
+        - "il définit la fonction main"
+        + "il lance main() seulement quand le fichier est exécuté directement"
+        - "il importe le module __main__"
+        - "il empêche l'import du fichier"
         explanation: "Quand le fichier est importé par un autre script, __name__ vaut le nom du module et main() n'est pas appelée. Les fonctions restent réutilisables."
       }
       question "Pourquoi le mode w est-il dangereux pour un journal quotidien ?" {
@@ -2421,7 +2448,7 @@ if __name__ == "__main__":
         + "'203.0.113.5'"
         - "'port'"
         - "'root'"
-        explanation: "split() découpe sur les espaces. mots.index(\"from\") donne la position du mot from ; le mot suivant est l'adresse source. C'est la méthode utilisée dans ip_de_la_ligne."
+        explanation: "split() découpe sur les espaces. mots.index(\"from\") donne la position du mot from ; le mot suivant est l'adresse source. ip_de_la_ligne suit la même idée, avec le dernier from de la ligne."
       }
       question "Une fonction affiche son résultat avec print mais ne fait pas de return. Que vaut x = fonction() ?" {
         - "le résultat affiché"
@@ -2430,7 +2457,7 @@ if __name__ == "__main__":
         - "une chaîne vide"
         explanation: "Sans return, une fonction renvoie None. L'affichage n'est pas une valeur de retour : pour réutiliser le résultat, il faut return."
       }
-      question "Que donne sys.exit(2) à la fin d’un script lancé depuis bash, quand on tape ensuite echo $? ?" {
+      question "Un script lancé depuis bash se termine par sys.exit(2). On tape ensuite cette commande : echo $? Qu’affiche-t-elle ?" {
         - "0"
         - "1"
         + "2"
