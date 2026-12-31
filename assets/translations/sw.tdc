@@ -1,0 +1,660 @@
+tdc-version: 2
+type: translations
+
+translations "sw" {
+  app {
+    title: "T2DECODE"
+  }
+  menu {
+    home: "Mwanzo"
+    tools: "Zana"
+    cheat_sheets: "Karatasi za Marejeo"
+    netkit: "NetKit"
+    ai_chat: "Ghost AI"
+    settings: "Mipangilio"
+    roadmap: "Ramani ya Njia"
+    lab: "T2C Lab"
+    ghost_link: "Ghost Link"
+    marketplace: "Soko"
+    phantom: "T2C-Phantom"
+  }
+  language {
+    select_title: "Chagua lugha yako"
+  }
+  home {
+    title: "Mwanzo"
+    tagline: "Jifunze. Jenga. Elewa."
+    integrity_alert: "Onyo la uadilifu: baadhi ya faili zinaonekana kubadilishwa."
+    banner {
+      title: "JIFUNZE.\nJENGA.\nELEWA."
+      subtitle: "Elewa kompyuta. Jenga zana zako mwenyewe. Rudisha udhibiti."
+      explore: "Gundua"
+    }
+    progress {
+      chapters_ratio: "Sura {completed} kati ya {total}"
+      overall: "Maendeleo ya jumla"
+      resume: "Endelea na maendeleo"
+      start: "Tayari kuanza"
+      start_desc: "Chagua njia ya kujifunza na uanze moja kwa moja kutoka skrini ya mwanzo."
+      continue_btn: "Endelea"
+      explore_btn: "Gundua"
+    }
+    ai_panel {
+      title: "Mwalimu wa AI"
+      open_chat: "Fungua gumzo"
+      optional: "Msaidizi wa AI wa ndani (hiari)."
+      configure: "Sanidi"
+    }
+    ghost_link {
+      title: "Ghost Link"
+      open_chat: "Fungua gumzo"
+      desc: "Gumzo la P2P lililosimbwa kwenye mtandao wako wa ndani."
+      start: "Anza"
+    }
+    sections {
+      courses: "Njia za TEHAMA"
+      my_courses: "Kozi zangu"
+      course_meta: "{category} · sura {count}"
+      simulations: "Uigaji wa Kitaalamu"
+      my_progress: "Maendeleo Yangu"
+      tools_services: "Zana na Huduma"
+      start_first_course: "Anza kozi yako ya kwanza!"
+    }
+  }
+  shell {
+    nav {
+      home: "Mwanzo na kozi"
+      tools: "Huduma na mitandao"
+      cheat_sheets: "Karatasi za marejeo ya haraka"
+      netkit: "Hesabu za IP na CIDR"
+      ai_chat: "Mwalimu wa ndani (Ollama)"
+      settings: "Mapendeleo na moduli"
+      roadmap: "Mti wa mtaala"
+      lab: "Viigaji na sandbox"
+      ghost_link: "Gumzo na ujumbe wa P2P LAN"
+      phantom: "Masasisho ya kozi ya kiotomatiki"
+      marketplace: "Kozi za jamii (cours.t2c)"
+    }
+    status {
+      ai_connected: "Ghost AI: Imeunganishwa na Ollama ya ndani"
+      ai_offline: "Ghost AI: Haijaunganishwa (T2DECODE inafanya kazi 100% bila AI)"
+      phantom_running: "T2C-Phantom: Terminal inafanya kazi"
+      phantom_ready: "T2C-Phantom: Terminal ya ndani iko tayari"
+      network_off: "Nje ya mtandao"
+      zero_network_on: "Nje ya mtandao: hali ya Zero Network imewashwa"
+    }
+    breadcrumb {
+      ai_config: "Mipangilio ya AI"
+      dashboard: "Uchunguzi"
+      course: "Kozi"
+    }
+    action {
+      back: "Rudi"
+      menu: "Menyu"
+      search: "Tafuta"
+    }
+    search {
+      trigger: "Tafuta…"
+      hint: "Kurasa, kozi, au amri…"
+      favorites: "VIPENDWA"
+      history: "HISTORIA"
+      pages: "KURASA"
+      results: "MATOKEO"
+      run: "Tafuta tena"
+      no_results: "Hakuna kilichopatikana kwa “{query}”"
+      unfavorite: "Ondoa kwenye vipendwa"
+      favorite: "Ongeza kwenye vipendwa"
+      no_results_hint: "Jaribu neno fupi zaidi au mojawapo ya mapendekezo haya."
+      empty_title: "Unatafuta nini?"
+      empty_subtitle: "Kurasa, kozi na amri, bila mtandao."
+      favorite_added: "Imeongezwa kwenye vipendwa"
+      favorite_removed: "Imeondolewa kwenye vipendwa"
+      shortcut: "⌘K"
+      kind_course: "KOZI"
+      kind_chapter: "SURA"
+      kind_cheat: "KARATASI YA MAREJEO"
+    }
+    sidebar {
+      badge: "NJE YA MTANDAO"
+      progress: "MAENDELEO"
+      chapters {
+        zero: "Sura {done} kati ya {total}"
+        one: "Sura {done} kati ya {total}"
+        other: "Sura {done} kati ya {total}"
+      }
+    }
+    sidebar_label {
+      home: "MWANZO"
+      tools: "ZANA"
+      cheat_sheets: "KARATASI ZA MAREJEO"
+      netkit: "NETKIT"
+      ai_chat: "GHOST AI"
+      settings: "MIPANGILIO"
+      roadmap: "RAMANI YA NJIA"
+      lab: "T2C LAB"
+      ghost_link: "GHOST LINK"
+      phantom: "T2C-PHANTOM"
+      marketplace: "SOKO"
+    }
+    ai {
+      checking: "Inakagua…"
+      ready: "AI ya ndani iko tayari"
+      optional: "AI ya ndani (hiari)"
+      models {
+        zero: "Mifumo {}"
+        one: "Mfumo {}"
+        other: "Mifumo {}"
+      }
+      configure: "Bofya ili kusanidi Ollama"
+    }
+  }
+  settings {
+    title: "Mipangilio na Uwazi"
+    diagnostic {
+      link: "Uchunguzi wa Usalama"
+      link_desc: "Kumbukumbu za ndani, hali ya seva, na uthibitishaji wa moduli"
+      title: "Uchunguzi wa Usalama"
+      logs: "KUMBUKUMBU ZA USALAMA (ZA NDANI)"
+      no_events: "Hakuna matukio ya kutiliwa shaka yaliyogunduliwa."
+      network: "Hali ya mtandao"
+      network_value: "Kali (HTTPS pekee)"
+      hosts: "Seva zinazoruhusiwa"
+      hosts_value: "GitHub, Ollama (ya ndani)"
+      modules: "Uthibitishaji wa moduli"
+      modules_value: "Inatumika (muundo + SHA)"
+    }
+    network {
+      title: "Usimamizi wa Uwazi wa Mtandao"
+      zero_network: "Hali ya Zero Network (Usalama wa Juu)"
+      zero_network_desc: "Inazuia maombi yote ya HTTP (pamoja na GitHub na Ollama) kwenye majukwaa yote"
+      offline: "Hali ya nje ya mtandao kwa jumla"
+      offline_desc: "Inazuia kila jaribio la muunganisho (pamoja na masasisho)"
+      phantom: "Kozi kutoka T2C Phantom"
+      phantom_desc: "Wakati wa kuanza, hukagua toleo jipya la cours.tdc kwenye cours.t2c kupitia T2C Phantom (mtandao usiojulikana, bila GitHub). Sahihi ya TUTODECODE inathibitishwa; kuanzisha upya kunapendekezwa."
+      remote_updates_off: "Masasisho ya mbali yamezimwa: hakuna usawazishaji wa mtandao."
+      zero_network_warning: "Mtandao umezimwa: usawazishaji wala AI ya mbali/ya ndani kupitia HTTP hazitafanya kazi."
+    }
+    modules {
+      installed: "Moduli zilizosakinishwa"
+      id: "ID: {id}"
+      delete_confirm: "Futa moduli {title}?"
+      delete: "Futa moduli"
+    }
+    ai {
+      title: "Mipangilio ya AI ya Ndani (Ghost AI)"
+      server_url: "Anwani ya seva ya Ollama"
+      model: "Chaguo la mfumo"
+      connected: "Ollama imegunduliwa"
+      offline: "Ollama haijagunduliwa"
+      personality: "Haiba ya mwalimu"
+      personality_direct: "Moja kwa moja (Hutoa jibu)"
+      personality_socratic: "Kisokrasia (Huongoza bila kutoa suluhisho)"
+      server_url_hint: "Kwenye kifaa hiki au mtandao wa ndani. Thibitisha kwa Enter."
+      server_url_saved: "Anwani ya Ollama imehifadhiwa"
+    }
+    privacy {
+      title: "Data na Faragha (The Cleaner)"
+      clear_chat: "Kusafisha akiba"
+      clear_chat_desc: "Futa historia ya gumzo ya ndani"
+      chat_cleared: "Historia imefutwa."
+      reset_progress: "Weka upya maendeleo"
+      reset_progress_desc: "Anza upya kabisa (kozi 21)"
+      reset_progress_confirm: "Kuweka upya maendeleo?"
+      progress_reset: "Maendeleo yamewekwa upya."
+      import_course: "Leta kozi / moduli (.tdc, .json)"
+      import_course_desc: "Leta kozi iliyoundwa kwa TDC-SDK (.tdc) au moduli ya nje"
+      export: "Kuhamisha data nje"
+      export_desc: "Hamisha maendeleo + mipangilio kwenye faili iliyosimbwa (AES) kwa nenosiri"
+      import: "Kuleta data"
+      import_desc: "Rejesha maendeleo + mipangilio kutoka nakala rudufu iliyosimbwa"
+    }
+    backup {
+      password_title: "Nenosiri la nakala rudufu"
+      password: "Nenosiri"
+      confirm_password: "Thibitisha nenosiri"
+      exported: "Nakala rudufu imehamishwa (imesimbwa)."
+      file_type: "Faili za TutoDeCode (.tdc, .json)"
+      invalid_file: "Faili si sahihi (tupu au kubwa kuliko MB 10)."
+      restored: "Nakala rudufu imerejeshwa kwa mafanikio."
+      import_failed: "Kuleta kumeshindikana: {error}"
+    }
+    import {
+      course_imported_modules: "Kozi \"{title}\" imeletwa kwa mafanikio kwenye moduli zako!"
+      course_imported: "Kozi \"{title}\" imeletwa kwa mafanikio!"
+      not_listed: "Moduli haikuongezwa kwenye orodha ya kozi."
+    }
+    workshop {
+      title: "Kubinafsisha Eneo la Kazi"
+      terminal_style: "Mtindo wa terminal"
+      font_size: "{size}px"
+      theme: "Mandhari ya programu"
+      theme_light: "Nyepesi"
+      theme_dark: "Nyeusi"
+      theme_system: "Kiotomatiki"
+    }
+    about {
+      title: "Chama na Notisi ya Kisheria"
+      association: "Chama cha TUTODECODE (Loi 1901)"
+      association_desc: "Shirika lisilo la faida linalojitolea kwa elimu ya kidijitali na uhuru wa kiteknolojia."
+      legal: "Maelezo ya Chama na Notisi ya Kisheria"
+      report_bug: "Ripoti hitilafu / tatizo"
+      become_tester: "Kuwa mjaribu"
+      software: "PROGRAMU: "
+      license: "LESENI: "
+      license_id: "GPL-3.0-only"
+      version: "Toleo: {version}"
+    }
+    bug_report {
+      title: "Ripoti Tatizo"
+      intro: "Ili kuhakikisha kutotambulika na heshima kwa faragha (Zero Tracking), hitilafu huripotiwa kupitia njia zetu rasmi:"
+      channels: "• Hazina rasmi ya GitLab:\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n• Nakala ya GitHub:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n• Msaada wa moja kwa moja kutoka kwa Chama:\n  contact@tutodecode.org"
+    }
+    tester {
+      intro: "Tusaidie kuboresha T2DECODE: takriban dakika 20, bila akaunti wala usajili. Mwongozo unaeleza cha kujaribu na jinsi ya kututumia maoni."
+      links: "• Mwongozo wa wajaribu (kwa Kifaransa):\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n• Fomu ya maoni:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n• Kwa barua pepe:\n  contact@tutodecode.org"
+      mail_subject: "Mada ya barua pepe: [Test T2DECODE v{version}]"
+    }
+    dialog {
+      cancel: "Ghairi"
+      ok: "Sawa"
+      confirm: "Thibitisha"
+      close: "Funga"
+    }
+    toggle_on: "{title}: imewashwa"
+    toggle_off: "{title}: imezimwa"
+    app_icon {
+      title: "Aikoni ya programu"
+      follow_season: "Fuata msimu"
+      follow_season_hint: "Aikoni hubadilika yenyewe: sasa ni {}."
+      restart_title: "Anzisha upya sasa?"
+      restart_now: "Anzisha upya"
+      restart_later: "Baadaye"
+      changed_launcher: "Aikoni imebadilishwa. Programu lazima ianzishwe upya ili kila kitu kisasishwe."
+      changed_in_app: "Chaguo limehifadhiwa. Kuanzisha upya kunatumia aikoni mpya kote kwenye programu."
+      platform_note: "Kwenye jukwaa hili aikoni ya eneo-kazi inatoka kwenye kifurushi kilichosakinishwa: chaguo linatumika ndani ya programu."
+      group {
+        essentials: "Muhimu"
+        seasons: "Misimu"
+        typography: "Aina za herufi"
+        effects: "Athari"
+      }
+      variant {
+        sombre: "Nyeusi"
+        clair: "Nyepesi"
+        couleur: "Rangi ya mradi"
+        inverse: "Kinyume"
+        printemps: "Masika"
+        ete: "Kiangazi"
+        automne: "Vuli"
+        hiver: "Baridi"
+        fetes: "Sikukuu"
+        geometrique: "Kijiometri"
+        console: "Konsoli"
+        classique: "Kawaida"
+        chaleureux: "Joto"
+        duo: "Rangi mbili"
+        degrade: "Mchanganyiko wa rangi"
+        contour: "Muhtasari"
+        neon: "Neon"
+      }
+    }
+  }
+  cheat_sheets {
+    empty: "Hakuna amri zilizopatikana"
+    critical_banner {
+      zero: "Amri {} za kuelewa vizuri kabla ya kuziendesha (zilizowekwa alama “Hatari”)."
+      one: "Amri {} ya kuelewa vizuri kabla ya kuiendesha (iliyowekwa alama “Hatari”)."
+      other: "Amri {} za kuelewa vizuri kabla ya kuziendesha (zilizowekwa alama “Hatari”)."
+    }
+    total {
+      zero: " / amri {}"
+      one: " / amri {}"
+      other: " / amri {}"
+    }
+    danger {
+      normal: "Kawaida"
+      caution: "Tahadhari"
+      critical: "Hatari"
+    }
+    search_hint: "Tafuta amri…"
+    copy: "Nakili amri"
+    category {
+      all: "ZOTE"
+      red_team: "Red Team"
+      blue_team: "Blue Team"
+      sysadmin: "Sysadmin"
+      cloud: "Cloud"
+      security: "USALAMA"
+      network: "MTANDAO"
+      linux: "LINUX"
+      windows: "WINDOWS"
+      docker: "DOCKER"
+      git: "GIT"
+      security_entry: "Usalama"
+      network_entry: "Mtandao"
+      git_entry: "Git"
+      text: "Maandishi"
+      diagnostic: "Uchunguzi"
+      diagnostic_caps: "UCHUNGUZI"
+      dns: "DNS"
+      web: "Wavuti"
+      wireless: "Pasiwaya"
+      wireless_caps: "PASIWAYA"
+      interface: "KIOLESURA"
+      routing: "UELEKEZAJI"
+      ports: "PORTI"
+      scan: "SKANI"
+    }
+    detail {
+      title: "Maelezo ya Amri"
+      description: "MAELEZO"
+      common_options: "CHAGUO ZA KAWAIDA"
+      examples: "MIFANO YA MATUMIZI"
+      reference: "MAREJEO YA KIUFUNDI"
+      terminal: "terminal — bash"
+      table_argument: "Hoja"
+      table_description: "Maelezo"
+      level_safe: "SALAMA"
+      level_caution: "TAHADHARI"
+      level_critical: "HATARI"
+    }
+  }
+  dashboard {
+    shell_title: "Dashibodi ya NOC"
+    eyebrow: "Network Operations Center"
+    title: "Uchunguzi wa Wakati Halisi"
+    stats {
+      cpu_load: "Mzigo wa CPU"
+      ram_usage: "Matumizi ya RAM"
+      ai_models: "Mifumo ya AI"
+      models_active {
+        zero: "{} inatumika"
+        one: "{} inatumika"
+        other: "{} zinatumika"
+      }
+    }
+    services {
+      title: "Hali ya Huduma"
+      ollama_api: "Ollama API"
+      peers {
+        zero: "Wenzi {}"
+        one: "Mwenzi {}"
+        other: "Wenzi {}"
+      }
+      inactive: "Haitumiki"
+      local_storage: "Hifadhi ya Ndani"
+      ok: "Sawa"
+      error: "HITILAFU"
+    }
+    recent {
+      title: "Vipindi vya Hivi Karibuni"
+      ghost_link_event: "Muunganisho umeanzishwa"
+      ollama: "Ollama"
+      ollama_event: "Uzalishaji wa Phi-3"
+      minutes_ago {
+        zero: "dak {}"
+        one: "dak {}"
+        other: "dak {}"
+      }
+    }
+    tools {
+      title: "Zana za Haraka"
+      clean_tmp: "Safisha /tmp"
+      clean_tmp_done: "Uigaji: saraka ya /tmp imesafishwa."
+      system_logs: "Kumbukumbu za mfumo"
+      logs_title: "Kumbukumbu za Mfumo (Uigaji)"
+      close: "Funga"
+    }
+  }
+  admin {
+    shell_title: "Utawala"
+    eyebrow: "Network Controller Plan"
+    title: "Paneli ya Msimamizi"
+    broadcast {
+      title: "Udhibiti wa matangazo (uigaji)"
+      subtitle: "Tangaza ujumbe wa dharura kwa nodi zote"
+    }
+  }
+  widgets {
+    tool_header {
+      how_it_works: "JINSI INAVYOFANYA KAZI"
+    }
+  }
+  tools {
+    toolbox {
+      title: "Sanduku la Zana"
+      subtitle: "Huduma zako zote za TEHAMA, 100% bila mtandao. Hakuna data inayotoka kwenye kompyuta yako."
+      stat_tools {
+        zero: "zana"
+        one: "zana"
+        other: "zana"
+      }
+      stat_simulators {
+        zero: "viigaji"
+        one: "kiigaji"
+        other: "viigaji"
+      }
+      search_hint: "Tafuta zana au kipengele…"
+      filter_all: "Zote"
+      filter_simulators: "Viigaji"
+      favorites_title: "Vipendwa"
+      favorites_count {
+        zero: "Zana {} ulizobandika"
+        one: "Zana {} uliyobandika"
+        other: "Zana {} ulizobandika"
+      }
+      category_count {
+        zero: "Zana {}"
+        one: "Zana {}"
+        other: "Zana {}"
+      }
+      search_results: "Matokeo ya Utafutaji"
+      found_count {
+        zero: "Zana {} zimepatikana"
+        one: "Zana {} imepatikana"
+        other: "Zana {} zimepatikana"
+      }
+      simulators_title: "Viigaji Shirikishi"
+      simulators_count {
+        zero: "Uigaji {} unapatikana"
+        one: "Uigaji {} unapatikana"
+        other: "Uigaji {} unapatikana"
+      }
+      no_results_title: "Hakuna matokeo"
+      no_results_body: "Hakuna zana wala kiigaji kinacholingana na \"{query}\"."
+      footer: "100% bila mtandao · Hakuna data inayotoka kwenye kifaa chako · Zero tracking · Chanzo Huria GPL-3.0"
+      sim_badge: "SIM"
+      unfavorite: "Ondoa kwenye vipendwa"
+      favorite: "Bandika kwenye vipendwa"
+    }
+    category {
+      network: "Mtandao na IP"
+      security: "Usalama na Kripto"
+      system: "Mfumo na OS"
+      dev: "Dev na Msimbo"
+      reference: "Marejeo"
+    }
+    ip_calc {
+      title: "Kikokotoo cha IP / CIDR"
+      description: "Kokotoa haraka subneti za IPv4, barakoa, na safu za anwani."
+      breadcrumb: "Kokotoo la IP"
+    }
+    ports {
+      title: "Orodha ya Porti"
+      description: "Marejeo ya haraka ya porti za TCP/UDP zinazotumika zaidi, kwa huduma."
+      breadcrumb: "Porti"
+    }
+    dns {
+      title: "Marejeo ya DNS"
+      description: "Aina za rekodi za DNS (A, MX, TXT, CNAME, PTR…) na matumizi yake ya vitendo."
+      breadcrumb: "DNS"
+    }
+    bandwidth {
+      title: "Kipimo data na Muda wa Kupakua"
+      description: "Kokotoa muda wa uhamishaji kutokana na kasi ya mtandao na ukubwa wa faili."
+      breadcrumb: "Kipimo data"
+    }
+    http_status {
+      title: "Misimbo ya Hali ya HTTP"
+      description: "Marejeo kamili ya misimbo ya hali ya HTTP pamoja na vidokezo vya kutatua matatizo."
+      breadcrumb: "HTTP"
+    }
+    raid {
+      title: "Kikokotoo cha RAID"
+      description: "Uwezo unaotumika na ustahimilivu wa hitilafu kwa RAID 0, 1, 5, 6, 10."
+      breadcrumb: "RAID"
+    }
+    password_gen {
+      title: "Kitengeneza Nenosiri"
+      description: "Unda manenosiri imara yenye entropia iliyokokotolewa. 100% ya ndani, hakuna kinachotumwa."
+      breadcrumb: "Nenosiri"
+    }
+    hash {
+      title: "Kitengeneza Hashi"
+      description: "Kokotoa hashi za MD5, SHA-1, na SHA-256 za maandishi. Elewa hashi za kriptografia."
+      breadcrumb: "Hashi"
+    }
+    anonymity {
+      title: "Utambulisho wa Mtandao na Faragha"
+      description: "Taarifa za mtandao wa ndani: jina la mwenyeji, MAC, mtumiaji, IPv6/mDNS/TTL."
+      breadcrumb: "Utambulisho wa Mtandao"
+    }
+    ssh {
+      title: "Msaidizi wa SSH"
+      description: "Mwongozo kamili wa ~/.ssh/config, funguo za Ed25519, bastion host, na mbinu bora za usalama."
+      breadcrumb: "SSH"
+    }
+    safe_tools {
+      title: "Zana Salama Nyingi"
+      description: "Uchunguzi wa mtandao/mfumo/hifadhi ndani ya sandbox — bila kuendesha amri holela."
+      breadcrumb: "Zana Salama"
+      network_off: "Mtandao umezimwa"
+      intro: "Zana zilizoidhinishwa, hakuna uendeshaji wa amri holela. Kila kitu kinafanya kazi bila mtandao."
+      intro_web: "Wavuti: baadhi ya vipengele vya hifadhi ya ndani vimewekewa kikomo na kivinjari."
+      permissions: "Ruhusa (Sandbox)"
+      perm_network: "Mtandao (kusoma tu)"
+      perm_network_desc: "Huonyesha hali ya redio na IP ya ndani"
+      perm_system: "Mfumo (kusoma tu)"
+      perm_system_desc: "Huonyesha taarifa za kifaa"
+      perm_system_desc_web: "Huonyesha taarifa za kivinjari"
+      perm_storage: "Hifadhi (kusoma tu)"
+      perm_storage_desc: "Hupima nafasi inayotumiwa na programu"
+      logs_cleared: "Kumbukumbu za zana zimefutwa."
+      clear_logs: "Futa kumbukumbu"
+      net_diag: "Uchunguzi wa Mtandao"
+      net_diag_desc: "Muunganisho + IP/SSID (ikiwa inapatikana)"
+      device_info: "Taarifa za Mfumo"
+      device_info_desc: "Modeli, OS, toleo, n.k."
+      device_info_desc_web: "Kivinjari, jukwaa"
+      storage: "Hifadhi ya Programu"
+      storage_desc: "Moduli, nakala rudufu, snapshot"
+      run: "Endesha"
+      close: "Funga"
+      connectivity: "Muunganisho: {types}"
+      wifi: "Wi‑Fi: {name}"
+      ip: "IP: {ip}"
+      size_modules: "Moduli: {size}"
+      size_backups: "Nakala rudufu: {size}"
+      size_snapshots: "Snapshot: {size}"
+      unit_b: "B"
+      unit_kb: "KB"
+      unit_mb: "MB"
+      unit_gb: "GB"
+      conn_bluetooth: "Bluetooth"
+      conn_wifi: "Wi‑Fi"
+      conn_ethernet: "Ethernet"
+      conn_mobile: "Data ya simu"
+      conn_none: "Hakuna"
+      conn_vpn: "VPN"
+      conn_satellite: "Setilaiti"
+      conn_other: "Nyingine"
+      field_browser: "Kivinjari"
+      field_platform: "Jukwaa"
+      field_model: "Modeli"
+      field_brand: "Chapa"
+      field_sdk_int: "Kiwango cha API ya Android"
+      field_system: "Mfumo"
+      field_version: "Toleo"
+      field_os: "OS"
+      field_arch: "Usanifu"
+      field_computer_name: "Jina la kompyuta"
+      field_build_number: "Namba ya build"
+      field_name: "Usambazaji"
+      field_id: "ID ya usambazaji"
+      field_user_agent: "User agent"
+    }
+    chmod {
+      title: "Kikokotoo cha Chmod"
+      description: "Kokotoa na uone ruhusa za Unix (755 ↔ rwxr-xr-x), pamoja na maelezo."
+      breadcrumb: "Chmod"
+    }
+    cron {
+      title: "Usemi wa Cron"
+      description: "Fumbua na ujaribu semi za ratiba za mfumo wako (crontab)."
+      breadcrumb: "Cron"
+    }
+    syslog {
+      title: "Viwango vya Syslog"
+      description: "Marejeo ya viwango 8 vya ukali vya RFC 5424 vya kuchuja na kuelewa kumbukumbu."
+      breadcrumb: "Syslog"
+    }
+    archive {
+      title: "Marejeo ya Haraka ya Uhifadhi wa Kumbukumbu"
+      description: "Amri za tar, rsync, na zip, pamoja na mifano yenye maelezo ya kuhifadhi nakala na kuhamisha."
+      breadcrumb: "Uhifadhi"
+    }
+    survival {
+      title: "Miongozo ya Kujiokoa"
+      description: "Miongozo ya dharura ya kurekebisha hitilafu kubwa (Windows, Mac, Linux)."
+      breadcrumb: "Kujiokoa"
+    }
+    hardware {
+      title: "Marejeo ya Maunzi"
+      description: "Misimbo ya milio ya BIOS, porti za kawaida, viunganishi, na marejeo ya maunzi."
+      breadcrumb: "Maunzi"
+    }
+    json {
+      title: "Kipanga JSON"
+      description: "Thibitisha, panga, na punguza JSON yako. Ugunduzi wa makosa ya sintaksia."
+      breadcrumb: "JSON"
+    }
+    regex {
+      title: "Kijaribu Regex"
+      description: "Jaribu semi zako za kawaida kwa uangaziaji wa sintaksia na maelezo ya vikundi."
+      breadcrumb: "Regex"
+    }
+    base64 {
+      title: "Kisimbaji cha Base64"
+      description: "Simba na fumbua maandishi/data yako kwa Base64. Elewa usimbaji wa binari-kwenda-maandishi."
+      breadcrumb: "Base64"
+    }
+    ascii {
+      title: "ASCII / Hex / Binari"
+      description: "Badilisha kati ya maandishi, heksadesimali, binari, na desimali. Msingi wa jinsi mashine zinavyowakilisha data."
+      breadcrumb: "ASCII"
+    }
+    cyber_converter {
+      title: "Cyber Converter"
+      description: "Ubadilishaji wa haraka kati ya ASCII, Hex, Base64, Binari, na usimbaji wa URL."
+      breadcrumb: "Cyber Conv"
+    }
+    scripts {
+      title: "Hati Muhimu"
+      description: "Maktaba ya hati za Batch, PowerShell, na Bash zenye maelezo kwa ajili ya uendeshaji otomatiki."
+      breadcrumb: "Hati"
+    }
+    glossary {
+      title: "Faharasa ya Teknolojia"
+      description: "Ufafanuzi wazi wa istilahi za TEHAMA kwa viwango vyote."
+      breadcrumb: "Faharasa"
+    }
+    data_converter {
+      title: "Kigeuzi cha Data"
+      description: "Geuza vipimo vyako vya hifadhi (baiti, KB, MB, GB, TB) bila makosa."
+      breadcrumb: "Kigeuzi"
+    }
+  }
+  common {
+    continue: "Endelea"
+  }
+}

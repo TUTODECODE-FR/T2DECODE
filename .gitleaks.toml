@@ -1,0 +1,10 @@
+# Règles par défaut de gitleaks, plus une exception étroite.
+[extend]
+useDefault = true
+
+# assets/asset_checksums.json ne contient que des empreintes SHA-256 d'assets
+# publics (scripts/generate_checksums.py) ; une clé comme « api-rest » fait
+# croire à une clé d'API.
+[[allowlists]]
+description = "empreintes SHA-256 des assets"
+paths = ['''^assets/asset_checksums\.json$''']

@@ -1,0 +1,199 @@
+tdc-version: 2
+type: course
+
+course "rust-intro" {
+  title: "Rust : Le Code qui Ne Crash Jamais"
+  description: "Le langage qui garantit la sécurité mémoire sans garbage collector. Ownership, borrowing, lifetimes — comprends pourquoi Rust remplace C++ dans les systèmes critiques."
+  category: "programming"
+  level: "advanced"
+  duration: "6h"
+  icon: "Memory"
+  keywords: ["rust", "mémoire", "ownership", "système", "performance", "sécurité", "concurrence"]
+
+  module "pourquoi-rust" {
+    title: "Pourquoi Rust Existe : L'Histoire d'un Bug à 1 Milliard $"
+    duration: "25min"
+    content: """
+# Le Bug qui a Changé l'Industrie
+
+En 2014, Heartbleed. Une vulnérabilité dans OpenSSL (C) due à un **buffer overread** : le programme lisait de la mémoire au-delà de ce qu'il avait le droit. Résultat : les clés privées SSL de la moitié d'Internet exposées.
+
+En 2017, WannaCry. En 2021, Log4Shell. À chaque fois, la même catégorie de bugs : **erreurs de gestion mémoire** — buffer overflow, use-after-free, null pointer dereference.
+
+**70% des vulnérabilités critiques** chez Microsoft et Google sont des bugs mémoire. En C/C++, c'est inévitable. En Rust, c'est **impossible par design**.
+
+---
+
+## L'Ownership : La Règle Révolutionnaire
+
+Rust a une règle simple que le compilateur vérifie à la compilation :
+
+```
+1. Chaque valeur a UN seul propriétaire (owner)
+2. Quand le propriétaire sort de scope, la valeur est libérée
+3. Il ne peut y avoir qu'un seul propriétaire à la fois
+```
+
+```rust
+fn main() {
+ let s1 = String::from("hello"); // s1 est propriétaire
+ let s2 = s1; // L'ownership passe à s2
+
+ // println!("{}", s1); // ERREUR DE COMPILATION !
+ // s1 n'est plus valide. Rust empêche le use-after-move.
+ println!("{}", s2); // OK
+} // s2 est libéré ici. Automatiquement. Sans garbage collector.
+```
+
+---
+
+## Borrowing : Emprunter Sans Posséder
+
+```rust
+fn longueur(s: &String) -> usize { // & = référence (emprunt)
+ s.len()
+} // s est rendu, la String originale n'est PAS libérée
+
+fn main() {
+ let s = String::from("tutodecode");
+ let len = longueur(&s); // On passe une référence, pas l'ownership
+ println!("'{}' a {} caractères", s, len); // s est encore valide !
+}
+
+// RÈGLES DES RÉFÉRENCES (garantit la sécurité sans GC) :
+// À tout moment, SOIT :
+// → N références immuables (&T) — lecture seule, plusieurs OK
+// → 1 référence mutable (&mut T) — écriture, exclusif
+// Jamais les deux simultanément → impossible d'avoir des data races !
+```
+
+---
+
+## Rust vs Les Autres
+
+```
+ Vitesse Sécurité mémoire GC Concurrence sûre
+C 
+C++ 
+Java (partiel)
+Python (GIL)
+Rust 
+
+Rust = Performance de C + Sécurité de Python + Concurrence sans données corrompues
+```
+"""
+    codeblock "rust" {
+      title: "Rust en pratique — structures et gestion d'erreurs"
+      code: """
+// Un programme Rust idiomatique : gestion d'erreurs propre
+use std::collections::HashMap;
+
+// Structure avec ownership automatique
+#[derive(Debug, Clone)]
+struct Etudiant {
+    nom: String,
+    scores: Vec<u32>,
+}
+
+impl Etudiant {
+    fn new(nom: &str) -> Self {
+        Etudiant {
+            nom: nom.to_string(),
+            scores: Vec::new(),
+        }
+    }
+    
+    fn ajouter_score(&mut self, score: u32) {
+        self.scores.push(score);
+    }
+    
+    fn moyenne(&self) -> Option<f64> {
+        if self.scores.is_empty() {
+            None  // Pas de panique, juste une valeur vide
+        } else {
+            let somme: u32 = self.scores.iter().sum();
+            Some(somme as f64 / self.scores.len() as f64)
+        }
+    }
+}
+
+// Gestion d'erreurs avec Result<T, E>
+#[derive(Debug)]
+enum ErreurPromo {
+    EtudiantInexistant(String),
+    ScoreInvalide(u32),
+}
+
+struct Promotion {
+    etudiants: HashMap<String, Etudiant>,
+}
+
+impl Promotion {
+    fn ajouter_score(
+        &mut self,
+        nom: &str,
+        score: u32,
+    ) -> Result<(), ErreurPromo> {
+        if score > 100 {
+            return Err(ErreurPromo::ScoreInvalide(score));
+        }
+        self.etudiants
+            .get_mut(nom)
+            .ok_or_else(|| ErreurPromo::EtudiantInexistant(nom.to_string()))?
+            .ajouter_score(score);
+        Ok(())
+    }
+}
+
+fn main() {
+    let mut promo = Promotion {
+        etudiants: HashMap::new(),
+    };
+    
+    promo.etudiants.insert(
+        "Alice".to_string(),
+        Etudiant::new("Alice")
+    );
+    
+    // Gestion d'erreur élégante avec match
+    match promo.ajouter_score("Alice", 95) {
+        Ok(()) => println!("Score ajouté !"),
+        Err(e) => println!("Erreur : {:?}", e),
+    }
+    
+    match promo.ajouter_score("Bob", 85) {
+        Ok(()) => println!("Score ajouté !"),
+        Err(ErreurPromo::EtudiantInexistant(nom)) => {
+            println!("Étudiant '{}' introuvable", nom);
+        }
+        Err(e) => println!("Erreur : {:?}", e),
+    }
+    
+    // Accès sécurisé avec pattern matching
+    if let Some(alice) = promo.etudiants.get("Alice") {
+        match alice.moyenne() {
+            Some(moy) => println!("{} : {:.1}/100", alice.nom, moy),
+            None => println!("Aucun score pour {}", alice.nom),
+        }
+    }
+}
+"""
+    }
+    quiz {
+      question "Quelle règle de l'ownership Rust empêche les use-after-free ?" {
+        + "Chaque valeur a un seul propriétaire, libérée quand il sort de scope"
+        - "Le garbage collector détecte les accès invalides"
+        - "Toutes les variables sont copiées automatiquement"
+        - "Les pointeurs nuls sont interdits par convention"
+        explanation: "Quand l'owner sort de scope, la mémoire est libérée. Si tu essaies d'utiliser la valeur après, le compilateur refuse à la compilation — aucune vérification à l'exécution nécessaire."
+      }
+      question "En Rust, peut-on avoir simultanément une référence mutable et une référence immuable sur la même donnée ?" {
+        - "Oui, si on utilise unsafe{}"
+        - "Oui, c'est le comportement par défaut"
+        + "Non, jamais — le compilateur interdit ce cas"
+        - "Oui, mais seulement en lecture"
+        explanation: "La règle du borrow checker : soit N références immuables, soit UNE seule référence mutable. Jamais les deux simultanément. Cela garantit l'absence de data races à la compilation."
+      }
+    }
+  }
+}

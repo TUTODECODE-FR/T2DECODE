@@ -157,21 +157,6 @@ class Course {
   /// par langue, même nom de fichier). Un cours absent dans la langue demandée est
   /// pris en français.
   static Future<List<Course>> loadAll([String locale = 'fr']) async {
-    final remplaces = <String>{};
-    final tdc = await _loadTdc(locale, remplaces);
-    // Transition : un ancien cours JSON reste affiché tant qu'aucun .tdc ne le
-    // remplace (même identifiant de cours, ou fichier .tdc portant son identifiant).
-    List<Course> anciens;
-    try {
-      anciens = await _loadLegacyJson(locale);
-    } catch (_) {
-      anciens = const [];
-    }
-    return [...tdc, ...anciens.where((c) => !remplaces.contains(c.id))];
-  }
-
-  static Future<List<Course>> _loadTdc(
-      String locale, Set<String> remplaces) async {
     final List<String> tous;
     try {
       final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
@@ -209,33 +194,11 @@ class Course {
           for (final k in List<String>.from(m['keywords'] ?? const []))
             if (k != 'EXTERNAL') k,
         ];
-        final c = Course.fromMap(m);
-        cours.add(c);
-        remplaces
-          ..add(c.id)
-          ..add(n.substring(0, n.length - '.tdc'.length));
+        cours.add(Course.fromMap(m));
       } catch (_) {
         // un cours mal formé ne doit pas empêcher d'ouvrir les autres
       }
     }
     return cours;
-  }
-
-  static Future<List<Course>> _loadLegacyJson(String locale) async {
-    String filename = 'assets/courses/courses_$locale.json';
-    try {
-      final data = await rootBundle.loadString(filename);
-      final list = json.decode(data) as List<dynamic>;
-      return list
-          .map((m) => Course.fromMap(m as Map<String, dynamic>))
-          .toList();
-    } catch (e) {
-      final fallback =
-          await rootBundle.loadString('assets/courses/courses_en.json');
-      final list = json.decode(fallback) as List<dynamic>;
-      return list
-          .map((m) => Course.fromMap(m as Map<String, dynamic>))
-          .toList();
-    }
   }
 }

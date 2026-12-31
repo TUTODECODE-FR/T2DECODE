@@ -1,0 +1,660 @@
+tdc-version: 2
+type: translations
+
+translations "nl" {
+  app {
+    title: "T2DECODE"
+  }
+  menu {
+    home: "Home"
+    tools: "Tools"
+    cheat_sheets: "Spiekbriefjes"
+    netkit: "NetKit"
+    ai_chat: "Ghost AI"
+    settings: "Instellingen"
+    roadmap: "Roadmap"
+    lab: "T2C Lab"
+    ghost_link: "Ghost Link"
+    marketplace: "Marketplace"
+    phantom: "T2C-Phantom"
+  }
+  language {
+    select_title: "Kies je taal"
+  }
+  home {
+    title: "Home"
+    tagline: "Leer. Bouw. Begrijp."
+    integrity_alert: "Integriteitswaarschuwing: sommige bestanden lijken te zijn gewijzigd."
+    banner {
+      title: "LEER.\nBOUW.\nBEGRIJP."
+      subtitle: "Begrijp computers. Bouw je eigen tools. Neem de controle terug."
+      explore: "Ontdekken"
+    }
+    progress {
+      chapters_ratio: "{completed} van de {total} hoofdstukken"
+      overall: "Totale voortgang"
+      resume: "Voortgang hervatten"
+      start: "Klaar om te beginnen"
+      start_desc: "Kies een leerlijn en begin direct vanaf het startscherm."
+      continue_btn: "Doorgaan"
+      explore_btn: "Ontdekken"
+    }
+    ai_panel {
+      title: "AI-tutor"
+      open_chat: "Chat openen"
+      optional: "Optionele lokale AI-assistent."
+      configure: "Instellen"
+    }
+    ghost_link {
+      title: "Ghost Link"
+      open_chat: "Chat openen"
+      desc: "Versleutelde P2P-chat op je lokale netwerk."
+      start: "Starten"
+    }
+    sections {
+      courses: "IT-leerlijnen"
+      my_courses: "Mijn cursussen"
+      course_meta: "{category} · {count} hoofdstukken"
+      simulations: "Professionele simulaties"
+      my_progress: "Mijn voortgang"
+      tools_services: "Tools & diensten"
+      start_first_course: "Begin je eerste cursus!"
+    }
+  }
+  shell {
+    nav {
+      home: "Home & cursussen"
+      tools: "Hulpmiddelen & netwerk"
+      cheat_sheets: "Snelle naslagbladen"
+      netkit: "IP- & CIDR-berekeningen"
+      ai_chat: "Lokale tutor (Ollama)"
+      settings: "Voorkeuren & modules"
+      roadmap: "Leerplanboom"
+      lab: "Simulators & sandbox"
+      ghost_link: "P2P-LAN-chat & berichten"
+      phantom: "Automatische cursusupdates"
+      marketplace: "Community-cursussen (cours.t2c)"
+    }
+    status {
+      ai_connected: "Ghost AI: verbonden met lokale Ollama"
+      ai_offline: "Ghost AI: niet verbonden (T2DECODE werkt 100% zonder AI)"
+      phantom_running: "T2C-Phantom: terminal actief"
+      phantom_ready: "T2C-Phantom: lokale terminal gereed"
+      network_off: "Offline"
+      zero_network_on: "Offline: Zero Network-modus ingeschakeld"
+    }
+    breadcrumb {
+      ai_config: "AI-instellingen"
+      dashboard: "Diagnostiek"
+      course: "Cursus"
+    }
+    action {
+      back: "Terug"
+      menu: "Menu"
+      search: "Zoeken"
+    }
+    search {
+      trigger: "Zoeken…"
+      hint: "Pagina's, cursussen of commando's…"
+      favorites: "FAVORIETEN"
+      history: "GESCHIEDENIS"
+      pages: "PAGINA'S"
+      results: "RESULTATEN"
+      run: "Opnieuw zoeken"
+      no_results: "Niets gevonden voor “{query}”"
+      unfavorite: "Uit favorieten verwijderen"
+      favorite: "Aan favorieten toevoegen"
+      no_results_hint: "Probeer een korter woord of een van deze suggesties."
+      empty_title: "Waar ben je naar op zoek?"
+      empty_subtitle: "Pagina's, cursussen en commando's, offline."
+      favorite_added: "Aan favorieten toegevoegd"
+      favorite_removed: "Uit favorieten verwijderd"
+      shortcut: "⌘K"
+      kind_course: "CURSUS"
+      kind_chapter: "HOOFDSTUK"
+      kind_cheat: "SPIEKBRIEFJE"
+    }
+    sidebar {
+      badge: "OFFLINE"
+      progress: "VOORTGANG"
+      chapters {
+        zero: "{done} van de {total} hoofdstukken"
+        one: "{done} van het {total} hoofdstuk"
+        other: "{done} van de {total} hoofdstukken"
+      }
+    }
+    sidebar_label {
+      home: "HOME"
+      tools: "TOOLS"
+      cheat_sheets: "SPIEKBRIEFJES"
+      netkit: "NETKIT"
+      ai_chat: "GHOST AI"
+      settings: "INSTELLINGEN"
+      roadmap: "ROADMAP"
+      lab: "T2C LAB"
+      ghost_link: "GHOST LINK"
+      phantom: "T2C-PHANTOM"
+      marketplace: "MARKETPLACE"
+    }
+    ai {
+      checking: "Controleren…"
+      ready: "Lokale AI gereed"
+      optional: "Optionele lokale AI"
+      models {
+        zero: "{} modellen"
+        one: "{} model"
+        other: "{} modellen"
+      }
+      configure: "Klik om Ollama in te stellen"
+    }
+  }
+  settings {
+    title: "Instellingen & transparantie"
+    diagnostic {
+      link: "Beveiligingsdiagnostiek"
+      link_desc: "Lokale logs, hoststatus en modulevalidatie"
+      title: "Beveiligingsdiagnostiek"
+      logs: "BEVEILIGINGSLOGS (LOKAAL)"
+      no_events: "Geen verdachte gebeurtenissen gedetecteerd."
+      network: "Netwerkstatus"
+      network_value: "Strikt (alleen HTTPS)"
+      hosts: "Toegestane hosts"
+      hosts_value: "GitHub, Ollama (lokaal)"
+      modules: "Modulevalidatie"
+      modules_value: "Actief (structuur + SHA)"
+    }
+    network {
+      title: "Beheer van netwerktransparantie"
+      zero_network: "Zero Network-modus (ultieme beveiliging)"
+      zero_network_desc: "Blokkeert alle HTTP-verzoeken (inclusief GitHub en Ollama) op alle platforms"
+      offline: "Globale offlinemodus"
+      offline_desc: "Blokkeert elke verbindingspoging (inclusief updates)"
+      phantom: "Cursussen via T2C Phantom"
+      phantom_desc: "Controleert bij het opstarten via T2C Phantom (anoniem netwerk, zonder GitHub) op een nieuwere versie van cours.tdc op cours.t2c. TUTODECODE-handtekening gecontroleerd; herstart wordt aangeboden."
+      remote_updates_off: "Updates op afstand uitgeschakeld: geen netwerksynchronisatie."
+      zero_network_warning: "Netwerk uitgeschakeld: synchronisatie en AI op afstand of lokaal via HTTP werken niet."
+    }
+    modules {
+      installed: "Geïnstalleerde modules"
+      id: "ID: {id}"
+      delete_confirm: "Module {title} verwijderen?"
+      delete: "Module verwijderen"
+    }
+    ai {
+      title: "Lokale AI-instellingen (Ghost AI)"
+      server_url: "Adres van de Ollama-server"
+      model: "Modelkeuze"
+      connected: "Ollama gedetecteerd"
+      offline: "Ollama niet gedetecteerd"
+      personality: "Persoonlijkheid van de tutor"
+      personality_direct: "Direct (geeft het antwoord)"
+      personality_socratic: "Socratisch (begeleidt zonder de oplossing te geven)"
+      server_url_hint: "Op dit apparaat of het lokale netwerk. Bevestig met Enter."
+      server_url_saved: "Ollama-adres opgeslagen"
+    }
+    privacy {
+      title: "Gegevens & privacy (The Cleaner)"
+      clear_chat: "Cache opschonen"
+      clear_chat_desc: "Lokale chatgeschiedenis wissen"
+      chat_cleared: "Geschiedenis gewist."
+      reset_progress: "Voortgang resetten"
+      reset_progress_desc: "Helemaal opnieuw beginnen (21 cursussen)"
+      reset_progress_confirm: "Voortgang resetten?"
+      progress_reset: "Voortgang gereset."
+      import_course: "Een cursus / module importeren (.tdc, .json)"
+      import_course_desc: "Importeer een cursus gemaakt met TDC-SDK (.tdc) of een externe module"
+      export: "Gegevens exporteren"
+      export_desc: "Exporteer voortgang + instellingen naar een versleuteld bestand (AES) met een wachtwoord"
+      import: "Gegevens importeren"
+      import_desc: "Herstel voortgang + instellingen vanuit een versleutelde back-up"
+    }
+    backup {
+      password_title: "Back-upwachtwoord"
+      password: "Wachtwoord"
+      confirm_password: "Bevestig wachtwoord"
+      exported: "Back-up geëxporteerd (versleuteld)."
+      file_type: "TutoDeCode-bestanden (.tdc, .json)"
+      invalid_file: "Ongeldig bestand (leeg of groter dan 10 MB)."
+      restored: "Back-up succesvol hersteld."
+      import_failed: "Importeren mislukt: {error}"
+    }
+    import {
+      course_imported_modules: "Cursus \"{title}\" is succesvol in je modules geïmporteerd!"
+      course_imported: "Cursus \"{title}\" is succesvol geïmporteerd!"
+      not_listed: "De module is niet aan de cursuslijst toegevoegd."
+    }
+    workshop {
+      title: "Werkplekaanpassing"
+      terminal_style: "Terminalstijl"
+      font_size: "{size}px"
+      theme: "App-thema"
+      theme_light: "Licht"
+      theme_dark: "Donker"
+      theme_system: "Automatisch"
+    }
+    about {
+      title: "Vereniging & juridische mededeling"
+      association: "Vereniging TUTODECODE (Loi 1901)"
+      association_desc: "Non-profitorganisatie voor digitaal onderwijs en technologische vrijheid."
+      legal: "Gegevens van de vereniging & juridische mededeling"
+      report_bug: "Een bug / probleem melden"
+      become_tester: "Word tester"
+      software: "SOFTWARE: "
+      license: "LICENTIE: "
+      license_id: "GPL-3.0-only"
+      version: "Versie: {version}"
+    }
+    bug_report {
+      title: "Een probleem melden"
+      intro: "Om anonimiteit en privacy te waarborgen (Zero Tracking) worden bugs gemeld via onze officiële kanalen:"
+      channels: "• Officiële GitLab-repository:\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n• GitHub-mirror:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n• Directe ondersteuning van de vereniging:\n  contact@tutodecode.org"
+    }
+    tester {
+      intro: "Help ons T2DECODE te verbeteren: ongeveer 20 minuten, geen account of registratie nodig. De handleiding legt uit wat je moet testen en hoe je feedback stuurt."
+      links: "• Testershandleiding (in het Frans):\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n• Feedbackformulier:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n• Per e-mail:\n  contact@tutodecode.org"
+      mail_subject: "Onderwerp van de e-mail: [Test T2DECODE v{version}]"
+    }
+    dialog {
+      cancel: "Annuleren"
+      ok: "OK"
+      confirm: "Bevestigen"
+      close: "Sluiten"
+    }
+    toggle_on: "{title}: aan"
+    toggle_off: "{title}: uit"
+    app_icon {
+      title: "App-pictogram"
+      follow_season: "Het seizoen volgen"
+      follow_season_hint: "Het pictogram verandert vanzelf: nu {}."
+      restart_title: "Nu herstarten?"
+      restart_now: "Herstarten"
+      restart_later: "Later"
+      changed_launcher: "Pictogram gewijzigd. De app moet herstarten om alles bij te werken."
+      changed_in_app: "Keuze opgeslagen. Na een herstart wordt het nieuwe pictogram overal in de app gebruikt."
+      platform_note: "Op dit platform komt het bureaubladpictogram uit het geïnstalleerde pakket: de keuze geldt binnen de app."
+      group {
+        essentials: "Basis"
+        seasons: "Seizoenen"
+        typography: "Lettertypen"
+        effects: "Effecten"
+      }
+      variant {
+        sombre: "Donker"
+        clair: "Licht"
+        couleur: "Projectkleur"
+        inverse: "Omgekeerd"
+        printemps: "Lente"
+        ete: "Zomer"
+        automne: "Herfst"
+        hiver: "Winter"
+        fetes: "Feestdagen"
+        geometrique: "Geometrisch"
+        console: "Console"
+        classique: "Klassiek"
+        chaleureux: "Warm"
+        duo: "Tweekleurig"
+        degrade: "Verloop"
+        contour: "Omtrek"
+        neon: "Neon"
+      }
+    }
+  }
+  cheat_sheets {
+    empty: "Geen commando's gevonden"
+    critical_banner {
+      zero: "{} commando's die je goed moet begrijpen voordat je ze uitvoert (gemarkeerd als “Kritiek”)."
+      one: "{} commando dat je goed moet begrijpen voordat je het uitvoert (gemarkeerd als “Kritiek”)."
+      other: "{} commando's die je goed moet begrijpen voordat je ze uitvoert (gemarkeerd als “Kritiek”)."
+    }
+    total {
+      zero: " / {} commando's"
+      one: " / {} commando"
+      other: " / {} commando's"
+    }
+    danger {
+      normal: "Normaal"
+      caution: "Voorzichtig"
+      critical: "Kritiek"
+    }
+    search_hint: "Zoek een commando…"
+    copy: "Commando kopiëren"
+    category {
+      all: "ALLES"
+      red_team: "Red Team"
+      blue_team: "Blue Team"
+      sysadmin: "Sysadmin"
+      cloud: "Cloud"
+      security: "BEVEILIGING"
+      network: "NETWERK"
+      linux: "LINUX"
+      windows: "WINDOWS"
+      docker: "DOCKER"
+      git: "GIT"
+      security_entry: "Beveiliging"
+      network_entry: "Netwerk"
+      git_entry: "Git"
+      text: "Tekst"
+      diagnostic: "Diagnostiek"
+      diagnostic_caps: "DIAGNOSTIEK"
+      dns: "DNS"
+      web: "Web"
+      wireless: "Draadloos"
+      wireless_caps: "DRAADLOOS"
+      interface: "INTERFACE"
+      routing: "ROUTING"
+      ports: "POORTEN"
+      scan: "SCAN"
+    }
+    detail {
+      title: "Commandodetails"
+      description: "BESCHRIJVING"
+      common_options: "VEELGEBRUIKTE OPTIES"
+      examples: "GEBRUIKSVOORBEELDEN"
+      reference: "TECHNISCHE REFERENTIE"
+      terminal: "terminal — bash"
+      table_argument: "Argument"
+      table_description: "Beschrijving"
+      level_safe: "VEILIG"
+      level_caution: "VOORZICHTIG"
+      level_critical: "KRITIEK"
+    }
+  }
+  dashboard {
+    shell_title: "NOC-dashboard"
+    eyebrow: "Network Operations Center"
+    title: "Diagnostiek in realtime"
+    stats {
+      cpu_load: "CPU-belasting"
+      ram_usage: "RAM-gebruik"
+      ai_models: "AI-modellen"
+      models_active {
+        zero: "{} actief"
+        one: "{} actief"
+        other: "{} actief"
+      }
+    }
+    services {
+      title: "Status van diensten"
+      ollama_api: "Ollama API"
+      peers {
+        zero: "{} peers"
+        one: "{} peer"
+        other: "{} peers"
+      }
+      inactive: "Inactief"
+      local_storage: "Lokale opslag"
+      ok: "OK"
+      error: "ERR"
+    }
+    recent {
+      title: "Recente sessies"
+      ghost_link_event: "Verbinding tot stand gebracht"
+      ollama: "Ollama"
+      ollama_event: "Phi-3-generatie"
+      minutes_ago {
+        zero: "{} min"
+        one: "{} min"
+        other: "{} min"
+      }
+    }
+    tools {
+      title: "Snelle tools"
+      clean_tmp: "/tmp opschonen"
+      clean_tmp_done: "Simulatie: map /tmp opgeschoond."
+      system_logs: "Systeemlogs"
+      logs_title: "Systeemlogs (simulatie)"
+      close: "Sluiten"
+    }
+  }
+  admin {
+    shell_title: "Beheer"
+    eyebrow: "Network Controller Plan"
+    title: "Beheerpaneel"
+    broadcast {
+      title: "Broadcastbeheer (simulatie)"
+      subtitle: "Stuur een noodbericht naar alle nodes"
+    }
+  }
+  widgets {
+    tool_header {
+      how_it_works: "HOE HET WERKT"
+    }
+  }
+  tools {
+    toolbox {
+      title: "Gereedschapskist"
+      subtitle: "Al je IT-hulpmiddelen, 100% offline. Geen gegevens verlaten je computer."
+      stat_tools {
+        zero: "tools"
+        one: "tool"
+        other: "tools"
+      }
+      stat_simulators {
+        zero: "simulators"
+        one: "simulator"
+        other: "simulators"
+      }
+      search_hint: "Zoek een tool of functie…"
+      filter_all: "Alles"
+      filter_simulators: "Simulators"
+      favorites_title: "Favorieten"
+      favorites_count {
+        zero: "Je {} vastgezette tools"
+        one: "Je {} vastgezette tool"
+        other: "Je {} vastgezette tools"
+      }
+      category_count {
+        zero: "{} tools"
+        one: "{} tool"
+        other: "{} tools"
+      }
+      search_results: "Zoekresultaten"
+      found_count {
+        zero: "{} tools gevonden"
+        one: "{} tool gevonden"
+        other: "{} tools gevonden"
+      }
+      simulators_title: "Interactieve simulators"
+      simulators_count {
+        zero: "{} simulaties beschikbaar"
+        one: "{} simulatie beschikbaar"
+        other: "{} simulaties beschikbaar"
+      }
+      no_results_title: "Geen resultaten"
+      no_results_body: "Geen tool of simulator komt overeen met \"{query}\"."
+      footer: "100% offline · Geen gegevens verlaten je apparaat · Zero tracking · Open Source GPL-3.0"
+      sim_badge: "SIM"
+      unfavorite: "Uit favorieten verwijderen"
+      favorite: "Aan favorieten vastzetten"
+    }
+    category {
+      network: "Netwerk & IP"
+      security: "Beveiliging & crypto"
+      system: "Systeem & OS"
+      dev: "Dev & code"
+      reference: "Naslag"
+    }
+    ip_calc {
+      title: "IP- / CIDR-calculator"
+      description: "Bereken snel je IPv4-subnetten, maskers en adresbereiken."
+      breadcrumb: "IP-calc"
+    }
+    ports {
+      title: "Poortenoverzicht"
+      description: "Snelle naslag van de meest gebruikte TCP/UDP-poorten, per dienst."
+      breadcrumb: "Poorten"
+    }
+    dns {
+      title: "DNS-naslag"
+      description: "DNS-recordtypes (A, MX, TXT, CNAME, PTR…) en hun praktische toepassingen."
+      breadcrumb: "DNS"
+    }
+    bandwidth {
+      title: "Bandbreedte & downloadtijd"
+      description: "Bereken de overdrachtstijd uit netwerksnelheid en bestandsgrootte."
+      breadcrumb: "Bandbreedte"
+    }
+    http_status {
+      title: "HTTP-statuscodes"
+      description: "Volledige naslag van HTTP-statuscodes met tips voor probleemoplossing."
+      breadcrumb: "HTTP"
+    }
+    raid {
+      title: "RAID-calculator"
+      description: "Bruikbare capaciteit en fouttolerantie voor RAID 0, 1, 5, 6, 10."
+      breadcrumb: "RAID"
+    }
+    password_gen {
+      title: "Wachtwoordgenerator"
+      description: "Maak sterke wachtwoorden met berekende entropie. 100% lokaal, er wordt niets verzonden."
+      breadcrumb: "Wachtwoord"
+    }
+    hash {
+      title: "Hashgenerator"
+      description: "Bereken de MD5-, SHA-1- en SHA-256-hashes van een tekst. Begrijp cryptografische hashes."
+      breadcrumb: "Hash"
+    }
+    anonymity {
+      title: "Netwerkidentiteit & privacy"
+      description: "Lokale netwerkinformatie: hostnaam, MAC, gebruiker, IPv6/mDNS/TTL."
+      breadcrumb: "Netwerkidentiteit"
+    }
+    ssh {
+      title: "SSH-assistent"
+      description: "Complete gids voor ~/.ssh/config, Ed25519-sleutels, bastion-hosts en beveiligingsrichtlijnen."
+      breadcrumb: "SSH"
+    }
+    safe_tools {
+      title: "Veilige multitools"
+      description: "Diagnostiek van netwerk, systeem en opslag in een sandbox — zonder willekeurige commando's uit te voeren."
+      breadcrumb: "Veilige tools"
+      network_off: "Netwerk uitgeschakeld"
+      intro: "Tools op de toelatingslijst, geen uitvoering van willekeurige commando's. Alles werkt offline."
+      intro_web: "Web: sommige functies voor lokale opslag worden door de browser beperkt."
+      permissions: "Rechten (sandbox)"
+      perm_network: "Netwerk (alleen lezen)"
+      perm_network_desc: "Toont de radiostatus en het lokale IP"
+      perm_system: "Systeem (alleen lezen)"
+      perm_system_desc: "Toont apparaatgegevens"
+      perm_system_desc_web: "Toont browsergegevens"
+      perm_storage: "Opslag (alleen lezen)"
+      perm_storage_desc: "Meet de door de app gebruikte ruimte"
+      logs_cleared: "Toollogs gewist."
+      clear_logs: "Logs wissen"
+      net_diag: "Netwerkdiagnostiek"
+      net_diag_desc: "Connectiviteit + IP/SSID (indien beschikbaar)"
+      device_info: "Systeeminfo"
+      device_info_desc: "Model, OS, versie, enz."
+      device_info_desc_web: "Browser, platform"
+      storage: "Appopslag"
+      storage_desc: "Modules, back-ups, snapshots"
+      run: "Uitvoeren"
+      close: "Sluiten"
+      connectivity: "Connectiviteit: {types}"
+      wifi: "Wi‑Fi: {name}"
+      ip: "IP: {ip}"
+      size_modules: "Modules: {size}"
+      size_backups: "Back-ups: {size}"
+      size_snapshots: "Snapshots: {size}"
+      unit_b: "B"
+      unit_kb: "KB"
+      unit_mb: "MB"
+      unit_gb: "GB"
+      conn_bluetooth: "Bluetooth"
+      conn_wifi: "Wi‑Fi"
+      conn_ethernet: "Ethernet"
+      conn_mobile: "Mobiele data"
+      conn_none: "Geen"
+      conn_vpn: "VPN"
+      conn_satellite: "Satelliet"
+      conn_other: "Overig"
+      field_browser: "Browser"
+      field_platform: "Platform"
+      field_model: "Model"
+      field_brand: "Merk"
+      field_sdk_int: "Android API-niveau"
+      field_system: "Systeem"
+      field_version: "Versie"
+      field_os: "OS"
+      field_arch: "Architectuur"
+      field_computer_name: "Computernaam"
+      field_build_number: "Buildnummer"
+      field_name: "Distributie"
+      field_id: "Distributie-ID"
+      field_user_agent: "User agent"
+    }
+    chmod {
+      title: "Chmod-calculator"
+      description: "Bereken en visualiseer Unix-rechten (755 ↔ rwxr-xr-x), met uitleg."
+      breadcrumb: "Chmod"
+    }
+    cron {
+      title: "Cron-expressie"
+      description: "Decodeer en test de planningsexpressies van je systeem (crontab)."
+      breadcrumb: "Cron"
+    }
+    syslog {
+      title: "Syslog-niveaus"
+      description: "Overzicht van de 8 ernstniveaus van RFC 5424 om logs te filteren en te begrijpen."
+      breadcrumb: "Syslog"
+    }
+    archive {
+      title: "Snelle naslag archiveren"
+      description: "De commando's tar, rsync en zip, met toegelichte voorbeelden voor back-up en overdracht."
+      breadcrumb: "Archiveren"
+    }
+    survival {
+      title: "Overlevingsgidsen"
+      description: "Noodgidsen om kritieke storingen te herstellen (Windows, Mac, Linux)."
+      breadcrumb: "Overleving"
+    }
+    hardware {
+      title: "Hardwarenaslag"
+      description: "BIOS-pieptonen, veelgebruikte poorten, connectoren en hardwarereferenties."
+      breadcrumb: "Hardware"
+    }
+    json {
+      title: "JSON-formatter"
+      description: "Valideer, formatteer en minimaliseer je JSON. Detectie van syntaxfouten."
+      breadcrumb: "JSON"
+    }
+    regex {
+      title: "Regex-tester"
+      description: "Test je reguliere expressies met syntaxiskleuring en uitleg van groepen."
+      breadcrumb: "Regex"
+    }
+    base64 {
+      title: "Base64-encoder"
+      description: "Codeer en decodeer je tekst/gegevens in Base64. Begrijp binair-naar-tekstcodering."
+      breadcrumb: "Base64"
+    }
+    ascii {
+      title: "ASCII / Hex / Binair"
+      description: "Zet om tussen tekst, hexadecimaal, binair en decimaal. De basis van hoe machines gegevens weergeven."
+      breadcrumb: "ASCII"
+    }
+    cyber_converter {
+      title: "Cyber Converter"
+      description: "Snel omzetten tussen ASCII, Hex, Base64, binair en URL-codering."
+      breadcrumb: "Cyber Conv"
+    }
+    scripts {
+      title: "Nuttige scripts"
+      description: "Bibliotheek van toegelichte Batch-, PowerShell- en Bash-scripts voor automatisering."
+      breadcrumb: "Scripts"
+    }
+    glossary {
+      title: "IT-woordenlijst"
+      description: "Heldere definities van IT-jargon voor elk niveau."
+      breadcrumb: "Woordenlijst"
+    }
+    data_converter {
+      title: "Gegevensconverter"
+      description: "Reken je opslageenheden (bytes, KB, MB, GB, TB) foutloos om."
+      breadcrumb: "Converter"
+    }
+  }
+  common {
+    continue: "Doorgaan"
+  }
+}

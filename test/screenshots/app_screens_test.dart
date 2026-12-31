@@ -11,6 +11,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:tutodecode/core/localization/hybrid_asset_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -76,6 +77,7 @@ void main() {
           child: EasyLocalization(
             supportedLocales: const [Locale('fr')],
             path: 'assets/translations',
+            assetLoader: const HybridAssetLoader(),
             fallbackLocale: const Locale('fr'),
             useOnlyLangCode: true,
             child: const TutoDeCodeApp(),

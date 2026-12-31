@@ -3,7 +3,7 @@
 
 // EN-003a: the cheat sheet list and detail screens follow the active locale
 // (screen chrome only; the cheat sheet content stays as it is). English
-// expectations come from assets/translations/en.json, so that wording changes
+// expectations come from assets/translations/en.tdc, so that wording changes
 // do not break the test; French expectations are today's French text,
 // verbatim.
 
@@ -22,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
+import 'package:tutodecode/core/services/tdc_dsl_parser.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/core/widgets/skeleton.dart';
 import 'package:tutodecode/features/courses/screens/cheat_sheet_detail_screen.dart';
@@ -34,8 +35,7 @@ const _sources = [
 ];
 
 Map<String, dynamic> _load(String lang) =>
-    jsonDecode(File('$_dir/$lang.json').readAsStringSync())
-        as Map<String, dynamic>;
+    TdcDslParser.parseTranslations(File('$_dir/$lang.tdc').readAsStringSync());
 
 /// Same layering as HybridAssetLoader: `fr` first, `<lang>` merged over it.
 Map<String, dynamic> _merge(Map<String, dynamic> base, Map<String, dynamic> o) {
@@ -72,10 +72,10 @@ Object? _at(Map<String, dynamic> root, String path) {
   return cur;
 }
 
-/// Reads an English value from en.json; fails clearly if the key is missing.
+/// Reads an English value from en.tdc; fails clearly if the key is missing.
 String _enValue(String path) {
   final v = _at(_en, path);
-  if (v is! String) fail('en.json has no string "$path"');
+  if (v is! String) fail('en.tdc has no string "$path"');
   return v;
 }
 
@@ -271,8 +271,8 @@ void main() {
       for (final key in used) {
         final fr = _at(_fr, key);
         final en = _at(_en, key);
-        expect(fr, isNotNull, reason: 'fr.json lacks $key');
-        expect(en, isNotNull, reason: 'en.json lacks $key');
+        expect(fr, isNotNull, reason: 'fr.tdc lacks $key');
+        expect(en, isNotNull, reason: 'en.tdc lacks $key');
         expect(en.runtimeType == String, fr.runtimeType == String,
             reason: 'plural/plain mismatch for $key');
         expect(placeholders(en), placeholders(fr),
@@ -482,7 +482,7 @@ void main() {
         m.forEach((old, k) {
           final key = 'cheat_sheets.category.$k';
           expect(_at(_fr, key), old, reason: key);
-          expect(_at(_en, key), isA<String>(), reason: 'en.json lacks $key');
+          expect(_at(_en, key), isA<String>(), reason: 'en.tdc lacks $key');
         });
       }
     });

@@ -15,16 +15,77 @@ import 'package:cryptography/cryptography.dart';
 /// réponse est scellée ; l'en-tête logique (méthode, chemin, session) est
 /// lié en données associées, et chaque réponse est liée au nonce de la
 /// requête qu'elle reçoit. Sans le code, impossible de lire ou de forger.
+///
+/// Le code ne sert qu'à l'admission (clé de groupe, utilisée pour `join`).
+/// Après l'admission, chaque élève a sa propre clé, issue d'un échange
+/// X25519 avec la clé de session de l'enseignant : un camarade qui connaît le
+/// code et capte le trafic ne peut ni lire ni forger les échanges des autres
+/// (F2, F4). L'enseignant est authentifié par l'empreinte de sa clé de
+/// session, affichée au tableau avec le code (F3).
 class SessionCrypto {
   static const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   static const codeLength = 12;
   static const _info = 't2decode-classe-v1';
+  static const _infoStudent = 't2decode-classe-v2-eleve';
+
+  /// Longueur de l'empreinte de la clé de l'enseignant (8 x 5 bits = 40 bits).
+  static const fingerprintLength = 8;
 
   final String sessionId;
   final SecretKey _key;
   static final _aead = AesGcm.with256bits();
 
+  static final _x25519 = X25519();
+
   SessionCrypto._(this.sessionId, this._key);
+
+  /// Paire de clés X25519 (éphémère côté élève, de session côté enseignant).
+  static Future<SimpleKeyPair> newKeyPair() => _x25519.newKeyPair();
+
+  static Future<List<int>> publicBytes(SimpleKeyPair kp) async =>
+      (await kp.extractPublicKey()).bytes;
+
+  /// Empreinte courte (alphabet du code) d'une clé publique d'enseignant.
+  static Future<String> fingerprint(List<int> publicKey) async {
+    final h = (await Sha256().hash(publicKey)).bytes;
+    var bits = 0, acc = 0;
+    final out = StringBuffer();
+    for (var i = 0; out.length < fingerprintLength; i++) {
+      acc = (acc << 8) | h[i];
+      bits += 8;
+      while (bits >= 5 && out.length < fingerprintLength) {
+        bits -= 5;
+        out.write(alphabet[(acc >> bits) & 31]);
+      }
+      acc &= (1 << bits) - 1;
+    }
+    return out.toString();
+  }
+
+  /// Clé propre à un élève : X25519(sa clé privée, clé publique de l'autre),
+  /// puis HKDF lié à la session et aux deux clés publiques.
+  static Future<SessionCrypto> deriveStudent({
+    required String sessionId,
+    required SimpleKeyPair mine,
+    required List<int> peerPublic,
+    required List<int> clientPublic,
+    required List<int> serverPublic,
+  }) async {
+    if (peerPublic.length != 32) throw const SessionCryptoException('pair');
+    final shared = await _x25519.sharedSecretKey(
+      keyPair: mine,
+      remotePublicKey: SimplePublicKey(peerPublic, type: KeyPairType.x25519),
+    );
+    final raw = await shared.extractBytes();
+    // Point d'ordre faible : secret partagé nul, refusé.
+    if (raw.every((b) => b == 0)) throw const SessionCryptoException('pair');
+    final key = await Hkdf(hmac: Hmac.sha256(), outputLength: 32).deriveKey(
+      secretKey: SecretKey(raw),
+      nonce: utf8.encode(sessionId),
+      info: [...utf8.encode(_infoStudent), ...clientPublic, ...serverPublic],
+    );
+    return SessionCrypto._(sessionId, key);
+  }
 
   static Future<SessionCrypto> derive(String code, String sessionId) async {
     final norm = normalizeCode(code);
@@ -51,9 +112,10 @@ class SessionCrypto {
         .replaceAll('=', '');
   }
 
-  /// Affichage lisible : XXXX-XXXX-XXXX.
+  /// Affichage lisible : XXXX-XXXX-XXXX (code) ou XXXX-XXXX-XXXX-XXXX-XXXX
+  /// (code + empreinte de l'enseignant).
   static String formatCode(String code) {
-    final n = normalizeCode(code) ?? code;
+    final n = normalizeCode(code) ?? normalizeFullCode(code) ?? code;
     final parts = <String>[];
     for (var i = 0; i < n.length; i += 4) {
       parts.add(n.substring(i, min(i + 4, n.length)));
@@ -63,22 +125,30 @@ class SessionCrypto {
 
   /// Normalise une saisie élève (minuscules, tirets, espaces, O→0, I/L→1).
   /// Renvoie null si le code n'a pas la bonne forme.
-  static String? normalizeCode(String input) {
+  static String? normalizeCode(String input) => _normalize(input, codeLength);
+
+  /// Idem pour le code complet affiché au tableau : code (12) + empreinte (8).
+  static String? normalizeFullCode(String input) =>
+      _normalize(input, codeLength + fingerprintLength);
+
+  static String? _normalize(String input, int length) {
     final s = input
         .toUpperCase()
         .replaceAll(RegExp(r'[\s\-_.]'), '')
         .replaceAll('O', '0')
         .replaceAll('I', '1')
         .replaceAll('L', '1');
-    if (s.length != codeLength) return null;
+    if (s.length != length) return null;
     for (final c in s.split('')) {
       if (!alphabet.contains(c)) return null;
     }
     return s;
   }
 
-  static List<int> _aad(String label, String sid, [List<int>? bind]) =>
-      [...utf8.encode('$label|$sid|'), ...?bind];
+  static List<int> _aad(String label, String sid, [List<int>? bind]) => [
+        ...utf8.encode('$label|$sid|'),
+        ...?bind,
+      ];
 
   /// Scelle un objet JSON. `label` identifie le contexte (ex. "POST /api/v1/join"),
   /// `bind` lie le message à un autre (nonce de la requête pour une réponse).
@@ -86,6 +156,7 @@ class SessionCrypto {
     Map<String, dynamic> payload,
     String label, {
     List<int>? bind,
+    String? tid,
   }) async {
     final box = await _aead.encrypt(
       utf8.encode(jsonEncode(payload)),
@@ -95,6 +166,7 @@ class SessionCrypto {
     );
     return {
       'sid': sessionId,
+      if (tid != null) 'tid': tid,
       'n': base64.encode(box.nonce),
       'c': base64.encode([...box.cipherText, ...box.mac.bytes]),
     };

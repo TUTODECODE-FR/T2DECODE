@@ -617,17 +617,19 @@ if (\$adapter) {
       return AnonResult(
           success: false, message: 'L\'utilisateur "$name" existe déjà.');
     }
-    // Crée sans mot de passe, force le changement à la prochaine connexion
+    // Compte créé DÉSACTIVÉ et soumis à la politique de mots de passe : il
+    // ne sert à rien tant que l'utilisateur n'a pas défini un mot de passe
+    // puis activé le compte lui-même.
     final r = await Process.run(
       'net',
-      ['user', name, '/add', '/passwordreq:no'],
+      ['user', name, '/add', '/active:no'],
       runInShell: true,
     );
     final ok = r.exitCode == 0;
     return AnonResult(
       success: ok,
       message: ok
-          ? 'Utilisateur "$name" créé. Connectez-vous avec ce compte et définissez un mot de passe.'
+          ? 'Utilisateur "$name" créé mais DÉSACTIVÉ. Définissez un mot de passe (net user $name *) puis activez-le (net user $name /active:yes).'
           : 'Échec. Lancez l\'application en tant qu\'administrateur.',
       output: r.stdout as String,
       error: ok ? null : r.stderr as String,

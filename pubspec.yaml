@@ -1,7 +1,7 @@
 name: tutodecode
 description: "T2DECODE - Plateforme d'apprentissage locale"
 publish_to: 'none'
-version: 1.0.18+50
+version: 1.0.19+51
 environment:
   sdk: ">=2.18.0 <4.0.0"
 
@@ -47,7 +47,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/translations/
-    - assets/courses/
     # Les .tdc eux-mêmes ne sont pas embarqués : Apple refuse un asset dont le
     # contenu ressemble à du code (90035). Voir scripts/compresser_cours.py.
     - assets/cours-compresses/fr/

@@ -1,0 +1,660 @@
+tdc-version: 2
+type: translations
+
+translations "tr" {
+  app {
+    title: "T2DECODE"
+  }
+  menu {
+    home: "Ana Sayfa"
+    tools: "Araçlar"
+    cheat_sheets: "Kopya Kâğıtları"
+    netkit: "NetKit"
+    ai_chat: "Ghost AI"
+    settings: "Ayarlar"
+    roadmap: "Yol Haritası"
+    lab: "T2C Lab"
+    ghost_link: "Ghost Link"
+    marketplace: "Marketplace"
+    phantom: "T2C-Phantom"
+  }
+  language {
+    select_title: "Dilini seç"
+  }
+  home {
+    title: "Ana Sayfa"
+    tagline: "Öğren. Üret. Anla."
+    integrity_alert: "Bütünlük uyarısı: bazı dosyalar değiştirilmiş görünüyor."
+    banner {
+      title: "ÖĞREN.\nÜRET.\nANLA."
+      subtitle: "Bilgisayarları anla. Kendi araçlarını üret. Kontrolü geri al."
+      explore: "Keşfet"
+    }
+    progress {
+      chapters_ratio: "{total} bölümün {completed} tanesi tamamlandı"
+      overall: "Genel ilerleme"
+      resume: "İlerlemeye devam et"
+      start: "Başlamaya hazır"
+      start_desc: "Bir yol seç ve doğrudan ana sayfadan başla."
+      continue_btn: "Devam et"
+      explore_btn: "Keşfet"
+    }
+    ai_panel {
+      title: "Yapay Zekâ Eğitmeni"
+      open_chat: "Sohbeti aç"
+      optional: "İsteğe bağlı yerel yapay zekâ asistanı."
+      configure: "Yapılandır"
+    }
+    ghost_link {
+      title: "Ghost Link"
+      open_chat: "Sohbeti aç"
+      desc: "Yerel ağında şifreli P2P sohbet."
+      start: "Başlat"
+    }
+    sections {
+      courses: "BT Yolları"
+      my_courses: "Kurslarım"
+      course_meta: "{category} · {count} bölüm"
+      simulations: "Mesleki Simülasyonlar"
+      my_progress: "İlerlemem"
+      tools_services: "Araçlar ve Hizmetler"
+      start_first_course: "İlk kursuna başla!"
+    }
+  }
+  shell {
+    nav {
+      home: "Ana sayfa ve kurslar"
+      tools: "Yardımcı programlar ve ağ"
+      cheat_sheets: "Hızlı başvuru sayfaları"
+      netkit: "IP ve CIDR hesaplamaları"
+      ai_chat: "Yerel eğitmen (Ollama)"
+      settings: "Tercihler ve modüller"
+      roadmap: "Müfredat ağacı"
+      lab: "Simülatörler ve deneme alanı"
+      ghost_link: "P2P LAN sohbeti ve mesajlaşma"
+      phantom: "Otomatik kurs güncellemeleri"
+      marketplace: "Topluluk kursları (cours.t2c)"
+    }
+    status {
+      ai_connected: "Ghost AI: Yerel Ollama'ya bağlı"
+      ai_offline: "Ghost AI: Bağlı değil (T2DECODE yapay zekâ olmadan %100 çalışır)"
+      phantom_running: "T2C-Phantom: Terminal etkin"
+      phantom_ready: "T2C-Phantom: Yerel terminal hazır"
+      network_off: "Çevrimdışı"
+      zero_network_on: "Çevrimdışı: Zero Network modu etkin"
+    }
+    breadcrumb {
+      ai_config: "Yapay Zekâ Ayarları"
+      dashboard: "Tanılama"
+      course: "Kurs"
+    }
+    action {
+      back: "Geri"
+      menu: "Menü"
+      search: "Ara"
+    }
+    search {
+      trigger: "Ara…"
+      hint: "Sayfalar, kurslar veya komutlar…"
+      favorites: "FAVORİLER"
+      history: "GEÇMİŞ"
+      pages: "SAYFALAR"
+      results: "SONUÇLAR"
+      run: "Yeniden ara"
+      no_results: "“{query}” için sonuç bulunamadı"
+      unfavorite: "Favorilerden kaldır"
+      favorite: "Favorilere ekle"
+      no_results_hint: "Daha kısa bir sözcük veya şu önerilerden birini dene."
+      empty_title: "Ne arıyorsun?"
+      empty_subtitle: "Sayfalar, kurslar ve komutlar, çevrimdışı."
+      favorite_added: "Favorilere eklendi"
+      favorite_removed: "Favorilerden kaldırıldı"
+      shortcut: "⌘K"
+      kind_course: "KURS"
+      kind_chapter: "BÖLÜM"
+      kind_cheat: "KOPYA KÂĞIDI"
+    }
+    sidebar {
+      badge: "ÇEVRİMDIŞI"
+      progress: "İLERLEME"
+      chapters {
+        zero: "{total} bölümün {done} tanesi tamamlandı"
+        one: "{total} bölümün {done} tanesi tamamlandı"
+        other: "{total} bölümün {done} tanesi tamamlandı"
+      }
+    }
+    sidebar_label {
+      home: "ANA SAYFA"
+      tools: "ARAÇLAR"
+      cheat_sheets: "KOPYA KÂĞITLARI"
+      netkit: "NETKIT"
+      ai_chat: "GHOST AI"
+      settings: "AYARLAR"
+      roadmap: "YOL HARİTASI"
+      lab: "T2C LAB"
+      ghost_link: "GHOST LINK"
+      phantom: "T2C-PHANTOM"
+      marketplace: "MARKETPLACE"
+    }
+    ai {
+      checking: "Denetleniyor…"
+      ready: "Yerel yapay zekâ hazır"
+      optional: "İsteğe bağlı yerel yapay zekâ"
+      models {
+        zero: "{} model"
+        one: "{} model"
+        other: "{} model"
+      }
+      configure: "Ollama'yı yapılandırmak için tıkla"
+    }
+  }
+  settings {
+    title: "Ayarlar ve Şeffaflık"
+    diagnostic {
+      link: "Güvenlik Tanılaması"
+      link_desc: "Yerel günlükler, ana makine durumu ve modül doğrulaması"
+      title: "Güvenlik Tanılaması"
+      logs: "GÜVENLİK GÜNLÜKLERİ (YEREL)"
+      no_events: "Şüpheli bir olay tespit edilmedi."
+      network: "Ağ durumu"
+      network_value: "Sıkı (yalnızca HTTPS)"
+      hosts: "İzin verilen ana makineler"
+      hosts_value: "GitHub, Ollama (Yerel)"
+      modules: "Modül doğrulaması"
+      modules_value: "Etkin (Yapı + SHA)"
+    }
+    network {
+      title: "Ağ Şeffaflığı Yönetimi"
+      zero_network: "Zero Network modu (Üst Düzey Güvenlik)"
+      zero_network_desc: "Tüm platformlarda tüm HTTP isteklerini (GitHub ve Ollama dahil) engeller"
+      offline: "Genel çevrimdışı mod"
+      offline_desc: "Her bağlantı denemesini engeller (güncellemeler dahil)"
+      phantom: "T2C Phantom üzerinden kurslar"
+      phantom_desc: "Açılışta, T2C Phantom üzerinden (anonim ağ, GitHub olmadan) cours.t2c üzerinde cours.tdc'nin daha yeni bir sürümü olup olmadığını denetler. TUTODECODE imzası doğrulanır; yeniden başlatma önerilir."
+      remote_updates_off: "Uzak güncellemeler devre dışı: ağ eşitlemesi yok."
+      zero_network_warning: "Ağ devre dışı: ne eşitleme ne de HTTP üzerinden uzak/yerel yapay zekâ çalışır."
+    }
+    modules {
+      installed: "Yüklü modüller"
+      id: "ID: {id}"
+      delete_confirm: "{title} modülü silinsin mi?"
+      delete: "Modülü sil"
+    }
+    ai {
+      title: "Yerel Yapay Zekâ Ayarları (Ghost AI)"
+      server_url: "Ollama sunucu adresi"
+      model: "Model seçici"
+      connected: "Ollama algılandı"
+      offline: "Ollama algılanmadı"
+      personality: "Eğitmen kişiliği"
+      personality_direct: "Doğrudan (Cevabı verir)"
+      personality_socratic: "Sokratik (Çözümü vermeden yönlendirir)"
+      server_url_hint: "Bu cihazda veya yerel ağda. Enter ile onayla."
+      server_url_saved: "Ollama adresi kaydedildi"
+    }
+    privacy {
+      title: "Veri ve Gizlilik (The Cleaner)"
+      clear_chat: "Önbellek temizliği"
+      clear_chat_desc: "Yerel sohbet geçmişini temizle"
+      chat_cleared: "Geçmiş temizlendi."
+      reset_progress: "İlerlemeyi sıfırla"
+      reset_progress_desc: "Baştan başla (21 kurs)"
+      reset_progress_confirm: "İlerleme sıfırlansın mı?"
+      progress_reset: "İlerleme sıfırlandı."
+      import_course: "Kurs / modül içe aktar (.tdc, .json)"
+      import_course_desc: "TDC-SDK ile oluşturulmuş bir kursu (.tdc) veya harici bir modülü içe aktar"
+      export: "Veri dışa aktarma"
+      export_desc: "İlerlemeyi ve ayarları parola ile şifrelenmiş (AES) bir dosyaya aktar"
+      import: "Veri içe aktarma"
+      import_desc: "İlerlemeyi ve ayarları şifreli bir yedekten geri yükle"
+    }
+    backup {
+      password_title: "Yedek parolası"
+      password: "Parola"
+      confirm_password: "Parolayı onayla"
+      exported: "Yedek dışa aktarıldı (şifreli)."
+      file_type: "TutoDeCode dosyaları (.tdc, .json)"
+      invalid_file: "Geçersiz dosya (boş veya 10 MB'tan büyük)."
+      restored: "Yedek başarıyla geri yüklendi."
+      import_failed: "İçe aktarma başarısız: {error}"
+    }
+    import {
+      course_imported_modules: "\"{title}\" kursu modüllerine başarıyla aktarıldı!"
+      course_imported: "\"{title}\" kursu başarıyla içe aktarıldı!"
+      not_listed: "Modül kurs listesine eklenmedi."
+    }
+    workshop {
+      title: "Çalışma Alanı Özelleştirme"
+      terminal_style: "Terminal stili"
+      font_size: "{size} px"
+      theme: "Uygulama teması"
+      theme_light: "Açık"
+      theme_dark: "Koyu"
+      theme_system: "Otomatik"
+    }
+    about {
+      title: "Dernek ve Yasal Bildirim"
+      association: "TUTODECODE Derneği (Loi 1901)"
+      association_desc: "Dijital eğitime ve teknolojik özgürlüğe adanmış kâr amacı gütmeyen kuruluş."
+      legal: "Dernek Bilgileri ve Yasal Bildirim"
+      report_bug: "Hata / sorun bildir"
+      become_tester: "Test kullanıcısı ol"
+      software: "YAZILIM: "
+      license: "LİSANS: "
+      license_id: "GPL-3.0-only"
+      version: "Sürüm: {version}"
+    }
+    bug_report {
+      title: "Sorun Bildir"
+      intro: "Anonimliği ve gizliliğe saygıyı (Zero Tracking) garanti etmek için hatalar resmî kanallarımız üzerinden bildirilir:"
+      channels: "• Resmî GitLab deposu:\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n• GitHub yansısı:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n• Dernekten doğrudan destek:\n  contact@tutodecode.org"
+    }
+    tester {
+      intro: "T2DECODE'u geliştirmemize yardım et: yaklaşık 20 dakika, hesap veya kayıt gerekmez. Kılavuz, neyi test edeceğini ve geri bildirimi bize nasıl ileteceğini anlatır."
+      links: "• Test kullanıcısı kılavuzu (Fransızca):\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n• Geri bildirim formu:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n• E-posta ile:\n  contact@tutodecode.org"
+      mail_subject: "E-posta konusu: [Test T2DECODE v{version}]"
+    }
+    dialog {
+      cancel: "İptal"
+      ok: "Tamam"
+      confirm: "Onayla"
+      close: "Kapat"
+    }
+    toggle_on: "{title}: açık"
+    toggle_off: "{title}: kapalı"
+    app_icon {
+      title: "Uygulama simgesi"
+      follow_season: "Mevsimi takip et"
+      follow_season_hint: "Simge kendiliğinden değişir: şu an {}."
+      restart_title: "Şimdi yeniden başlatılsın mı?"
+      restart_now: "Yeniden başlat"
+      restart_later: "Sonra"
+      changed_launcher: "Simge değişti. Her şeyin güncel olması için uygulamanın yeniden başlatılması gerekir."
+      changed_in_app: "Seçim kaydedildi. Yeniden başlatma, yeni simgeyi uygulamanın her yerinde uygular."
+      platform_note: "Bu platformda masaüstü simgesi yüklü paketten gelir: seçim uygulama içinde geçerlidir."
+      group {
+        essentials: "Temel"
+        seasons: "Mevsimler"
+        typography: "Yazı tipleri"
+        effects: "Efektler"
+      }
+      variant {
+        sombre: "Koyu"
+        clair: "Açık"
+        couleur: "Proje rengi"
+        inverse: "Ters"
+        printemps: "İlkbahar"
+        ete: "Yaz"
+        automne: "Sonbahar"
+        hiver: "Kış"
+        fetes: "Bayramlar"
+        geometrique: "Geometrik"
+        console: "Konsol"
+        classique: "Klasik"
+        chaleureux: "Sıcak"
+        duo: "İki tonlu"
+        degrade: "Gradyan"
+        contour: "Dış çizgi"
+        neon: "Neon"
+      }
+    }
+  }
+  cheat_sheets {
+    empty: "Komut bulunamadı"
+    critical_banner {
+      zero: "Çalıştırmadan önce iyi anlaman gereken {} komut (“Kritik” olarak işaretli)."
+      one: "Çalıştırmadan önce iyi anlaman gereken {} komut (“Kritik” olarak işaretli)."
+      other: "Çalıştırmadan önce iyi anlaman gereken {} komut (“Kritik” olarak işaretli)."
+    }
+    total {
+      zero: " / {} komut"
+      one: " / {} komut"
+      other: " / {} komut"
+    }
+    danger {
+      normal: "Normal"
+      caution: "Dikkat"
+      critical: "Kritik"
+    }
+    search_hint: "Komut ara…"
+    copy: "Komutu kopyala"
+    category {
+      all: "TÜMÜ"
+      red_team: "Red Team"
+      blue_team: "Blue Team"
+      sysadmin: "Sistem Yöneticisi"
+      cloud: "Bulut"
+      security: "GÜVENLİK"
+      network: "AĞ"
+      linux: "LINUX"
+      windows: "WINDOWS"
+      docker: "DOCKER"
+      git: "GIT"
+      security_entry: "Güvenlik"
+      network_entry: "Ağ"
+      git_entry: "Git"
+      text: "Metin"
+      diagnostic: "Tanılama"
+      diagnostic_caps: "TANILAMA"
+      dns: "DNS"
+      web: "Web"
+      wireless: "Kablosuz"
+      wireless_caps: "KABLOSUZ"
+      interface: "ARAYÜZ"
+      routing: "YÖNLENDİRME"
+      ports: "PORTLAR"
+      scan: "TARAMA"
+    }
+    detail {
+      title: "Komut Ayrıntıları"
+      description: "AÇIKLAMA"
+      common_options: "YAYGIN SEÇENEKLER"
+      examples: "KULLANIM ÖRNEKLERİ"
+      reference: "TEKNİK BAŞVURU"
+      terminal: "terminal — bash"
+      table_argument: "Argüman"
+      table_description: "Açıklama"
+      level_safe: "GÜVENLİ"
+      level_caution: "DİKKAT"
+      level_critical: "KRİTİK"
+    }
+  }
+  dashboard {
+    shell_title: "NOC Panosu"
+    eyebrow: "Ağ Operasyon Merkezi"
+    title: "Gerçek Zamanlı Tanılama"
+    stats {
+      cpu_load: "CPU Yükü"
+      ram_usage: "RAM Kullanımı"
+      ai_models: "Yapay Zekâ Modelleri"
+      models_active {
+        zero: "{} etkin"
+        one: "{} etkin"
+        other: "{} etkin"
+      }
+    }
+    services {
+      title: "Hizmet Durumu"
+      ollama_api: "Ollama API"
+      peers {
+        zero: "{} eş"
+        one: "{} eş"
+        other: "{} eş"
+      }
+      inactive: "Etkin değil"
+      local_storage: "Yerel Depolama"
+      ok: "TAMAM"
+      error: "HATA"
+    }
+    recent {
+      title: "Son Oturumlar"
+      ghost_link_event: "Bağlantı kuruldu"
+      ollama: "Ollama"
+      ollama_event: "Phi-3 üretimi"
+      minutes_ago {
+        zero: "{} dk"
+        one: "{} dk"
+        other: "{} dk"
+      }
+    }
+    tools {
+      title: "Hızlı Araçlar"
+      clean_tmp: "/tmp'yi temizle"
+      clean_tmp_done: "Simülasyon: /tmp dizini temizlendi."
+      system_logs: "Sistem günlükleri"
+      logs_title: "Sistem Günlükleri (Simülasyon)"
+      close: "Kapat"
+    }
+  }
+  admin {
+    shell_title: "Yönetim"
+    eyebrow: "Ağ Denetleyici Planı"
+    title: "Yönetici Paneli"
+    broadcast {
+      title: "Yayın kontrolü (simülasyon)"
+      subtitle: "Tüm düğümlere acil durum mesajı yayınla"
+    }
+  }
+  widgets {
+    tool_header {
+      how_it_works: "NASIL ÇALIŞIR"
+    }
+  }
+  tools {
+    toolbox {
+      title: "Araç Kutusu"
+      subtitle: "Tüm BT yardımcı programların, %100 çevrimdışı. Hiçbir veri makinenden çıkmaz."
+      stat_tools {
+        zero: "araç"
+        one: "araç"
+        other: "araç"
+      }
+      stat_simulators {
+        zero: "simülatör"
+        one: "simülatör"
+        other: "simülatör"
+      }
+      search_hint: "Araç veya özellik ara…"
+      filter_all: "Tümü"
+      filter_simulators: "Simülatörler"
+      favorites_title: "Favoriler"
+      favorites_count {
+        zero: "Sabitlenmiş {} araç"
+        one: "Sabitlenmiş {} araç"
+        other: "Sabitlenmiş {} araç"
+      }
+      category_count {
+        zero: "{} araç"
+        one: "{} araç"
+        other: "{} araç"
+      }
+      search_results: "Arama Sonuçları"
+      found_count {
+        zero: "{} araç bulundu"
+        one: "{} araç bulundu"
+        other: "{} araç bulundu"
+      }
+      simulators_title: "Etkileşimli Simülatörler"
+      simulators_count {
+        zero: "{} simülasyon mevcut"
+        one: "{} simülasyon mevcut"
+        other: "{} simülasyon mevcut"
+      }
+      no_results_title: "Sonuç yok"
+      no_results_body: "\"{query}\" ile eşleşen araç veya simülatör yok."
+      footer: "%100 çevrimdışı · Hiçbir veri cihazından çıkmaz · Sıfır izleme · Açık Kaynak GPL-3.0"
+      sim_badge: "SİM"
+      unfavorite: "Favorilerden kaldır"
+      favorite: "Favorilere sabitle"
+    }
+    category {
+      network: "Ağ ve IP"
+      security: "Güvenlik ve Kriptografi"
+      system: "Sistem ve İşletim Sistemi"
+      dev: "Geliştirme ve Kod"
+      reference: "Başvuru"
+    }
+    ip_calc {
+      title: "IP / CIDR Hesaplayıcı"
+      description: "IPv4 alt ağlarını, maskeleri ve adres aralıklarını hızlıca hesapla."
+      breadcrumb: "IP Hesaplayıcı"
+    }
+    ports {
+      title: "Port Rehberi"
+      description: "En yaygın TCP/UDP portlarına hizmete göre hızlı başvuru."
+      breadcrumb: "Portlar"
+    }
+    dns {
+      title: "DNS Başvurusu"
+      description: "DNS kayıt türleri (A, MX, TXT, CNAME, PTR…) ve pratik kullanımları."
+      breadcrumb: "DNS"
+    }
+    bandwidth {
+      title: "Bant Genişliği ve İndirme Süresi"
+      description: "Ağ hızından ve dosya boyutundan aktarım süresini hesapla."
+      breadcrumb: "Bant Genişliği"
+    }
+    http_status {
+      title: "HTTP Durum Kodları"
+      description: "Sorun giderme ipuçlarıyla eksiksiz HTTP durum kodu başvurusu."
+      breadcrumb: "HTTP"
+    }
+    raid {
+      title: "RAID Hesaplayıcı"
+      description: "RAID 0, 1, 5, 6, 10 için kullanılabilir kapasite ve hata toleransı."
+      breadcrumb: "RAID"
+    }
+    password_gen {
+      title: "Parola Üretici"
+      description: "Hesaplanmış entropiyle güçlü parolalar oluştur. %100 yerel, hiçbir şey gönderilmez."
+      breadcrumb: "Parola"
+    }
+    hash {
+      title: "Karma Üretici"
+      description: "Bir metnin MD5, SHA-1 ve SHA-256 karmalarını hesapla. Kriptografik karmaları anla."
+      breadcrumb: "Karma"
+    }
+    anonymity {
+      title: "Ağ Kimliği ve Gizlilik"
+      description: "Yerel ağ bilgileri: ana makine adı, MAC, kullanıcı, IPv6/mDNS/TTL."
+      breadcrumb: "Ağ Kimliği"
+    }
+    ssh {
+      title: "SSH Asistanı"
+      description: "~/.ssh/config, Ed25519 anahtarları, bastion ana makineleri ve güvenlik en iyi uygulamaları için eksiksiz kılavuz."
+      breadcrumb: "SSH"
+    }
+    safe_tools {
+      title: "Güvenli Çoklu Araçlar"
+      description: "Korumalı alanda ağ/sistem/depolama tanılaması — rastgele komut çalıştırmadan."
+      breadcrumb: "Güvenli Araçlar"
+      network_off: "Ağ devre dışı"
+      intro: "İzin listesindeki araçlar, rastgele komut çalıştırma yok. Her şey çevrimdışı çalışır."
+      intro_web: "Web: bazı yerel depolama özellikleri tarayıcı tarafından sınırlanır."
+      permissions: "İzinler (Korumalı alan)"
+      perm_network: "Ağ (salt okunur)"
+      perm_network_desc: "Telsiz durumunu ve yerel IP'yi gösterir"
+      perm_system: "Sistem (salt okunur)"
+      perm_system_desc: "Cihaz bilgilerini gösterir"
+      perm_system_desc_web: "Tarayıcı bilgilerini gösterir"
+      perm_storage: "Depolama (salt okunur)"
+      perm_storage_desc: "Uygulamanın kullandığı alanı ölçer"
+      logs_cleared: "Araç günlükleri temizlendi."
+      clear_logs: "Günlükleri temizle"
+      net_diag: "Ağ Tanılaması"
+      net_diag_desc: "Bağlantı + IP/SSID (varsa)"
+      device_info: "Sistem Bilgisi"
+      device_info_desc: "Model, işletim sistemi, sürüm vb."
+      device_info_desc_web: "Tarayıcı, platform"
+      storage: "Uygulama Depolaması"
+      storage_desc: "Modüller, yedekler, anlık görüntüler"
+      run: "Çalıştır"
+      close: "Kapat"
+      connectivity: "Bağlantı: {types}"
+      wifi: "Wi‑Fi: {name}"
+      ip: "IP: {ip}"
+      size_modules: "Modüller: {size}"
+      size_backups: "Yedekler: {size}"
+      size_snapshots: "Anlık görüntüler: {size}"
+      unit_b: "B"
+      unit_kb: "KB"
+      unit_mb: "MB"
+      unit_gb: "GB"
+      conn_bluetooth: "Bluetooth"
+      conn_wifi: "Wi‑Fi"
+      conn_ethernet: "Ethernet"
+      conn_mobile: "Mobil veri"
+      conn_none: "Yok"
+      conn_vpn: "VPN"
+      conn_satellite: "Uydu"
+      conn_other: "Diğer"
+      field_browser: "Tarayıcı"
+      field_platform: "Platform"
+      field_model: "Model"
+      field_brand: "Marka"
+      field_sdk_int: "Android API düzeyi"
+      field_system: "Sistem"
+      field_version: "Sürüm"
+      field_os: "İşletim sistemi"
+      field_arch: "Mimari"
+      field_computer_name: "Bilgisayar adı"
+      field_build_number: "Derleme numarası"
+      field_name: "Dağıtım"
+      field_id: "Dağıtım kimliği"
+      field_user_agent: "User agent"
+    }
+    chmod {
+      title: "Chmod Hesaplayıcı"
+      description: "Unix izinlerini (755 ↔ rwxr-xr-x) açıklamalarla hesapla ve görselleştir."
+      breadcrumb: "Chmod"
+    }
+    cron {
+      title: "Cron İfadesi"
+      description: "Sistem zamanlama ifadelerini (crontab) çöz ve test et."
+      breadcrumb: "Cron"
+    }
+    syslog {
+      title: "Syslog Düzeyleri"
+      description: "Günlükleri filtrelemek ve anlamak için RFC 5424'teki 8 önem düzeyinin başvurusu."
+      breadcrumb: "Syslog"
+    }
+    archive {
+      title: "Arşivleme Hızlı Başvurusu"
+      description: "Yedekleme ve aktarım için açıklamalı örneklerle tar, rsync ve zip komutları."
+      breadcrumb: "Arşivleme"
+    }
+    survival {
+      title: "Kurtarma Kılavuzları"
+      description: "Kritik arızaları gidermek için acil durum kılavuzları (Windows, Mac, Linux)."
+      breadcrumb: "Kurtarma"
+    }
+    hardware {
+      title: "Donanım Başvurusu"
+      description: "BIOS bip kodları, yaygın portlar, konnektörler ve donanım başvuruları."
+      breadcrumb: "Donanım"
+    }
+    json {
+      title: "JSON Biçimlendirici"
+      description: "JSON'unu doğrula, biçimlendir ve küçült. Sözdizimi hatası algılama."
+      breadcrumb: "JSON"
+    }
+    regex {
+      title: "Regex Test Aracı"
+      description: "Düzenli ifadelerini sözdizimi vurgulama ve grup açıklamalarıyla test et."
+      breadcrumb: "Regex"
+    }
+    base64 {
+      title: "Base64 Kodlayıcı"
+      description: "Metnini/verini Base64 olarak kodla ve çöz. İkili veriden metne kodlamayı anla."
+      breadcrumb: "Base64"
+    }
+    ascii {
+      title: "ASCII / Hex / Binary"
+      description: "Metin, onaltılık, ikili ve onluk arasında dönüştür. Makinelerin veriyi nasıl temsil ettiğinin temeli."
+      breadcrumb: "ASCII"
+    }
+    cyber_converter {
+      title: "Siber Dönüştürücü"
+      description: "ASCII, Hex, Base64, Binary ve URL kodlaması arasında hızlı dönüştürme."
+      breadcrumb: "Siber Dön."
+    }
+    scripts {
+      title: "Faydalı Betikler"
+      description: "Otomasyon için açıklamalı Batch, PowerShell ve Bash betikleri kitaplığı."
+      breadcrumb: "Betikler"
+    }
+    glossary {
+      title: "Teknoloji Sözlüğü"
+      description: "Her seviye için BT jargonunun anlaşılır tanımları."
+      breadcrumb: "Sözlük"
+    }
+    data_converter {
+      title: "Veri Dönüştürücü"
+      description: "Depolama birimlerini (bayt, KB, MB, GB, TB) hatasız dönüştür."
+      breadcrumb: "Dönüştürücü"
+    }
+  }
+  common {
+    continue: "Devam et"
+  }
+}

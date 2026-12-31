@@ -3,7 +3,7 @@
 
 // EN-001: the app shell (sidebar, header, drawer, search dialog, shell
 // titles) follows the active locale. English expectations are read from
-// assets/translations/en.json so that wording changes do not break the test;
+// assets/translations/en.tdc so that wording changes do not break the test;
 // French expectations are today's French text, verbatim.
 
 import 'dart:convert';
@@ -23,6 +23,7 @@ import 'package:tutodecode/core/navigation/nav_keys.dart';
 import 'package:tutodecode/core/providers/search_provider.dart';
 import 'package:tutodecode/core/providers/settings_provider.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
+import 'package:tutodecode/core/services/tdc_dsl_parser.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/features/courses/data/course_repository.dart';
 import 'package:tutodecode/features/courses/providers/courses_provider.dart';
@@ -36,8 +37,7 @@ import 'package:tutodecode/widgets/app_shell.dart';
 const _dir = 'assets/translations';
 
 Map<String, dynamic> _load(String lang) =>
-    jsonDecode(File('$_dir/$lang.json').readAsStringSync())
-        as Map<String, dynamic>;
+    TdcDslParser.parseTranslations(File('$_dir/$lang.tdc').readAsStringSync());
 
 /// Same layering as HybridAssetLoader: `fr` first, `<lang>` merged over it.
 Map<String, dynamic> _merge(Map<String, dynamic> base, Map<String, dynamic> o) {
@@ -61,31 +61,31 @@ void _useLocale(String lang, {Map<String, dynamic>? override}) {
 
 final Map<String, dynamic> _en = _load('en');
 
-/// Reads an English value from en.json; fails clearly if the key is missing.
+/// Reads an English value from en.tdc; fails clearly if the key is missing.
 String _enValue(String path) {
   Object? cur = _en;
   for (final part in path.split('.')) {
     if (cur is Map && cur.containsKey(part)) {
       cur = cur[part];
     } else {
-      fail('en.json has no key "$path"');
+      fail('en.tdc has no key "$path"');
     }
   }
-  if (cur is! String) fail('en.json "$path" is not a string');
+  if (cur is! String) fail('en.tdc "$path" is not a string');
   return cur;
 }
 
-/// Reads a French value from fr.json; fails clearly if the key is missing.
+/// Reads a French value from fr.tdc; fails clearly if the key is missing.
 String _frValue(String path) {
   Object? cur = _load('fr');
   for (final part in path.split('.')) {
     if (cur is Map && cur.containsKey(part)) {
       cur = cur[part];
     } else {
-      fail('fr.json has no key "$path"');
+      fail('fr.tdc has no key "$path"');
     }
   }
-  if (cur is! String) fail('fr.json "$path" is not a string');
+  if (cur is! String) fail('fr.tdc "$path" is not a string');
   return cur;
 }
 

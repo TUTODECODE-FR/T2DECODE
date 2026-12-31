@@ -103,7 +103,7 @@ void main() {
         matching: find.byTooltip('Lancer la session'));
     await tapVisible(t, launch);
     await waitFor(t, find.text('Code de session à afficher au tableau'));
-    final code = edu.session!.code;
+    final code = edu.session!.fullCode;
     debugPrint('ESSAI session lancée port=${edu.boundPort} code=$code');
 
     // 3. L'élève trouve le poste enseignant par la découverte réseau.
@@ -126,7 +126,7 @@ void main() {
         .text;
     debugPrint('ESSAI poste trouvé par $how : $addr');
     await t.enterText(
-        field('Code de session (au tableau)'), code.toLowerCase());
+        field('Code de session complet (au tableau)'), code.toLowerCase());
     await t.enterText(field('Nom et prénom'), 'Léa Martin');
     await tapVisible(t, find.text('Rejoindre la classe'));
     await waitFor(t, find.textContaining('En attente du lancement'));

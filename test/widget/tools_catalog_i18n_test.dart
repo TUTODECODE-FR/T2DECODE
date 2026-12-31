@@ -2,11 +2,10 @@
 // Copyright (C) 2026 TUTODECODE Association <contact@tutodecode.org>
 
 // The tool catalog, the toolbox and the safe tools screens follow the active
-// locale. English expectations come from assets/translations/en.json, so that
+// locale. English expectations come from assets/translations/en.tdc, so that
 // wording changes do not break the test; French expectations are today's
 // French text, verbatim.
 
-import 'dart:convert';
 import 'dart:io';
 
 // Localization/Translations are not exported publicly (see CODING_STANDARDS §4).
@@ -27,6 +26,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tutodecode/core/providers/settings_provider.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
+import 'package:tutodecode/core/services/tdc_dsl_parser.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/features/lab/lab_catalog.dart';
 import 'package:tutodecode/features/tools/screens/safe_tools_screen_io.dart'
@@ -45,8 +45,7 @@ const _sources = [
 ];
 
 Map<String, dynamic> _load(String lang) =>
-    jsonDecode(File('$_dir/$lang.json').readAsStringSync())
-        as Map<String, dynamic>;
+    TdcDslParser.parseTranslations(File('$_dir/$lang.tdc').readAsStringSync());
 
 /// Same layering as HybridAssetLoader: `fr` first, `<lang>` merged over it.
 Map<String, dynamic> _merge(Map<String, dynamic> base, Map<String, dynamic> o) {
@@ -81,10 +80,10 @@ Object? _at(Map<String, dynamic> root, String path) {
   return cur;
 }
 
-/// Reads an English value from en.json; fails clearly if the key is missing.
+/// Reads an English value from en.tdc; fails clearly if the key is missing.
 String _enValue(String path) {
   final v = _at(_en, path);
-  if (v is! String) fail('en.json has no string "$path"');
+  if (v is! String) fail('en.tdc has no string "$path"');
   return v;
 }
 
@@ -92,7 +91,7 @@ String _enValue(String path) {
 /// ignorePluralRules: 0 → zero, 1 → one, else other).
 String _enPlural(String path, int n) {
   final v = _at(_en, path);
-  if (v is! Map) fail('en.json has no plural "$path"');
+  if (v is! Map) fail('en.tdc has no plural "$path"');
   final form = n == 0 ? 'zero' : (n == 1 ? 'one' : 'other');
   final s = (v[form] ?? v['other']) as String;
   return s.replaceAll('{}', '$n');
@@ -477,8 +476,8 @@ void main() {
     void checkKey(String key) {
       final fr = _at(_fr, key);
       final en = _at(_en, key);
-      expect(fr, isNotNull, reason: 'fr.json lacks $key');
-      expect(en, isNotNull, reason: 'en.json lacks $key');
+      expect(fr, isNotNull, reason: 'fr.tdc lacks $key');
+      expect(en, isNotNull, reason: 'en.tdc lacks $key');
       final frForms = forms(fr);
       final enForms = forms(en);
       expect(enForms.keys.toSet(), frForms.keys.toSet(),
@@ -512,7 +511,7 @@ void main() {
         };
       }
 
-      expect(_fr['tools'], isA<Map>(), reason: 'fr.json lacks group tools');
+      expect(_fr['tools'], isA<Map>(), reason: 'fr.tdc lacks group tools');
       expect(flat(_en['tools'], 'tools'), flat(_fr['tools'], 'tools'));
     });
 
@@ -556,7 +555,7 @@ void main() {
       expect(toolCategories, _categoriesFr);
     });
 
-    test('en: titles, descriptions and breadcrumbs come from en.json', () {
+    test('en: titles, descriptions and breadcrumbs come from en.tdc', () {
       _useLocale('en');
       for (final tool in toolCatalog) {
         final id = _toolId(tool.route);

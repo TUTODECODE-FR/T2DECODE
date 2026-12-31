@@ -2,11 +2,10 @@
 // Copyright (C) 2026 TUTODECODE Association <contact@tutodecode.org>
 
 // EN-002: the settings screen and the security diagnostic screen follow the
-// active locale. English expectations come from assets/translations/en.json,
+// active locale. English expectations come from assets/translations/en.tdc,
 // so that wording changes do not break the test; French expectations are
 // today's French text, verbatim.
 
-import 'dart:convert';
 import 'dart:io';
 
 // Localization/Translations are not exported publicly (see CODING_STANDARDS §4).
@@ -22,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tutodecode/core/app_version.dart';
 import 'package:tutodecode/core/providers/settings_provider.dart';
 import 'package:tutodecode/core/providers/shell_provider.dart';
+import 'package:tutodecode/core/services/tdc_dsl_parser.dart';
 import 'package:tutodecode/core/theme/app_theme.dart';
 import 'package:tutodecode/features/courses/data/course_repository.dart';
 import 'package:tutodecode/features/courses/providers/courses_provider.dart';
@@ -35,8 +35,7 @@ const _sources = [
 ];
 
 Map<String, dynamic> _load(String lang) =>
-    jsonDecode(File('$_dir/$lang.json').readAsStringSync())
-        as Map<String, dynamic>;
+    TdcDslParser.parseTranslations(File('$_dir/$lang.tdc').readAsStringSync());
 
 /// Same layering as HybridAssetLoader: `fr` first, `<lang>` merged over it.
 Map<String, dynamic> _merge(Map<String, dynamic> base, Map<String, dynamic> o) {
@@ -73,10 +72,10 @@ Object? _at(Map<String, dynamic> root, String path) {
   return cur;
 }
 
-/// Reads an English value from en.json; fails clearly if the key is missing.
+/// Reads an English value from en.tdc; fails clearly if the key is missing.
 String _enValue(String path) {
   final v = _at(_en, path);
-  if (v is! String) fail('en.json has no string "$path"');
+  if (v is! String) fail('en.tdc has no string "$path"');
   return v;
 }
 
@@ -344,8 +343,8 @@ void main() {
       for (final key in used) {
         final fr = _at(_fr, key);
         final en = _at(_en, key);
-        expect(fr, isA<String>(), reason: 'fr.json lacks $key');
-        expect(en, isA<String>(), reason: 'en.json lacks $key');
+        expect(fr, isA<String>(), reason: 'fr.tdc lacks $key');
+        expect(en, isA<String>(), reason: 'en.tdc lacks $key');
         expect(placeholders(en as String), placeholders(fr as String),
             reason: 'placeholders differ for $key');
       }
@@ -378,11 +377,11 @@ void main() {
       final files = Directory(_dir)
           .listSync()
           .whereType<File>()
-          .where((f) => f.path.endsWith('.json'))
+          .where((f) => f.path.endsWith('.tdc'))
           .toList();
       expect(files.length, greaterThan(1));
       for (final f in files) {
-        final lang = f.uri.pathSegments.last.replaceAll('.json', '');
+        final lang = f.uri.pathSegments.last.replaceAll('.tdc', '');
         // Same layering as HybridAssetLoader: the locale over fr.
         final tree = _merge(_fr, _load(lang));
         for (final key in linkKeys) {
@@ -545,7 +544,7 @@ void main() {
     test('every key exists in fr and en; fr equals the old text', () {
       frOld.forEach((key, old) {
         expect(_at(_fr, key), old, reason: key);
-        expect(_at(_en, key), isA<String>(), reason: 'en.json lacks $key');
+        expect(_at(_en, key), isA<String>(), reason: 'en.tdc lacks $key');
       });
     });
 
@@ -556,8 +555,8 @@ void main() {
           .listSync()
           .whereType<File>()
           .map((f) => f.uri.pathSegments.last)
-          .where((n) => n.endsWith('.json'))
-          .map((n) => n.substring(0, n.length - 5));
+          .where((n) => n.endsWith('.tdc'))
+          .map((n) => n.substring(0, n.length - 4));
       for (final lang in langs) {
         final merged = _merge(_fr, _load(lang));
         expect(_at(merged, 'settings.about.license_id'), 'GPL-3.0-only',

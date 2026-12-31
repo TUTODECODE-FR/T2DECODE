@@ -1,0 +1,647 @@
+tdc-version: 2
+type: translations
+
+translations "ja" {
+  app {
+    title: "T2DECODE"
+  }
+  menu {
+    home: "ホーム"
+    tools: "ツール"
+    cheat_sheets: "チートシート"
+    netkit: "NetKit"
+    ai_chat: "Ghost AI"
+    settings: "設定"
+    roadmap: "ロードマップ"
+    lab: "T2C Lab"
+    ghost_link: "Ghost Link"
+    marketplace: "マーケットプレイス"
+    phantom: "T2C-Phantom"
+  }
+  language {
+    select_title: "言語を選択"
+  }
+  home {
+    title: "ホーム"
+    tagline: "学ぶ。作る。理解する。"
+    integrity_alert: "整合性の警告：一部のアセットが変更されている可能性があります。"
+    banner {
+      title: "学ぶ。\n作る。\n理解する。"
+      subtitle: "コンピューターを理解し、自分のツールを作り、主導権を取り戻そう。"
+      explore: "探索"
+    }
+    progress {
+      chapters_ratio: "{total} 章中 {completed} 章完了"
+      overall: "全体の進捗"
+      resume: "学習を再開"
+      start: "開始の準備ができました"
+      start_desc: "コースを選んで、ホーム画面からすぐに始めましょう。"
+      continue_btn: "続ける"
+      explore_btn: "探索"
+    }
+    ai_panel {
+      title: "AI チューター"
+      open_chat: "チャットを開く"
+      optional: "オプションのローカル AI アシスタント。"
+      configure: "設定"
+    }
+    ghost_link {
+      title: "Ghost Link"
+      open_chat: "チャットを開く"
+      desc: "ローカルネットワーク上の暗号化 P2P チャット。"
+      start: "開始"
+    }
+    sections {
+      courses: "ITパス"
+      my_courses: "マイコース"
+      course_meta: "{category} · {count} 章"
+      simulations: "実務シミュレーション"
+      my_progress: "マイ進捗"
+      tools_services: "ツールとサービス"
+      start_first_course: "最初のコースを始めましょう！"
+    }
+  }
+  shell {
+    nav {
+      home: "ホームとコース"
+      tools: "ユーティリティとネットワーク"
+      cheat_sheets: "クイックリファレンス"
+      netkit: "IP・CIDR 計算"
+      ai_chat: "ローカルチューター（Ollama）"
+      settings: "環境設定とモジュール"
+      roadmap: "カリキュラムツリー"
+      lab: "シミュレーターとサンドボックス"
+      ghost_link: "P2P LAN チャット＆メッセージ"
+      phantom: "コースの自動更新"
+      marketplace: "コミュニティコース（cours.t2c）"
+    }
+    status {
+      ai_connected: "Ghost AI：ローカルの Ollama に接続済み"
+      ai_offline: "Ghost AI：未接続（T2DECODE は AI なしでも 100% 動作します）"
+      phantom_running: "T2C-Phantom：ターミナル稼働中"
+      phantom_ready: "T2C-Phantom：ローカルターミナル準備完了"
+      network_off: "オフライン"
+      zero_network_on: "オフライン：ゼロネットワークモード有効"
+    }
+    breadcrumb {
+      ai_config: "AI 設定"
+      dashboard: "診断"
+      course: "コース"
+    }
+    action {
+      back: "戻る"
+      menu: "メニュー"
+      search: "検索"
+    }
+    search {
+      trigger: "検索…"
+      hint: "ページ、コース、コマンド…"
+      favorites: "お気に入り"
+      history: "履歴"
+      pages: "ページ"
+      results: "結果"
+      run: "再検索"
+      no_results: "「{query}」に一致する項目はありません"
+      unfavorite: "お気に入りから削除"
+      favorite: "お気に入りに追加"
+      no_results_hint: "もっと短い単語か、以下の候補を試してください。"
+      empty_title: "何をお探しですか？"
+      empty_subtitle: "ページ、コース、コマンドをオフラインで検索。"
+      favorite_added: "お気に入りに追加しました"
+      favorite_removed: "お気に入りから削除しました"
+      shortcut: "⌘K"
+      kind_course: "コース"
+      kind_chapter: "章"
+      kind_cheat: "チートシート"
+    }
+    sidebar {
+      badge: "オフライン"
+      progress: "進捗"
+      chapters {
+        zero: "{total} 章中 {done} 章完了"
+        other: "{total} 章中 {done} 章完了"
+      }
+    }
+    sidebar_label {
+      home: "ホーム"
+      tools: "ツール"
+      cheat_sheets: "チートシート"
+      netkit: "NETKIT"
+      ai_chat: "GHOST AI"
+      settings: "設定"
+      roadmap: "ロードマップ"
+      lab: "T2C LAB"
+      ghost_link: "GHOST LINK"
+      phantom: "T2C-PHANTOM"
+      marketplace: "マーケットプレイス"
+    }
+    ai {
+      checking: "確認中…"
+      ready: "ローカル AI 準備完了"
+      optional: "オプションのローカル AI"
+      models {
+        zero: "{} 個のモデル"
+        other: "{} 個のモデル"
+      }
+      configure: "クリックして Ollama を設定"
+    }
+  }
+  settings {
+    title: "設定と透明性"
+    diagnostic {
+      link: "セキュリティ診断"
+      link_desc: "ローカルログ、ホストの状態、モジュール検証"
+      title: "セキュリティ診断"
+      logs: "セキュリティログ（ローカル）"
+      no_events: "不審なイベントは検出されませんでした。"
+      network: "ネットワーク状態"
+      network_value: "厳格（HTTPS のみ）"
+      hosts: "許可されたホスト"
+      hosts_value: "GitHub、Ollama（ローカル）"
+      modules: "モジュール検証"
+      modules_value: "有効（構造 + SHA）"
+    }
+    network {
+      title: "ネットワーク透明性の管理"
+      zero_network: "ゼロネットワークモード（超高セキュリティ）"
+      zero_network_desc: "すべてのプラットフォームで、GitHub と Ollama を含むすべての HTTP リクエストをブロックします"
+      offline: "グローバルオフラインモード"
+      offline_desc: "更新を含むすべての接続試行をブロックします"
+      phantom: "T2C Phantom 経由のコース"
+      phantom_desc: "起動時に、T2C Phantom（匿名ネットワーク、GitHub 不使用）経由で cours.t2c 上に新しい cours.tdc があるか確認します。TUTODECODE の署名を検証し、再起動を案内します。"
+      remote_updates_off: "リモート更新は無効です：ネットワーク同期は行われません。"
+      zero_network_warning: "ネットワークが無効です：同期、および HTTP 経由のリモート/ローカル AI は動作しません。"
+    }
+    modules {
+      installed: "インストール済みモジュール"
+      id: "ID：{id}"
+      delete_confirm: "モジュール {title} を削除しますか？"
+      delete: "モジュールを削除"
+    }
+    ai {
+      title: "ローカル AI 設定（Ghost AI）"
+      server_url: "Ollama サーバーのアドレス"
+      model: "モデル選択"
+      connected: "Ollama を検出しました"
+      offline: "Ollama が検出されません"
+      personality: "チューターの性格"
+      personality_direct: "ダイレクト（答えを教える）"
+      personality_socratic: "ソクラテス式（答えを教えずに導く）"
+      server_url_hint: "この端末またはローカルネットワーク上。Enter で確定します。"
+      server_url_saved: "Ollama のアドレスを保存しました"
+    }
+    privacy {
+      title: "データとプライバシー（クリーナー）"
+      clear_chat: "キャッシュの消去"
+      clear_chat_desc: "ローカルのチャット履歴を消去"
+      chat_cleared: "履歴を消去しました。"
+      reset_progress: "進捗をリセット"
+      reset_progress_desc: "最初からやり直す（21 コース）"
+      reset_progress_confirm: "進捗をリセットしますか？"
+      progress_reset: "進捗をリセットしました。"
+      import_course: "コース/モジュールをインポート（.tdc、.json）"
+      import_course_desc: "TDC-SDK で作成したコース（.tdc）または外部モジュールをインポート"
+      export: "データのエクスポート"
+      export_desc: "進捗と設定をパスワード付きの暗号化ファイル（AES）にエクスポート"
+      import: "データのインポート"
+      import_desc: "暗号化バックアップから進捗と設定を復元"
+    }
+    backup {
+      password_title: "バックアップのパスワード"
+      password: "パスワード"
+      confirm_password: "パスワードの確認"
+      exported: "バックアップをエクスポートしました（暗号化済み）。"
+      file_type: "TutoDeCode ファイル（.tdc、.json）"
+      invalid_file: "無効なファイルです（空、または 10 MB を超えています）。"
+      restored: "バックアップを復元しました。"
+      import_failed: "インポートに失敗しました：{error}"
+    }
+    import {
+      course_imported_modules: "コース「{title}」をモジュールに正常にインポートしました！"
+      course_imported: "コース「{title}」を正常にインポートしました！"
+      not_listed: "このモジュールはコース一覧に追加されませんでした。"
+    }
+    workshop {
+      title: "ワークスペースのカスタマイズ"
+      terminal_style: "ターミナルのスタイル"
+      font_size: "{size}px"
+      theme: "アプリのテーマ"
+      theme_light: "ライト"
+      theme_dark: "ダーク"
+      theme_system: "自動"
+    }
+    about {
+      title: "協会と法的情報"
+      association: "TUTODECODE 協会（1901 年法）"
+      association_desc: "デジタル教育と技術的自由に取り組む非営利団体。"
+      legal: "協会の詳細と法的情報"
+      report_bug: "バグ/問題を報告"
+      become_tester: "テスターになる"
+      software: "ソフトウェア："
+      license: "ライセンス："
+      license_id: "GPL-3.0-only"
+      version: "バージョン：{version}"
+    }
+    bug_report {
+      title: "問題を報告"
+      intro: "匿名性とプライバシーの尊重（トラッキングゼロ）を保証するため、バグは公式チャネルで報告してください："
+      channels: "• 公式 GitLab リポジトリ：\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n• GitHub ミラー：\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n• 協会への直接サポート：\n  contact@tutodecode.org"
+    }
+    tester {
+      intro: "T2DECODE の改善にご協力ください：所要時間は約 20 分、アカウントや登録は不要です。ガイドに、テスト内容とフィードバックの送り方を記載しています。"
+      links: "• テスターガイド（フランス語）：\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n• フィードバックフォーム：\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n• メールで：\n  contact@tutodecode.org"
+      mail_subject: "メールの件名：[Test T2DECODE v{version}]"
+    }
+    dialog {
+      cancel: "キャンセル"
+      ok: "OK"
+      confirm: "確認"
+      close: "閉じる"
+    }
+    toggle_on: "{title}：オン"
+    toggle_off: "{title}：オフ"
+    app_icon {
+      title: "アプリアイコン"
+      follow_season: "季節に合わせる"
+      follow_season_hint: "アイコンは自動で変わります。現在は {} です。"
+      restart_title: "今すぐ再起動しますか？"
+      restart_now: "再起動"
+      restart_later: "後で"
+      changed_launcher: "アイコンを変更しました。すべてを最新にするにはアプリの再起動が必要です。"
+      changed_in_app: "選択を保存しました。再起動すると、新しいアイコンがアプリ全体に適用されます。"
+      platform_note: "このプラットフォームでは、デスクトップアイコンはインストール済みパッケージのものが使われます。選択はアプリ内でのみ有効です。"
+      group {
+        essentials: "基本"
+        seasons: "季節"
+        typography: "書体"
+        effects: "エフェクト"
+      }
+      variant {
+        sombre: "ダーク"
+        clair: "ライト"
+        couleur: "プロジェクトカラー"
+        inverse: "反転"
+        printemps: "春"
+        ete: "夏"
+        automne: "秋"
+        hiver: "冬"
+        fetes: "ホリデー"
+        geometrique: "幾何学"
+        console: "コンソール"
+        classique: "クラシック"
+        chaleureux: "ウォーム"
+        duo: "ツートーン"
+        degrade: "グラデーション"
+        contour: "アウトライン"
+        neon: "ネオン"
+      }
+    }
+  }
+  cheat_sheets {
+    empty: "コマンドが見つかりません"
+    critical_banner {
+      zero: "実行前によく理解しておくべきコマンドが {} 個あります（「危険」と表示）。"
+      other: "実行前によく理解しておくべきコマンドが {} 個あります（「危険」と表示）。"
+    }
+    total {
+      zero: " / {} コマンド"
+      other: " / {} コマンド"
+    }
+    danger {
+      normal: "通常"
+      caution: "注意"
+      critical: "危険"
+    }
+    search_hint: "コマンドを検索…"
+    copy: "コマンドをコピー"
+    category {
+      all: "すべて"
+      red_team: "レッドチーム"
+      blue_team: "ブルーチーム"
+      sysadmin: "システム管理"
+      cloud: "クラウド"
+      security: "セキュリティ"
+      network: "ネットワーク"
+      linux: "LINUX"
+      windows: "WINDOWS"
+      docker: "DOCKER"
+      git: "GIT"
+      security_entry: "セキュリティ"
+      network_entry: "ネットワーク"
+      git_entry: "Git"
+      text: "テキスト"
+      diagnostic: "診断"
+      diagnostic_caps: "診断"
+      dns: "DNS"
+      web: "Web"
+      wireless: "ワイヤレス"
+      wireless_caps: "ワイヤレス"
+      interface: "インターフェース"
+      routing: "ルーティング"
+      ports: "ポート"
+      scan: "スキャン"
+    }
+    detail {
+      title: "コマンドの詳細"
+      description: "説明"
+      common_options: "主なオプション"
+      examples: "使用例"
+      reference: "技術リファレンス"
+      terminal: "ターミナル — bash"
+      table_argument: "引数"
+      table_description: "説明"
+      level_safe: "安全"
+      level_caution: "注意"
+      level_critical: "危険"
+    }
+  }
+  dashboard {
+    shell_title: "NOC ダッシュボード"
+    eyebrow: "ネットワークオペレーションセンター"
+    title: "リアルタイム診断"
+    stats {
+      cpu_load: "CPU 負荷"
+      ram_usage: "RAM 使用量"
+      ai_models: "AI モデル"
+      models_active {
+        zero: "{} 稼働中"
+        other: "{} 稼働中"
+      }
+    }
+    services {
+      title: "サービスの状態"
+      ollama_api: "Ollama API"
+      peers {
+        zero: "{} ピア"
+        other: "{} ピア"
+      }
+      inactive: "非アクティブ"
+      local_storage: "ローカルストレージ"
+      ok: "OK"
+      error: "エラー"
+    }
+    recent {
+      title: "最近のセッション"
+      ghost_link_event: "接続を確立しました"
+      ollama: "Ollama"
+      ollama_event: "Phi-3 による生成"
+      minutes_ago {
+        zero: "{} 分"
+        other: "{} 分"
+      }
+    }
+    tools {
+      title: "クイックツール"
+      clean_tmp: "/tmp をクリーンアップ"
+      clean_tmp_done: "シミュレーション：/tmp ディレクトリをクリーンアップしました。"
+      system_logs: "システムログ"
+      logs_title: "システムログ（シミュレーション）"
+      close: "閉じる"
+    }
+  }
+  admin {
+    shell_title: "管理"
+    eyebrow: "ネットワークコントローラープラン"
+    title: "管理パネル"
+    broadcast {
+      title: "ブロードキャスト制御（シミュレーション）"
+      subtitle: "すべてのノードに緊急メッセージを一斉送信"
+    }
+  }
+  widgets {
+    tool_header {
+      how_it_works: "仕組み"
+    }
+  }
+  tools {
+    toolbox {
+      title: "ツールボックス"
+      subtitle: "すべての IT ユーティリティを 100% オフラインで。データは端末の外に出ません。"
+      stat_tools {
+        zero: "ツール"
+        other: "ツール"
+      }
+      stat_simulators {
+        zero: "シミュレーター"
+        other: "シミュレーター"
+      }
+      search_hint: "ツールや機能を検索…"
+      filter_all: "すべて"
+      filter_simulators: "シミュレーター"
+      favorites_title: "お気に入り"
+      favorites_count {
+        zero: "ピン留めしたツール {} 個"
+        other: "ピン留めしたツール {} 個"
+      }
+      category_count {
+        zero: "{} 個のツール"
+        other: "{} 個のツール"
+      }
+      search_results: "検索結果"
+      found_count {
+        zero: "{} 個のツールが見つかりました"
+        other: "{} 個のツールが見つかりました"
+      }
+      simulators_title: "インタラクティブシミュレーター"
+      simulators_count {
+        zero: "利用可能なシミュレーション {} 件"
+        other: "利用可能なシミュレーション {} 件"
+      }
+      no_results_title: "結果なし"
+      no_results_body: "「{query}」に一致するツールやシミュレーターはありません。"
+      footer: "100% オフライン · データは端末の外に出ません · トラッキングゼロ · オープンソース GPL-3.0"
+      sim_badge: "SIM"
+      unfavorite: "お気に入りから削除"
+      favorite: "お気に入りにピン留め"
+    }
+    category {
+      network: "ネットワークと IP"
+      security: "セキュリティと暗号"
+      system: "システムと OS"
+      dev: "開発とコード"
+      reference: "リファレンス"
+    }
+    ip_calc {
+      title: "IP / CIDR 計算機"
+      description: "IPv4 のサブネット、マスク、アドレス範囲をすばやく計算します。"
+      breadcrumb: "IP 計算"
+    }
+    ports {
+      title: "ポート一覧"
+      description: "サービス別に、よく使われる TCP/UDP ポートをすばやく参照できます。"
+      breadcrumb: "ポート"
+    }
+    dns {
+      title: "DNS リファレンス"
+      description: "DNS レコードの種類（A、MX、TXT、CNAME、PTR…）とその実用的な使い方。"
+      breadcrumb: "DNS"
+    }
+    bandwidth {
+      title: "帯域幅とダウンロード時間"
+      description: "回線速度とファイルサイズから転送時間を計算します。"
+      breadcrumb: "帯域幅"
+    }
+    http_status {
+      title: "HTTP ステータスコード"
+      description: "トラブルシューティングのヒント付き、HTTP ステータスコードの完全リファレンス。"
+      breadcrumb: "HTTP"
+    }
+    raid {
+      title: "RAID 計算機"
+      description: "RAID 0、1、5、6、10 の使用可能容量と耐障害性。"
+      breadcrumb: "RAID"
+    }
+    password_gen {
+      title: "パスワードジェネレーター"
+      description: "エントロピーを計算しながら強力なパスワードを作成。100% ローカルで、何も送信されません。"
+      breadcrumb: "パスワード"
+    }
+    hash {
+      title: "ハッシュジェネレーター"
+      description: "テキストの MD5、SHA-1、SHA-256 ハッシュを計算。暗号学的ハッシュを理解しましょう。"
+      breadcrumb: "ハッシュ"
+    }
+    anonymity {
+      title: "ネットワーク ID とプライバシー"
+      description: "ローカルネットワーク情報：ホスト名、MAC、ユーザー、IPv6/mDNS/TTL。"
+      breadcrumb: "ネットワーク ID"
+    }
+    ssh {
+      title: "SSH アシスタント"
+      description: "~/.ssh/config、Ed25519 鍵、踏み台サーバー、セキュリティのベストプラクティスの完全ガイド。"
+      breadcrumb: "SSH"
+    }
+    safe_tools {
+      title: "セーフマルチツール"
+      description: "任意のコマンドを実行せずに、サンドボックス内でネットワーク/システム/ストレージを診断します。"
+      breadcrumb: "セーフツール"
+      network_off: "ネットワークが無効です"
+      intro: "許可リストに載ったツールのみで、任意のコマンドは実行しません。すべてオフラインで動作します。"
+      intro_web: "Web：一部のローカルストレージ機能はブラウザーにより制限されます。"
+      permissions: "権限（サンドボックス）"
+      perm_network: "ネットワーク（読み取り専用）"
+      perm_network_desc: "無線の状態とローカル IP を表示します"
+      perm_system: "システム（読み取り専用）"
+      perm_system_desc: "デバイス情報を表示します"
+      perm_system_desc_web: "ブラウザー情報を表示します"
+      perm_storage: "ストレージ（読み取り専用）"
+      perm_storage_desc: "アプリが使用している容量を測定します"
+      logs_cleared: "ツールのログを消去しました。"
+      clear_logs: "ログを消去"
+      net_diag: "ネットワーク診断"
+      net_diag_desc: "接続状態 + IP/SSID（利用可能な場合）"
+      device_info: "システム情報"
+      device_info_desc: "モデル、OS、バージョンなど。"
+      device_info_desc_web: "ブラウザー、プラットフォーム"
+      storage: "アプリのストレージ"
+      storage_desc: "モジュール、バックアップ、スナップショット"
+      run: "実行"
+      close: "閉じる"
+      connectivity: "接続：{types}"
+      wifi: "Wi‑Fi：{name}"
+      ip: "IP：{ip}"
+      size_modules: "モジュール：{size}"
+      size_backups: "バックアップ：{size}"
+      size_snapshots: "スナップショット：{size}"
+      unit_b: "B"
+      unit_kb: "KB"
+      unit_mb: "MB"
+      unit_gb: "GB"
+      conn_bluetooth: "Bluetooth"
+      conn_wifi: "Wi‑Fi"
+      conn_ethernet: "イーサネット"
+      conn_mobile: "モバイルデータ"
+      conn_none: "なし"
+      conn_vpn: "VPN"
+      conn_satellite: "衛星"
+      conn_other: "その他"
+      field_browser: "ブラウザー"
+      field_platform: "プラットフォーム"
+      field_model: "モデル"
+      field_brand: "ブランド"
+      field_sdk_int: "Android API レベル"
+      field_system: "システム"
+      field_version: "バージョン"
+      field_os: "OS"
+      field_arch: "アーキテクチャ"
+      field_computer_name: "コンピューター名"
+      field_build_number: "ビルド番号"
+      field_name: "ディストリビューション"
+      field_id: "ディストリビューション ID"
+      field_user_agent: "ユーザーエージェント"
+    }
+    chmod {
+      title: "Chmod 計算機"
+      description: "Unix のパーミッション（755 ↔ rwxr-xr-x）を解説付きで計算・可視化します。"
+      breadcrumb: "Chmod"
+    }
+    cron {
+      title: "Cron 式"
+      description: "システムのスケジュール式（crontab）を解読してテストします。"
+      breadcrumb: "Cron"
+    }
+    syslog {
+      title: "Syslog レベル"
+      description: "ログのフィルタリングと理解のための、RFC 5424 の 8 つの重大度レベルのリファレンス。"
+      breadcrumb: "Syslog"
+    }
+    archive {
+      title: "アーカイブ早見表"
+      description: "tar、rsync、zip コマンドと、バックアップや転送向けの注釈付き例。"
+      breadcrumb: "アーカイブ"
+    }
+    survival {
+      title: "サバイバルガイド"
+      description: "重大な障害を修復するための緊急ガイド（Windows、Mac、Linux）。"
+      breadcrumb: "サバイバル"
+    }
+    hardware {
+      title: "ハードウェアリファレンス"
+      description: "BIOS ビープコード、一般的なポート、コネクタ、ハードウェアの参考情報。"
+      breadcrumb: "ハードウェア"
+    }
+    json {
+      title: "JSON フォーマッター"
+      description: "JSON の検証、整形、圧縮。構文エラーも検出します。"
+      breadcrumb: "JSON"
+    }
+    regex {
+      title: "正規表現テスター"
+      description: "構文ハイライトとグループの説明付きで正規表現をテストします。"
+      breadcrumb: "正規表現"
+    }
+    base64 {
+      title: "Base64 エンコーダー"
+      description: "テキストやデータを Base64 でエンコード/デコード。バイナリからテキストへのエンコードを理解しましょう。"
+      breadcrumb: "Base64"
+    }
+    ascii {
+      title: "ASCII / 16進数 / 2進数"
+      description: "テキスト、16進数、2進数、10進数を相互に変換。機械がデータを表現する仕組みの基礎です。"
+      breadcrumb: "ASCII"
+    }
+    cyber_converter {
+      title: "サイバーコンバーター"
+      description: "ASCII、16進数、Base64、2進数、URL エンコードをすばやく変換します。"
+      breadcrumb: "サイバー変換"
+    }
+    scripts {
+      title: "便利なスクリプト"
+      description: "自動化のための、注釈付き Batch、PowerShell、Bash スクリプトのライブラリ。"
+      breadcrumb: "スクリプト"
+    }
+    glossary {
+      title: "IT 用語集"
+      description: "あらゆるレベル向けの、IT 用語のわかりやすい定義。"
+      breadcrumb: "用語集"
+    }
+    data_converter {
+      title: "データコンバーター"
+      description: "ストレージ単位（バイト、KB、MB、GB、TB）を間違いなく変換します。"
+      breadcrumb: "コンバーター"
+    }
+  }
+  common {
+    continue: "続ける"
+  }
+}

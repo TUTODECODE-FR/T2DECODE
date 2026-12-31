@@ -55,7 +55,7 @@ void main() {
     await tester.tap(find.byKey(const Key('marketplace-toggle')));
     await tester.pumpAndSettle();
     expect(find.text('Cours démo'), findsOneWidget);
-    expect(find.text('Communauté (approuvé)'), findsOneWidget);
+    expect(find.text('Communauté · non vérifié'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('install-demo')));
     await tester.pumpAndSettle();

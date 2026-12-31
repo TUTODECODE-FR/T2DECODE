@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:tutodecode/core/localization/hybrid_asset_loader.dart';
 import 'core/theme/app_theme.dart';
 import 'features/education/providers/education_provider.dart';
 import 'features/education/screens/education_screen.dart';
@@ -16,6 +17,7 @@ void main() async {
     EasyLocalization(
       supportedLocales: const [Locale('fr')],
       path: 'assets/translations',
+      assetLoader: const HybridAssetLoader(),
       fallbackLocale: const Locale('fr'),
       child: const T2DecodeStudentApp(),
     ),

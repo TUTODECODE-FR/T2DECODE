@@ -43,7 +43,20 @@ void main() {
       expect(localeFromFileName('/t/fil.json'), const Locale('fil'));
     });
 
-    test('returns null for files that are not .json', () {
+    test('accepts .tdc files like .json ones', () {
+      expect(localeFromFileName('/t/qu.tdc'), const Locale('qu'));
+      expect(
+        localeFromFileName(
+          r'C:\Users\me\Documents\T2DECODE\translations\it.tdc',
+          pathContext: p.windows,
+        ),
+        const Locale('it'),
+      );
+      expect(localeFromFileName('/t/pt_BR.tdc'), isNull);
+      expect(localeFromFileName('/t/.tdc'), isNull);
+    });
+
+    test('returns null for files that are not .tdc or .json', () {
       expect(localeFromFileName('/t/it.txt'), isNull);
       expect(localeFromFileName('/t/it'), isNull);
     });
@@ -71,6 +84,14 @@ void main() {
     test('accepts the canonical code of a deprecated one', () {
       expect(localeFromFileName('/t/he.json'), const Locale('he'));
     });
+  });
+
+  test('the built-in list holds 22 unique languages, French first', () {
+    final codes = kBuiltInLocales.map((l) => l.languageCode).toList();
+    expect(codes.length, 22);
+    expect(codes.toSet().length, 22);
+    expect(codes.first, 'fr');
+    expect(codes, contains('hi'));
   });
 
   group('discoverLocales', () {
@@ -104,17 +125,34 @@ void main() {
       final result = await discoverLocales(tempDir);
 
       expect(
-        result.take(6).map((l) => l.languageCode).toList(),
-        ['fr', 'en', 'es', 'de', 'ar', 'zh'],
+        result.take(7).map((l) => l.languageCode).toList(),
+        ['fr', 'en', 'es', 'de', 'ar', 'zh', 'hi'],
       );
     });
 
     test('adds a valid user locale after the built-ins', () async {
-      await touch('it.json');
+      await touch('qu.json');
 
       final result = await discoverLocales(tempDir);
 
-      expect(result, [...kBuiltInLocales, const Locale('it')]);
+      expect(result, [...kBuiltInLocales, const Locale('qu')]);
+    });
+
+    test('adds a user .tdc locale after the built-ins', () async {
+      await touch('qu.tdc');
+
+      final result = await discoverLocales(tempDir);
+
+      expect(result, [...kBuiltInLocales, const Locale('qu')]);
+    });
+
+    test('does not duplicate a locale present as .tdc and .json', () async {
+      await touch('qu.tdc');
+      await touch('qu.json');
+
+      final result = await discoverLocales(tempDir);
+
+      expect(result, [...kBuiltInLocales, const Locale('qu')]);
     });
 
     test('does not duplicate a built-in locale', () async {
@@ -145,11 +183,11 @@ void main() {
       // A file named exactly ".json" used to throw (empty language code) and
       // abort the whole scan, hiding every valid user translation.
       await touch('.json');
-      await touch('it.json');
+      await touch('qu.json');
 
       final result = await discoverLocales(tempDir);
 
-      expect(result, [...kBuiltInLocales, const Locale('it')]);
+      expect(result, [...kBuiltInLocales, const Locale('qu')]);
     });
 
     test('ignores a directory whose name looks like a locale file', () async {

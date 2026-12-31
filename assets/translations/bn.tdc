@@ -1,0 +1,660 @@
+tdc-version: 2
+type: translations
+
+translations "bn" {
+  app {
+    title: "T2DECODE"
+  }
+  menu {
+    home: "হোম"
+    tools: "টুলস"
+    cheat_sheets: "চিট শিট"
+    netkit: "NetKit"
+    ai_chat: "Ghost AI"
+    settings: "সেটিংস"
+    roadmap: "রোডম্যাপ"
+    lab: "T2C Lab"
+    ghost_link: "Ghost Link"
+    marketplace: "মার্কেটপ্লেস"
+    phantom: "T2C-Phantom"
+  }
+  language {
+    select_title: "তোমার ভাষা বেছে নাও"
+  }
+  home {
+    title: "হোম"
+    tagline: "শেখো। বানাও। বোঝো।"
+    integrity_alert: "অখণ্ডতা সতর্কতা: কিছু ফাইল পরিবর্তিত হয়েছে বলে মনে হচ্ছে।"
+    banner {
+      title: "শেখো।\nবানাও।\nবোঝো।"
+      subtitle: "কম্পিউটিং বোঝো। নিজের টুল বানাও। নিয়ন্ত্রণ ফিরে নাও।"
+      explore: "ঘুরে দেখো"
+    }
+    progress {
+      chapters_ratio: "{total}টির মধ্যে {completed}টি অধ্যায়"
+      overall: "সামগ্রিক অগ্রগতি"
+      resume: "অগ্রগতি চালিয়ে যাও"
+      start: "শুরু করতে প্রস্তুত"
+      start_desc: "একটি ট্র্যাক বেছে নাও এবং হোম স্ক্রিন থেকেই সরাসরি শুরু করো।"
+      continue_btn: "চালিয়ে যাও"
+      explore_btn: "ঘুরে দেখো"
+    }
+    ai_panel {
+      title: "এআই টিউটর"
+      open_chat: "চ্যাট খোলো"
+      optional: "ঐচ্ছিক লোকাল এআই সহকারী।"
+      configure: "কনফিগার করো"
+    }
+    ghost_link {
+      title: "Ghost Link"
+      open_chat: "চ্যাট খোলো"
+      desc: "তোমার লোকাল নেটওয়ার্কে এনক্রিপ্টেড P2P চ্যাট।"
+      start: "শুরু করো"
+    }
+    sections {
+      courses: "আইটি পথ"
+      my_courses: "আমার কোর্স"
+      course_meta: "{category} · {count}টি অধ্যায়"
+      simulations: "পেশাদার সিমুলেশন"
+      my_progress: "আমার অগ্রগতি"
+      tools_services: "টুলস ও সেবা"
+      start_first_course: "তোমার প্রথম কোর্স শুরু করো!"
+    }
+  }
+  shell {
+    nav {
+      home: "হোম ও কোর্স"
+      tools: "ইউটিলিটি ও নেটওয়ার্কিং"
+      cheat_sheets: "দ্রুত রেফারেন্স শিট"
+      netkit: "IP ও CIDR হিসাব"
+      ai_chat: "লোকাল টিউটর (Ollama)"
+      settings: "পছন্দ ও মডিউল"
+      roadmap: "পাঠ্যক্রমের গাছ"
+      lab: "সিমুলেটর ও স্যান্ডবক্স"
+      ghost_link: "P2P LAN চ্যাট ও বার্তা"
+      phantom: "স্বয়ংক্রিয় কোর্স আপডেট"
+      marketplace: "কমিউনিটি কোর্স (cours.t2c)"
+    }
+    status {
+      ai_connected: "Ghost AI: লোকাল Ollama-র সাথে সংযুক্ত"
+      ai_offline: "Ghost AI: সংযুক্ত নয় (T2DECODE এআই ছাড়াই ১০০% কাজ করে)"
+      phantom_running: "T2C-Phantom: টার্মিনাল সক্রিয়"
+      phantom_ready: "T2C-Phantom: লোকাল টার্মিনাল প্রস্তুত"
+      network_off: "অফলাইন"
+      zero_network_on: "অফলাইন: Zero Network মোড চালু"
+    }
+    breadcrumb {
+      ai_config: "এআই সেটিংস"
+      dashboard: "ডায়াগনস্টিক"
+      course: "কোর্স"
+    }
+    action {
+      back: "পেছনে"
+      menu: "মেনু"
+      search: "খোঁজো"
+    }
+    search {
+      trigger: "খোঁজো…"
+      hint: "পেজ, কোর্স বা কমান্ড…"
+      favorites: "প্রিয়"
+      history: "ইতিহাস"
+      pages: "পেজ"
+      results: "ফলাফল"
+      run: "আবার খোঁজো"
+      no_results: "“{query}”-এর জন্য কিছু পাওয়া যায়নি"
+      unfavorite: "প্রিয় থেকে সরাও"
+      favorite: "প্রিয়তে যোগ করো"
+      no_results_hint: "ছোট কোনো শব্দ বা এই পরামর্শগুলোর একটি চেষ্টা করো।"
+      empty_title: "তুমি কী খুঁজছ?"
+      empty_subtitle: "পেজ, কোর্স ও কমান্ড, অফলাইনে।"
+      favorite_added: "প্রিয়তে যোগ করা হয়েছে"
+      favorite_removed: "প্রিয় থেকে সরানো হয়েছে"
+      shortcut: "⌘K"
+      kind_course: "কোর্স"
+      kind_chapter: "অধ্যায়"
+      kind_cheat: "চিট শিট"
+    }
+    sidebar {
+      badge: "অফলাইন"
+      progress: "অগ্রগতি"
+      chapters {
+        zero: "{total}টির মধ্যে {done}টি অধ্যায়"
+        one: "{total}টির মধ্যে {done}টি অধ্যায়"
+        other: "{total}টির মধ্যে {done}টি অধ্যায়"
+      }
+    }
+    sidebar_label {
+      home: "হোম"
+      tools: "টুলস"
+      cheat_sheets: "চিট শিট"
+      netkit: "NETKIT"
+      ai_chat: "GHOST AI"
+      settings: "সেটিংস"
+      roadmap: "রোডম্যাপ"
+      lab: "T2C LAB"
+      ghost_link: "GHOST LINK"
+      phantom: "T2C-PHANTOM"
+      marketplace: "মার্কেটপ্লেস"
+    }
+    ai {
+      checking: "যাচাই হচ্ছে…"
+      ready: "লোকাল এআই প্রস্তুত"
+      optional: "ঐচ্ছিক লোকাল এআই"
+      models {
+        zero: "{}টি মডেল"
+        one: "{}টি মডেল"
+        other: "{}টি মডেল"
+      }
+      configure: "Ollama কনফিগার করতে ক্লিক করো"
+    }
+  }
+  settings {
+    title: "সেটিংস ও স্বচ্ছতা"
+    diagnostic {
+      link: "নিরাপত্তা ডায়াগনস্টিক"
+      link_desc: "লোকাল লগ, হোস্টের অবস্থা ও মডিউল যাচাই"
+      title: "নিরাপত্তা ডায়াগনস্টিক"
+      logs: "নিরাপত্তা লগ (লোকাল)"
+      no_events: "কোনো সন্দেহজনক ঘটনা শনাক্ত হয়নি।"
+      network: "নেটওয়ার্কের অবস্থা"
+      network_value: "কঠোর (শুধু HTTPS)"
+      hosts: "অনুমোদিত হোস্ট"
+      hosts_value: "GitHub, Ollama (লোকাল)"
+      modules: "মডিউল যাচাই"
+      modules_value: "সক্রিয় (গঠন + SHA)"
+    }
+    network {
+      title: "নেটওয়ার্ক স্বচ্ছতা ব্যবস্থাপনা"
+      zero_network: "Zero Network মোড (অতি নিরাপত্তা)"
+      zero_network_desc: "সব প্ল্যাটফর্মে সব HTTP অনুরোধ (GitHub ও Ollama সহ) আটকে দেয়"
+      offline: "সার্বিক অফলাইন মোড"
+      offline_desc: "প্রতিটি সংযোগের চেষ্টা আটকে দেয় (আপডেট সহ)"
+      phantom: "T2C Phantom থেকে কোর্স"
+      phantom_desc: "চালুর সময় T2C Phantom-এর মাধ্যমে (বেনামী নেটওয়ার্ক, GitHub ছাড়া) cours.t2c-তে cours.tdc-র নতুন সংস্করণ আছে কি না দেখে। TUTODECODE স্বাক্ষর যাচাই করা হয়; রিস্টার্টের প্রস্তাব দেওয়া হয়।"
+      remote_updates_off: "রিমোট আপডেট বন্ধ: কোনো নেটওয়ার্ক সিঙ্ক নেই।"
+      zero_network_warning: "নেটওয়ার্ক বন্ধ: সিঙ্ক বা HTTP-র মাধ্যমে রিমোট/লোকাল এআই কাজ করবে না।"
+    }
+    modules {
+      installed: "ইনস্টল করা মডিউল"
+      id: "ID: {id}"
+      delete_confirm: "{title} মডিউল মুছবে?"
+      delete: "মডিউল মুছো"
+    }
+    ai {
+      title: "লোকাল এআই সেটিংস (Ghost AI)"
+      server_url: "Ollama সার্ভারের ঠিকানা"
+      model: "মডেল নির্বাচন"
+      connected: "Ollama শনাক্ত হয়েছে"
+      offline: "Ollama শনাক্ত হয়নি"
+      personality: "টিউটরের ধরন"
+      personality_direct: "সরাসরি (উত্তর দিয়ে দেয়)"
+      personality_socratic: "সক্রেটিক (সমাধান না দিয়ে পথ দেখায়)"
+      server_url_hint: "এই ডিভাইসে বা লোকাল নেটওয়ার্কে। Enter দিয়ে নিশ্চিত করো।"
+      server_url_saved: "Ollama ঠিকানা সংরক্ষিত হয়েছে"
+    }
+    privacy {
+      title: "ডেটা ও গোপনীয়তা (The Cleaner)"
+      clear_chat: "ক্যাশ পরিষ্কার"
+      clear_chat_desc: "লোকাল চ্যাটের ইতিহাস মুছে ফেলো"
+      chat_cleared: "ইতিহাস মুছে ফেলা হয়েছে।"
+      reset_progress: "অগ্রগতি রিসেট"
+      reset_progress_desc: "একদম শুরু থেকে আরম্ভ করো (২১টি কোর্স)"
+      reset_progress_confirm: "অগ্রগতি রিসেট করবে?"
+      progress_reset: "অগ্রগতি রিসেট হয়েছে।"
+      import_course: "কোর্স / মডিউল ইমপোর্ট (.tdc, .json)"
+      import_course_desc: "TDC-SDK দিয়ে তৈরি কোর্স (.tdc) বা বাইরের মডিউল ইমপোর্ট করো"
+      export: "ডেটা এক্সপোর্ট"
+      export_desc: "অগ্রগতি + সেটিংস পাসওয়ার্ড দিয়ে এনক্রিপ্টেড (AES) ফাইলে এক্সপোর্ট করো"
+      import: "ডেটা ইমপোর্ট"
+      import_desc: "এনক্রিপ্টেড ব্যাকআপ থেকে অগ্রগতি + সেটিংস পুনরুদ্ধার করো"
+    }
+    backup {
+      password_title: "ব্যাকআপের পাসওয়ার্ড"
+      password: "পাসওয়ার্ড"
+      confirm_password: "পাসওয়ার্ড নিশ্চিত করো"
+      exported: "ব্যাকআপ এক্সপোর্ট হয়েছে (এনক্রিপ্টেড)।"
+      file_type: "TutoDeCode ফাইল (.tdc, .json)"
+      invalid_file: "ফাইলটি অবৈধ (খালি বা ১০ MB-র বেশি)।"
+      restored: "ব্যাকআপ সফলভাবে পুনরুদ্ধার হয়েছে।"
+      import_failed: "ইমপোর্ট ব্যর্থ: {error}"
+    }
+    import {
+      course_imported_modules: "\"{title}\" কোর্স সফলভাবে তোমার মডিউলে ইমপোর্ট হয়েছে!"
+      course_imported: "\"{title}\" কোর্স সফলভাবে ইমপোর্ট হয়েছে!"
+      not_listed: "মডিউলটি কোর্স তালিকায় যোগ করা হয়নি।"
+    }
+    workshop {
+      title: "কর্মক্ষেত্র কাস্টমাইজেশন"
+      terminal_style: "টার্মিনালের স্টাইল"
+      font_size: "{size}px"
+      theme: "অ্যাপের থিম"
+      theme_light: "হালকা"
+      theme_dark: "গাঢ়"
+      theme_system: "স্বয়ংক্রিয়"
+    }
+    about {
+      title: "সংস্থা ও আইনি বিজ্ঞপ্তি"
+      association: "TUTODECODE সংস্থা (Loi 1901)"
+      association_desc: "ডিজিটাল শিক্ষা ও প্রযুক্তিগত স্বাধীনতায় নিবেদিত একটি অলাভজনক সংস্থা।"
+      legal: "সংস্থার তথ্য ও আইনি বিজ্ঞপ্তি"
+      report_bug: "বাগ / সমস্যা জানাও"
+      become_tester: "টেস্টার হও"
+      software: "সফটওয়্যার: "
+      license: "লাইসেন্স: "
+      license_id: "GPL-3.0-only"
+      version: "সংস্করণ: {version}"
+    }
+    bug_report {
+      title: "সমস্যা জানাও"
+      intro: "বেনামিত্ব ও গোপনীয়তার প্রতি সম্মান নিশ্চিত করতে (Zero Tracking) বাগ আমাদের অফিসিয়াল চ্যানেলের মাধ্যমে জানাতে হয়:"
+      channels: "• অফিসিয়াল GitLab রিপোজিটরি:\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n• GitHub মিরর:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n• সংস্থার সরাসরি সহায়তা:\n  contact@tutodecode.org"
+    }
+    tester {
+      intro: "T2DECODE উন্নত করতে আমাদের সাহায্য করো: প্রায় ২০ মিনিট, কোনো অ্যাকাউন্ট বা সাইন-আপ লাগে না। গাইডে বলা আছে কী পরীক্ষা করতে হবে এবং কীভাবে মতামত পাঠাতে হবে।"
+      links: "• টেস্টার গাইড (ফরাসি ভাষায়):\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n• মতামত ফর্ম:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n• ইমেইলে:\n  contact@tutodecode.org"
+      mail_subject: "ইমেইলের বিষয়: [Test T2DECODE v{version}]"
+    }
+    dialog {
+      cancel: "বাতিল"
+      ok: "ঠিক আছে"
+      confirm: "নিশ্চিত করো"
+      close: "বন্ধ করো"
+    }
+    toggle_on: "{title}: চালু"
+    toggle_off: "{title}: বন্ধ"
+    app_icon {
+      title: "অ্যাপের আইকন"
+      follow_season: "ঋতু অনুসরণ করো"
+      follow_season_hint: "আইকন নিজে থেকেই বদলায়: এখন {}।"
+      restart_title: "এখনই রিস্টার্ট করবে?"
+      restart_now: "রিস্টার্ট"
+      restart_later: "পরে"
+      changed_launcher: "আইকন বদলানো হয়েছে। সবকিছু হালনাগাদ করতে অ্যাপ রিস্টার্ট করতে হবে।"
+      changed_in_app: "পছন্দ সংরক্ষিত হয়েছে। রিস্টার্ট করলে নতুন আইকন পুরো অ্যাপে প্রযোজ্য হবে।"
+      platform_note: "এই প্ল্যাটফর্মে ডেস্কটপ আইকন ইনস্টল করা প্যাকেজ থেকে আসে: পছন্দটি শুধু অ্যাপের ভেতরে প্রযোজ্য।"
+      group {
+        essentials: "মৌলিক"
+        seasons: "ঋতু"
+        typography: "ফন্ট"
+        effects: "ইফেক্ট"
+      }
+      variant {
+        sombre: "গাঢ়"
+        clair: "হালকা"
+        couleur: "প্রকল্পের রঙ"
+        inverse: "উল্টো"
+        printemps: "বসন্ত"
+        ete: "গ্রীষ্ম"
+        automne: "শরৎ"
+        hiver: "শীত"
+        fetes: "উৎসব"
+        geometrique: "জ্যামিতিক"
+        console: "কনসোল"
+        classique: "ক্লাসিক"
+        chaleureux: "উষ্ণ"
+        duo: "দ্বি-রঙা"
+        degrade: "গ্রেডিয়েন্ট"
+        contour: "আউটলাইন"
+        neon: "নিয়ন"
+      }
+    }
+  }
+  cheat_sheets {
+    empty: "কোনো কমান্ড পাওয়া যায়নি"
+    critical_banner {
+      zero: "চালানোর আগে ভালোভাবে বোঝা দরকার এমন {}টি কমান্ড (“ক্রিটিক্যাল” চিহ্নিত)।"
+      one: "চালানোর আগে ভালোভাবে বোঝা দরকার এমন {}টি কমান্ড (“ক্রিটিক্যাল” চিহ্নিত)।"
+      other: "চালানোর আগে ভালোভাবে বোঝা দরকার এমন {}টি কমান্ড (“ক্রিটিক্যাল” চিহ্নিত)।"
+    }
+    total {
+      zero: " / {}টি কমান্ড"
+      one: " / {}টি কমান্ড"
+      other: " / {}টি কমান্ড"
+    }
+    danger {
+      normal: "সাধারণ"
+      caution: "সতর্কতা"
+      critical: "ক্রিটিক্যাল"
+    }
+    search_hint: "কমান্ড খোঁজো…"
+    copy: "কমান্ড কপি করো"
+    category {
+      all: "সব"
+      red_team: "Red Team"
+      blue_team: "Blue Team"
+      sysadmin: "সিসঅ্যাডমিন"
+      cloud: "ক্লাউড"
+      security: "নিরাপত্তা"
+      network: "নেটওয়ার্ক"
+      linux: "LINUX"
+      windows: "WINDOWS"
+      docker: "DOCKER"
+      git: "GIT"
+      security_entry: "নিরাপত্তা"
+      network_entry: "নেটওয়ার্ক"
+      git_entry: "Git"
+      text: "টেক্সট"
+      diagnostic: "ডায়াগনস্টিক"
+      diagnostic_caps: "ডায়াগনস্টিক"
+      dns: "DNS"
+      web: "ওয়েব"
+      wireless: "ওয়্যারলেস"
+      wireless_caps: "ওয়্যারলেস"
+      interface: "ইন্টারফেস"
+      routing: "রাউটিং"
+      ports: "পোর্ট"
+      scan: "স্ক্যান"
+    }
+    detail {
+      title: "কমান্ডের বিবরণ"
+      description: "বর্ণনা"
+      common_options: "প্রচলিত অপশন"
+      examples: "ব্যবহারের উদাহরণ"
+      reference: "প্রযুক্তিগত রেফারেন্স"
+      terminal: "terminal — bash"
+      table_argument: "আর্গুমেন্ট"
+      table_description: "বর্ণনা"
+      level_safe: "নিরাপদ"
+      level_caution: "সতর্কতা"
+      level_critical: "ক্রিটিক্যাল"
+    }
+  }
+  dashboard {
+    shell_title: "NOC ড্যাশবোর্ড"
+    eyebrow: "Network Operations Center"
+    title: "রিয়েল-টাইম ডায়াগনস্টিক"
+    stats {
+      cpu_load: "CPU লোড"
+      ram_usage: "RAM ব্যবহার"
+      ai_models: "এআই মডেল"
+      models_active {
+        zero: "{}টি সক্রিয়"
+        one: "{}টি সক্রিয়"
+        other: "{}টি সক্রিয়"
+      }
+    }
+    services {
+      title: "সেবার অবস্থা"
+      ollama_api: "Ollama API"
+      peers {
+        zero: "{}টি পিয়ার"
+        one: "{}টি পিয়ার"
+        other: "{}টি পিয়ার"
+      }
+      inactive: "নিষ্ক্রিয়"
+      local_storage: "লোকাল স্টোরেজ"
+      ok: "ঠিক আছে"
+      error: "ত্রুটি"
+    }
+    recent {
+      title: "সাম্প্রতিক সেশন"
+      ghost_link_event: "সংযোগ স্থাপিত হয়েছে"
+      ollama: "Ollama"
+      ollama_event: "Phi-3 জেনারেশন"
+      minutes_ago {
+        zero: "{} মি."
+        one: "{} মি."
+        other: "{} মি."
+      }
+    }
+    tools {
+      title: "দ্রুত টুলস"
+      clean_tmp: "/tmp পরিষ্কার করো"
+      clean_tmp_done: "সিমুলেশন: /tmp ডিরেক্টরি পরিষ্কার হয়েছে।"
+      system_logs: "সিস্টেম লগ"
+      logs_title: "সিস্টেম লগ (সিমুলেশন)"
+      close: "বন্ধ করো"
+    }
+  }
+  admin {
+    shell_title: "প্রশাসন"
+    eyebrow: "Network Controller Plan"
+    title: "অ্যাডমিন প্যানেল"
+    broadcast {
+      title: "ব্রডকাস্ট নিয়ন্ত্রণ (সিমুলেশন)"
+      subtitle: "সব নোডে জরুরি বার্তা ব্রডকাস্ট করো"
+    }
+  }
+  widgets {
+    tool_header {
+      how_it_works: "কীভাবে কাজ করে"
+    }
+  }
+  tools {
+    toolbox {
+      title: "টুলবক্স"
+      subtitle: "তোমার সব আইটি টুল, ১০০% অফলাইনে। কোনো ডেটা তোমার মেশিন ছেড়ে যায় না।"
+      stat_tools {
+        zero: "টুল"
+        one: "টুল"
+        other: "টুল"
+      }
+      stat_simulators {
+        zero: "সিমুলেটর"
+        one: "সিমুলেটর"
+        other: "সিমুলেটর"
+      }
+      search_hint: "টুল বা ফিচার খোঁজো…"
+      filter_all: "সব"
+      filter_simulators: "সিমুলেটর"
+      favorites_title: "প্রিয়"
+      favorites_count {
+        zero: "তোমার পিন করা {}টি টুল"
+        one: "তোমার পিন করা {}টি টুল"
+        other: "তোমার পিন করা {}টি টুল"
+      }
+      category_count {
+        zero: "{}টি টুল"
+        one: "{}টি টুল"
+        other: "{}টি টুল"
+      }
+      search_results: "অনুসন্ধানের ফলাফল"
+      found_count {
+        zero: "{}টি টুল পাওয়া গেছে"
+        one: "{}টি টুল পাওয়া গেছে"
+        other: "{}টি টুল পাওয়া গেছে"
+      }
+      simulators_title: "ইন্টারেক্টিভ সিমুলেটর"
+      simulators_count {
+        zero: "{}টি সিমুলেশন পাওয়া যাচ্ছে"
+        one: "{}টি সিমুলেশন পাওয়া যাচ্ছে"
+        other: "{}টি সিমুলেশন পাওয়া যাচ্ছে"
+      }
+      no_results_title: "কোনো ফলাফল নেই"
+      no_results_body: "\"{query}\"-এর সাথে মেলে এমন কোনো টুল বা সিমুলেটর নেই।"
+      footer: "১০০% অফলাইন · কোনো ডেটা তোমার ডিভাইস ছেড়ে যায় না · Zero tracking · ওপেন সোর্স GPL-3.0"
+      sim_badge: "SIM"
+      unfavorite: "প্রিয় থেকে সরাও"
+      favorite: "প্রিয়তে পিন করো"
+    }
+    category {
+      network: "নেটওয়ার্ক ও IP"
+      security: "নিরাপত্তা ও ক্রিপ্টো"
+      system: "সিস্টেম ও OS"
+      dev: "ডেভ ও কোড"
+      reference: "রেফারেন্স"
+    }
+    ip_calc {
+      title: "IP / CIDR ক্যালকুলেটর"
+      description: "তোমার IPv4 সাবনেট, মাস্ক ও ঠিকানার পরিসর দ্রুত হিসাব করো।"
+      breadcrumb: "IP ক্যালক"
+    }
+    ports {
+      title: "পোর্ট ডিরেক্টরি"
+      description: "সবচেয়ে প্রচলিত TCP/UDP পোর্টের সেবা অনুযায়ী দ্রুত রেফারেন্স।"
+      breadcrumb: "পোর্ট"
+    }
+    dns {
+      title: "DNS রেফারেন্স"
+      description: "DNS রেকর্ডের ধরন (A, MX, TXT, CNAME, PTR…) ও তাদের ব্যবহারিক কাজ।"
+      breadcrumb: "DNS"
+    }
+    bandwidth {
+      title: "ব্যান্ডউইডথ ও ডাউনলোড সময়"
+      description: "নেটওয়ার্কের গতি ও ফাইলের আকার থেকে স্থানান্তরের সময় হিসাব করো।"
+      breadcrumb: "ব্যান্ডউইডথ"
+    }
+    http_status {
+      title: "HTTP স্ট্যাটাস কোড"
+      description: "সমস্যা সমাধানের টিপসসহ HTTP স্ট্যাটাস কোডের সম্পূর্ণ রেফারেন্স।"
+      breadcrumb: "HTTP"
+    }
+    raid {
+      title: "RAID ক্যালকুলেটর"
+      description: "RAID 0, 1, 5, 6, 10-এর ব্যবহারযোগ্য ধারণক্ষমতা ও ত্রুটি সহনশীলতা।"
+      breadcrumb: "RAID"
+    }
+    password_gen {
+      title: "পাসওয়ার্ড জেনারেটর"
+      description: "গণনা করা এনট্রপিসহ শক্তিশালী পাসওয়ার্ড বানাও। ১০০% লোকাল, কিছুই পাঠানো হয় না।"
+      breadcrumb: "পাসওয়ার্ড"
+    }
+    hash {
+      title: "হ্যাশ জেনারেটর"
+      description: "যেকোনো টেক্সটের MD5, SHA-1 ও SHA-256 হ্যাশ হিসাব করো। ক্রিপ্টোগ্রাফিক হ্যাশ বোঝো।"
+      breadcrumb: "হ্যাশ"
+    }
+    anonymity {
+      title: "নেটওয়ার্ক পরিচয় ও গোপনীয়তা"
+      description: "লোকাল নেটওয়ার্কের তথ্য: হোস্টনেম, MAC, ব্যবহারকারী, IPv6/mDNS/TTL।"
+      breadcrumb: "নেটওয়ার্ক পরিচয়"
+    }
+    ssh {
+      title: "SSH সহকারী"
+      description: "~/.ssh/config, Ed25519 কী, বাস্তিয়ন হোস্ট ও নিরাপত্তার সেরা অনুশীলনের সম্পূর্ণ গাইড।"
+      breadcrumb: "SSH"
+    }
+    safe_tools {
+      title: "নিরাপদ মাল্টি-টুলস"
+      description: "স্যান্ডবক্সে নেটওয়ার্ক/সিস্টেম/স্টোরেজ ডায়াগনস্টিক — যেকোনো কমান্ড না চালিয়ে।"
+      breadcrumb: "নিরাপদ টুলস"
+      network_off: "নেটওয়ার্ক বন্ধ"
+      intro: "অনুমোদিত তালিকার টুল, যেকোনো কমান্ড চালানো যায় না। সবকিছু অফলাইনে কাজ করে।"
+      intro_web: "ওয়েব: ব্রাউজারের কারণে কিছু লোকাল স্টোরেজ ফিচার সীমিত।"
+      permissions: "অনুমতি (স্যান্ডবক্স)"
+      perm_network: "নেটওয়ার্ক (শুধু পড়া)"
+      perm_network_desc: "রেডিওর অবস্থা ও লোকাল IP দেখায়"
+      perm_system: "সিস্টেম (শুধু পড়া)"
+      perm_system_desc: "ডিভাইসের তথ্য দেখায়"
+      perm_system_desc_web: "ব্রাউজারের তথ্য দেখায়"
+      perm_storage: "স্টোরেজ (শুধু পড়া)"
+      perm_storage_desc: "অ্যাপ যে জায়গা ব্যবহার করছে তা মাপে"
+      logs_cleared: "টুল লগ মুছে ফেলা হয়েছে।"
+      clear_logs: "লগ মুছো"
+      net_diag: "নেটওয়ার্ক ডায়াগনস্টিক"
+      net_diag_desc: "সংযোগ + IP/SSID (থাকলে)"
+      device_info: "সিস্টেম তথ্য"
+      device_info_desc: "মডেল, OS, সংস্করণ ইত্যাদি।"
+      device_info_desc_web: "ব্রাউজার, প্ল্যাটফর্ম"
+      storage: "অ্যাপ স্টোরেজ"
+      storage_desc: "মডিউল, ব্যাকআপ, স্ন্যাপশট"
+      run: "চালাও"
+      close: "বন্ধ করো"
+      connectivity: "সংযোগ: {types}"
+      wifi: "Wi‑Fi: {name}"
+      ip: "IP: {ip}"
+      size_modules: "মডিউল: {size}"
+      size_backups: "ব্যাকআপ: {size}"
+      size_snapshots: "স্ন্যাপশট: {size}"
+      unit_b: "B"
+      unit_kb: "KB"
+      unit_mb: "MB"
+      unit_gb: "GB"
+      conn_bluetooth: "Bluetooth"
+      conn_wifi: "Wi‑Fi"
+      conn_ethernet: "Ethernet"
+      conn_mobile: "মোবাইল ডেটা"
+      conn_none: "নেই"
+      conn_vpn: "VPN"
+      conn_satellite: "স্যাটেলাইট"
+      conn_other: "অন্যান্য"
+      field_browser: "ব্রাউজার"
+      field_platform: "প্ল্যাটফর্ম"
+      field_model: "মডেল"
+      field_brand: "ব্র্যান্ড"
+      field_sdk_int: "Android API লেভেল"
+      field_system: "সিস্টেম"
+      field_version: "সংস্করণ"
+      field_os: "OS"
+      field_arch: "আর্কিটেকচার"
+      field_computer_name: "কম্পিউটারের নাম"
+      field_build_number: "বিল্ড নম্বর"
+      field_name: "ডিস্ট্রিবিউশন"
+      field_id: "ডিস্ট্রিবিউশন ID"
+      field_user_agent: "ইউজার এজেন্ট"
+    }
+    chmod {
+      title: "Chmod ক্যালকুলেটর"
+      description: "ব্যাখ্যাসহ Unix পারমিশন (755 ↔ rwxr-xr-x) হিসাব করো ও দেখো।"
+      breadcrumb: "Chmod"
+    }
+    cron {
+      title: "Cron এক্সপ্রেশন"
+      description: "তোমার সিস্টেমের সময়সূচির এক্সপ্রেশন (crontab) ডিকোড ও পরীক্ষা করো।"
+      breadcrumb: "Cron"
+    }
+    syslog {
+      title: "Syslog লেভেল"
+      description: "লগ ছাঁকনি ও বোঝার জন্য RFC 5424-এর ৮টি তীব্রতার স্তরের রেফারেন্স।"
+      breadcrumb: "Syslog"
+    }
+    archive {
+      title: "আর্কাইভ দ্রুত রেফারেন্স"
+      description: "tar, rsync ও zip কমান্ড, ব্যাকআপ ও স্থানান্তরের ব্যাখ্যাসহ উদাহরণ সমেত।"
+      breadcrumb: "আর্কাইভ"
+    }
+    survival {
+      title: "সারভাইভাল গাইড"
+      description: "গুরুতর বিকল সারাতে জরুরি গাইড (Windows, Mac, Linux)।"
+      breadcrumb: "সারভাইভাল"
+    }
+    hardware {
+      title: "হার্ডওয়্যার রেফারেন্স"
+      description: "BIOS বিপ কোড, প্রচলিত পোর্ট, কানেক্টর ও হার্ডওয়্যার রেফারেন্স।"
+      breadcrumb: "হার্ডওয়্যার"
+    }
+    json {
+      title: "JSON ফরম্যাটার"
+      description: "তোমার JSON যাচাই, ফরম্যাট ও মিনিফাই করো। সিনট্যাক্স ত্রুটি শনাক্তকরণ।"
+      breadcrumb: "JSON"
+    }
+    regex {
+      title: "Regex টেস্টার"
+      description: "সিনট্যাক্স হাইলাইট ও গ্রুপের ব্যাখ্যাসহ তোমার রেগুলার এক্সপ্রেশন পরীক্ষা করো।"
+      breadcrumb: "Regex"
+    }
+    base64 {
+      title: "Base64 এনকোডার"
+      description: "তোমার টেক্সট/ডেটা Base64-এ এনকোড ও ডিকোড করো। বাইনারি-থেকে-টেক্সট এনকোডিং বোঝো।"
+      breadcrumb: "Base64"
+    }
+    ascii {
+      title: "ASCII / Hex / বাইনারি"
+      description: "টেক্সট, হেক্সাডেসিমাল, বাইনারি ও দশমিকের মধ্যে রূপান্তর করো। যন্ত্র কীভাবে ডেটা উপস্থাপন করে তার ভিত্তি।"
+      breadcrumb: "ASCII"
+    }
+    cyber_converter {
+      title: "Cyber Converter"
+      description: "ASCII, Hex, Base64, বাইনারি ও URL এনকোডিংয়ের মধ্যে দ্রুত রূপান্তর।"
+      breadcrumb: "Cyber Conv"
+    }
+    scripts {
+      title: "কাজের স্ক্রিপ্ট"
+      description: "স্বয়ংক্রিয়করণের জন্য ব্যাখ্যাসহ Batch, PowerShell ও Bash স্ক্রিপ্টের সংগ্রহ।"
+      breadcrumb: "স্ক্রিপ্ট"
+    }
+    glossary {
+      title: "টেক শব্দকোষ"
+      description: "সব স্তরের জন্য আইটি পরিভাষার স্পষ্ট সংজ্ঞা।"
+      breadcrumb: "শব্দকোষ"
+    }
+    data_converter {
+      title: "ডেটা কনভার্টার"
+      description: "তোমার স্টোরেজ ইউনিট (বাইট, KB, MB, GB, TB) ভুল ছাড়াই রূপান্তর করো।"
+      breadcrumb: "কনভার্টার"
+    }
+  }
+  common {
+    continue: "চালিয়ে যাও"
+  }
+}

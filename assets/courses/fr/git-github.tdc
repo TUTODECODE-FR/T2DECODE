@@ -1,0 +1,118 @@
+tdc-version: 2
+type: course
+
+course "git-github" {
+  title: "Git & GitHub : Maîtriser le Temps"
+  description: "Ne perdez plus jamais votre code. Apprenez le versioning qui sauve des carrières et des projets."
+  category: "devops"
+  level: "beginner"
+  duration: "3h"
+  icon: "Code"
+  keywords: ["git", "github", "versioning", "collaboration", "branches"]
+
+  module "intro" {
+    title: "Système de Versionning et Collaboration"
+    duration: "15min"
+    content: "# Système de Versionning Distribué\n\nGit est le standard de l'industrie pour le contrôle de version distribué (VCS). Il garantit la traçabilité des modifications, permet la collaboration asynchrone sur une même base de code, et fournit les mécanismes nécessaires à l'intégration continue (CI).\n\nContrairement aux systèmes centralisés (SVN), Git clone l'intégralité du dépôt et de son historique en local, rendant les opérations cryptographiquement sécurisées et extrêmement rapides.\n\n---\n\n## Modèle Conceptuel : Les 3 Zones\n\nL'architecture de Git repose sur la transition d'états entre trois zones distinctes :\n\n```\n Working Directory → Staging Area (Index) → Repository (HEAD)\n (Fichiers locaux)   (Fichiers indexés)     (Historique figé)\n\n       [git add]             [git commit]\n```\n\nL'index (Staging Area) permet une granularité fine : il isole précisément les modifications qui constitueront la prochaine transaction atomique (commit), sans obliger à valider l'ensemble du répertoire de travail.\n\n---\n\n## Conventions de Commit\n\nLa lisibilité de l'historique est critique pour le debug (via `git bisect`) et la génération de changelogs. La norme **Conventional Commits** est largement adoptée :\n\n```text\nfeat: ajout du middleware d'authentification JWT\nfix: résolution du memory leak sur la route /export\ndocs: mise à jour du diagramme d'architecture\nrefactor: optimisation de l'algorithme de tri O(n log n)\n```\n"
+    codeblock "bash" {
+      title: "Premier dépôt Git — workflow complet"
+      code: """
+# === CONFIGURATION INITIALE (une seule fois par machine) ===
+git config --global user.name "Alice Dupont"
+git config --global user.email "alice@example.com"
+git config --global init.defaultBranch main
+git config --global core.editor "code --wait"  # VS Code comme éditeur
+
+# Vérifier la configuration
+git config --list
+
+
+# === CRÉER UN PROJET ===
+mkdir mon-projet && cd mon-projet
+git init
+# Initialized empty Git repository in /home/alice/mon-projet/.git/
+# Le dossier .git est l'ADN de votre repo. Ne jamais le toucher manuellement.
+
+git status
+# On branch main — vous êtes sur la branche principale
+# No commits yet — historique vide
+# nothing to commit — aucune modification détectée
+
+
+# === PREMIER COMMIT ===
+echo "# Mon Projet" > README.md
+echo "node_modules/" > .gitignore  # Fichiers à ne JAMAIS versionner
+
+git status
+# Untracked files: README.md, .gitignore (nouveaux fichiers non suivis)
+
+git add README.md .gitignore
+# OU pour tout ajouter :
+# git add .   ← Pratique mais à utiliser avec précaution
+
+git status
+# Changes to be committed: (ready to commit !)
+#   new file: README.md
+#   new file: .gitignore
+
+git commit -m "feat: initialisation du projet avec README"
+# [main (root-commit) a1b2c3d] feat: initialisation du projet avec README
+
+
+# === CYCLE QUOTIDIEN ===
+# Modifier un fichier
+echo "## Installation" >> README.md
+echo "npm install" >> README.md
+
+# Voir exactement ce qui a changé (essentiel avant tout commit)
+git diff
+# Les lignes en vert (+) sont ajoutées, en rouge (-) supprimées
+
+git add README.md
+git commit -m "docs: ajout des instructions d'installation"
+
+
+# === EXPLORER L'HISTORIQUE ===
+git log                    # Historique complet avec auteur, date, message
+git log --oneline          # Une ligne par commit (vue d'ensemble)
+git log --oneline --graph  # Graphe visuel des branches
+# a1b2c3d (HEAD -> main) docs: ajout des instructions d'installation
+# f4e5d6c feat: initialisation du projet avec README
+
+
+# === ANNULER DES MODIFICATIONS ===
+# Cas 1 : fichier modifié pas encore stagé → restaurer
+git restore README.md
+
+# Cas 2 : fichier stagé → déstaguer
+git restore --staged README.md
+
+# Cas 3 : annuler le dernier commit (garde les modifications)
+git revert HEAD
+
+# Voir une version passée d'un fichier
+git show HEAD~2:README.md  # README.md d'il y a 2 commits
+"""
+    }
+    quiz {
+      question "Pourquoi la Staging Area (zone d'index) existe-t-elle dans Git ?" {
+        - "C'est une zone tampon obligatoire sans intérêt pratique"
+        + "Elle permet de choisir précisément quels fichiers inclure dans le prochain commit"
+        - "Elle synchronise automatiquement avec GitHub"
+        - "Elle stocke les backups automatiques"
+      }
+      question "Quelle commande permet de voir exactement les lignes modifiées avant de committer ?" {
+        - "git status"
+        - "git log"
+        + "git diff"
+        - "git show"
+      }
+      question "Quelle est la convention de message 'feat: ajout du login' ?" {
+        - "Une obligation technique imposée par Git"
+        + "La convention Conventional Commits, standard dans les équipes pro"
+        - "Un format propre à GitHub uniquement"
+        - "Une abréviation de 'feature file'"
+      }
+    }
+  }
+}

@@ -1,0 +1,647 @@
+tdc-version: 2
+type: translations
+
+translations "id" {
+  app {
+    title: "T2DECODE"
+  }
+  menu {
+    home: "Beranda"
+    tools: "Alat"
+    cheat_sheets: "Contekan"
+    netkit: "NetKit"
+    ai_chat: "Ghost AI"
+    settings: "Pengaturan"
+    roadmap: "Roadmap"
+    lab: "T2C Lab"
+    ghost_link: "Ghost Link"
+    marketplace: "Marketplace"
+    phantom: "T2C-Phantom"
+  }
+  language {
+    select_title: "Pilih bahasamu"
+  }
+  home {
+    title: "Beranda"
+    tagline: "Belajar. Bangun. Pahami."
+    integrity_alert: "Peringatan integritas: beberapa berkas tampaknya telah diubah."
+    banner {
+      title: "BELAJAR.\nBANGUN.\nPAHAMI."
+      subtitle: "Pahami komputer. Bangun alatmu sendiri. Ambil kembali kendali."
+      explore: "Jelajahi"
+    }
+    progress {
+      chapters_ratio: "{completed} dari {total} bab"
+      overall: "Kemajuan keseluruhan"
+      resume: "Lanjutkan kemajuan"
+      start: "Siap memulai"
+      start_desc: "Pilih jalur belajar dan mulai langsung dari layar beranda."
+      continue_btn: "Lanjutkan"
+      explore_btn: "Jelajahi"
+    }
+    ai_panel {
+      title: "Tutor AI"
+      open_chat: "Buka obrolan"
+      optional: "Asisten AI lokal opsional."
+      configure: "Atur"
+    }
+    ghost_link {
+      title: "Ghost Link"
+      open_chat: "Buka obrolan"
+      desc: "Obrolan P2P terenkripsi di jaringan lokalmu."
+      start: "Mulai"
+    }
+    sections {
+      courses: "Jalur TI"
+      my_courses: "Kursusku"
+      course_meta: "{category} · {count} bab"
+      simulations: "Simulasi profesional"
+      my_progress: "Kemajuanku"
+      tools_services: "Alat & layanan"
+      start_first_course: "Mulai kursus pertamamu!"
+    }
+  }
+  shell {
+    nav {
+      home: "Beranda & kursus"
+      tools: "Utilitas & jaringan"
+      cheat_sheets: "Lembar referensi cepat"
+      netkit: "Perhitungan IP & CIDR"
+      ai_chat: "Tutor lokal (Ollama)"
+      settings: "Preferensi & modul"
+      roadmap: "Pohon kurikulum"
+      lab: "Simulator & sandbox"
+      ghost_link: "Obrolan & pesan P2P LAN"
+      phantom: "Pembaruan kursus otomatis"
+      marketplace: "Kursus komunitas (cours.t2c)"
+    }
+    status {
+      ai_connected: "Ghost AI: Terhubung ke Ollama lokal"
+      ai_offline: "Ghost AI: Tidak terhubung (T2DECODE berfungsi 100% tanpa AI)"
+      phantom_running: "T2C-Phantom: Terminal aktif"
+      phantom_ready: "T2C-Phantom: Terminal lokal siap"
+      network_off: "Offline"
+      zero_network_on: "Offline: mode Zero Network aktif"
+    }
+    breadcrumb {
+      ai_config: "Pengaturan AI"
+      dashboard: "Diagnostik"
+      course: "Kursus"
+    }
+    action {
+      back: "Kembali"
+      menu: "Menu"
+      search: "Cari"
+    }
+    search {
+      trigger: "Cari…"
+      hint: "Halaman, kursus, atau perintah…"
+      favorites: "FAVORIT"
+      history: "RIWAYAT"
+      pages: "HALAMAN"
+      results: "HASIL"
+      run: "Cari lagi"
+      no_results: "Tidak ada hasil untuk “{query}”"
+      unfavorite: "Hapus dari favorit"
+      favorite: "Tambahkan ke favorit"
+      no_results_hint: "Coba kata yang lebih pendek atau salah satu saran ini."
+      empty_title: "Apa yang kamu cari?"
+      empty_subtitle: "Halaman, kursus, dan perintah, secara offline."
+      favorite_added: "Ditambahkan ke favorit"
+      favorite_removed: "Dihapus dari favorit"
+      shortcut: "⌘K"
+      kind_course: "KURSUS"
+      kind_chapter: "BAB"
+      kind_cheat: "CONTEKAN"
+    }
+    sidebar {
+      badge: "OFFLINE"
+      progress: "KEMAJUAN"
+      chapters {
+        zero: "{done} dari {total} bab"
+        other: "{done} dari {total} bab"
+      }
+    }
+    sidebar_label {
+      home: "BERANDA"
+      tools: "ALAT"
+      cheat_sheets: "CONTEKAN"
+      netkit: "NETKIT"
+      ai_chat: "GHOST AI"
+      settings: "PENGATURAN"
+      roadmap: "ROADMAP"
+      lab: "T2C LAB"
+      ghost_link: "GHOST LINK"
+      phantom: "T2C-PHANTOM"
+      marketplace: "MARKETPLACE"
+    }
+    ai {
+      checking: "Memeriksa…"
+      ready: "AI lokal siap"
+      optional: "AI lokal opsional"
+      models {
+        zero: "{} model"
+        other: "{} model"
+      }
+      configure: "Klik untuk mengatur Ollama"
+    }
+  }
+  settings {
+    title: "Pengaturan & transparansi"
+    diagnostic {
+      link: "Diagnostik keamanan"
+      link_desc: "Log lokal, status host, dan validasi modul"
+      title: "Diagnostik keamanan"
+      logs: "LOG KEAMANAN (LOKAL)"
+      no_events: "Tidak ada kejadian mencurigakan terdeteksi."
+      network: "Status jaringan"
+      network_value: "Ketat (hanya HTTPS)"
+      hosts: "Host yang diizinkan"
+      hosts_value: "GitHub, Ollama (lokal)"
+      modules: "Validasi modul"
+      modules_value: "Aktif (struktur + SHA)"
+    }
+    network {
+      title: "Pengelolaan transparansi jaringan"
+      zero_network: "Mode Zero Network (keamanan ekstra)"
+      zero_network_desc: "Memblokir semua permintaan HTTP (termasuk GitHub dan Ollama) di semua platform"
+      offline: "Mode offline global"
+      offline_desc: "Memblokir setiap upaya koneksi (termasuk pembaruan)"
+      phantom: "Kursus dari T2C Phantom"
+      phantom_desc: "Saat dibuka, memeriksa versi cours.tdc yang lebih baru di cours.t2c lewat T2C Phantom (jaringan anonim, tanpa GitHub). Tanda tangan TUTODECODE diverifikasi; restart ditawarkan."
+      remote_updates_off: "Pembaruan jarak jauh dinonaktifkan: tanpa sinkronisasi jaringan."
+      zero_network_warning: "Jaringan dinonaktifkan: sinkronisasi maupun AI jarak jauh/lokal lewat HTTP tidak akan berfungsi."
+    }
+    modules {
+      installed: "Modul terpasang"
+      id: "ID: {id}"
+      delete_confirm: "Hapus modul {title}?"
+      delete: "Hapus modul"
+    }
+    ai {
+      title: "Pengaturan AI lokal (Ghost AI)"
+      server_url: "Alamat server Ollama"
+      model: "Pilihan model"
+      connected: "Ollama terdeteksi"
+      offline: "Ollama tidak terdeteksi"
+      personality: "Kepribadian tutor"
+      personality_direct: "Langsung (memberi jawaban)"
+      personality_socratic: "Sokratik (membimbing tanpa memberi solusi)"
+      server_url_hint: "Di perangkat ini atau jaringan lokal. Konfirmasi dengan Enter."
+      server_url_saved: "Alamat Ollama disimpan"
+    }
+    privacy {
+      title: "Data & privasi (The Cleaner)"
+      clear_chat: "Bersihkan cache"
+      clear_chat_desc: "Hapus riwayat obrolan lokal"
+      chat_cleared: "Riwayat dihapus."
+      reset_progress: "Reset kemajuan"
+      reset_progress_desc: "Mulai dari awal (21 kursus)"
+      reset_progress_confirm: "Reset kemajuan?"
+      progress_reset: "Kemajuan direset."
+      import_course: "Impor kursus / modul (.tdc, .json)"
+      import_course_desc: "Impor kursus yang dibuat dengan TDC-SDK (.tdc) atau modul eksternal"
+      export: "Ekspor data"
+      export_desc: "Ekspor kemajuan + pengaturan ke berkas terenkripsi (AES) dengan kata sandi"
+      import: "Impor data"
+      import_desc: "Pulihkan kemajuan + pengaturan dari cadangan terenkripsi"
+    }
+    backup {
+      password_title: "Kata sandi cadangan"
+      password: "Kata sandi"
+      confirm_password: "Konfirmasi kata sandi"
+      exported: "Cadangan diekspor (terenkripsi)."
+      file_type: "Berkas TutoDeCode (.tdc, .json)"
+      invalid_file: "Berkas tidak valid (kosong atau lebih besar dari 10 MB)."
+      restored: "Cadangan berhasil dipulihkan."
+      import_failed: "Impor gagal: {error}"
+    }
+    import {
+      course_imported_modules: "Kursus \"{title}\" berhasil diimpor ke modulmu!"
+      course_imported: "Kursus \"{title}\" berhasil diimpor!"
+      not_listed: "Modul tidak ditambahkan ke daftar kursus."
+    }
+    workshop {
+      title: "Kustomisasi ruang kerja"
+      terminal_style: "Gaya terminal"
+      font_size: "{size}px"
+      theme: "Tema aplikasi"
+      theme_light: "Terang"
+      theme_dark: "Gelap"
+      theme_system: "Otomatis"
+    }
+    about {
+      title: "Asosiasi & informasi hukum"
+      association: "Asosiasi TUTODECODE (Loi 1901)"
+      association_desc: "Organisasi nirlaba untuk pendidikan digital dan kebebasan teknologi."
+      legal: "Rincian asosiasi & informasi hukum"
+      report_bug: "Laporkan bug / masalah"
+      become_tester: "Jadi penguji"
+      software: "PERANGKAT LUNAK: "
+      license: "LISENSI: "
+      license_id: "GPL-3.0-only"
+      version: "Versi: {version}"
+    }
+    bug_report {
+      title: "Laporkan masalah"
+      intro: "Untuk menjamin anonimitas dan privasi (Zero Tracking), bug dilaporkan lewat kanal resmi kami:"
+      channels: "• Repositori GitLab resmi:\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n• Mirror GitHub:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n• Dukungan langsung dari asosiasi:\n  contact@tutodecode.org"
+    }
+    tester {
+      intro: "Bantu kami memperbaiki T2DECODE: sekitar 20 menit, tanpa akun atau pendaftaran. Panduan menjelaskan apa yang perlu diuji dan cara mengirim masukan."
+      links: "• Panduan penguji (dalam bahasa Prancis):\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n• Formulir masukan:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n• Lewat email:\n  contact@tutodecode.org"
+      mail_subject: "Subjek email: [Test T2DECODE v{version}]"
+    }
+    dialog {
+      cancel: "Batal"
+      ok: "OK"
+      confirm: "Konfirmasi"
+      close: "Tutup"
+    }
+    toggle_on: "{title}: aktif"
+    toggle_off: "{title}: nonaktif"
+    app_icon {
+      title: "Ikon aplikasi"
+      follow_season: "Ikuti musim"
+      follow_season_hint: "Ikon berubah sendiri: saat ini {}."
+      restart_title: "Restart sekarang?"
+      restart_now: "Restart"
+      restart_later: "Nanti"
+      changed_launcher: "Ikon diubah. Aplikasi harus di-restart agar semuanya diperbarui."
+      changed_in_app: "Pilihan disimpan. Restart akan menerapkan ikon baru di seluruh aplikasi."
+      platform_note: "Di platform ini ikon desktop berasal dari paket yang terpasang: pilihan hanya berlaku di dalam aplikasi."
+      group {
+        essentials: "Dasar"
+        seasons: "Musim"
+        typography: "Jenis huruf"
+        effects: "Efek"
+      }
+      variant {
+        sombre: "Gelap"
+        clair: "Terang"
+        couleur: "Warna proyek"
+        inverse: "Terbalik"
+        printemps: "Semi"
+        ete: "Panas"
+        automne: "Gugur"
+        hiver: "Dingin"
+        fetes: "Hari raya"
+        geometrique: "Geometris"
+        console: "Konsol"
+        classique: "Klasik"
+        chaleureux: "Hangat"
+        duo: "Dua warna"
+        degrade: "Gradasi"
+        contour: "Garis tepi"
+        neon: "Neon"
+      }
+    }
+  }
+  cheat_sheets {
+    empty: "Tidak ada perintah ditemukan"
+    critical_banner {
+      zero: "{} perintah yang perlu dipahami baik-baik sebelum dijalankan (ditandai “Kritis”)."
+      other: "{} perintah yang perlu dipahami baik-baik sebelum dijalankan (ditandai “Kritis”)."
+    }
+    total {
+      zero: " / {} perintah"
+      other: " / {} perintah"
+    }
+    danger {
+      normal: "Normal"
+      caution: "Hati-hati"
+      critical: "Kritis"
+    }
+    search_hint: "Cari perintah…"
+    copy: "Salin perintah"
+    category {
+      all: "SEMUA"
+      red_team: "Red Team"
+      blue_team: "Blue Team"
+      sysadmin: "Sysadmin"
+      cloud: "Cloud"
+      security: "KEAMANAN"
+      network: "JARINGAN"
+      linux: "LINUX"
+      windows: "WINDOWS"
+      docker: "DOCKER"
+      git: "GIT"
+      security_entry: "Keamanan"
+      network_entry: "Jaringan"
+      git_entry: "Git"
+      text: "Teks"
+      diagnostic: "Diagnostik"
+      diagnostic_caps: "DIAGNOSTIK"
+      dns: "DNS"
+      web: "Web"
+      wireless: "Nirkabel"
+      wireless_caps: "NIRKABEL"
+      interface: "ANTARMUKA"
+      routing: "ROUTING"
+      ports: "PORT"
+      scan: "PINDAI"
+    }
+    detail {
+      title: "Detail perintah"
+      description: "DESKRIPSI"
+      common_options: "OPSI UMUM"
+      examples: "CONTOH PENGGUNAAN"
+      reference: "REFERENSI TEKNIS"
+      terminal: "terminal — bash"
+      table_argument: "Argumen"
+      table_description: "Deskripsi"
+      level_safe: "AMAN"
+      level_caution: "HATI-HATI"
+      level_critical: "KRITIS"
+    }
+  }
+  dashboard {
+    shell_title: "Dasbor NOC"
+    eyebrow: "Network Operations Center"
+    title: "Diagnostik real-time"
+    stats {
+      cpu_load: "Beban CPU"
+      ram_usage: "Penggunaan RAM"
+      ai_models: "Model AI"
+      models_active {
+        zero: "{} aktif"
+        other: "{} aktif"
+      }
+    }
+    services {
+      title: "Status layanan"
+      ollama_api: "Ollama API"
+      peers {
+        zero: "{} peer"
+        other: "{} peer"
+      }
+      inactive: "Tidak aktif"
+      local_storage: "Penyimpanan lokal"
+      ok: "OK"
+      error: "ERR"
+    }
+    recent {
+      title: "Sesi terbaru"
+      ghost_link_event: "Koneksi terjalin"
+      ollama: "Ollama"
+      ollama_event: "Generasi Phi-3"
+      minutes_ago {
+        zero: "{} mnt"
+        other: "{} mnt"
+      }
+    }
+    tools {
+      title: "Alat cepat"
+      clean_tmp: "Bersihkan /tmp"
+      clean_tmp_done: "Simulasi: direktori /tmp dibersihkan."
+      system_logs: "Log sistem"
+      logs_title: "Log sistem (simulasi)"
+      close: "Tutup"
+    }
+  }
+  admin {
+    shell_title: "Administrasi"
+    eyebrow: "Network Controller Plan"
+    title: "Panel admin"
+    broadcast {
+      title: "Kontrol siaran (simulasi)"
+      subtitle: "Siarkan pesan darurat ke semua node"
+    }
+  }
+  widgets {
+    tool_header {
+      how_it_works: "CARA KERJANYA"
+    }
+  }
+  tools {
+    toolbox {
+      title: "Kotak alat"
+      subtitle: "Semua utilitas TI-mu, 100% offline. Tidak ada data yang keluar dari komputermu."
+      stat_tools {
+        zero: "alat"
+        other: "alat"
+      }
+      stat_simulators {
+        zero: "simulator"
+        other: "simulator"
+      }
+      search_hint: "Cari alat atau fitur…"
+      filter_all: "Semua"
+      filter_simulators: "Simulator"
+      favorites_title: "Favorit"
+      favorites_count {
+        zero: "{} alat yang kamu sematkan"
+        other: "{} alat yang kamu sematkan"
+      }
+      category_count {
+        zero: "{} alat"
+        other: "{} alat"
+      }
+      search_results: "Hasil pencarian"
+      found_count {
+        zero: "{} alat ditemukan"
+        other: "{} alat ditemukan"
+      }
+      simulators_title: "Simulator interaktif"
+      simulators_count {
+        zero: "{} simulasi tersedia"
+        other: "{} simulasi tersedia"
+      }
+      no_results_title: "Tidak ada hasil"
+      no_results_body: "Tidak ada alat atau simulator yang cocok dengan \"{query}\"."
+      footer: "100% offline · Tidak ada data keluar dari perangkatmu · Zero tracking · Open Source GPL-3.0"
+      sim_badge: "SIM"
+      unfavorite: "Hapus dari favorit"
+      favorite: "Sematkan ke favorit"
+    }
+    category {
+      network: "Jaringan & IP"
+      security: "Keamanan & kripto"
+      system: "Sistem & OS"
+      dev: "Dev & kode"
+      reference: "Referensi"
+    }
+    ip_calc {
+      title: "Kalkulator IP / CIDR"
+      description: "Hitung cepat subnet IPv4, mask, dan rentang alamat."
+      breadcrumb: "Kalk. IP"
+    }
+    ports {
+      title: "Direktori port"
+      description: "Referensi cepat port TCP/UDP yang paling umum, per layanan."
+      breadcrumb: "Port"
+    }
+    dns {
+      title: "Referensi DNS"
+      description: "Jenis record DNS (A, MX, TXT, CNAME, PTR…) dan kegunaan praktisnya."
+      breadcrumb: "DNS"
+    }
+    bandwidth {
+      title: "Bandwidth & waktu unduh"
+      description: "Hitung waktu transfer dari kecepatan jaringan dan ukuran berkas."
+      breadcrumb: "Bandwidth"
+    }
+    http_status {
+      title: "Kode status HTTP"
+      description: "Referensi lengkap kode status HTTP dengan tips pemecahan masalah."
+      breadcrumb: "HTTP"
+    }
+    raid {
+      title: "Kalkulator RAID"
+      description: "Kapasitas yang dapat dipakai dan toleransi kegagalan untuk RAID 0, 1, 5, 6, 10."
+      breadcrumb: "RAID"
+    }
+    password_gen {
+      title: "Pembuat kata sandi"
+      description: "Buat kata sandi kuat dengan entropi yang dihitung. 100% lokal, tidak ada yang dikirim."
+      breadcrumb: "Kata sandi"
+    }
+    hash {
+      title: "Pembuat hash"
+      description: "Hitung hash MD5, SHA-1, dan SHA-256 dari sebuah teks. Pahami hash kriptografis."
+      breadcrumb: "Hash"
+    }
+    anonymity {
+      title: "Identitas jaringan & privasi"
+      description: "Informasi jaringan lokal: hostname, MAC, pengguna, IPv6/mDNS/TTL."
+      breadcrumb: "Identitas jaringan"
+    }
+    ssh {
+      title: "Asisten SSH"
+      description: "Panduan lengkap ~/.ssh/config, kunci Ed25519, bastion host, dan praktik keamanan terbaik."
+      breadcrumb: "SSH"
+    }
+    safe_tools {
+      title: "Multi-alat aman"
+      description: "Diagnostik jaringan/sistem/penyimpanan dalam sandbox — tanpa menjalankan perintah sembarang."
+      breadcrumb: "Alat aman"
+      network_off: "Jaringan dinonaktifkan"
+      intro: "Alat dalam daftar putih, tanpa eksekusi perintah sembarang. Semuanya berfungsi offline."
+      intro_web: "Web: beberapa fitur penyimpanan lokal dibatasi oleh browser."
+      permissions: "Izin (sandbox)"
+      perm_network: "Jaringan (hanya baca)"
+      perm_network_desc: "Menampilkan status radio dan IP lokal"
+      perm_system: "Sistem (hanya baca)"
+      perm_system_desc: "Menampilkan informasi perangkat"
+      perm_system_desc_web: "Menampilkan informasi browser"
+      perm_storage: "Penyimpanan (hanya baca)"
+      perm_storage_desc: "Mengukur ruang yang dipakai aplikasi"
+      logs_cleared: "Log alat dihapus."
+      clear_logs: "Hapus log"
+      net_diag: "Diagnostik jaringan"
+      net_diag_desc: "Konektivitas + IP/SSID (jika tersedia)"
+      device_info: "Info sistem"
+      device_info_desc: "Model, OS, versi, dll."
+      device_info_desc_web: "Browser, platform"
+      storage: "Penyimpanan aplikasi"
+      storage_desc: "Modul, cadangan, snapshot"
+      run: "Jalankan"
+      close: "Tutup"
+      connectivity: "Konektivitas: {types}"
+      wifi: "Wi‑Fi: {name}"
+      ip: "IP: {ip}"
+      size_modules: "Modul: {size}"
+      size_backups: "Cadangan: {size}"
+      size_snapshots: "Snapshot: {size}"
+      unit_b: "B"
+      unit_kb: "KB"
+      unit_mb: "MB"
+      unit_gb: "GB"
+      conn_bluetooth: "Bluetooth"
+      conn_wifi: "Wi‑Fi"
+      conn_ethernet: "Ethernet"
+      conn_mobile: "Data seluler"
+      conn_none: "Tidak ada"
+      conn_vpn: "VPN"
+      conn_satellite: "Satelit"
+      conn_other: "Lainnya"
+      field_browser: "Browser"
+      field_platform: "Platform"
+      field_model: "Model"
+      field_brand: "Merek"
+      field_sdk_int: "Level API Android"
+      field_system: "Sistem"
+      field_version: "Versi"
+      field_os: "OS"
+      field_arch: "Arsitektur"
+      field_computer_name: "Nama komputer"
+      field_build_number: "Nomor build"
+      field_name: "Distribusi"
+      field_id: "ID distribusi"
+      field_user_agent: "User agent"
+    }
+    chmod {
+      title: "Kalkulator chmod"
+      description: "Hitung dan visualisasikan izin Unix (755 ↔ rwxr-xr-x), lengkap dengan penjelasan."
+      breadcrumb: "Chmod"
+    }
+    cron {
+      title: "Ekspresi cron"
+      description: "Terjemahkan dan uji ekspresi penjadwalan sistemmu (crontab)."
+      breadcrumb: "Cron"
+    }
+    syslog {
+      title: "Level syslog"
+      description: "Referensi 8 level keparahan RFC 5424 untuk menyaring dan memahami log."
+      breadcrumb: "Syslog"
+    }
+    archive {
+      title: "Referensi cepat pengarsipan"
+      description: "Perintah tar, rsync, dan zip, dengan contoh beranotasi untuk pencadangan dan transfer."
+      breadcrumb: "Pengarsipan"
+    }
+    survival {
+      title: "Panduan bertahan"
+      description: "Panduan darurat untuk memperbaiki kegagalan kritis (Windows, Mac, Linux)."
+      breadcrumb: "Bertahan"
+    }
+    hardware {
+      title: "Referensi perangkat keras"
+      description: "Kode bip BIOS, port umum, konektor, dan referensi perangkat keras."
+      breadcrumb: "Hardware"
+    }
+    json {
+      title: "Pemformat JSON"
+      description: "Validasi, format, dan minify JSON-mu. Deteksi kesalahan sintaks."
+      breadcrumb: "JSON"
+    }
+    regex {
+      title: "Penguji regex"
+      description: "Uji ekspresi reguler-mu dengan penyorotan sintaks dan penjelasan grup."
+      breadcrumb: "Regex"
+    }
+    base64 {
+      title: "Encoder Base64"
+      description: "Encode dan decode teks/data-mu dalam Base64. Pahami pengodean biner ke teks."
+      breadcrumb: "Base64"
+    }
+    ascii {
+      title: "ASCII / Hex / Biner"
+      description: "Konversi antara teks, heksadesimal, biner, dan desimal. Dasar cara mesin merepresentasikan data."
+      breadcrumb: "ASCII"
+    }
+    cyber_converter {
+      title: "Cyber Converter"
+      description: "Konversi cepat antara ASCII, Hex, Base64, biner, dan pengodean URL."
+      breadcrumb: "Cyber Conv"
+    }
+    scripts {
+      title: "Skrip berguna"
+      description: "Pustaka skrip Batch, PowerShell, dan Bash beranotasi untuk otomatisasi."
+      breadcrumb: "Skrip"
+    }
+    glossary {
+      title: "Glosarium teknologi"
+      description: "Definisi jelas istilah TI untuk semua level."
+      breadcrumb: "Glosarium"
+    }
+    data_converter {
+      title: "Konverter data"
+      description: "Konversi satuan penyimpananmu (byte, KB, MB, GB, TB) tanpa salah."
+      breadcrumb: "Konverter"
+    }
+  }
+  common {
+    continue: "Lanjutkan"
+  }
+}

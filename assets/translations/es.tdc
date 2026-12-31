@@ -1,0 +1,673 @@
+tdc-version: 2
+type: translations
+
+translations "es" {
+  app {
+    title: "T2DECODE"
+  }
+  menu {
+    home: "Inicio"
+    tools: "Herramientas"
+    cheat_sheets: "Chuletas"
+    netkit: "NetKit"
+    ai_chat: "Ghost AI"
+    settings: "Ajustes"
+    roadmap: "Hoja de ruta"
+    lab: "T2C Lab"
+    ghost_link: "Ghost Link"
+    marketplace: "Marketplace"
+    phantom: "T2C-Phantom"
+  }
+  language {
+    select_title: "Elige tu idioma"
+  }
+  home {
+    title: "Inicio"
+    tagline: "Aprende. Crea. Comprende."
+    integrity_alert: "Alerta de integridad: algunos recursos parecen haber sido modificados."
+    banner {
+      title: "APRENDE.\nCREA.\nCOMPRENDE."
+      subtitle: "Comprende la informática. Crea tus propias herramientas. Recupera el control."
+      explore: "Explorar"
+    }
+    progress {
+      chapters_ratio: "{completed} de {total} capítulos"
+      overall: "Progreso general"
+      resume: "Reanudar progreso"
+      start: "Listo para empezar"
+      start_desc: "Elige un itinerario y empieza directamente desde la pantalla de inicio."
+      continue_btn: "Continuar"
+      explore_btn: "Explorar"
+    }
+    ai_panel {
+      title: "Tutor IA"
+      open_chat: "Abrir chat"
+      optional: "Asistente de IA local opcional."
+      configure: "Configurar"
+    }
+    ghost_link {
+      title: "Ghost Link"
+      open_chat: "Abrir chat"
+      desc: "Chat P2P cifrado en tu red local."
+      start: "Iniciar"
+    }
+    sections {
+      courses: "Itinerarios de TI"
+      my_courses: "Mis cursos"
+      course_meta: "{category} · {count} capítulos"
+      simulations: "Simulaciones profesionales"
+      my_progress: "Mi progreso"
+      tools_services: "Herramientas y servicios"
+      start_first_course: "¡Empieza tu primer curso!"
+    }
+  }
+  shell {
+    nav {
+      home: "Inicio y cursos"
+      tools: "Utilidades y redes"
+      cheat_sheets: "Fichas de consulta rápida"
+      netkit: "Cálculos de IP y CIDR"
+      ai_chat: "Tutor local (Ollama)"
+      settings: "Preferencias y módulos"
+      roadmap: "Árbol del currículo"
+      lab: "Simuladores y entorno de pruebas"
+      ghost_link: "Chat P2P en LAN y mensajería"
+      phantom: "Actualización automática de cursos"
+      marketplace: "Cursos de la comunidad (cours.t2c)"
+    }
+    status {
+      ai_connected: "Ghost AI: conectado a Ollama local"
+      ai_offline: "Ghost AI: sin conexión (T2DECODE funciona al 100 % sin IA)"
+      phantom_running: "T2C-Phantom: terminal activo"
+      phantom_ready: "T2C-Phantom: terminal local listo"
+      network_off: "Sin conexión"
+      zero_network_on: "Sin conexión: modo Red Cero activado"
+    }
+    breadcrumb {
+      ai_config: "Ajustes de IA"
+      dashboard: "Diagnóstico"
+      course: "Curso"
+    }
+    action {
+      back: "Atrás"
+      menu: "Menú"
+      search: "Buscar"
+    }
+    search {
+      trigger: "Buscar…"
+      hint: "Páginas, cursos o comandos…"
+      favorites: "FAVORITOS"
+      history: "HISTORIAL"
+      pages: "PÁGINAS"
+      results: "RESULTADOS"
+      run: "Buscar de nuevo"
+      no_results: "No se encontró nada para “{query}”"
+      unfavorite: "Quitar de favoritos"
+      favorite: "Añadir a favoritos"
+      no_results_hint: "Prueba con una palabra más corta o con una de estas sugerencias."
+      empty_title: "¿Qué estás buscando?"
+      empty_subtitle: "Páginas, cursos y comandos, sin conexión."
+      favorite_added: "Añadido a favoritos"
+      favorite_removed: "Quitado de favoritos"
+      shortcut: "⌘K"
+      kind_course: "CURSO"
+      kind_chapter: "CAPÍTULO"
+      kind_cheat: "CHULETA"
+    }
+    sidebar {
+      badge: "SIN CONEXIÓN"
+      progress: "PROGRESO"
+      chapters {
+        zero: "{done} de {total} capítulos"
+        one: "{done} de {total} capítulo"
+        many: "{done} de {total} capítulos"
+        other: "{done} de {total} capítulos"
+      }
+    }
+    sidebar_label {
+      home: "INICIO"
+      tools: "HERRAMIENTAS"
+      cheat_sheets: "CHULETAS"
+      netkit: "NETKIT"
+      ai_chat: "GHOST AI"
+      settings: "AJUSTES"
+      roadmap: "HOJA DE RUTA"
+      lab: "T2C LAB"
+      ghost_link: "GHOST LINK"
+      phantom: "T2C-PHANTOM"
+      marketplace: "MARKETPLACE"
+    }
+    ai {
+      checking: "Comprobando…"
+      ready: "IA local lista"
+      optional: "IA local opcional"
+      models {
+        zero: "{} modelos"
+        one: "{} modelo"
+        many: "{} modelos"
+        other: "{} modelos"
+      }
+      configure: "Haz clic para configurar Ollama"
+    }
+  }
+  settings {
+    title: "Ajustes y transparencia"
+    diagnostic {
+      link: "Diagnóstico de seguridad"
+      link_desc: "Registros locales, estado de los hosts y validación de módulos"
+      title: "Diagnóstico de seguridad"
+      logs: "REGISTROS DE SEGURIDAD (LOCAL)"
+      no_events: "No se detectaron eventos sospechosos."
+      network: "Estado de la red"
+      network_value: "Estricto (solo HTTPS)"
+      hosts: "Hosts permitidos"
+      hosts_value: "GitHub, Ollama (local)"
+      modules: "Validación de módulos"
+      modules_value: "Activa (estructura + SHA)"
+    }
+    network {
+      title: "Gestión de la transparencia de red"
+      zero_network: "Modo Red Cero (seguridad máxima)"
+      zero_network_desc: "Bloquea todas las solicitudes HTTP (incluidos GitHub y Ollama) en todas las plataformas"
+      offline: "Modo sin conexión global"
+      offline_desc: "Bloquea cualquier intento de conexión (incluidas las actualizaciones)"
+      phantom: "Cursos desde T2C Phantom"
+      phantom_desc: "Al iniciar, busca una versión más reciente de cours.tdc en cours.t2c mediante T2C Phantom (red anónima, sin GitHub). Firma de TUTODECODE verificada; se ofrece reiniciar."
+      remote_updates_off: "Actualizaciones remotas desactivadas: sin sincronización de red."
+      zero_network_warning: "Red desactivada: no funcionarán ni la sincronización ni la IA remota/local por HTTP."
+    }
+    modules {
+      installed: "Módulos instalados"
+      id: "ID: {id}"
+      delete_confirm: "¿Eliminar el módulo {title}?"
+      delete: "Eliminar módulo"
+    }
+    ai {
+      title: "Ajustes de IA local (Ghost AI)"
+      server_url: "Dirección del servidor Ollama"
+      model: "Selector de modelo"
+      connected: "Ollama detectado"
+      offline: "Ollama no detectado"
+      personality: "Personalidad del tutor"
+      personality_direct: "Directo (da la respuesta)"
+      personality_socratic: "Socrático (guía sin dar la solución)"
+      server_url_hint: "En este dispositivo o en la red local. Confirma con Intro."
+      server_url_saved: "Dirección de Ollama guardada"
+    }
+    privacy {
+      title: "Datos y privacidad (El Limpiador)"
+      clear_chat: "Limpieza de caché"
+      clear_chat_desc: "Borrar el historial de chat local"
+      chat_cleared: "Historial borrado."
+      reset_progress: "Reiniciar progreso"
+      reset_progress_desc: "Empezar de cero (21 cursos)"
+      reset_progress_confirm: "¿Reiniciar el progreso?"
+      progress_reset: "Progreso reiniciado."
+      import_course: "Importar un curso / módulo (.tdc, .json)"
+      import_course_desc: "Importa un curso creado con TDC-SDK (.tdc) o un módulo externo"
+      export: "Exportar datos"
+      export_desc: "Exporta el progreso y los ajustes a un archivo cifrado (AES) con contraseña"
+      import: "Importar datos"
+      import_desc: "Restaura el progreso y los ajustes desde una copia de seguridad cifrada"
+    }
+    backup {
+      password_title: "Contraseña de la copia"
+      password: "Contraseña"
+      confirm_password: "Confirmar contraseña"
+      exported: "Copia exportada (cifrada)."
+      file_type: "Archivos TutoDeCode (.tdc, .json)"
+      invalid_file: "Archivo no válido (vacío o de más de 10 MB)."
+      restored: "Copia restaurada correctamente."
+      import_failed: "Error al importar: {error}"
+    }
+    import {
+      course_imported_modules: "¡El curso \"{title}\" se importó correctamente en tus módulos!"
+      course_imported: "¡El curso \"{title}\" se importó correctamente!"
+      not_listed: "El módulo no se añadió a la lista de cursos."
+    }
+    workshop {
+      title: "Personalización del espacio de trabajo"
+      terminal_style: "Estilo del terminal"
+      font_size: "{size}px"
+      theme: "Tema de la app"
+      theme_light: "Claro"
+      theme_dark: "Oscuro"
+      theme_system: "Automático"
+    }
+    about {
+      title: "Asociación y aviso legal"
+      association: "Asociación TUTODECODE (Loi 1901)"
+      association_desc: "Organización sin ánimo de lucro dedicada a la educación digital y la libertad tecnológica."
+      legal: "Datos de la asociación y aviso legal"
+      report_bug: "Informar de un error / problema"
+      become_tester: "Hazte tester"
+      software: "SOFTWARE: "
+      license: "LICENCIA: "
+      license_id: "GPL-3.0-only"
+      version: "Versión: {version}"
+    }
+    bug_report {
+      title: "Informar de un problema"
+      intro: "Para garantizar el anonimato y el respeto de la privacidad (Zero Tracking), los errores se notifican a través de nuestros canales oficiales:"
+      channels: "• Repositorio oficial de GitLab:\n  https://gitlab.com/tutodecode-org/T2DECODE/-/issues/new\n\n• Réplica en GitHub:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new\n\n• Soporte directo de la asociación:\n  contact@tutodecode.org"
+    }
+    tester {
+      intro: "Ayúdanos a mejorar T2DECODE: unos 20 minutos, sin cuenta ni registro. La guía explica qué probar y cómo enviarnos tus comentarios."
+      links: "• Guía para testers (en francés):\n  https://github.com/TUTODECODE-FR/T2DECODE/blob/main/docs/TESTEURS.md\n\n• Formulario de comentarios:\n  https://github.com/TUTODECODE-FR/T2DECODE/issues/new/choose\n\n• Por correo electrónico:\n  contact@tutodecode.org"
+      mail_subject: "Asunto del correo: [Test T2DECODE v{version}]"
+    }
+    dialog {
+      cancel: "Cancelar"
+      ok: "Aceptar"
+      confirm: "Confirmar"
+      close: "Cerrar"
+    }
+    toggle_on: "{title}: activado"
+    toggle_off: "{title}: desactivado"
+    app_icon {
+      title: "Icono de la app"
+      follow_season: "Seguir la estación"
+      follow_season_hint: "El icono cambia solo: ahora {}."
+      restart_title: "¿Reiniciar ahora?"
+      restart_now: "Reiniciar"
+      restart_later: "Más tarde"
+      changed_launcher: "Icono cambiado. La app debe reiniciarse para que todo quede actualizado."
+      changed_in_app: "Elección guardada. Al reiniciar se aplica el nuevo icono en toda la app."
+      platform_note: "En esta plataforma el icono del escritorio procede del paquete instalado: la elección se aplica dentro de la app."
+      group {
+        essentials: "Esenciales"
+        seasons: "Estaciones"
+        typography: "Tipografías"
+        effects: "Efectos"
+      }
+      variant {
+        sombre: "Oscuro"
+        clair: "Claro"
+        couleur: "Color del proyecto"
+        inverse: "Invertido"
+        printemps: "Primavera"
+        ete: "Verano"
+        automne: "Otoño"
+        hiver: "Invierno"
+        fetes: "Fiestas"
+        geometrique: "Geométrico"
+        console: "Consola"
+        classique: "Clásico"
+        chaleureux: "Cálido"
+        duo: "Bicolor"
+        degrade: "Degradado"
+        contour: "Contorno"
+        neon: "Neón"
+      }
+    }
+  }
+  cheat_sheets {
+    empty: "No se encontraron comandos"
+    critical_banner {
+      zero: "{} comandos que conviene entender bien antes de ejecutarlos (marcados como «Crítico»)."
+      one: "{} comando que conviene entender bien antes de ejecutarlo (marcado como «Crítico»)."
+      many: "{} comandos que conviene entender bien antes de ejecutarlos (marcados como «Crítico»)."
+      other: "{} comandos que conviene entender bien antes de ejecutarlos (marcados como «Crítico»)."
+    }
+    total {
+      zero: " / {} comandos"
+      one: " / {} comando"
+      many: " / {} comandos"
+      other: " / {} comandos"
+    }
+    danger {
+      normal: "Normal"
+      caution: "Precaución"
+      critical: "Crítico"
+    }
+    search_hint: "Buscar un comando…"
+    copy: "Copiar comando"
+    category {
+      all: "TODOS"
+      red_team: "Red Team"
+      blue_team: "Blue Team"
+      sysadmin: "Sysadmin"
+      cloud: "Cloud"
+      security: "SEGURIDAD"
+      network: "RED"
+      linux: "LINUX"
+      windows: "WINDOWS"
+      docker: "DOCKER"
+      git: "GIT"
+      security_entry: "Seguridad"
+      network_entry: "Red"
+      git_entry: "Git"
+      text: "Texto"
+      diagnostic: "Diagnóstico"
+      diagnostic_caps: "DIAGNÓSTICO"
+      dns: "DNS"
+      web: "Web"
+      wireless: "Inalámbrico"
+      wireless_caps: "INALÁMBRICO"
+      interface: "INTERFAZ"
+      routing: "ENRUTAMIENTO"
+      ports: "PUERTOS"
+      scan: "ESCANEO"
+    }
+    detail {
+      title: "Detalles del comando"
+      description: "DESCRIPCIÓN"
+      common_options: "OPCIONES COMUNES"
+      examples: "EJEMPLOS DE USO"
+      reference: "REFERENCIA TÉCNICA"
+      terminal: "terminal — bash"
+      table_argument: "Argumento"
+      table_description: "Descripción"
+      level_safe: "SEGURO"
+      level_caution: "PRECAUCIÓN"
+      level_critical: "CRÍTICO"
+    }
+  }
+  dashboard {
+    shell_title: "Panel NOC"
+    eyebrow: "Centro de operaciones de red"
+    title: "Diagnóstico en tiempo real"
+    stats {
+      cpu_load: "Carga de CPU"
+      ram_usage: "Uso de RAM"
+      ai_models: "Modelos de IA"
+      models_active {
+        zero: "{} activos"
+        one: "{} activo"
+        many: "{} activos"
+        other: "{} activos"
+      }
+    }
+    services {
+      title: "Estado de los servicios"
+      ollama_api: "API de Ollama"
+      peers {
+        zero: "{} pares"
+        one: "{} par"
+        many: "{} pares"
+        other: "{} pares"
+      }
+      inactive: "Inactivo"
+      local_storage: "Almacenamiento local"
+      ok: "OK"
+      error: "ERR"
+    }
+    recent {
+      title: "Sesiones recientes"
+      ghost_link_event: "Conexión establecida"
+      ollama: "Ollama"
+      ollama_event: "Generación con Phi-3"
+      minutes_ago {
+        zero: "{} min"
+        one: "{} min"
+        many: "{} min"
+        other: "{} min"
+      }
+    }
+    tools {
+      title: "Herramientas rápidas"
+      clean_tmp: "Limpiar /tmp"
+      clean_tmp_done: "Simulación: directorio /tmp limpiado."
+      system_logs: "Registros del sistema"
+      logs_title: "Registros del sistema (simulación)"
+      close: "Cerrar"
+    }
+  }
+  admin {
+    shell_title: "Administración"
+    eyebrow: "Plan del controlador de red"
+    title: "Panel de administración"
+    broadcast {
+      title: "Control de difusión (simulación)"
+      subtitle: "Difunde un mensaje de emergencia a todos los nodos"
+    }
+  }
+  widgets {
+    tool_header {
+      how_it_works: "CÓMO FUNCIONA"
+    }
+  }
+  tools {
+    toolbox {
+      title: "Caja de herramientas"
+      subtitle: "Todas tus utilidades informáticas, 100 % sin conexión. Ningún dato sale de tu equipo."
+      stat_tools {
+        zero: "herramientas"
+        one: "herramienta"
+        many: "herramientas"
+        other: "herramientas"
+      }
+      stat_simulators {
+        zero: "simuladores"
+        one: "simulador"
+        many: "simuladores"
+        other: "simuladores"
+      }
+      search_hint: "Buscar una herramienta o función…"
+      filter_all: "Todas"
+      filter_simulators: "Simuladores"
+      favorites_title: "Favoritas"
+      favorites_count {
+        zero: "Tus {} herramientas fijadas"
+        one: "Tu {} herramienta fijada"
+        many: "Tus {} herramientas fijadas"
+        other: "Tus {} herramientas fijadas"
+      }
+      category_count {
+        zero: "{} herramientas"
+        one: "{} herramienta"
+        many: "{} herramientas"
+        other: "{} herramientas"
+      }
+      search_results: "Resultados de la búsqueda"
+      found_count {
+        zero: "{} herramientas encontradas"
+        one: "{} herramienta encontrada"
+        many: "{} herramientas encontradas"
+        other: "{} herramientas encontradas"
+      }
+      simulators_title: "Simuladores interactivos"
+      simulators_count {
+        zero: "{} simulaciones disponibles"
+        one: "{} simulación disponible"
+        many: "{} simulaciones disponibles"
+        other: "{} simulaciones disponibles"
+      }
+      no_results_title: "Sin resultados"
+      no_results_body: "Ninguna herramienta ni simulador coincide con \"{query}\"."
+      footer: "100 % sin conexión · Ningún dato sale de tu dispositivo · Cero rastreo · Código abierto GPL-3.0"
+      sim_badge: "SIM"
+      unfavorite: "Quitar de favoritos"
+      favorite: "Fijar en favoritos"
+    }
+    category {
+      network: "Red e IP"
+      security: "Seguridad y criptografía"
+      system: "Sistema y SO"
+      dev: "Desarrollo y código"
+      reference: "Referencia"
+    }
+    ip_calc {
+      title: "Calculadora IP / CIDR"
+      description: "Calcula rápidamente tus subredes IPv4, máscaras y rangos de direcciones."
+      breadcrumb: "Calc. IP"
+    }
+    ports {
+      title: "Directorio de puertos"
+      description: "Referencia rápida de los puertos TCP/UDP más comunes, por servicio."
+      breadcrumb: "Puertos"
+    }
+    dns {
+      title: "Referencia DNS"
+      description: "Tipos de registros DNS (A, MX, TXT, CNAME, PTR…) y sus usos prácticos."
+      breadcrumb: "DNS"
+    }
+    bandwidth {
+      title: "Ancho de banda y tiempo de descarga"
+      description: "Calcula el tiempo de transferencia a partir de la velocidad de red y el tamaño del archivo."
+      breadcrumb: "Ancho de banda"
+    }
+    http_status {
+      title: "Códigos de estado HTTP"
+      description: "Referencia completa de códigos de estado HTTP con consejos para resolver problemas."
+      breadcrumb: "HTTP"
+    }
+    raid {
+      title: "Calculadora RAID"
+      description: "Capacidad útil y tolerancia a fallos para RAID 0, 1, 5, 6, 10."
+      breadcrumb: "RAID"
+    }
+    password_gen {
+      title: "Generador de contraseñas"
+      description: "Crea contraseñas robustas con entropía calculada. 100 % local, no se envía nada."
+      breadcrumb: "Contraseña"
+    }
+    hash {
+      title: "Generador de hashes"
+      description: "Calcula los hashes MD5, SHA-1 y SHA-256 de un texto. Comprende los hashes criptográficos."
+      breadcrumb: "Hash"
+    }
+    anonymity {
+      title: "Identidad de red y privacidad"
+      description: "Información de la red local: nombre de host, MAC, usuario, IPv6/mDNS/TTL."
+      breadcrumb: "Identidad de red"
+    }
+    ssh {
+      title: "Asistente SSH"
+      description: "Guía completa de ~/.ssh/config, claves Ed25519, hosts bastión y buenas prácticas de seguridad."
+      breadcrumb: "SSH"
+    }
+    safe_tools {
+      title: "Multiherramientas seguras"
+      description: "Diagnósticos de red, sistema y almacenamiento en un entorno aislado, sin ejecutar comandos arbitrarios."
+      breadcrumb: "Herram. seguras"
+      network_off: "Red desactivada"
+      intro: "Herramientas de lista blanca, sin ejecución de comandos arbitrarios. Todo funciona sin conexión."
+      intro_web: "Web: el navegador limita algunas funciones de almacenamiento local."
+      permissions: "Permisos (entorno aislado)"
+      perm_network: "Red (solo lectura)"
+      perm_network_desc: "Muestra el estado de la radio y la IP local"
+      perm_system: "Sistema (solo lectura)"
+      perm_system_desc: "Muestra información del dispositivo"
+      perm_system_desc_web: "Muestra información del navegador"
+      perm_storage: "Almacenamiento (solo lectura)"
+      perm_storage_desc: "Mide el espacio que usa la app"
+      logs_cleared: "Registros de herramientas borrados."
+      clear_logs: "Borrar registros"
+      net_diag: "Diagnóstico de red"
+      net_diag_desc: "Conectividad + IP/SSID (si está disponible)"
+      device_info: "Información del sistema"
+      device_info_desc: "Modelo, SO, versión, etc."
+      device_info_desc_web: "Navegador, plataforma"
+      storage: "Almacenamiento de la app"
+      storage_desc: "Módulos, copias de seguridad, instantáneas"
+      run: "Ejecutar"
+      close: "Cerrar"
+      connectivity: "Conectividad: {types}"
+      wifi: "Wi‑Fi: {name}"
+      ip: "IP: {ip}"
+      size_modules: "Módulos: {size}"
+      size_backups: "Copias de seguridad: {size}"
+      size_snapshots: "Instantáneas: {size}"
+      unit_b: "B"
+      unit_kb: "KB"
+      unit_mb: "MB"
+      unit_gb: "GB"
+      conn_bluetooth: "Bluetooth"
+      conn_wifi: "Wi‑Fi"
+      conn_ethernet: "Ethernet"
+      conn_mobile: "Datos móviles"
+      conn_none: "Ninguna"
+      conn_vpn: "VPN"
+      conn_satellite: "Satélite"
+      conn_other: "Otra"
+      field_browser: "Navegador"
+      field_platform: "Plataforma"
+      field_model: "Modelo"
+      field_brand: "Marca"
+      field_sdk_int: "Nivel de API de Android"
+      field_system: "Sistema"
+      field_version: "Versión"
+      field_os: "SO"
+      field_arch: "Arquitectura"
+      field_computer_name: "Nombre del equipo"
+      field_build_number: "Número de compilación"
+      field_name: "Distribución"
+      field_id: "ID de distribución"
+      field_user_agent: "User agent"
+    }
+    chmod {
+      title: "Calculadora Chmod"
+      description: "Calcula y visualiza permisos Unix (755 ↔ rwxr-xr-x), con explicaciones."
+      breadcrumb: "Chmod"
+    }
+    cron {
+      title: "Expresión Cron"
+      description: "Decodifica y prueba tus expresiones de programación del sistema (crontab)."
+      breadcrumb: "Cron"
+    }
+    syslog {
+      title: "Niveles de Syslog"
+      description: "Referencia de los 8 niveles de gravedad de RFC 5424 para filtrar y entender los registros."
+      breadcrumb: "Syslog"
+    }
+    archive {
+      title: "Guía rápida de archivado"
+      description: "Los comandos tar, rsync y zip, con ejemplos comentados para copias de seguridad y transferencias."
+      breadcrumb: "Archivado"
+    }
+    survival {
+      title: "Guías de supervivencia"
+      description: "Guías de emergencia para solucionar fallos críticos (Windows, Mac, Linux)."
+      breadcrumb: "Supervivencia"
+    }
+    hardware {
+      title: "Referencia de hardware"
+      description: "Códigos de pitidos de la BIOS, puertos comunes, conectores y referencias de hardware."
+      breadcrumb: "Hardware"
+    }
+    json {
+      title: "Formateador JSON"
+      description: "Valida, formatea y minimiza tu JSON. Detección de errores de sintaxis."
+      breadcrumb: "JSON"
+    }
+    regex {
+      title: "Probador de regex"
+      description: "Prueba tus expresiones regulares con resaltado de sintaxis y explicación de los grupos."
+      breadcrumb: "Regex"
+    }
+    base64 {
+      title: "Codificador Base64"
+      description: "Codifica y decodifica tus textos y datos en Base64. Comprende la codificación de binario a texto."
+      breadcrumb: "Base64"
+    }
+    ascii {
+      title: "ASCII / Hex / Binario"
+      description: "Convierte entre texto, hexadecimal, binario y decimal. La base de cómo las máquinas representan los datos."
+      breadcrumb: "ASCII"
+    }
+    cyber_converter {
+      title: "Conversor cíber"
+      description: "Conversión rápida entre ASCII, Hex, Base64, binario y codificación URL."
+      breadcrumb: "Conv. cíber"
+    }
+    scripts {
+      title: "Scripts útiles"
+      description: "Biblioteca de scripts comentados en Batch, PowerShell y Bash para automatizar."
+      breadcrumb: "Scripts"
+    }
+    glossary {
+      title: "Glosario técnico"
+      description: "Definiciones claras de la jerga informática para todos los niveles."
+      breadcrumb: "Glosario"
+    }
+    data_converter {
+      title: "Conversor de datos"
+      description: "Convierte tus unidades de almacenamiento (bytes, KB, MB, GB, TB) sin errores."
+      breadcrumb: "Conversor"
+    }
+  }
+  common {
+    continue: "Continuar"
+  }
+}
