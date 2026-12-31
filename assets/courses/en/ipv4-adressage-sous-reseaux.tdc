@@ -1,0 +1,2218 @@
+tdc-version: 2
+type: course
+
+course "ipv4-adressage-sous-reseaux" {
+  title: "IPv4 addressing and subnetting"
+  description: """
+This course teaches you to read, calculate and hand out IPv4 addresses, by hand and without a calculator. It is for students in French IT and networking diplomas (bac pro CIEL, BTS SIO, BTS CIEL, BUT) and anyone starting out in networking.
+
+By the end, you will be able to:
+• convert an address between decimal and binary, and apply a mask with the AND operation;
+• go from CIDR notation (/26) to a mask (255.255.255.192) and back;
+• find the network address, the broadcast and the host range of any address in under a minute;
+• say whether two machines are in the same network, and therefore whether they go through the gateway;
+• recognize the special addresses: private (RFC 1918), APIPA, loopback, shared, documentation, multicast;
+• split a network into fixed-size subnets (FLSM), then into variable-size ones (VLSM);
+• build and document the addressing plan of a small business on three sites;
+• diagnose the most common addressing errors on Linux and Windows.
+
+Each chapter follows the same rhythm: one idea, examples worked out step by step, exercises with solutions, then a bank of questions (5 drawn at random each time, 10 in the last chapter: do them several times). The calculations are done on paper: that is what you will be asked to do in exams and interviews. An offline checking tool (Python, already installed on Debian and Ubuntu) is given in chapter 9 to check your results, not to replace them.
+
+Prerequisites: know what a computer on a network is and how to open a terminal. No knowledge of binary is required.
+"""
+  category: "network"
+  level: "beginner"
+  duration: "7h"
+  icon: "AccountTree"
+  keywords: ["ipv4", "ip address", "mask", "cidr", "subnet", "subnetting", "vlsm", "flsm", "broadcast", "rfc 1918", "apipa", "addressing plan", "binary"]
+
+  module "binaire" {
+    title: "Chapter 1: an IPv4 address is 32 bits"
+    duration: "35min"
+    content: """
+An IPv4 address such as `192.168.1.10` is written as 4 numbers separated by dots. For a machine, it is a single number of **32 bits**: 32 digits, each 0 or 1. Writing numbers with only 0 and 1 is called **binary**; our everyday way, with the digits 0 to 9, is called **decimal**. The 32 bits are cut into 4 groups of 8. A group of 8 bits is called an **octet** (another word for byte). Each octet is then written in decimal: this is **dotted decimal notation**.
+
+```text
+192      .168      .1        .10
+11000000 .10101000 .00000001 .00001010
+```
+
+Two direct results:
+• an octet goes from `00000000` to `11111111`, so from **0 to 255**. An address `192.168.1.256` does not exist;
+• there are 2^32 (2 multiplied by itself 32 times) = **4,294,967,296** possible IPv4 addresses, about 4.3 billion. That is too few for the planet, hence private addresses and network address translation (NAT), covered in chapter 6, and IPv6.
+
+### The weights of the bits in an octet
+
+Each position in an octet has a weight, which doubles from right to left:
+
+| Position | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Weight | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+
+Learn this line by heart: the whole rest of the course relies on it. The leftmost bit (128) is the **most significant** bit, the rightmost one (1) the **least significant** bit.
+
+### From binary to decimal: add
+
+Add the weights of the positions that hold a 1.
+
+```text
+10101000
+128 + 32 + 8 = 168
+```
+
+### From decimal to binary: subtract
+
+Go through the weights from left to right. If the weight fits into what is left, write 1 and subtract it; otherwise write 0.
+
+Example with 200. Read the table one column at a time, from left to right. 128 fits into 200: write 1, and 200 - 128 = 72 is left. 64 fits into 72: write 1, and 8 is left. 32 and 16 do not fit into 8: write 0. 8 fits into 8: write 1, and nothing is left, so the last bits are 0.
+
+| Weight | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+|---|---|---|---|---|---|---|---|---|
+| Left before this step | 200 | 72 | 8 | 8 | 8 | 0 | 0 | 0 |
+| Bit | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
+
+200 = `11001000`. Check: 128 + 64 + 8 = 200.
+
+### The values to recognize without calculating
+
+Masks (chapter 3) only use octets made of 1s on the left followed by 0s on the right. There are only nine of them:
+
+| Binary | Decimal |
+|---|---|
+| 00000000 | 0 |
+| 10000000 | 128 |
+| 11000000 | 192 |
+| 11100000 | 224 |
+| 11110000 | 240 |
+| 11111000 | 248 |
+| 11111100 | 252 |
+| 11111110 | 254 |
+| 11111111 | 255 |
+
+Tip: each line adds the next weight. 128, then 128 + 64 = 192, then 192 + 32 = 224, and so on.
+
+### The AND operation
+
+Each address comes with a **mask**, another 32-bit number that shows which part of the address is the network (chapter 3). To find its network, a machine compares its address and its mask bit by bit. This operation is called a **logical AND**. The rule fits in one line: the result is 1 only if both bits are 1.
+
+| A | B | A AND B |
+|---|---|---|
+| 0 | 0 | 0 |
+| 0 | 1 | 0 |
+| 1 | 0 | 0 |
+| 1 | 1 | 1 |
+
+Example on one octet: `11001000` (200) AND `11110000` (240):
+
+```text
+    11001000   (200)
+AND 11110000   (240)
+=   11000000   (192)
+```
+
+With a mask octet of 255, the address octet is copied as it is; with an octet of 0, it becomes 0. So you only calculate where the mask octet is neither 255 nor 0. You will use this in chapter 4.
+
+### Your turn
+
+1. Convert to binary: 172, 16, 45, 99.
+2. Convert to decimal: `01100100`, `10000001`, `00001111`, `11111100`.
+3. Write the address `172.16.45.200` entirely in binary.
+4. Which address is `11000000.10101000.00001111.01100100`?
+5. Calculate `10110111` AND `11100000`, then give the result in decimal.
+
+### Solution
+
+1. 172 = 128 + 32 + 8 + 4 = `10101100`; 16 = `00010000`; 45 = 32 + 8 + 4 + 1 = `00101101`; 99 = 64 + 32 + 2 + 1 = `01100011`.
+2. `01100100` = 64 + 32 + 4 = 100; `10000001` = 128 + 1 = 129; `00001111` = 8 + 4 + 2 + 1 = 15; `11111100` = 252.
+3. `10101100.00010000.00101101.11001000`.
+4. 192.168.15.100.
+5. `10110111` AND `11100000` = `10100000`, that is 128 + 32 = **160**. Only the three leftmost bits are kept.
+
+A classic mistake: forgetting the leading zeros. `16` is written `00010000` on 8 bits, not `10000`. Without the zeros, your columns shift and every calculation that follows is wrong.
+"""
+
+    codeblock "bash" {
+      title: "Check a conversion from a Linux terminal (Bash)"
+      code: """
+# bc is in the bc package (sudo apt install bc if it is missing)
+# decimal to binary on 8 bits
+echo "obase=2; 200" | bc            # prints 11001000
+printf '%08d\n' "$(echo 'obase=2; 16' | bc)"   # prints 00010000
+# binary to decimal
+echo $((2#10101000))                # prints 168
+# logical AND between two values
+echo $((200 & 240))                 # prints 192
+"""
+    }
+
+    quiz {
+      pick: 5
+      question "How many bits does an IPv4 address contain?" {
+        - "16 bits"
+        + "32 bits"
+        - "64 bits"
+        - "128 bits"
+        explanation: "An IPv4 address is 32 bits, cut into 4 octets of 8 bits. 128 bits is the size of an IPv6 address. The common mistake is to confuse the number of octets (4) with the size in bits."
+      }
+
+      question "What is the decimal value of 10101000?" {
+        - "148"
+        - "170"
+        + "168"
+        - "176"
+        explanation: "Add the weights of the bits set to 1: 128 + 32 + 8 = 168. 170 is 10101010 and 176 is 10110000: a single shifted bit changes the whole result."
+      }
+
+      question "How is 200 written in binary on 8 bits?" {
+        + "11001000"
+        - "11000100"
+        - "10101000"
+        - "11010000"
+        explanation: "200 - 128 = 72, 72 - 64 = 8, 8 - 8 = 0: the bits 128, 64 and 8 are set to 1, which gives 11001000. 11010000 is 208 and 10101000 is 168."
+      }
+
+      question "Why is 192.168.1.300 not a valid IPv4 address?" {
+        - "because the last octet cannot go above 254"
+        + "because an octet cannot go above 255"
+        - "because 192.168 addresses stop at 192.168.1.200"
+        - "because an address cannot have three digits per octet"
+        explanation: "An octet has 8 bits, so its maximum value is 11111111 = 255. 300 would need 9 bits. 255 is a valid octet value; it just has a special role when it serves as a broadcast."
+      }
+
+      question "How many different IPv4 addresses are there in total?" {
+        - "about 16 million"
+        - "about 255 billion"
+        + "about 4.3 billion"
+        - "exactly 1 billion"
+        explanation: "32 bits give 2^32 = 4,294,967,296 combinations, about 4.3 billion. 16 million is 2^24, the size of a /8 network. Some of these addresses are also reserved (private, multicast, and so on)."
+      }
+
+      question "What is the result of 11001000 AND 11110000?" {
+        - "11111000"
+        - "00111000"
+        + "11000000"
+        - "11110000"
+        explanation: "AND gives 1 only if both bits are 1. From left to right: 1 AND 1 = 1, 1 AND 1 = 1, 0 AND 1 = 0, 0 AND 1 = 0, 1 AND 0 = 0, and the last three also give 0. Result: 11000000 = 192. 11111000 would be the result of an OR, not an AND."
+      }
+
+      question "What happens to an address octet when the matching mask octet is 255?" {
+        + "it is copied as it is"
+        - "it becomes 0"
+        - "it becomes 255"
+        - "it is inverted bit by bit"
+        explanation: "255 = 11111111. An AND with nothing but 1s keeps every bit of the address: the octet is copied. With a mask octet of 0, by contrast, the result is always 0."
+      }
+
+      question "Which value can NOT appear as an octet of a subnet mask?" {
+        - "248"
+        - "252"
+        + "250"
+        - "224"
+        explanation: "A mask octet is a run of 1s followed by 0s. 250 = 11111010 mixes the two: it is not a valid mask. 224, 248 and 252 are 11100000, 11111000 and 11111100."
+      }
+
+      question "What is the correct binary form of 16 on one octet?" {
+        - "10000"
+        - "00001000"
+        + "00010000"
+        - "00100000"
+        explanation: "16 is the weight of the 4th position from the left (128, 64, 32, 16). On 8 bits you write 00010000. Writing 10000 without the leading zeros shifts all the columns. 00001000 is 8 and 00100000 is 32."
+      }
+
+      question "Which decimal address is 00001010.00000000.00000001.11111110?" {
+        - "10.0.1.255"
+        + "10.0.1.254"
+        - "8.0.1.254"
+        - "10.0.2.254"
+        explanation: "00001010 = 8 + 2 = 10; 00000000 = 0; 00000001 = 1; 11111110 = 254. The last bit at 0 takes 1 away from 255. 8.0.1.254 comes from forgetting the bit of weight 2."
+      }
+
+      question "In an octet, what is the weight of the leftmost bit?" {
+        - "1"
+        - "8"
+        - "255"
+        + "128"
+        explanation: "The weights are 128, 64, 32, 16, 8, 4, 2, 1 from left to right. The leftmost bit is the most significant one and is worth 128. 255 is the sum of all the weights, not the weight of a single bit."
+      }
+
+      question "What is 45 in binary on 8 bits?" {
+        - "00101011"
+        + "00101101"
+        - "00110101"
+        - "00101110"
+        explanation: "45 = 32 + 8 + 4 + 1: bits 32, 8, 4 and 1 set to 1, that is 00101101. 00101011 is 43, 00110101 is 53, 00101110 is 46."
+      }
+    }
+  }
+
+  module "classes" {
+    title: "Chapter 2: the historical classes, and why they were dropped"
+    duration: "25min"
+    content: """
+Before 1993, the size of a network was dictated by the **value of the first octet** of the address. This is classful addressing, defined in 1981. It has been replaced by CIDR (chapter 3), but you will still come across it: in courses, in some tools, and in everyday vocabulary ('a class C network' to mean 'a /24').
+
+### The table of classes
+
+| Class | First bits | 1st octet | Default mask | Use |
+|---|---|---|---|---|
+| A | 0 | 0 to 127 | 255.0.0.0 (/8) | very large networks |
+| B | 10 | 128 to 191 | 255.255.0.0 (/16) | medium networks |
+| C | 110 | 192 to 223 | 255.255.255.0 (/24) | small networks |
+| D | 1110 | 224 to 239 | none | multicast |
+| E | 1111 | 240 to 255 | none | reserved (experimental) |
+
+In class A, two values stand apart: `0` ('this network') and `127` (loopback, chapter 6). Usable class A networks therefore go from 1 to 126. In class D, **multicast** means one message sent to a group of machines.
+
+### How to find the class without learning the table
+
+Look at the first bits of the first octet:
+• it starts with `0`: it is below 128, class A;
+• it starts with `10`: between 128 and 191, class B;
+• it starts with `110`: between 192 and 223, class C;
+• it starts with `1110`: between 224 and 239, class D.
+
+The boundaries 128, 192, 224, 240 are exactly the mask octets of chapter 1.
+
+### Why classes were dropped
+
+With classes, an organization with 2,000 machines was too big for a class C network (254 hosts) and therefore got a class B: 65,534 addresses, more than 63,000 of them unused. Addresses were running out and the Internet's routing tables were growing fast. In 1993, **CIDR** (Classless Inter-Domain Routing, RFC 1519, replaced by RFC 4632; RFCs are the public documents that describe how the Internet works) removed this link between the first octet and the size of the network: the size is given by the **prefix**, the number after the slash (`/22`, explained in chapter 3), whatever the first octet.
+
+Today:
+• `10.0.0.0/24` is perfectly correct, even though 10 is 'class A';
+• so is `200.100.48.0/21`, even though 200 is 'class C';
+• saying that a network 'is class C' is a misuse of the term: you must always give the prefix.
+
+Keep the notion of class for two uses only: recognizing multicast (224 to 239) and reserved addresses (240 and above), and understanding old documents.
+
+### Your turn
+
+For each address, give the historical class and the default mask it would have had:
+1. 10.37.130.9
+2. 172.16.45.200
+3. 192.168.1.10
+4. 191.255.0.1
+5. 224.0.0.251
+6. 223.1.1.1
+7. 128.0.0.1
+8. A company with 600 computers in the days of classes: which class did it get, and roughly how many addresses did it waste?
+
+### Solution
+
+1. 10 < 128: class A, 255.0.0.0.
+2. 172 is between 128 and 191: class B, 255.255.0.0.
+3. 192 is between 192 and 223: class C, 255.255.255.0.
+4. 191: the last value of class B, 255.255.0.0. Trap: 191 is not in class C.
+5. 224: class D, multicast, no default mask. 224.0.0.251 is the multicast address used by mDNS (printer discovery, Bonjour).
+6. 223: the last value of class C, 255.255.255.0.
+7. 128: the first value of class B, 255.255.0.0.
+8. 600 > 254: a class C was not enough, so it got a class B of 65,534 hosts. Waste: 65,534 - 600 = about 64,934 addresses. With CIDR, a /22 (1,022 hosts) is enough.
+"""
+
+    quiz {
+      pick: 5
+      question "In classful addressing, which class does the first octet 172 belong to?" {
+        - "class A"
+        + "class B"
+        - "class C"
+        - "class D"
+        explanation: "Class B goes from 128 to 191 (first bits 10). 172 is in it. It is often confused with class C because 172.16.0.0 is a private range, but the class depends only on the first octet."
+      }
+
+      question "What was the default mask of a class C address?" {
+        - "255.0.0.0"
+        - "255.255.0.0"
+        + "255.255.255.0"
+        - "255.255.255.255"
+        explanation: "Class A: /8 (255.0.0.0), class B: /16 (255.255.0.0), class C: /24 (255.255.255.0). 255.255.255.255 refers to a single address (/32), not a network."
+      }
+
+      question "What is the range 224.0.0.0 to 239.255.255.255 (former class D) used for?" {
+        - "private company addresses"
+        - "loopback addresses"
+        + "multicast (sending to a group)"
+        - "addresses assigned automatically without DHCP"
+        explanation: "Class D is reserved for multicast: a packet sent to a group address is received by all the machines subscribed to that group. It is never assigned to a network card as a host address."
+      }
+
+      question "Which first octet is the last value of class B?" {
+        - "127"
+        + "191"
+        - "192"
+        - "223"
+        explanation: "Class B covers the first octets that start with the bits 10, from 10000000 (128) to 10111111 (191). 192 is the first value of class C, 223 the last one."
+      }
+
+      question "Why was classful addressing dropped?" {
+        + "it wasted many addresses and made routing tables grow"
+        - "it did not allow more than 254 networks in the world"
+        - "it was incompatible with Ethernet"
+        - "it forbade private addresses"
+        explanation: "An organization too big for a class C got a class B of 65,534 hosts, even for a few hundred machines. CIDR (1993) lets you choose a prefix that fits, for example /22 for 1,000 machines, and aggregate routes."
+      }
+
+      question "With CIDR, is the network 10.20.30.0/24 valid?" {
+        + "yes, the prefix no longer depends on the first octet"
+        - "no, an address starting with 10 must use a /8"
+        - "no, a /24 is reserved for addresses from 192 to 223"
+        - "yes, but only on the public Internet"
+        explanation: "Since CIDR, any prefix can apply to any address. 10.20.30.0/24 is in fact a very common private network. Believing that 10 forces a /8 is the typical mistake of someone still thinking in classes."
+      }
+
+      question "What are the first bits of an address of the former class C?" {
+        - "0"
+        - "10"
+        + "110"
+        - "1110"
+        explanation: "Class A: 0, class B: 10, class C: 110, class D: 1110, class E: 1111. 110xxxxx goes from 11000000 (192) to 11011111 (223)."
+      }
+
+      question "Which range of first octets was class E?" {
+        - "192 to 223"
+        - "224 to 239"
+        + "240 to 255"
+        - "128 to 191"
+        explanation: "Class E (first bits 1111) goes from 240 to 255. It is reserved and not routed on the Internet. 224 to 239 is class D, multicast."
+      }
+
+      question "An organization with 600 machines, in the days of classes, typically got:" {
+        - "a class C of 254 hosts"
+        - "two class A networks"
+        + "a class B of 65,534 hosts"
+        - "a class D"
+        explanation: "600 is more than the 254 hosts of a class C. The next class up was B, with 65,534 hosts, that is more than 64,000 unused addresses. This is exactly the waste that CIDR removed."
+      }
+
+      question "What does the acronym CIDR stand for?" {
+        - "Classful Internet Domain Routing"
+        + "Classless Inter-Domain Routing"
+        - "Central IP Distribution Registry"
+        - "Common Internet Datagram Routing"
+        explanation: "Classless Inter-Domain Routing: routing between domains without classes. The important word is classless: the prefix length is given explicitly instead of being inferred from the first octet."
+      }
+
+      question "Why do usable class A networks go from 1 to 126 and not from 0 to 127?" {
+        - "because 0 and 127 are multicast addresses"
+        + "because 0 means 'this network' and 127 is reserved for local loopback"
+        - "because 0 and 127 are reserved for routers"
+        - "because 127 belongs to class B"
+        explanation: "0.0.0.0/8 means 'this network' and 127.0.0.0/8 is loopback. Neither is assigned to a real network. 127 does start with the bit 0, so it is in class A."
+      }
+
+      question "Which historical class does the first octet 223 belong to?" {
+        - "class B"
+        + "class C"
+        - "class D"
+        - "class E"
+        explanation: "223 = 11011111: it starts with 110, it is the last value of class C. 224 = 11100000 starts with 1110 and opens class D."
+      }
+    }
+  }
+
+  module "masque-cidr" {
+    title: "Chapter 3: the mask and CIDR notation"
+    duration: "35min"
+    content: """
+An IPv4 address on its own is not enough: you need to know which part identifies the **network** and which part identifies the **machine** (the host). That is the job of the **subnet mask**.
+
+### The principle
+
+The mask is also a 32-bit number:
+• the bits set to **1**, always on the left, mark the **network part**;
+• the bits set to **0**, always on the right, mark the **host part**.
+
+```text
+Address : 192.168.1.10   11000000.10101000.00000001.00001010
+Mask    : 255.255.255.0  11111111.11111111.11111111.00000000
+                         <------ network part -----><-host->
+```
+
+All the machines of one network have the same network part. They differ only in the host part.
+
+### CIDR notation
+
+Writing `255.255.255.0` is long. CIDR notation simply gives **the number of 1 bits** in the mask, after a slash: `192.168.1.10/24`. This is also called the **prefix length**. The two forms say exactly the same thing. Be careful: the bigger the number after the slash, the **smaller** the network, because fewer bits are left for the machines. /27 is a longer prefix than /24, so a /27 network is smaller than a /24 network.
+
+### From /n to the mask
+
+Method: each group of 8 bits set to 1 gives an octet of 255; the remaining bits give an octet from the table in chapter 1; the rest is 0.
+
+Example `/20`: 20 = 8 + 8 + 4. Two octets at 255, then 4 bits set to 1 (`11110000` = 240), then 0.
+Mask: **255.255.240.0**.
+
+Example `/27`: 27 = 8 + 8 + 8 + 3. Three octets at 255, then `11100000` = 224.
+Mask: **255.255.255.224**.
+
+### From the mask to /n
+
+Count the 1 bits: 255 is worth 8, and for the remaining octet use the table.
+
+| Octet | 128 | 192 | 224 | 240 | 248 | 252 | 254 | 255 |
+|---|---|---|---|---|---|---|---|---|
+| 1 bits | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+
+Example: `255.255.252.0` = 8 + 8 + 6 + 0 = **/22**.
+
+### The table you must be able to rebuild
+
+The mask of each prefix and the number of addresses in the block:
+
+| Prefix | Mask | Addresses | Usable hosts |
+|---|---|---|---|
+| /8 | 255.0.0.0 | 16,777,216 | 16,777,214 |
+| /16 | 255.255.0.0 | 65,536 | 65,534 |
+| /20 | 255.255.240.0 | 4,096 | 4,094 |
+| /22 | 255.255.252.0 | 1,024 | 1,022 |
+| /23 | 255.255.254.0 | 512 | 510 |
+| /24 | 255.255.255.0 | 256 | 254 |
+| /25 | 255.255.255.128 | 128 | 126 |
+| /26 | 255.255.255.192 | 64 | 62 |
+| /27 | 255.255.255.224 | 32 | 30 |
+| /28 | 255.255.255.240 | 16 | 14 |
+| /29 | 255.255.255.248 | 8 | 6 |
+| /30 | 255.255.255.252 | 4 | 2 |
+| /31 | 255.255.255.254 | 2 | 2 (point-to-point link, RFC 3021) |
+| /32 | 255.255.255.255 | 1 | 1 (a single machine) |
+
+### How many hosts?
+
+With `h` host bits (h = 32 - prefix), the network contains **2^h addresses**. 2^h means 2 multiplied by itself h times: 2^3 = 2 × 2 × 2 = 8. Learn 2^8 = 256, then double each time: 2^9 = 512, 2^10 = 1,024, 2^11 = 2,048, 2^12 = 4,096. Take away 2: the first one (network address) and the last one (broadcast). Hence the formula **2^h - 2 hosts**.
+
+Example: `/26` gives h = 32 - 26 = 6, 2^6 = 64 addresses, **62 hosts**.
+
+Two exceptions to know:
+• **/31**: RFC 3021 allows both addresses to be used as host addresses on a point-to-point link, that is a link with only two ends, for example between two routers (no broadcast needed);
+• **/32**: a single address, used to name one exact machine, for example in a firewall rule.
+
+### The wildcard mask
+
+Some settings of Cisco routers and some tools (ipcalc) use the **wildcard mask**, or inverse mask: each 1 of the mask becomes 0, and each 0 becomes 1. In decimal, calculate 255 minus each octet of the mask.
+`/27`: mask 255.255.255.224, wildcard mask **0.0.0.31**.
+
+### Your turn
+
+1. Give the decimal mask of: /12, /19, /21, /26, /29.
+2. Give the prefix length of: 255.255.255.128, 255.255.248.0, 255.192.0.0, 255.255.255.252.
+3. How many usable hosts in a /21? In a /28?
+4. The IT department proposes the mask 255.255.255.160. Is it valid?
+5. Give the wildcard mask of a /20.
+6. What is the smallest network (so the longest prefix) that gives at least 500 hosts? And at least 30 hosts?
+
+### Solution
+
+1. /12 = 8 + 4: **255.240.0.0**; /19 = 16 + 3: **255.255.224.0**; /21 = 16 + 5: **255.255.248.0**; /26 = 24 + 2: **255.255.255.192**; /29 = 24 + 5: **255.255.255.248**.
+2. 255.255.255.128 = **/25**; 255.255.248.0 = 16 + 5 = **/21**; 255.192.0.0 = 8 + 2 = **/10**; 255.255.255.252 = **/30**.
+3. /21: h = 32 - 21 = 11, 2^11 - 2 = **2,046** hosts. /28: h = 4, 2^4 - 2 = **14** hosts.
+4. No. 160 = `10100000`: there is a 0 between two 1s. A mask must be an unbroken run of 1s followed by 0s. The closest valid values are 128 (/25) and 192 (/26).
+5. Mask 255.255.240.0, wildcard: 255-255, 255-255, 255-240, 255-0 = **0.0.15.255**.
+6. You need 2^h - 2 ≥ 500. 2^8 - 2 = 254 (too few), 2^9 - 2 = 510: h = 9, prefix 32 - 9 = **/23**. For 30 hosts: 2^5 - 2 = 30, h = 5, **/27** (just enough, no margin).
+"""
+
+    quiz {
+      pick: 5
+      question "Which mask matches /26?" {
+        - "255.255.255.224"
+        + "255.255.255.192"
+        - "255.255.255.128"
+        - "255.255.255.240"
+        explanation: "26 = 24 + 2: three octets at 255, then 2 bits set to 1 (11000000 = 192). 255.255.255.224 is a /27, 255.255.255.128 a /25 and 255.255.255.240 a /28."
+      }
+
+      question "Which prefix length matches the mask 255.255.252.0?" {
+        - "/20"
+        - "/21"
+        + "/22"
+        - "/23"
+        explanation: "255 + 255 give 16 bits, 252 = 11111100 gives 6, the last octet 0. Total: 22. 255.255.254.0 would be /23 and 255.255.248.0 would be /21."
+      }
+
+      question "How many usable hosts does a /27 network contain?" {
+        - "32"
+        + "30"
+        - "62"
+        - "27"
+        explanation: "Host bits: 32 - 27 = 5, that is 2^5 = 32 addresses, minus the network address and the broadcast: 30 hosts. Answering 32 means forgetting these two reserved addresses."
+      }
+
+      question "Which of these masks is INVALID?" {
+        - "255.255.255.248"
+        - "255.255.240.0"
+        + "255.255.255.160"
+        - "255.254.0.0"
+        explanation: "160 = 10100000: there is a 0 between two 1s. A mask must have all its 1s on the left and all its 0s on the right. 248 (11111000), 240 (11110000) and 254 (11111110) follow this rule."
+      }
+
+      question "What is the wildcard mask of a /28?" {
+        - "0.0.0.16"
+        + "0.0.0.15"
+        - "255.255.255.15"
+        - "0.0.0.240"
+        explanation: "The /28 mask is 255.255.255.240. Do 255 minus each octet: 0.0.0.15. 0.0.0.16 is the block size, not the wildcard mask, a common confusion."
+      }
+
+      question "What is the smallest network (the longest prefix) that can hold 100 hosts?" {
+        - "/26"
+        + "/25"
+        - "/24"
+        - "/27"
+        explanation: "A /26 offers 62 hosts: too few. A /25 offers 2^7 - 2 = 126 hosts: enough. A /24 (254 hosts) also works but wastes more addresses."
+      }
+
+      question "How many usable hosts does a /23 network contain?" {
+        - "254"
+        - "512"
+        + "510"
+        - "1,022"
+        explanation: "32 - 23 = 9 host bits, 2^9 = 512 addresses, minus 2: 510 hosts. 1,022 is a /22, 254 a /24."
+      }
+
+      question "In a subnet mask, what do the 1 bits represent?" {
+        + "the network part of the address"
+        - "the host part of the address"
+        - "the machines that are switched on"
+        - "the open ports"
+        explanation: "The 1 bits of the mask, on the left, show the network part, shared by all the machines of the network. The 0 bits, on the right, show the host part, specific to each machine."
+      }
+
+      question "Which mask matches /20?" {
+        - "255.255.224.0"
+        - "255.255.248.0"
+        - "255.255.255.240"
+        + "255.255.240.0"
+        explanation: "20 = 16 + 4: two octets at 255, then 4 bits set to 1 (11110000 = 240) in the 3rd octet, and 0. Be careful not to put the 240 in the last octet: 255.255.255.240 is a /28."
+      }
+
+      question "What is a /31 prefix used for according to RFC 3021?" {
+        - "a local network of 2 computers plus a gateway"
+        + "a point-to-point link between two routers, with both addresses usable"
+        - "a single broadcast address"
+        - "nothing, a /31 has no usable host"
+        explanation: "On a point-to-point link there are only two ends and no need for a broadcast: RFC 3021 allows both addresses of the /31 to be used. The formula 2^h - 2 would give 0, hence the common mistake of believing it is unusable."
+      }
+
+      question "In CIDR notation, the mask 255.192.0.0 is written:" {
+        - "/8"
+        + "/10"
+        - "/12"
+        - "/18"
+        explanation: "255 gives 8 bits and 192 = 11000000 gives 2: 8 + 2 = 10. A /12 would be 255.240.0.0. /18 would come from reading the 192 in the 3rd octet."
+      }
+
+      question "A machine is configured as 10.5.5.5/32. What does this prefix stand for?" {
+        - "a network of 32 machines"
+        - "a network of 2 addresses"
+        + "a single address, this machine precisely"
+        - "a broadcast network"
+        explanation: "/32 means that all 32 bits are network bits: there is no host bit left, so only one address. It is used, for example, in a firewall rule for a single machine."
+      }
+
+      question "What is the smallest network that is enough for 1,000 hosts?" {
+        - "/23"
+        + "/22"
+        - "/21"
+        - "/24"
+        explanation: "A /23 offers 510 hosts, not enough. A /22 offers 2^10 - 2 = 1,022 hosts. A /21 (2,046) works but reserves twice as many addresses as needed."
+      }
+    }
+  }
+
+  module "reseau-broadcast" {
+    title: "Chapter 4: network address, broadcast and host range"
+    duration: "40min"
+    content: """
+This is the calculation most often asked in exams and the most useful one in troubleshooting. For an address and its prefix, you look for four things:
+• the **network address**: the first one of the block, with all host bits at 0. It stands for the network itself and is not assigned to any machine;
+• the **broadcast address**: the last one of the block, with all host bits at 1. A packet sent to this address is received by all the machines of the network;
+• the **host range**: everything between the two (first address + 1 up to broadcast - 1);
+• the **number of hosts**: 2^h - 2.
+
+### Method 1: in binary (the 'official' method)
+
+Example: `172.16.45.200/20`.
+
+```text
+Address  : 10101100.00010000.0010 1101.11001000   (172.16.45.200)
+Mask     : 11111111.11111111.1111 0000.00000000   (255.255.240.0)
+Network  : 10101100.00010000.0010 0000.00000000   (logical AND)    = 172.16.32.0
+Broadcast: 10101100.00010000.0010 1111.11111111   (host bits to 1) = 172.16.47.255
+```
+
+Look at the space in the 3rd octet: it shows where the 20 network bits end. Before the space, the address is copied. After it, there are only 0s for the network and only 1s for the broadcast. The network is obtained by an AND between the address and the mask. The broadcast is obtained by setting all the host bits to 1 (the bits where the mask is 0).
+
+### Method 2: the 'magic number' (the fast method)
+
+It gives the same result without writing out the 32 bits.
+
+1. Find the **interesting octet**: the octet of the mask that is neither 255 nor 0. If the prefix is a multiple of 8 (/8, /16, /24), there is none. Then copy the octets where the mask is 255, and replace the others with 0 for the network and with 255 for the broadcast. Example: `192.168.1.10/24` gives the network 192.168.1.0 and the broadcast 192.168.1.255.
+2. Calculate the **block size**: 256 - the value of that mask octet.
+3. Networks start at the **multiples of the block size** in that octet. Take the largest multiple that is less than or equal to the value of the address in that octet.
+4. The octets **before** the interesting octet are copied. The octets **after** it are 0 for the network and 255 for the broadcast.
+5. The broadcast is the address just before the next network (next multiple - 1 in the interesting octet; if the next multiple is 256, this gives 255).
+
+Same example, `172.16.45.200/20`:
+1. mask 255.255.**240**.0, interesting octet = the 3rd;
+2. block = 256 - 240 = **16**;
+3. multiples of 16: 0, 16, 32, **48**... 45 is between 32 and 48, so **32**;
+4. network = **172.16.32.0**;
+5. next network 172.16.48.0, so broadcast = **172.16.47.255**.
+
+Host range: **172.16.32.1 to 172.16.47.254**, h = 32 - 20 = 12, so 2^12 - 2 = **4,094** hosts.
+
+### Second example, in the 4th octet
+
+`192.168.5.77/27`:
+• mask 255.255.255.**224**, block = 256 - 224 = **32**;
+• multiples of 32: 0, 32, 64, 96... 77 is between 64 and 96, so **64**;
+• network **192.168.5.64**, broadcast **192.168.5.95** (96 - 1);
+• hosts **192.168.5.65 to 192.168.5.94**, 30 hosts.
+
+### Third example, in the 2nd octet
+
+`10.37.130.9/11`:
+• mask 255.**224**.0.0, block = 256 - 224 = **32** in the 2nd octet;
+• 37 is between 32 and 64, so **32**;
+• network **10.32.0.0**, broadcast **10.63.255.255**;
+• hosts 10.32.0.1 to 10.63.255.254, h = 32 - 11 = 21, so 2^21 - 2 = 2,097,150 hosts.
+
+### The trap of addresses that 'end in 0 or 255'
+
+With a prefix shorter than /24, an address ending in 0 or 255 can be a perfectly normal host address.
+• `192.168.0.255/23`: network 192.168.0.0, broadcast 192.168.**1**.255. So 192.168.0.255 is a valid **host**.
+• `10.0.15.0/23`: network 10.0.14.0, broadcast 10.0.15.255. So 10.0.15.0 is also a valid **host**.
+Never judge an address by its last octet: calculate.
+
+### Your turn
+
+For each address, give the network, the broadcast, the first and last host addresses, and the number of hosts:
+1. 192.168.5.130/26
+2. 10.0.14.250/23
+3. 172.31.200.17/28
+4. 192.168.100.66/29
+5. 10.10.10.10/30
+6. 200.100.50.25/21
+7. 10.1.255.255/15: can this address be assigned to a PC?
+8. 192.168.0.255/23: can this address be assigned to a PC?
+
+### Solution
+
+| No. | Network | Broadcast | 1st host | Last host | Hosts |
+|---|---|---|---|---|---|
+| 1 | 192.168.5.128 | 192.168.5.191 | 192.168.5.129 | 192.168.5.190 | 62 |
+| 2 | 10.0.14.0 | 10.0.15.255 | 10.0.14.1 | 10.0.15.254 | 510 |
+| 3 | 172.31.200.16 | 172.31.200.31 | 172.31.200.17 | 172.31.200.30 | 14 |
+| 4 | 192.168.100.64 | 192.168.100.71 | 192.168.100.65 | 192.168.100.70 | 6 |
+| 5 | 10.10.10.8 | 10.10.10.11 | 10.10.10.9 | 10.10.10.10 | 2 |
+| 6 | 200.100.48.0 | 200.100.55.255 | 200.100.48.1 | 200.100.55.254 | 2,046 |
+| 7 | 10.0.0.0 | 10.1.255.255 | 10.0.0.1 | 10.1.255.254 | 131,070 |
+| 8 | 192.168.0.0 | 192.168.1.255 | 192.168.0.1 | 192.168.1.254 | 510 |
+
+Details of the calculations:
+1. /26: block of 64 in the 4th octet; 130 is between 128 and 192.
+2. /23: mask 255.255.254.0, block of 2 in the 3rd octet; multiples of 2: 14 is even, so network 10.0.14.0; next network 10.0.16.0.
+3. /28: block of 16; 17 is between 16 and 32. Note: the address given is itself the first host.
+4. /29: block of 8; 66 is between 64 and 72.
+5. /30: block of 4; 10 is between 8 and 12. The only two hosts are .9 and .10 (short for 10.10.10.9 and 10.10.10.10: only the last octet is written).
+6. /21: mask 255.255.248.0, block of 8 in the 3rd octet; 50 is between 48 and 56. h = 32 - 21 = 11, 2^11 - 2 = 2,046 hosts.
+7. /15: mask 255.254.0.0, block of 2 in the 2nd octet; 1 is between 0 and 2, so the network is 10.0.0.0, the next network is 10.2.0.0 and the broadcast is 10.1.255.255. h = 32 - 15 = 17, 2^17 - 2 = 131,070 hosts. The address is **the broadcast**: no, it cannot be assigned.
+8. As seen above, it is a host in the middle of the range: **yes**, it can be assigned (even if some old devices wrongly refuse it).
+"""
+
+    quiz {
+      pick: 5
+      question "What is the network address of 192.168.5.77/27?" {
+        - "192.168.5.0"
+        - "192.168.5.32"
+        + "192.168.5.64"
+        - "192.168.5.72"
+        explanation: "/27 gives a block of 32. Networks start at 0, 32, 64, 96... 77 is between 64 and 96: the network is 192.168.5.64. 192.168.5.0 would be the answer with a /24."
+      }
+
+      question "What is the broadcast address of 172.16.45.200/20?" {
+        - "172.16.45.255"
+        - "172.16.255.255"
+        + "172.16.47.255"
+        - "172.16.63.255"
+        explanation: "/20: the interesting octet is the 3rd, block 256 - 240 = 16. 45 is between 32 and 48, network 172.16.32.0, broadcast just before 172.16.48.0, that is 172.16.47.255. 172.16.45.255 comes from reasoning as with a /24."
+      }
+
+      question "What is the host range of 192.168.100.66/29?" {
+        - "192.168.100.64 to 192.168.100.71"
+        + "192.168.100.65 to 192.168.100.70"
+        - "192.168.100.66 to 192.168.100.72"
+        - "192.168.100.65 to 192.168.100.72"
+        explanation: "/29: block of 8, network 192.168.100.64, broadcast 192.168.100.71. The hosts are between the two: .65 to .70. The range .64 to .71 includes the network and the broadcast, which cannot be assigned."
+      }
+
+      question "For a mask of 255.255.255.240, what is the size of a block?" {
+        - "15"
+        + "16"
+        - "14"
+        - "240"
+        explanation: "Block size = 256 - 240 = 16 addresses. Out of these 16 addresses, 14 are usable hosts. 15 is the value of the wildcard mask, not the block size."
+      }
+
+      question "Can the address 10.1.255.255/15 be assigned to a computer?" {
+        - "yes, it is a host in the middle of the range"
+        + "no, it is the broadcast address of the network 10.0.0.0/15"
+        - "no, it is the network address"
+        - "yes, but only to a router"
+        explanation: "/15: mask 255.254.0.0, block of 2 in the 2nd octet. Network 10.0.0.0, next network 10.2.0.0, broadcast 10.1.255.255. So it is the broadcast address, which cannot be assigned."
+      }
+
+      question "Can the address 192.168.0.255/23 be assigned to a computer?" {
+        + "yes, it is a normal host of the network 192.168.0.0/23"
+        - "no, an address ending in 255 is always a broadcast"
+        - "no, it is the address of the next network"
+        - "no, /23 does not exist in 192.168"
+        explanation: "With a /23, the network goes from 192.168.0.0 to 192.168.1.255. The broadcast is 192.168.1.255; 192.168.0.255 is in the middle of the range, so it can be assigned. Judging by the last octet alone is a classic mistake."
+      }
+
+      question "What is the network address of 10.0.14.250/23?" {
+        + "10.0.14.0"
+        - "10.0.15.0"
+        - "10.0.14.248"
+        - "10.0.12.0"
+        explanation: "/23: mask 255.255.254.0, block of 2 in the 3rd octet. 14 is a multiple of 2, so the network is 10.0.14.0 and it extends to 10.0.15.255. 10.0.12.0 would be the network of a /22."
+      }
+
+      question "How many hosts does the network of 10.10.10.10/30 contain, and which ones?" {
+        - "4 hosts: .8, .9, .10, .11"
+        - "2 hosts: .10 and .11"
+        + "2 hosts: .9 and .10"
+        - "3 hosts: .9, .10, .11"
+        explanation: "/30: block of 4, network 10.10.10.8, broadcast 10.10.10.11. That leaves .9 and .10. It is the classic prefix for links between two routers, along with /31."
+      }
+
+      question "How do you get the network address from an address and its mask?" {
+        - "with a logical OR between the address and the mask"
+        + "with a logical AND between the address and the mask"
+        - "by subtracting the mask from the address"
+        - "by setting all the host bits to 1"
+        explanation: "AND keeps the bits of the network part (mask at 1) and sets the host part to 0 (mask at 0). Setting the host bits to 1 gives the broadcast instead."
+      }
+
+      question "What is the broadcast address of 200.100.50.25/21?" {
+        - "200.100.50.255"
+        - "200.100.63.255"
+        - "200.100.48.255"
+        + "200.100.55.255"
+        explanation: "/21: 255.255.248.0, block of 8 in the 3rd octet. 50 is between 48 and 56: network 200.100.48.0, broadcast 200.100.55.255. 200.100.48.255 forgets that the block spans 8 values of the 3rd octet."
+      }
+
+      question "What is the network address of 10.37.130.9/11?" {
+        - "10.0.0.0"
+        - "10.37.0.0"
+        + "10.32.0.0"
+        - "10.36.0.0"
+        explanation: "/11: mask 255.224.0.0, the interesting octet is the 2nd, block of 32. 37 is between 32 and 64: network 10.32.0.0. 10.0.0.0 would be the answer with a /8, which comes from reasoning in classes."
+      }
+
+      question "The last usable host of 172.31.200.17/28 is:" {
+        - "172.31.200.31"
+        + "172.31.200.30"
+        - "172.31.200.32"
+        - "172.31.200.29"
+        explanation: "/28: block of 16, network 172.31.200.16, broadcast 172.31.200.31. The last host is the broadcast minus 1, that is .30. 172.31.200.32 already belongs to the next network."
+      }
+
+      question "An address ends in .0. What can you conclude without knowing the mask?" {
+        - "it is necessarily a network address"
+        - "it is necessarily an invalid address"
+        + "nothing certain: with a prefix shorter than /24, it can be a host"
+        - "it is necessarily a gateway"
+        explanation: "Example: 10.0.15.0/23 is a host, because the network is 10.0.14.0 and the broadcast 10.0.15.255. Only the calculation with the mask tells you the role of an address."
+      }
+    }
+  }
+
+  module "meme-reseau" {
+    title: "Chapter 5: same network or not? The role of the gateway"
+    duration: "35min"
+    content: """
+The calculation of chapter 4 is not a school exercise: every machine does it before **every** packet it sends.
+
+### The sending decision
+
+When a computer wants to reach a destination address:
+1. it does an AND between **its own address** and **its mask**: it gets its network;
+2. it does an AND between **the destination address** and **its own mask**;
+3. if the two results are equal, the destination is **local**: the computer finds the destination's **MAC address** (the hardware address of that machine's network card) with **ARP** (it asks the whole local network 'who has this IP address?') and sends it the **frame** (the block of data that travels on the local network) directly;
+4. otherwise, the destination is **remote**: the computer sends the frame to its **default gateway**, the router that leads to the other networks.
+
+An important point: the computer only uses **its own** mask. It does not know the destination's mask.
+
+### Example
+
+Computer A: `192.168.1.70/25`. A /25 is the mask 255.255.255.128, so the block is 256 - 128 = 128 and networks start at .0 and .128. 70 is below 128, so its network is 192.168.1.0.
+• to `192.168.1.100`: 100 < 128, network 192.168.1.0, **local**, sent directly;
+• to `192.168.1.130`: 130 ≥ 128, network 192.168.1.128, **remote**, sent to the gateway.
+
+Both addresses start with 192.168.1, and yet one of them is remote. Never rely on the first octets.
+
+### Check what the machine really does
+
+On Linux, `ip route get` shows the decision made by the kernel, the core of the system:
+
+```text
+$ ip route get 192.168.1.130
+192.168.1.130 via 192.168.1.1 dev eth0 src 192.168.1.70 uid 1000
+    cache
+$ ip route get 192.168.1.100
+192.168.1.100 dev eth0 src 192.168.1.70 uid 1000
+    cache
+```
+
+The word `via` means the packet goes through the gateway; when it is absent, the packet is sent directly. `dev eth0` is the network card (yours may have another name) and `src` is the computer's own address. Ignore `uid` and `cache`. On Windows, `Find-NetRoute -RemoteIPAddress 192.168.1.130` (PowerShell) gives the chosen interface and route, and `route print -4` displays the whole table.
+
+### The gateway rule
+
+The gateway must **be in the same network as the computer**, otherwise the computer cannot reach it directly. Example of an error: computer `192.168.10.62/26` (network 192.168.10.0, hosts .1 to .62) with gateway `192.168.10.65` (network 192.168.10.64). On Linux, the command `sudo ip route add default via 192.168.10.65` is refused by the kernel with the message `Error: Nexthop has invalid gateway.` On Windows, the graphical interface displays a warning, and the computer does not reach the Internet.
+
+By convention, many companies give the gateway the **first** host address of the network (.1 in a /24); others take the last one (.254). This is not a technical rule, just a habit to document.
+
+### The trap of different masks
+
+Two machines on the same physical network, with different masks, do not see things the same way:
+• PC A: `192.168.1.10/24`;
+• PC B: `192.168.1.200/25`.
+
+A calculates: B (192.168.1.200) AND 255.255.255.0 = 192.168.1.0, its own network. For A, B is **local**.
+B calculates: its network is 192.168.1.128 (block of 128, 200 ≥ 128). A (192.168.1.10) AND 255.255.255.128 = 192.168.1.0. For B, A is **remote**: B sends its replies to the gateway.
+
+Result: the communication is **asymmetric**, which means that the two directions take different paths. A sends directly to B, but B replies through the gateway. It works only if the gateway passes the replies on, so the fault is hard to understand. Within one network, everyone must have **the same mask**.
+
+### Your turn
+
+For each pair, say whether the packet is sent directly or goes through the gateway (mask of the source):
+1. Source 10.0.14.20/23, destination 10.0.15.200
+2. Source 172.16.33.4/20, destination 172.16.50.1
+3. Source 192.168.10.62/26, destination 192.168.10.65
+4. The same pair, but the source has a /24 mask
+5. Source 10.1.1.1/16, destination 10.1.2.1
+6. A technician configures a computer as 192.168.20.130/25 with the gateway 192.168.20.1. What happens? Suggest two possible fixes.
+
+### Solution
+
+1. /23: source network 10.0.14.0, the destination (15 in the 3rd octet) is in the same 14-15 block: **direct**.
+2. /20: block of 16, source in 172.16.32.0 (32 to 47); 50 is in 172.16.48.0: **gateway**.
+3. /26: source in 192.168.10.0 (0 to 63); .65 is in 192.168.10.64: **gateway**.
+4. /24: both are in 192.168.10.0: **direct**. The mask changes everything.
+5. /16: both are in 10.1.0.0: **direct**.
+6. The computer is in 192.168.20.128/25 (hosts .129 to .254). The gateway .1 is in 192.168.20.0/25: it is **not reachable**. The computer communicates with its neighbors from .129 to .254 but with nothing beyond. Fixes: either use the gateway of the network 192.168.20.128/25 (for example .254 if that is the one configured on the router), or, if the network really is a /24, correct the mask to /24. You need to check on the router which of the two is right.
+"""
+
+    codeblock "bash" {
+      title: "Read your configuration on Linux (iproute2)"
+      code: """
+ip -4 -br addr show          # interfaces with address/prefix, one per line
+ip route                     # routing table: the default line gives the gateway
+ip route get 8.8.8.8         # which route the kernel uses for this destination
+ip neigh                     # ARP cache: local machines already contacted
+"""
+    }
+
+    codeblock "powershell" {
+      title: "Read your configuration on Windows (PowerShell)"
+      code: """
+Get-NetIPAddress -AddressFamily IPv4 | Select-Object InterfaceAlias, IPAddress, PrefixLength
+Get-NetIPConfiguration                     # address, gateway and DNS per interface
+Find-NetRoute -RemoteIPAddress 8.8.8.8     # route chosen for a destination
+ipconfig /all                              # classic view, mask in decimal
+"""
+    }
+
+    quiz {
+      pick: 5
+      question "The computer 192.168.1.70/25 wants to reach 192.168.1.130. How does it send the packet?" {
+        - "directly, because the first three octets are identical"
+        + "to its default gateway, because 192.168.1.130 is in another /25 network"
+        - "as a broadcast to the whole network"
+        - "it cannot send it at all"
+        explanation: "With a /25 the block is 128: the computer is in 192.168.1.0 (0 to 127), the destination in 192.168.1.128. So it is remote and goes through the gateway. Comparing the first octets by eye is the classic trap."
+      }
+
+      question "To decide whether a destination is local, which mask does the computer use?" {
+        + "its own mask only"
+        - "the destination's mask"
+        - "the longer of the two masks"
+        - "the default mask of the class"
+        explanation: "The computer does not know the destination's mask. It applies its own mask to its own address and to the destination's, and compares. This is why different masks within one network create asymmetric faults."
+      }
+
+      question "What does the word via mean in the output of ip route get?" {
+        - "that the destination is on the same network"
+        + "that the packet goes through a gateway"
+        - "that the destination is unreachable"
+        - "that the packet is encrypted"
+        explanation: "The line 192.168.1.130 via 192.168.1.1 dev eth0 means: send to 192.168.1.1 (the gateway) through the interface eth0. Without via, the packet is sent directly on the local network."
+      }
+
+      question "A computer is configured as 192.168.20.130/25 with the gateway 192.168.20.1. What is the problem?" {
+        - "none, the gateway is always at .1"
+        - "the address 192.168.20.130 is a broadcast"
+        + "the gateway is not in the computer's network (192.168.20.128/25)"
+        - "the /25 mask is forbidden in 192.168"
+        explanation: "With a /25, the computer is in 192.168.20.128 (hosts .129 to .254). The gateway .1 is in 192.168.20.0/25: the computer cannot reach it directly, so it cannot reach other networks. The .1 convention is not a rule."
+      }
+
+      question "The computer 10.0.14.20/23 wants to reach 10.0.15.200. What does it do?" {
+        + "it sends directly, because both are in 10.0.14.0/23"
+        - "it goes through the gateway, because the 3rd octet differs"
+        - "it refuses, because 10.0.15.200 is a broadcast"
+        - "it sends as multicast"
+        explanation: "/23: block of 2 in the 3rd octet. The network 10.0.14.0/23 covers 10.0.14.0 to 10.0.15.255. Both addresses are inside it, so the packet is sent directly despite the different 3rd octet."
+      }
+
+      question "PC A (192.168.1.10/24) and PC B (192.168.1.200/25) are on the same switch. What happens?" {
+        - "everything works normally"
+        - "neither of them sees the other"
+        + "A treats B as local, but B treats A as remote: asymmetric communication"
+        - "B treats A as local, but A treats B as remote"
+        explanation: "A applies /24: 192.168.1.200 is in 192.168.1.0, local. B applies /25: its network is 192.168.1.128 and 192.168.1.10 is in 192.168.1.0, remote, so B replies through the gateway. The whole network must have the same mask."
+      }
+
+      question "Which Linux command displays the default gateway?" {
+        - "ip neigh"
+        + "ip route"
+        - "ip link"
+        - "ip -br addr"
+        explanation: "ip route displays the routing table; the line starting with default via shows the gateway. ip neigh shows the ARP cache, ip link the state of the interfaces, ip -br addr the addresses."
+      }
+
+      question "A destination is judged local. How does the computer find its MAC address?" {
+        - "with a DNS query"
+        + "with an ARP request"
+        - "by asking the gateway for it through DHCP"
+        - "it does not need it"
+        explanation: "In IPv4, ARP (Address Resolution Protocol) broadcasts the question 'who has this IP address?' and the machine that has this address replies with its MAC. DNS translates names into IP addresses, not IP addresses into MAC addresses."
+      }
+
+      question "The computer 172.16.33.4/20 wants to reach 172.16.50.1. What does it do?" {
+        - "sends directly, same network 172.16.0.0"
+        + "sends to the gateway, because 172.16.50.1 is in 172.16.48.0/20"
+        - "sends directly, because 172.16 is a private range"
+        - "rejects it, because 172.16.50.1 is a network address"
+        explanation: "/20: block of 16 in the 3rd octet. The source is in 172.16.32.0 (32 to 47), the destination in 172.16.48.0 (48 to 63). The networks differ: it goes through the gateway."
+      }
+
+      question "What rule must the default gateway address of a computer follow?" {
+        - "it must end in .1"
+        - "it must be a public address"
+        + "it must belong to the same network as the computer"
+        - "it must be the network address"
+        explanation: "The computer reaches its gateway directly, with ARP: so the gateway must be in its network. The .1 is only a convention, and the network address can never be assigned to an interface."
+      }
+
+      question "The computer 192.168.10.62/26 wants to reach 192.168.10.65. What does it do?" {
+        - "sends directly, the addresses almost follow each other"
+        + "sends to the gateway, .65 is in the network 192.168.10.64/26"
+        - "rejects it, .65 is the broadcast"
+        - "sends directly, because the destination's mask is unknown"
+        explanation: "/26: block of 64. The source is in 192.168.10.0 (0 to 63), the destination in 192.168.10.64. Two neighboring addresses can be in two different networks."
+      }
+
+      question "Which PowerShell command shows the route chosen to reach a given address?" {
+        - "Get-NetAdapter"
+        - "Test-Path"
+        + "Find-NetRoute -RemoteIPAddress"
+        - "Get-DnsClientCache"
+        explanation: "Find-NetRoute -RemoteIPAddress 8.8.8.8 returns the source address and the route used for that destination, the equivalent of ip route get on Linux. Get-NetAdapter lists the network cards, Get-DnsClientCache the DNS cache."
+      }
+    }
+  }
+
+  module "adresses-speciales" {
+    title: "Chapter 6: private addresses, APIPA, loopback and other reserved ranges"
+    duration: "35min"
+    content: """
+Not all addresses are equal. Some ranges have a special role, set by RFCs. IANA, the organization that manages Internet addresses, keeps the official list. Recognizing them at a glance saves a lot of time in troubleshooting.
+
+### The private ranges (RFC 1918)
+
+RFC 1918 reserves three ranges for internal use by organizations. They are **never routed on the Internet**: anyone can reuse them on their own network.
+
+| Range | Prefix | From | To | Former class |
+|---|---|---|---|---|
+| 10.0.0.0/8 | /8 | 10.0.0.0 | 10.255.255.255 | A |
+| 172.16.0.0/12 | /12 | 172.16.0.0 | 172.31.255.255 | B (16 /16 networks) |
+| 192.168.0.0/16 | /16 | 192.168.0.0 | 192.168.255.255 | C (256 /24 networks) |
+
+A common trap: **172.16.0.0/12 stops at 172.31.255.255**. The addresses 172.32.x.x or 172.15.x.x are public. Check: /12 gives a block of 16 in the 2nd octet, from 16 to 31.
+
+To reach the Internet, machines with a private address go through a router that does **network address translation** (NAT): it replaces the private source address with its own public address. When many machines share this one public address, it is also called PAT or 'masquerade'.
+
+### The shared space of internet providers (RFC 6598)
+
+`100.64.0.0/10` (100.64.0.0 to 100.127.255.255) is reserved for internet providers that do NAT on their side (CGNAT, Carrier-Grade NAT). If your home router (the all-in-one box supplied by your internet provider) receives a WAN address (its address on the provider's side) from 100.64 to 100.127, you are behind a CGNAT: you share your public address with other customers. If you run a server at home, opening a port on your home router is not enough to reach it from the Internet. This is not an RFC 1918 range: do not use it for your internal network.
+
+### APIPA: the fallback address (RFC 3927)
+
+`169.254.0.0/16` is the range of **link-local** addresses. DHCP is the service that gives computers their IP address automatically. When Windows is set to DHCP and receives **no reply** from a DHCP server, it assigns itself an address in this range: this is **APIPA** (Automatic Private IP Addressing). RFC 3927 limits the choice to 169.254.1.0 to 169.254.254.255 (the first 256 and last 256 addresses are reserved).
+
+What to remember for troubleshooting: **an address in 169.254.x.x means that DHCP did not answer**. The computer can only reach other APIPA machines on the same link, and it has no gateway. Likely causes:
+• the cable or the switch port;
+• the wrong VLAN on the switch port (a **VLAN** is a separate network made inside the same switches);
+• the DHCP server is stopped, or its **scope** (the range of addresses it can hand out) is full;
+• the **DHCP relay** is missing on the router (it passes the request on when the DHCP server is in another network).
+
+In `ipconfig /all` (English Windows), the address line then reads `Autoconfiguration IPv4 Address` instead of a plain `IPv4 Address`.
+
+### Loopback
+
+`127.0.0.0/8` is reserved for **loopback**: a packet sent to one of these addresses never leaves the machine. You almost always use `127.0.0.1`, associated with the name `localhost`. A reply to `ping 127.0.0.1` proves that the TCP/IP stack works, but **tests neither the network card nor the cable**.
+
+### The other addresses to recognize
+
+| Address or range | Role |
+|---|---|
+| 0.0.0.0/8 | 'this network'. A machine uses 0.0.0.0 when it has no address yet. In a routing table, `0.0.0.0/0` means the default route |
+| 255.255.255.255 | limited broadcast: the whole local network, never routed |
+| 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 | documentation (RFC 5737): to be used in examples, never in production |
+| 224.0.0.0/4 | multicast (former class D) |
+| 240.0.0.0/4 | reserved (former class E) |
+
+### Your turn
+
+Classify each address (private RFC 1918, public, APIPA, loopback, CGNAT, documentation, multicast, or invalid address):
+1. 172.20.3.10
+2. 172.32.1.1
+3. 169.254.12.7
+4. 100.72.4.9
+5. 127.0.1.1
+6. 192.168.300.1
+7. 203.0.113.50
+8. 224.0.0.251
+9. 10.255.255.255
+10. 8.8.8.8
+
+Situation: a Windows computer at school shows the address 169.254.83.12, mask 255.255.0.0, with no gateway. Give three checks to carry out, in order.
+
+### Solution
+
+1. Private (within 172.16.0.0/12, from 172.16 to 172.31).
+2. **Public**: 172.32 is outside 172.16.0.0/12.
+3. APIPA: DHCP did not answer.
+4. CGNAT shared space (100.64.0.0/10 goes up to 100.127.255.255).
+5. Loopback: the whole range 127.0.0.0/8 loops back, not only 127.0.0.1. Debian actually uses it for the machine's name in `/etc/hosts`.
+6. Invalid: 300 is above 255.
+7. Documentation (RFC 5737), must not appear on a real network.
+8. Multicast (mDNS).
+9. Private, and it is also the broadcast of the network 10.0.0.0/8 if that is used as a whole.
+10. Public (Google's DNS resolver).
+
+APIPA situation: 1) physical link: port light, cable, `Get-NetAdapter` shows the status Up; 2) the right VLAN on the switch port and the presence of a DHCP relay if the server is in another network; 3) the DHCP server: service started, scope active and not full. Then send the request again with `ipconfig /release` and `ipconfig /renew`, in an administrator Command Prompt.
+"""
+
+    quiz {
+      pick: 5
+      question "Which of these addresses is a private RFC 1918 address?" {
+        - "172.32.10.5"
+        + "172.31.10.5"
+        - "100.64.10.5"
+        - "169.254.10.5"
+        explanation: "172.16.0.0/12 covers 172.16.0.0 to 172.31.255.255: 172.31.10.5 is private. 172.32 is public, 100.64 is the shared space of internet providers (RFC 6598) and 169.254 is link-local (APIPA)."
+      }
+
+      question "A Windows computer shows 169.254.83.12. What should you conclude?" {
+        - "it got an address from the home router"
+        + "it got no reply from a DHCP server"
+        - "it is configured with a static address"
+        - "it is connected over IPv6 only"
+        explanation: "169.254.0.0/16 is the APIPA range: Windows assigns itself an address there when DHCP does not answer. Look for the cause between the computer and the DHCP server: cable, VLAN, relay, server, full scope."
+      }
+
+      question "What is the last address of the private range 172.16.0.0/12?" {
+        - "172.16.255.255"
+        + "172.31.255.255"
+        - "172.32.255.255"
+        - "172.255.255.255"
+        explanation: "/12: mask 255.240.0.0, block of 16 in the 2nd octet, from 16 to 31. So the range goes up to 172.31.255.255. Believing that it stops at 172.16.255.255 is a common mistake."
+      }
+
+      question "What does a reply to ping 127.0.0.1 prove?" {
+        - "that the network card and the cable work"
+        - "that the gateway answers"
+        + "that the machine's TCP/IP stack works"
+        - "that DNS works"
+        explanation: "A packet to 127.0.0.0/8 never leaves the machine: it goes through neither the card nor the cable. A ping to your own address stays inside the machine too. To test the card and the local network, ping another machine, for example the gateway."
+      }
+
+      question "Your home router receives the WAN address 100.80.12.4. What does this indicate?" {
+        - "a normal public address"
+        - "a private RFC 1918 address"
+        + "an address shared by CGNAT"
+        - "an APIPA address"
+        explanation: "100.64.0.0/10 (100.64 to 100.127) is the shared space reserved for internet providers that do NAT (CGNAT, RFC 6598). The home router has no public address of its own: opening a port from the Internet will not work."
+      }
+
+      question "Which range does RFC 5737 reserve for documentation?" {
+        + "203.0.113.0/24"
+        - "10.0.0.0/8"
+        - "127.0.0.0/8"
+        - "224.0.0.0/4"
+        explanation: "RFC 5737 reserves 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24 for examples and documentation. 10.0.0.0/8 is private, 127.0.0.0/8 is loopback, 224.0.0.0/4 is multicast."
+      }
+
+      question "Why can a computer with a private address still browse the Internet?" {
+        - "because private addresses are routed on the Internet"
+        + "because the router translates the private source address into a public one (NAT)"
+        - "because DNS replaces its address"
+        - "because the web server knows all private addresses"
+        explanation: "RFC 1918 addresses are never routed on the Internet. The edge router replaces the source address with its own (NAT/PAT) and keeps the mapping to send the replies back to the right computer."
+      }
+
+      question "What is the size of the loopback range?" {
+        - "a single address: 127.0.0.1"
+        - "127.0.0.0/24"
+        + "127.0.0.0/8"
+        - "127.0.0.0/16"
+        explanation: "The whole range 127.0.0.0/8 is reserved for loopback. 127.0.0.1 is just the most used one; Debian, for example, uses 127.0.1.1 for the machine's name."
+      }
+
+      question "In a routing table, what does 0.0.0.0/0 mean?" {
+        - "a route to the address 0.0.0.0 only"
+        + "the default route, which matches every destination"
+        - "an invalid route"
+        - "the limited broadcast"
+        explanation: "A /0 prefix has no network bit: it matches every address. It is the route used when no more precise route matches, so it is the default route to the gateway."
+      }
+
+      question "Which range contains the addresses usable by APIPA according to RFC 3927?" {
+        - "169.254.0.0 to 169.254.255.255, without exception"
+        + "169.254.1.0 to 169.254.254.255"
+        - "169.254.0.1 to 169.254.0.254"
+        - "192.168.0.1 to 192.168.0.254"
+        explanation: "RFC 3927 reserves the first 256 and last 256 addresses of 169.254.0.0/16. A machine therefore picks its address between 169.254.1.0 and 169.254.254.255."
+      }
+
+      question "Which of these ranges can be freely used for a company's internal network?" {
+        - "100.64.0.0/10"
+        - "203.0.113.0/24"
+        + "192.168.0.0/16"
+        - "169.254.0.0/16"
+        explanation: "192.168.0.0/16 is one of the three RFC 1918 ranges, intended for internal use. 100.64.0.0/10 is reserved for internet providers, 203.0.113.0/24 for documentation and 169.254.0.0/16 for autoconfiguration."
+      }
+
+      question "What does the address 255.255.255.255 represent?" {
+        - "the mask of a /24 network"
+        + "the limited broadcast: all machines on the local network, never routed"
+        - "the gateway address"
+        - "the last public address of the Internet"
+        explanation: "255.255.255.255 is the limited broadcast. A DHCP client uses it, for example, for its first request, when it has no address yet. Routers do not forward it from one network to another."
+      }
+
+      question "An address of 10.200.4.1 is:" {
+        - "public"
+        + "private (10.0.0.0/8)"
+        - "reserved for multicast"
+        - "invalid, because the 2nd octet is above 127"
+        explanation: "Any address whose first octet is 10 is in 10.0.0.0/8, a private RFC 1918 range, whatever the rest. The other octets can go from 0 to 255."
+      }
+    }
+  }
+
+  module "flsm" {
+    title: "Chapter 7: splitting a network into subnets of the same size (FLSM)"
+    duration: "40min"
+    content: """
+Splitting a network means **borrowing bits from the host part** to turn them into subnet bits. Example: in `192.168.10.0/24`, the 8 bits of the last octet are host bits. If you borrow 3 of them, the prefix becomes 24 + 3 = /27, and 8 - 3 = 5 host bits remain. The prefix gets longer, each piece gets smaller, and you get several separate networks (one per department, per floor, per VLAN). When all the pieces are the same size, it is called **FLSM** (Fixed Length Subnet Mask).
+
+Why split: to limit the size of broadcast domains, to separate uses (computers, servers, guests, telephony), and to filter the traffic between them on the router or the firewall. Be careful: splitting the network is not enough to protect the machines. Without filter rules, the router lets traffic pass from one subnet to another.
+
+### The two formulas
+
+With **s** borrowed bits and **h** remaining host bits:
+• number of subnets: **2^s**;
+• hosts per subnet: **2^h - 2**.
+
+Each borrowed bit doubles the number of subnets and halves their size.
+
+### Method 1: you know the number of subnets
+
+Task: split `192.168.10.0/24` into **6** subnets.
+1. You need 2^s ≥ 6: 2^2 = 4 (too few), 2^3 = 8. So **s = 3**.
+2. New prefix: 24 + 3 = **/27** (mask 255.255.255.224).
+3. Block size: 256 - 224 = **32** addresses, so 32 - 2 = 30 hosts per subnet.
+4. You get 8 subnets (2 stay in reserve):
+
+| No. | Network | First host | Last host | Broadcast |
+|---|---|---|---|---|
+| 1 | 192.168.10.0/27 | .1 | .30 | .31 |
+| 2 | 192.168.10.32/27 | .33 | .62 | .63 |
+| 3 | 192.168.10.64/27 | .65 | .94 | .95 |
+| 4 | 192.168.10.96/27 | .97 | .126 | .127 |
+| 5 | 192.168.10.128/27 | .129 | .158 | .159 |
+| 6 | 192.168.10.160/27 | .161 | .190 | .191 |
+| 7 | 192.168.10.192/27 | .193 | .222 | .223 |
+| 8 | 192.168.10.224/27 | .225 | .254 | .255 |
+
+To build the table without thinking: the 'network' column moves forward by the block size (0, 32, 64...), and the broadcast is the next network minus 1.
+
+### Method 2: you know the number of hosts
+
+Task: each department needs **50 machines**, gateway included.
+1. You need 2^h - 2 ≥ 50: 2^5 - 2 = 30 (too few), 2^6 - 2 = 62. So **h = 6**.
+2. Prefix: 32 - 6 = **/26**, block of 64.
+3. In a /24, you borrow 26 - 24 = 2 bits, so you get 2^2 = **4** subnets: .0, .64, .128, .192.
+
+Always start with the most demanding criterion and check the other one: if you are asked for 6 networks of 50 hosts in a /24, it is impossible (it would take 6 × 64 = 384 addresses, and there are only 256).
+
+### Finding the nth subnet without writing them all out
+
+The nth subnet starts at: **start + (n - 1) × block size**, in the interesting octet.
+
+Example: `172.16.0.0/16` split into /23s. The mask is 255.255.254.0, so the block is 256 - 254 = 2 in the 3rd octet.
+• 1st: 172.16.0.0/23; 2nd: 172.16.2.0/23;
+• 10th: (10 - 1) × 2 = 18, so **172.16.18.0/23** (hosts 172.16.18.1 to 172.16.19.254);
+• total number: 23 - 16 = 7 borrowed bits, so 2^7 = **128** subnets. The last one starts at (128 - 1) × 2 = 254: 172.16.254.0/23.
+
+### 'Subnet zero'
+
+Old documents (RFC 950, 1985) advised against using the first subnet (all subnet bits at 0) and the last one (all at 1). This restriction has long been obsolete (RFC 1878) and all current devices accept them. In this course, as in the French BTS diploma, they are used. If an exercise asks you to apply this old rule, just remove the first one and the last one.
+
+### Your turn
+
+1. Split `192.168.40.0/24` into 4 equal subnets. For each one, give the network, the host range and the broadcast.
+2. The school has 12 classrooms and wants one network per classroom, within `10.12.0.0/16`, all of the same size and as large as possible. Which prefix? How many hosts per classroom? Give the network of classroom 12.
+3. Within `172.16.0.0/16`, you need subnets of at least 400 hosts. Which prefix? How many subnets? Give the 1st, the 2nd, the 10th and the last one.
+4. `10.0.0.0/8` split into 16 equal subnets: prefix, first 3, last one.
+5. Can you make 5 subnets of 40 hosts in `192.168.1.0/24`? Justify your answer.
+
+### Solution
+
+1. 4 = 2^2, s = 2, **/26**, block of 64:
+   • 192.168.40.0/26: .1 to .62, broadcast .63;
+   • 192.168.40.64/26: .65 to .126, broadcast .127;
+   • 192.168.40.128/26: .129 to .190, broadcast .191;
+   • 192.168.40.192/26: .193 to .254, broadcast .255.
+2. 12 classrooms: 2^4 = 16 ≥ 12, s = 4, prefix 16 + 4 = **/20** (block of 16 in the 3rd octet), 2^12 - 2 = **4,094** hosts per classroom (far too many, but that is what 'as large as possible' asks for; in practice you would prefer VLSM or /24s). Classroom 12: (12 - 1) × 16 = 176, **10.12.176.0/20** (hosts 10.12.176.1 to 10.12.191.254).
+3. 2^h - 2 ≥ 400: h = 9 (510 hosts), prefix **/23**. 2^(23-16) = **128** subnets. 1st 172.16.0.0/23, 2nd 172.16.2.0/23, 10th 172.16.18.0/23, last 172.16.254.0/23.
+4. 16 = 2^4, prefix 8 + 4 = **/12**, block of 16 in the 2nd octet: 10.0.0.0/12, 10.16.0.0/12, 10.32.0.0/12... last one **10.240.0.0/12**.
+5. 40 hosts require a /26 (62 hosts), that is 64 addresses. 5 × 64 = 320 > 256: **impossible** with FLSM. A /24 only contains 4 /26s. You need a bigger block, for example a /23. Even with VLSM (chapter 8), each network of 40 hosts needs 64 addresses.
+"""
+
+    quiz {
+      pick: 5
+      question "How many bits must you borrow to get at least 6 subnets?" {
+        - "2"
+        + "3"
+        - "6"
+        - "4"
+        explanation: "2^2 = 4 is not enough, 2^3 = 8 covers 6 subnets. That leaves 2 in reserve. Borrowing 6 bits would give 64 subnets, far too small."
+      }
+
+      question "You split 192.168.10.0/24 into /27s. How many subnets do you get?" {
+        - "4"
+        - "27"
+        + "8"
+        - "32"
+        explanation: "27 - 24 = 3 borrowed bits, 2^3 = 8 subnets of 32 addresses. 32 is the size of each block, not the number of subnets."
+      }
+
+      question "What is the 3rd /27 subnet of 192.168.10.0/24?" {
+        - "192.168.10.32/27"
+        + "192.168.10.64/27"
+        - "192.168.10.96/27"
+        - "192.168.10.27/27"
+        explanation: "Block of 32: the 1st starts at .0, the 2nd at .32, the 3rd at (3 - 1) × 32 = .64. An address such as .27 is never the start of a /27 network."
+      }
+
+      question "Each department needs 50 machines. Which prefix should you choose?" {
+        - "/27"
+        + "/26"
+        - "/25"
+        - "/28"
+        explanation: "A /27 gives 30 hosts, not enough. A /26 gives 62 hosts. A /25 (126) also works but takes up twice as many addresses."
+      }
+
+      question "In 172.16.0.0/16 split into /23s, what is the 10th subnet?" {
+        - "172.16.10.0/23"
+        - "172.16.20.0/23"
+        + "172.16.18.0/23"
+        - "172.16.9.0/23"
+        explanation: "With a /23, the block is 2 in the 3rd octet. The nth starts at (n - 1) × 2: for n = 10, 18. Taking 10 × 2 = 20 gives the 11th: the off-by-one error."
+      }
+
+      question "What happens when you borrow one more bit from the host part?" {
+        + "the number of subnets doubles and their size is halved"
+        - "the number of subnets goes up by 1"
+        - "the size of the subnets doubles"
+        - "the total number of hosts of the starting network goes up"
+        explanation: "Each borrowed bit multiplies the number of subnets by 2 and divides the number of addresses of each by 2. The total number of addresses does not change; the total number of usable hosts even goes down, because each subnet loses 2 addresses."
+      }
+
+      question "Can you create 5 subnets of 40 hosts each, all the same size, in a /24?" {
+        - "yes, with /26s"
+        - "yes, with /27s"
+        + "no, a /24 is too small"
+        - "yes, with /25s"
+        explanation: "40 hosts require a /26 (block of 64). Five blocks take 5 × 64 = 320 addresses, and a /24 only contains 4 blocks of 64. A /27 only offers 30 hosts. You need a bigger space, for example a /23."
+      }
+
+      question "How many /23 subnets does a /16 network contain?" {
+        - "23"
+        - "64"
+        + "128"
+        - "256"
+        explanation: "23 - 16 = 7 subnet bits, 2^7 = 128. 256 would be the number of /24s in a /16."
+      }
+
+      question "You split 10.0.0.0/8 into 16 equal subnets. What is the last one?" {
+        - "10.255.0.0/12"
+        + "10.240.0.0/12"
+        - "10.15.0.0/12"
+        - "10.224.0.0/12"
+        explanation: "16 = 2^4, prefix /12, block of 16 in the 2nd octet. The 16th starts at 15 × 16 = 240: 10.240.0.0/12. 10.255.0.0 is not aligned on a block of 16."
+      }
+
+      question "What is the broadcast address of the subnet 192.168.40.64/26?" {
+        - "192.168.40.255"
+        - "192.168.40.128"
+        + "192.168.40.127"
+        - "192.168.40.126"
+        explanation: "The next subnet starts at 64 + 64 = 128. The broadcast is just before: .127. .126 is the last host, .128 the start of the next subnet."
+      }
+
+      question "What does FLSM mean?" {
+        - "all the subnets have different masks"
+        + "all the subnets use the same mask"
+        - "the mask is supplied by DHCP"
+        - "the mask changes with the day"
+        explanation: "Fixed Length Subnet Mask: you split into pieces of the same size, so with an identical mask. VLSM (Variable Length) allows different sizes according to needs."
+      }
+
+      question "The school wants one network per classroom for 12 classrooms, with FLSM in 10.12.0.0/16. Which prefix gives the largest networks?" {
+        - "/18"
+        - "/28"
+        + "/20"
+        - "/19"
+        explanation: "12 classrooms require 2^s ≥ 12, that is s = 4 (16 subnets). 16 + 4 = /20. A /19 would only give 8 subnets, a /18 only 4."
+      }
+
+      question "Is the first subnet of a split (all subnet bits at 0) usable today?" {
+        + "yes, the RFC 950 restriction is obsolete and current devices accept it"
+        - "no, it is reserved for the router"
+        - "no, it serves as a broadcast"
+        - "only in IPv6"
+        explanation: "The 'no subnet zero' rule dates from 1985. It is obsolete (RFC 1878) and all current systems accept it. The old rule of RFC 950 excluded the first and the last subnet."
+      }
+    }
+  }
+
+  module "vlsm" {
+    title: "Chapter 8: made-to-measure subnets (VLSM) and route aggregation"
+    duration: "40min"
+    content: """
+With FLSM, all the pieces have the size of the biggest need. With a department of 100 computers and a link between 2 routers, you waste 126 - 2 = 124 addresses on the link. **VLSM** (Variable Length Subnet Mask) gives each network **the prefix that suits it**.
+
+### The method in 5 steps
+
+1. **List the needs** and add the gateway to each network of machines (+1). Add a margin if the task asks for it.
+2. **Sort** the needs from the largest to the smallest. This is the easiest way: each block then starts at a valid boundary (a multiple of its size) without extra work.
+3. For each need, choose the **smallest block** that is enough, so the longest prefix (2^h - 2 ≥ need).
+4. **Assign** the blocks in order, each one starting just after the end of the previous one.
+5. **Check**: each block must start at a multiple of its size, no block may overlap another, and note the remaining space.
+
+### A complete example
+
+Available network: `192.168.50.0/24`. In the table, `/25 (126)` means a /25, which allows 126 hosts. R1, R2 and R3 are routers. A link between two routers gets no +1, because the two routers are the only machines on it. Needs:
+
+| Network | Machines | + gateway | Prefix | Block |
+|---|---|---|---|---|
+| Computers | 100 | 101 | /25 (126) | 128 |
+| Wi-Fi | 50 | 51 | /26 (62) | 64 |
+| Servers | 25 | 26 | /27 (30) | 32 |
+| Printers | 10 | 11 | /28 (14) | 16 |
+| R1-R2 link | 2 | 2 | /30 (2) | 4 |
+| R1-R3 link | 2 | 2 | /30 (2) | 4 |
+
+Assignment in order. To find where a network starts, take the start of the previous one and add its block: 0 + 128 = 128, 128 + 64 = 192, 192 + 32 = 224, 224 + 16 = 240, 240 + 4 = 244. This gives:
+
+| Network | Network address | Hosts | Broadcast |
+|---|---|---|---|
+| Computers | 192.168.50.0/25 | .1 to .126 | .127 |
+| Wi-Fi | 192.168.50.128/26 | .129 to .190 | .191 |
+| Servers | 192.168.50.192/27 | .193 to .222 | .223 |
+| Printers | 192.168.50.224/28 | .225 to .238 | .239 |
+| R1-R2 link | 192.168.50.240/30 | .241 and .242 | .243 |
+| R1-R3 link | 192.168.50.244/30 | .245 and .246 | .247 |
+| Free | 192.168.50.248/29 | .249 to .254 | .255 |
+
+Total used: 128 + 64 + 32 + 16 + 4 + 4 = 248 addresses; a free /29 remains for later. To write the free space as networks, start at the first free address and take the largest block that can start there. Then do the same from the next free address, until the end.
+
+### Why the order matters
+
+If you start with the small /28 at 192.168.50.0, the computers' /25 cannot start at .16, the first free address: a /25 must start at a multiple of 128 (.0 or .128). It would go to .128, the Wi-Fi /26 would have to be at .64, and the split turns into a puzzle with holes. Sorting from the largest to the smallest avoids all that work.
+
+### The alignment rule
+
+An address is **the address of a /n network** only if it is a multiple of the block size in the interesting octet.
+• `192.168.50.32/26` is **wrong**: 32 is not a multiple of 64. The /26 that contains .32 is 192.168.50.0/26.
+• `10.0.3.0/22` is **wrong**: with a /22 the block is 4 in the 3rd octet, and 3 is not a multiple of 4. The right network is 10.0.0.0/22.
+
+### Route aggregation (supernetting)
+
+This is the reverse operation: grouping several contiguous networks (they follow each other with no gap) into a single shorter prefix. A router then advertises, that is announces to the other routers, one route instead of several. Example: the four networks 172.16.4.0/24 to 172.16.7.0/24. Below, only the 3rd octet is written in binary, and the space shows where the common bits end.
+
+```text
+172.16.4.0 = 172.16.000001 00.0
+172.16.5.0 = 172.16.000001 01.0
+172.16.6.0 = 172.16.000001 10.0
+172.16.7.0 = 172.16.000001 11.0
+             <- 22 bits ->
+```
+
+The first 22 bits are common (8 + 8 + 6): the aggregated route is **172.16.4.0/22**. Quick method: 4 networks = 2^2, so the prefix is 2 bits shorter: 24 - 2 = 22. An aggregation is **exact** when it contains the grouped networks and nothing else. For networks of the same size, there are three conditions: there are 2, 4, 8, 16... of them (a power of 2), they are contiguous (they follow each other with no gap), and the first one is aligned (4 is a multiple of 4).
+
+Counter-example: 192.168.1.0/24 to 192.168.4.0/24. The smallest block that contains them all is 192.168.0.0/21. A /22 is not enough: in the 3rd octet, it covers 0 to 3 or 4 to 7. The /21 covers 0 to 7, so it also takes in 0, 5, 6 and 7, which are not in the list: the aggregation is not exact. If those other networks exist elsewhere, the route would be wrong.
+
+### Your turn
+
+1. You have `10.50.0.0/24`. Needs (machines, without the gateway): administration 60, workshops 28, school library 12, video surveillance 5, one link between two routers. Draw up the complete VLSM plan and state the free space.
+2. Are these networks written correctly? 192.168.8.64/26, 192.168.8.96/26, 172.16.12.0/22, 10.0.6.0/23, 10.0.5.0/23.
+3. Can the networks 192.168.50.64/26 and 192.168.50.96/27 coexist in the same plan?
+4. Aggregate 10.1.8.0/24 to 10.1.15.0/24 into a single route.
+5. A colleague suggests aggregating 192.168.6.0/24 and 192.168.7.0/24 into 192.168.6.0/23, then 192.168.7.0/24 and 192.168.8.0/24 into 192.168.7.0/23. What do you think?
+
+### Solution
+
+1. Needs with the gateway: 61, 29, 13, 6, 2. Already sorted.
+   • Administration 61: /26 (62). **10.50.0.0/26**, hosts .1 to .62, broadcast .63.
+   • Workshops 29: /27 (30). **10.50.0.64/27**, hosts .65 to .94, broadcast .95.
+   • School library 13: /28 (14). **10.50.0.96/28**, hosts .97 to .110, broadcast .111.
+   • Video surveillance 6: /29 (6, just enough). **10.50.0.112/29**, hosts .113 to .118, broadcast .119. No margin: a /28 would be safer if cameras are to be added.
+   • Link: /30. **10.50.0.120/30**, hosts .121 and .122, broadcast .123.
+   • Free: the first free address is .124. It is a multiple of 4 but not of 8, so the largest block that can start there has 4 addresses: 10.50.0.124/30. The next one starts at .128: 10.50.0.128/25 (half of the /24 remains available).
+2. 192.168.8.64/26: correct (64 is a multiple of 64). 192.168.8.96/26: **wrong**, 96 is not a multiple of 64 (it would be 192.168.8.64/26). 172.16.12.0/22: correct (12 is a multiple of 4). 10.0.6.0/23: correct (6 is even). 10.0.5.0/23: **wrong** (5 is odd, the network is 10.0.4.0/23).
+3. No. 192.168.50.64/26 covers .64 to .127, and 192.168.50.96/27 (.96 to .127) is entirely inside it: **overlap**. Two router interfaces cannot have networks that overlap.
+4. There are 8 networks and 8 = 2^3, so the prefix is 3 bits shorter: 24 - 3 = 21. They are contiguous, and the first one starts at 8, a multiple of 8: **10.1.8.0/21**.
+5. The first aggregation is correct (6 is even). The second is wrong: 192.168.7.0/23 is not aligned (7 is odd); the /23 that contains 192.168.7.0 is 192.168.6.0/23. 192.168.7.0/24 and 192.168.8.0/24 cannot be aggregated exactly: the smallest block that contains both is 192.168.0.0/20 (a /21 covers 0 to 7 or 8 to 15, never 7 and 8 together).
+"""
+
+    quiz {
+      pick: 5
+      question "In what order are subnets assigned in VLSM?" {
+        + "from the largest need to the smallest"
+        - "from the smallest need to the largest"
+        - "in alphabetical order of the departments"
+        - "in any order, it makes no difference"
+        explanation: "When you start with the largest blocks, each following block naturally falls on a valid boundary. When you start with the small ones, you risk leaving holes in the plan."
+      }
+
+      question "A department has 25 machines plus its gateway. Which prefix should it get?" {
+        - "/28"
+        + "/27"
+        - "/26"
+        - "/25"
+        explanation: "26 addresses are needed. A /28 only offers 14, a /27 offers 30: it is the smallest that is enough. A /26 (62) would work but would waste 36 addresses."
+      }
+
+      question "Is the network 192.168.8.96/26 written correctly?" {
+        - "yes"
+        + "no, 96 is not a multiple of 64: the network is 192.168.8.64/26"
+        - "no, a /26 must start at .0"
+        - "no, the network is 192.168.8.128/26"
+        explanation: "A /26 has blocks of 64: it can only start at .0, .64, .128 or .192. The address .96 belongs to the block .64 to .127, so to the network 192.168.8.64/26."
+      }
+
+      question "Can 192.168.50.64/26 and 192.168.50.96/27 coexist?" {
+        - "yes, their prefixes are different"
+        + "no, 192.168.50.96/27 is contained in 192.168.50.64/26"
+        - "yes, if you put them on two VLANs"
+        - "no, because a /27 cannot follow a /26"
+        explanation: "192.168.50.64/26 covers .64 to .127 and 192.168.50.96/27 covers .96 to .127: the ranges overlap. A VLAN changes nothing: the computers of the /26 would think that those of the /27 are in their own network."
+      }
+
+      question "Which route exactly aggregates 172.16.4.0/24, 172.16.5.0/24, 172.16.6.0/24 and 172.16.7.0/24?" {
+        - "172.16.4.0/23"
+        - "172.16.0.0/21"
+        + "172.16.4.0/22"
+        - "172.16.4.0/24"
+        explanation: "Four contiguous /24 networks, and 4 is a multiple of 4: 24 - 2 = /22. 172.16.4.0/23 only covers two of them; 172.16.0.0/21 covers eight, four of them too many."
+      }
+
+      question "Which route exactly aggregates 10.1.8.0/24 to 10.1.15.0/24?" {
+        - "10.1.8.0/22"
+        + "10.1.8.0/21"
+        - "10.1.0.0/20"
+        - "10.1.8.0/20"
+        explanation: "Eight contiguous /24s (2^3): 24 - 3 = /21, and 8 is properly aligned on a block of 8. 10.1.8.0/22 only covers four. 10.1.0.0/20 covers sixteen."
+      }
+
+      question "Is the network 10.0.5.0/23 written correctly?" {
+        + "no, with a /23 the 3rd octet must be even: the network is 10.0.4.0/23"
+        - "yes"
+        - "no, the network is 10.0.6.0/23"
+        - "no, a /23 must start at 10.0.0.0"
+        explanation: "With a /23, the block is 2 in the 3rd octet: only even numbers will do. 5 is in the 4-5 block, so the network is 10.0.4.0/23."
+      }
+
+      question "For a link between two routers, which prefix saves the most addresses?" {
+        - "/24"
+        - "/29"
+        - "/30"
+        + "/31"
+        explanation: "A /30 uses 4 addresses for 2 hosts. A /31 (RFC 3021) uses 2, both assignable on a point-to-point link. The /30 is still very common and accepted by all devices."
+      }
+
+      question "In the VLSM plan of 192.168.50.0/24 (computers /25, Wi-Fi /26, servers /27), where does the servers network start?" {
+        - "192.168.50.128"
+        + "192.168.50.192"
+        - "192.168.50.160"
+        - "192.168.50.224"
+        explanation: "Computers: .0 to .127, Wi-Fi: .128 to .191. The next block starts at .192, a multiple of 32: it suits the servers' /27."
+      }
+
+      question "Why do you add 1 to the number of machines of each network?" {
+        - "for the broadcast address"
+        - "for the network address"
+        + "for the router interface that serves as the gateway"
+        - "for the DHCP server"
+        explanation: "The gateway takes up one host address of the network. The network address and the broadcast are already removed by the formula 2^h - 2: counting them a second time would be a mistake."
+      }
+
+      question "Can 192.168.7.0/24 and 192.168.8.0/24 be aggregated exactly into 192.168.7.0/23?" {
+        - "yes, they are contiguous"
+        + "no, 192.168.7.0/23 is not aligned: the /23 that contains 7 is 192.168.6.0/23"
+        - "yes, if both are private"
+        - "no, you can only aggregate /16s"
+        explanation: "Being contiguous is not enough: the first network must be aligned on the size of the aggregated block. With a /23, the 3rd octet must be even; 7 is not. These two networks cannot be aggregated exactly into any prefix."
+      }
+
+      question "What is the main benefit of route aggregation?" {
+        - "increasing the number of hosts in each network"
+        + "advertising one route instead of several, to reduce routing tables"
+        - "encrypting the traffic between sites"
+        - "removing the need for a gateway"
+        explanation: "A head office router can advertise 172.16.4.0/22 instead of four /24s. The tables are smaller, and a change inside one site does not force you to modify the routes of the others."
+      }
+
+      question "A video surveillance system has 5 cameras plus the gateway. Which prefix gives the smallest network that is enough?" {
+        - "/30"
+        + "/29"
+        - "/28"
+        - "/27"
+        explanation: "6 addresses are needed; a /29 offers exactly 6 hosts. It is a tight fit: a single added camera will no longer fit. A /28 (14 hosts) leaves a margin, which is often preferable."
+      }
+    }
+  }
+
+  module "outils-erreurs" {
+    title: "Chapter 9: checking your calculations and diagnosing classic errors"
+    duration: "40min"
+    content: """
+You can now calculate everything by hand. At work, you then check with a tool, and above all you have to be able to **recognize an addressing error on a machine that does not work**.
+
+### Tool 1: Python, already installed on Debian and Ubuntu
+
+You do not need to know Python: copy the command without the `$` sign and change only what is between the single quotes, the address and its prefix. For this first example, choose a prefix from /8 to /30. The tool used here, `ipaddress`, is supplied with Python and does all the calculations of this course. It works offline, on both Linux and Windows. On Windows, install Python first (python.org), then type `python` instead of `python3`.
+
+```text
+$ python3 -c "import ipaddress as i; n=i.ip_interface('172.16.45.200/20').network; print(n, n.netmask, n.broadcast_address, n.num_addresses-2)"
+172.16.32.0/20 255.255.240.0 172.16.47.255 4094
+```
+
+The result gives, in this order: the network, the mask, the broadcast and the number of hosts. `num_addresses` counts all the addresses of the block, so the command takes away 2.
+
+List the subnets of a split (`new_prefix` is the new prefix you want):
+
+```text
+$ python3 -c "import ipaddress as i; print(*i.ip_network('192.168.10.0/24').subnets(new_prefix=26))"
+192.168.10.0/26 192.168.10.64/26 192.168.10.128/26 192.168.10.192/26
+```
+
+`ip_network` is strict: it refuses an address that is not a network address, which detects the alignment errors of chapter 8. Read only the last line of the error below: `has host bits set` means that some host bits are 1, so this address is not the start of a network.
+
+```text
+$ python3 -c "import ipaddress as i; print(i.ip_network('192.168.50.32/26'))"
+Traceback (most recent call last):
+...
+ValueError: 192.168.50.32/26 has host bits set
+```
+
+### Tool 2: ipcalc (Debian, Ubuntu)
+
+`sudo apt install ipcalc` installs a command-line calculator. The `-b` option removes the binary display. The layout varies a little between versions; with Debian's `ipcalc` package you get output of this kind:
+
+```text
+$ ipcalc -b 192.168.5.77/27
+Address:   192.168.5.77
+Netmask:   255.255.255.224 = 27
+Wildcard:  0.0.0.31
+=>
+Network:   192.168.5.64/27
+HostMin:   192.168.5.65
+HostMax:   192.168.5.94
+Broadcast: 192.168.5.95
+Hosts/Net: 30                    Class C, Private Internet
+```
+
+`HostMin` and `HostMax` are the first and the last host, and `Hosts/Net` is the number of hosts. Ignore `Class C`: it is the old vocabulary of chapter 2. Without `-b`, ipcalc also displays each address in binary, with a space at the boundary between network and host: it is a good way to check your conversions from chapter 1.
+
+### Tool 3: an addressing plan checker
+
+The small script below (in the code block) reads a text file that describes your plan and reports three errors: a misaligned network, a network that is too small, an overlap between two networks (found with the Python function `overlaps()`). You do not need to understand the code. Save it as `check-plan.py`. In the same directory, write your plan in `plan.txt`, one network per line: a name without spaces, the network, the number of hosts needed. Then open a terminal in that directory and run `python3 check-plan.py plan.txt`. You will use it for the mini-project of chapter 10.
+
+### The classic errors, and how to recognize them
+
+| Symptom | Likely cause | Check |
+|---|---|---|
+| Address in 169.254.x.x | DHCP did not answer | link, VLAN, DHCP relay, full scope |
+| The computer reaches its neighbors but not the Internet | gateway missing, wrong, or outside the computer's network | `ip route`, `Get-NetIPConfiguration`, network calculation |
+| Some neighbors answer, others do not | mask differs from one computer to another | compare the prefixes of each computer |
+| Random drops, address conflict message on Windows | same address on two machines | `ip neigh`, `arp -a`, take static addresses out of the range handed out by DHCP |
+| The VPN (a protected link to the company over the Internet) connects but nothing answers | same network on both sides (often 192.168.1.0/24) | choose uncommon internal ranges |
+| The networks of two sites get 'mixed up' | overlapping ranges | check the plan, checker script |
+| A new department runs short of addresses | network too tight, no margin | plan a 20 to 30% margin or a reserve block |
+
+Other common errors in calculations:
+• counting the network address and the broadcast as hosts;
+• forgetting the gateway in the number of machines;
+• writing `172.16.0.0/12` but using 172.32.x.x;
+• reasoning in classes ('10.x is necessarily a /8');
+• believing that an address ending in .0 or .255 is always forbidden;
+• placing static addresses (servers, printers) in the range handed out by DHCP: sooner or later, DHCP assigns the same address to a computer.
+
+### Your turn
+
+Diagnose each situation and suggest a fix.
+1. Linux computer: `ip -4 -br addr` shows `eth0 UP 192.168.1.50/24`; `ip route` shows only `192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.50`. The computer reaches the printer 192.168.1.20 but not the Internet.
+2. Windows computer: address 10.0.20.15, mask 255.255.255.0, gateway 10.0.21.1. The network is planned as a /23.
+3. Server set statically to 192.168.10.100/24; the network's DHCP hands out 192.168.10.50 to 192.168.10.150. Every two or three days, the server becomes unreachable for a few minutes.
+4. A remote worker on a 192.168.1.0/24 home network connects to the company VPN, whose internal network is also 192.168.1.0/24. They cannot reach the file server 192.168.1.10.
+5. A plan file contains `computers 10.0.3.0/22 300`. What will the checker script say?
+
+### Solution
+
+1. There is **no default route**: no `default via` line. The computer reaches its local network but does not know where to send the rest. Temporary fix: `sudo ip route add default via 192.168.1.1` (if .1 really is the router); permanent fix in the network configuration (NetworkManager, netplan, `/etc/network/interfaces`) or on the DHCP side (router option).
+2. With the /24 mask, the computer is in 10.0.20.0/24 and the gateway 10.0.21.1 is outside its network. The planned network is 10.0.20.0/23 (10.0.20.0 to 10.0.21.255): you must correct the **mask** to 255.255.254.0, and the gateway becomes reachable again.
+3. **Address conflict**: the server's static address is in the DHCP range. When DHCP hands it out to a computer, two machines answer. Fix: move the server out of the range (for example 192.168.10.10), or exclude .100 from the scope, or make a DHCP reservation (DHCP then keeps this address for this server only).
+4. The two networks are identical: for the computer, 192.168.1.10 is **local**, so it looks for it with ARP at home instead of going through the tunnel. Fix on the company side: use less common internal ranges (for example in 10.0.0.0/8 or 172.16.0.0/12, with subnets picked at random), which is what the plan of chapter 10 does.
+5. `ERROR computers: 10.0.3.0/22 has host bits set`: with a /22, the block is 4 in the 3rd octet, and 3 is not a multiple of 4. The right network is 10.0.0.0/22 (1,022 hosts, enough for 300).
+"""
+
+    codeblock "python" {
+      title: "check-plan.py: check an addressing plan (alignment, size, overlap)"
+      code: """
+#!/usr/bin/env python3
+# Usage: python3 check-plan.py plan.txt
+# One line per network: name  network/prefix  hosts_needed (gateway included)
+import ipaddress, sys
+
+networks = []
+for line in open(sys.argv[1], encoding="utf-8"):
+    line = line.split("#")[0].strip()       # ignores comments
+    if not line:
+        continue
+    name, prefix, need = line.split()
+    try:
+        net = ipaddress.ip_network(prefix)  # refuses a misaligned network
+    except ValueError as e:
+        print(f"ERROR {name}: {e}")
+        continue
+    available = net.num_addresses - 2 if net.prefixlen < 31 else net.num_addresses
+    status = "OK" if available >= int(need) else "TOO SMALL"
+    print(f"{status:10} {name:12} {str(net):18} hosts {available:>5} / need {need}")
+    networks.append((name, net))
+
+for i, (n1, a) in enumerate(networks):
+    for n2, b in networks[i + 1:]:
+        if a.overlaps(b):
+            print(f"OVERLAP: {n1} ({a}) and {n2} ({b})")
+"""
+    }
+
+    codeblock "text" {
+      title: "Example of a plan.txt file and its result"
+      code: """
+# name     network           hosts (gateway included)
+computers  192.168.50.0/25   101
+wifi       192.168.50.128/26 51
+servers    192.168.50.192/27 26
+mistake    192.168.50.32/26  20
+# End of plan.txt. Below: the command to run and its result (do not copy them into the file)
+
+$ python3 check-plan.py plan.txt
+OK         computers    192.168.50.0/25    hosts   126 / need 101
+OK         wifi         192.168.50.128/26  hosts    62 / need 51
+OK         servers      192.168.50.192/27  hosts    30 / need 26
+ERROR mistake: 192.168.50.32/26 has host bits set
+"""
+    }
+
+    quiz {
+      pick: 5
+      question "What does the Python error 'has host bits set' mean when you pass 192.168.50.32/26 to ip_network?" {
+        - "the address is public"
+        + "192.168.50.32 does not start a /26 network"
+        - "the /26 prefix does not exist"
+        - "the network overlaps another network"
+        explanation: "With a /26, networks start at .0, .64, .128, .192. The address .32 has host bits at 1: it is not a network address, the right network is 192.168.50.0/26. ip_network refuses it; ip_interface would accept it, because it is a valid host address."
+      }
+
+      question "A Linux computer reaches the machines of its network but not the Internet, and ip route shows no default line. What is the cause?" {
+        - "the mask is too long"
+        + "no default gateway is configured"
+        - "DNS is down"
+        - "the network card is disabled"
+        explanation: "Without a default route, the kernel does not know where to send packets meant for other networks. A DNS outage would prevent names from being resolved, but a ping to an external IP address would still work."
+      }
+
+      question "A server has the static address 192.168.10.100 while DHCP hands out .50 to .150. What is the risk?" {
+        - "none, DHCP always detects static addresses"
+        + "an address conflict when DHCP assigns .100 to another computer"
+        - "the server switches to APIPA"
+        - "the server receives two addresses"
+        explanation: "Many DHCP servers test the address before assigning it, but if the server is switched off at that moment, the conflict happens. Static addresses must be outside the scope, or be covered by an exclusion or a reservation."
+      }
+
+      question "Windows computer: 10.0.20.15, mask 255.255.255.0, gateway 10.0.21.1. The network is planned as a /23. What should be corrected?" {
+        - "the gateway, to 10.0.20.1"
+        + "the mask, to 255.255.254.0"
+        - "the address, to 10.0.21.15"
+        - "nothing, the configuration is correct"
+        explanation: "The planned network is 10.0.20.0/23, which contains the gateway 10.0.21.1. It is the /24 mask that leaves the gateway out. Changing the gateway would hide the problem, but the computer would still not see half of its network."
+      }
+
+      question "Why avoid 192.168.1.0/24 for the internal network of a company with remote workers on a VPN?" {
+        - "because this range is public"
+        - "because it only allows 14 hosts"
+        + "because many home routers already use it"
+        - "because it is reserved for documentation"
+        explanation: "If the home network and the company network are identical, the computer treats the servers as local and does not go through the tunnel. Choosing an uncommon subnet in 10.0.0.0/8 or 172.16.0.0/12 avoids the problem."
+      }
+
+      question "Which ipcalc option removes the binary display?" {
+        - "-s"
+        + "-b"
+        - "-n"
+        - "-x"
+        explanation: "In Debian's ipcalc package, -b (or --nobinary) removes the binary representation. The -s option is used to split a network into subnets of given sizes."
+      }
+
+      question "In ipcalc output, what does the HostMin line show?" {
+        - "the network address"
+        + "the first usable host address"
+        - "the minimum number of hosts"
+        - "the shortest possible mask"
+        explanation: "HostMin is the first host (network + 1) and HostMax the last one (broadcast - 1). The network address appears on the Network line, the number of hosts on Hosts/Net."
+      }
+
+      question "Some computers in a classroom see each other, others do not, although they are on the same switch and the same VLAN. What should you check first?" {
+        - "the Windows version"
+        + "that all the computers have the same mask"
+        - "the DNS server"
+        - "the speed of the ports"
+        explanation: "With different masks, each computer calculates a different network and some send to the gateway what should be local. DNS plays no part in a ping by IP address."
+      }
+
+      question "Which function of the Python ipaddress module tells whether two networks overlap?" {
+        - "subnets()"
+        - "hosts()"
+        + "overlaps()"
+        - "supernet()"
+        explanation: "a.overlaps(b) returns True if the two networks have at least one address in common. subnets() splits, hosts() lists the hosts, supernet() gives the parent network."
+      }
+
+      question "What does num_addresses return for the network 192.168.10.0/26 created with ip_network?" {
+        - "62"
+        + "64"
+        - "26"
+        - "63"
+        explanation: "num_addresses counts all the addresses of the block, network and broadcast included: 2^6 = 64. For usable hosts, take away 2, which gives 62."
+      }
+
+      question "The plan file contains 'computers 10.0.3.0/22 300'. What must be corrected?" {
+        - "the number of hosts, a /22 only contains 254"
+        + "the address: with a /22 the network that contains 10.0.3.0 is 10.0.0.0/22"
+        - "nothing, the line is correct"
+        - "the prefix, a /22 is forbidden in 10.0.0.0/8"
+        explanation: "With a /22, the block is 4 in the 3rd octet: the network must start at 0, 4, 8... 10.0.0.0/22 offers 1,022 hosts, far more than enough for 300."
+      }
+
+      question "The computer does get a DHCP address from the right network, but a ping to 8.8.8.8 fails although the gateway answers. What is ruled out as the cause?" {
+        - "the router's firewall"
+        - "the router's outbound route"
+        + "a complete break in the link between the computer and the gateway"
+        - "the router's NAT"
+        explanation: "The gateway answers, so the computer can communicate with it. You still need to check the computer's mask and default route, then the router and the Internet access."
+      }
+    }
+  }
+
+  module "synthese-pme" {
+    title: "Chapter 10: putting it together, the addressing plan of a small business on three sites"
+    duration: "40min"
+    content: """
+This last chapter brings the whole course together in a single piece of work: building, checking and documenting the addressing plan of a small business. You will use conversions (chapter 1), masks (chapter 3), the calculation of the network and the broadcast (chapter 4), private ranges (chapter 6), FLSM splitting (chapter 7), VLSM and aggregation (chapter 8), then the checker script (chapter 9).
+
+### The situation
+
+A small manufacturing business has three sites linked by VPN tunnels between their routers:
+• the **headquarters** (offices, servers, IP telephony);
+• the **workshop** (production, with PLCs: small computers that control the machines);
+• a sales **branch**.
+
+The IT manager wants a clean plan: one block per site, networks separated by use (one VLAN per network), a single route per site between the routers, and room for a fourth site. The machine counts below **already include a 20% margin**.
+
+| Site | Network | Machines |
+|---|---|---|
+| Headquarters | Computers | 180 |
+| Headquarters | Wi-Fi | 90 |
+| Headquarters | IP telephony | 50 |
+| Headquarters | Servers | 20 |
+| Headquarters | Printers | 12 |
+| Headquarters | Management (switches, access points) | 8 |
+| Workshop | Computers | 60 |
+| Workshop | Wi-Fi | 40 |
+| Workshop | PLCs | 25 |
+| Workshop | Printers | 5 |
+| Workshop | Management | 5 |
+| Branch | Computers | 20 |
+| Branch | Wi-Fi | 15 |
+| Branch | Printers | 3 |
+| Branch | Management | 4 |
+
+You also need three links between routers: headquarters-workshop, headquarters-branch, workshop-branch.
+
+### Step 1: choose the private block
+
+Take a private RFC 1918 range, but **not** 192.168.0.0/24 or 192.168.1.0/24: these are the default networks of most home routers. An employee working from home behind their home router would have the same network as the company, and the VPN would not work (chapter 9). Choose an uncommon block in 10.0.0.0/8: **10.42.0.0/20** (10.42.0.0 to 10.42.15.255, 4,096 addresses).
+
+### Step 2: a block of the same size for each site (FLSM)
+
+The biggest site is the headquarters. Add the gateway to each network, then calculate the block sizes:
+
+| Headquarters network | + gateway | Prefix | Block |
+|---|---|---|---|
+| Computers | 181 | /24 (254) | 256 |
+| Wi-Fi | 91 | /25 (126) | 128 |
+| IP telephony | 51 | /26 (62) | 64 |
+| Servers | 21 | /27 (30) | 32 |
+| Printers | 13 | /28 (14) | 16 |
+| Management | 9 | /28 (14) | 16 |
+
+Total: 256 + 128 + 64 + 32 + 16 + 16 = **512 addresses**. A /23 would be just enough, with no room at all to grow. So each site gets a **/22 (1,024 addresses)**. Splitting 10.42.0.0/20 into /22s is FLSM: you borrow 22 - 20 = 2 bits, so you get 2^2 = 4 blocks. The mask of a /22 is 255.255.252.0, so the blocks start every 256 - 252 = 4 in the 3rd octet: 0, 4, 8 and 12.
+
+| Block | Use |
+|---|---|
+| 10.42.0.0/22 | Headquarters |
+| 10.42.4.0/22 | Workshop |
+| 10.42.8.0/22 | Branch |
+| 10.42.12.0/22 | Links (10.42.12.0/24) and reserve |
+
+Advantage: each router advertises **a single route per site** (a /22), and the whole company fits into **a single route, 10.42.0.0/20**. This is the aggregation of chapter 8, planned from the start.
+
+### Step 3: the headquarters VLSM, step by step
+
+Assign the blocks from the largest to the smallest, each one just after the previous one:
+
+| Network | Network address | Mask | Gateway | Hosts | Broadcast |
+|---|---|---|---|---|---|
+| Computers | 10.42.0.0/24 | 255.255.255.0 | 10.42.0.1 | 10.42.0.1 to 10.42.0.254 | 10.42.0.255 |
+| Wi-Fi | 10.42.1.0/25 | 255.255.255.128 | 10.42.1.1 | 10.42.1.1 to 10.42.1.126 | 10.42.1.127 |
+| IP telephony | 10.42.1.128/26 | 255.255.255.192 | 10.42.1.129 | 10.42.1.129 to 10.42.1.190 | 10.42.1.191 |
+| Servers | 10.42.1.192/27 | 255.255.255.224 | 10.42.1.193 | 10.42.1.193 to 10.42.1.222 | 10.42.1.223 |
+| Printers | 10.42.1.224/28 | 255.255.255.240 | 10.42.1.225 | 10.42.1.225 to 10.42.1.238 | 10.42.1.239 |
+| Management | 10.42.1.240/28 | 255.255.255.240 | 10.42.1.241 | 10.42.1.241 to 10.42.1.254 | 10.42.1.255 |
+
+Alignment check: 128 is a multiple of 64, 192 of 32, 224 of 16, 240 of 16. The rest of the headquarters block, **10.42.2.0/23**, is free.
+
+One calculation in detail, for telephony: 51 hosts require 6 host bits (2^6 - 2 = 62), so /26 and a block of 64. The block starts at 10.42.1.128; it ends at 128 + 64 - 1 = 191: that is the broadcast.
+
+### Step 4: the links between routers
+
+A point-to-point link has only two useful addresses: a /30 is enough (2^2 - 2 = 2). Take them from 10.42.12.0/24:
+
+| Link | Network | Router A | Router B | Broadcast |
+|---|---|---|---|---|
+| Headquarters - workshop | 10.42.12.0/30 | 10.42.12.1 | 10.42.12.2 | 10.42.12.3 |
+| Headquarters - branch | 10.42.12.4/30 | 10.42.12.5 | 10.42.12.6 | 10.42.12.7 |
+| Workshop - branch | 10.42.12.8/30 | 10.42.12.9 | 10.42.12.10 | 10.42.12.11 |
+
+Note: RFC 3021 also allows /31s on point-to-point links (two addresses, with no network or broadcast address), if both routers support it.
+
+### Step 5: the team's rules
+
+A plan is only useful if everyone applies it the same way. Write down the conventions:
+• the **gateway** is always the first usable address of the network;
+• in the computer and Wi-Fi networks, only the gateway has a **static address** (set by hand). **DHCP** hands out all the other usable addresses. For the headquarters computers: gateway 10.42.0.1, DHCP from 10.42.0.2 to 10.42.0.254. There are enough addresses, because you already counted the gateway (+1) when you chose the prefix;
+• servers, printers and management: static addresses or DHCP reservations, **never** in a range that is handed out;
+• each network is recorded with its prefix, mask, gateway, VLAN and use in a shared table;
+• the **firewall** limits access to the sensitive networks: only the computers that need it can reach the management and PLC networks, never the whole Wi-Fi.
+
+### Step 6: check with the script
+
+Write the whole plan in `plan.txt` (code block below) and run `check-plan.py` from chapter 9. The script must answer `OK` everywhere, with no `ERROR` or `OVERLAP`. If a line shows `TOO SMALL`, increase the block size and move the block to a valid boundary.
+
+### Step 7: test on a computer
+
+On a headquarters computer using DHCP, check in this order:
+1. `ping 127.0.0.1`: the computer's TCP/IP stack works (loopback, 127.0.0.0/8);
+2. the address received is in the right network, and not in 169.254.x.x (APIPA, RFC 3927: DHCP did not answer);
+3. `ping` the gateway (10.42.0.1);
+4. `ping` a machine at another site, for example the workshop printer 10.42.4.162 (10.42.4.161 is the gateway of that network): this proves the routes between sites.
+
+On Linux: `ip -4 -br addr` and `ip route`. On Windows: `ipconfig` or `Get-NetIPConfiguration` in PowerShell.
+
+### Your turn
+
+1. Draw up the VLSM plan of the **workshop** within 10.42.4.0/22: network, gateway, host range, broadcast, then the free space.
+2. Draw up the VLSM plan of the **branch** within 10.42.8.0/22. Watch out for the Wi-Fi.
+3. A fourth site is to open: 70 computers and 20 Wi-Fi devices. Suggest a block for this site without leaving 10.42.0.0/20 and without overlapping the links, then its VLSM plan.
+4. At the branch, a Wi-Fi computer is configured by hand: 10.42.8.40, mask 255.255.255.224, gateway 10.42.8.1. It cannot reach anything outside its own network. Why?
+5. A headquarters computer shows 169.254.33.10 after a switch was replaced. What do you check?
+
+### Solution
+
+1. **Workshop** (needs with the gateway: 61, 41, 26, 6, 6):
+
+| Network | Network address | Gateway | Hosts | Broadcast |
+|---|---|---|---|---|
+| Computers (61) | 10.42.4.0/26 | 10.42.4.1 | .1 to .62 | 10.42.4.63 |
+| Wi-Fi (41) | 10.42.4.64/26 | 10.42.4.65 | .65 to .126 | 10.42.4.127 |
+| PLCs (26) | 10.42.4.128/27 | 10.42.4.129 | .129 to .158 | 10.42.4.159 |
+| Printers (6) | 10.42.4.160/29 | 10.42.4.161 | .161 to .166 | 10.42.4.167 |
+| Management (6) | 10.42.4.168/29 | 10.42.4.169 | .169 to .174 | 10.42.4.175 |
+
+Free: 10.42.4.176/28, 10.42.4.192/26, 10.42.5.0/24 and 10.42.6.0/23. The computers' network is almost full (61 of 62 addresses used): the margin is already counted, but if the workshop grows further, you will have to move this network to a free /25, for example 10.42.5.0/25. Making it bigger in place would overlap the Wi-Fi network.
+
+2. **Branch** (needs with the gateway: 21, 16, 5, 4; the printers and management both get a /29, and the order between them changes nothing). The Wi-Fi asks for 16 addresses: a /28 only offers 14, so you need a **/27**.
+
+| Network | Network address | Gateway | Hosts | Broadcast |
+|---|---|---|---|---|
+| Computers (21) | 10.42.8.0/27 | 10.42.8.1 | .1 to .30 | 10.42.8.31 |
+| Wi-Fi (16) | 10.42.8.32/27 | 10.42.8.33 | .33 to .62 | 10.42.8.63 |
+| Printers (4) | 10.42.8.64/29 | 10.42.8.65 | .65 to .70 | 10.42.8.71 |
+| Management (5) | 10.42.8.72/29 | 10.42.8.73 | .73 to .78 | 10.42.8.79 |
+
+Free: 10.42.8.80/28, 10.42.8.96/27, 10.42.8.128/25, 10.42.9.0/24 and 10.42.10.0/23.
+
+3. Needs: 71 (/25, 128) and 21 (/27, 32), that is 160 addresses. The block 10.42.12.0/22 already contains the links in 10.42.12.0/24. That leaves 10.42.13.0/24 and **10.42.14.0/23**; take the /23 to keep a margin (14 is a multiple of 2, so the alignment is good). Plan: computers 10.42.14.0/25 (gateway 10.42.14.1, broadcast 10.42.14.127), Wi-Fi 10.42.14.128/27 (gateway 10.42.14.129, broadcast 10.42.14.159). The site advertises 10.42.14.0/23, and the route 10.42.0.0/20 remains valid. 10.42.16.0/23 would be outside the /20; 10.42.13.0/23 is misaligned.
+
+4. 255.255.255.224 = /27. 10.42.8.40 is in **10.42.8.32/27** (32 ≤ 40 < 64), the Wi-Fi network. The gateway 10.42.8.1 is in 10.42.8.0/27, the other network: it is outside the computer's network, so the computer cannot reach it. The right gateway is **10.42.8.33**. Better: set the computer back to DHCP.
+
+5. 169.254.x.x is an **APIPA** address: the computer received no DHCP reply. After a switch replacement, check the port first: active link, right VLAN (the one for computers), then the DHCP relay (helper) on the headquarters router and the DHCP scope. Then `ipconfig /renew` in an administrator Command Prompt on Windows, or restart the DHCP client on Linux.
+
+### Going further
+• RFC 1918, Address Allocation for Private Internets, IETF: https://www.rfc-editor.org/rfc/rfc1918
+• RFC 4632, Classless Inter-domain Routing (CIDR), IETF: https://www.rfc-editor.org/rfc/rfc4632
+• RFC 950, Internet Standard Subnetting Procedure, IETF: https://www.rfc-editor.org/rfc/rfc950
+• RFC 3927, Dynamic Configuration of IPv4 Link-Local Addresses, IETF: https://www.rfc-editor.org/rfc/rfc3927
+• IANA IPv4 Special-Purpose Address Registry, IANA: https://www.iana.org/assignments/iana-ipv4-special-registry/
+• Documentation of the ipaddress module, Python Software Foundation: https://docs.python.org/3/library/ipaddress.html
+"""
+
+    codeblock "text" {
+      title: "plan.txt of the small business and the result of check-plan.py"
+      code: """
+# name        network         hosts needed (gateway included)
+# Headquarters: 10.42.0.0/22
+hq-computers  10.42.0.0/24    181
+hq-wifi       10.42.1.0/25    91
+hq-voip       10.42.1.128/26  51
+hq-servers    10.42.1.192/27  21
+hq-printers   10.42.1.224/28  13
+hq-mgmt       10.42.1.240/28  9
+# Workshop: 10.42.4.0/22
+ws-computers  10.42.4.0/26    61
+ws-wifi       10.42.4.64/26   41
+ws-plc        10.42.4.128/27  26
+ws-printers   10.42.4.160/29  6
+ws-mgmt       10.42.4.168/29  6
+# Branch: 10.42.8.0/22
+br-computers  10.42.8.0/27    21
+br-wifi       10.42.8.32/27   16
+br-printers   10.42.8.64/29   4
+br-mgmt       10.42.8.72/29   5
+# Links between routers: 10.42.12.0/24
+link-hq-ws    10.42.12.0/30   2
+link-hq-br    10.42.12.4/30   2
+link-ws-br    10.42.12.8/30   2
+# End of plan.txt. Below: the command to run and its result (do not copy them into the file)
+
+$ python3 check-plan.py plan.txt
+OK         hq-computers 10.42.0.0/24       hosts   254 / need 181
+OK         hq-wifi      10.42.1.0/25       hosts   126 / need 91
+OK         hq-voip      10.42.1.128/26     hosts    62 / need 51
+OK         hq-servers   10.42.1.192/27     hosts    30 / need 21
+OK         hq-printers  10.42.1.224/28     hosts    14 / need 13
+OK         hq-mgmt      10.42.1.240/28     hosts    14 / need 9
+OK         ws-computers 10.42.4.0/26       hosts    62 / need 61
+OK         ws-wifi      10.42.4.64/26      hosts    62 / need 41
+OK         ws-plc       10.42.4.128/27     hosts    30 / need 26
+OK         ws-printers  10.42.4.160/29     hosts     6 / need 6
+OK         ws-mgmt      10.42.4.168/29     hosts     6 / need 6
+OK         br-computers 10.42.8.0/27       hosts    30 / need 21
+OK         br-wifi      10.42.8.32/27      hosts    30 / need 16
+OK         br-printers  10.42.8.64/29      hosts     6 / need 4
+OK         br-mgmt      10.42.8.72/29      hosts     6 / need 5
+OK         link-hq-ws   10.42.12.0/30      hosts     2 / need 2
+OK         link-hq-br   10.42.12.4/30      hosts     2 / need 2
+OK         link-ws-br   10.42.12.8/30      hosts     2 / need 2
+"""
+    }
+
+    quiz {
+      pick: 10
+      question "The network for the headquarters computers has 180 machines, not counting the gateway. Which prefix do you choose?" {
+        - "/25"
+        + "/24"
+        - "/23"
+        - "/26"
+        explanation: "180 + 1 gateway = 181 hosts. A /25 only offers 126; a /24 offers 254, it is the smallest that is enough. A /23 (510 hosts) would waste half the block."
+      }
+
+      question "Why are VLSM blocks assigned from the largest to the smallest?" {
+        - "so that the small networks get the lowest addresses"
+        + "so that each block starts on a valid boundary without leaving holes"
+        - "because routers refuse a small network placed before a large one"
+        - "to save bits in the mask"
+        explanation: "A block of size T must start at a multiple of T. Starting with the largest ones, each following block naturally falls on a valid boundary. Routers themselves impose no order."
+      }
+
+      question "The branch Wi-Fi serves 15 devices. Which prefix is needed, gateway included?" {
+        - "/28"
+        - "/29"
+        + "/27"
+        - "/26"
+        explanation: "15 + 1 = 16 hosts. A /28 gives 16 addresses but only 14 hosts, because the network address and the broadcast are not usable. You need a /27 (30 hosts). This is the classic trap."
+      }
+
+      question "The plan goes from 10.42.0.0 to 10.42.15.255. Which single route advertises the whole company?" {
+        - "10.42.0.0/16"
+        - "10.42.0.0/22"
+        + "10.42.0.0/20"
+        - "10.42.0.0/24"
+        explanation: "16 /24 networks (0 to 15) = 4,096 addresses = 2^12, so 32 - 12 = /20. A /16 would also advertise addresses the company does not use; a /22 would only cover the headquarters."
+      }
+
+      question "What is the broadcast of the telephony network 10.42.1.128/26?" {
+        - "10.42.1.255"
+        - "10.42.1.192"
+        + "10.42.1.191"
+        - "10.42.1.127"
+        explanation: "With a /26 the block is 64. The network starts at .128 and ends at 128 + 64 - 1 = 191. .192 is the start of the next network, .127 the broadcast of the previous one."
+      }
+
+      question "The team's convention puts the gateway on the first usable address. What is the gateway of the network 10.42.1.192/27?" {
+        - "10.42.1.192"
+        + "10.42.1.193"
+        - "10.42.1.1"
+        - "10.42.1.222"
+        explanation: "10.42.1.192 is the network address, which no machine can use. The first usable address is .193. 10.42.1.222 is the last one, which some teams choose, but it is not the convention used here."
+      }
+
+      question "A branch computer has 10.42.8.40/27 and the gateway 10.42.8.1. What is the problem?" {
+        - "10.42.8.40 is the network address"
+        - "the /27 mask does not exist in 10.0.0.0/8"
+        + "the gateway is in 10.42.8.0/27 while the computer is in 10.42.8.32/27"
+        - "10.42.8.1 is a broadcast address"
+        explanation: "With a /27 networks start at .0, .32, .64... The computer (.40) is in 10.42.8.32/27; its gateway must be in that network, here 10.42.8.33. A gateway outside the computer's network cannot be reached."
+      }
+
+      question "Why does the plan avoid 192.168.1.0/24 for the company's networks?" {
+        - "because 192.168.1.0/24 is a public range"
+        + "because many home routers use it, which breaks the VPN of employees working from home"
+        - "because a /24 in 192.168 cannot be split"
+        - "because RFC 1918 forbids 192.168.1.0/24 in companies"
+        explanation: "192.168.0.0/16 is indeed private (RFC 1918) and usable. But if the home router's network and the company's are identical, the computer looks for the servers locally instead of going through the tunnel. An uncommon block in 10.0.0.0/8 avoids this conflict."
+      }
+
+      question "The script shows 'TOO SMALL  ws-mgmt  10.42.4.168/29  hosts 6 / need 7'. Which fix is right?" {
+        - "change to 10.42.4.168/28"
+        + "change to a /28 on a free boundary, for example 10.42.4.176/28"
+        - "keep the /29 and stop counting the gateway"
+        - "change to a /30 to gain addresses"
+        explanation: "7 hosts require a /28 (14 hosts). A /28 must start at a multiple of 16: 168 is not one, so ip_network would refuse 10.42.4.168/28. 176 is a multiple of 16 and free in the workshop plan. A /30 is smaller, not bigger."
+      }
+
+      question "Which of these blocks is a correctly written /22?" {
+        - "10.42.6.0/22"
+        - "10.42.10.0/22"
+        + "10.42.8.0/22"
+        - "10.42.2.0/22"
+        explanation: "With a /22, the block is 4 in the 3rd octet: a /22 network starts at 0, 4, 8, 12... Only 8 is a multiple of 4. 6, 10 and 2 have host bits at 1."
+      }
+
+      question "How many /30 links can you cut out of 10.42.12.0/24?" {
+        - "32"
+        - "128"
+        + "64"
+        - "62"
+        explanation: "From /24 to /30, you borrow 6 bits: 2^6 = 64 subnets of 4 addresses. 62 would be the number of hosts of a /26, a common confusion."
+      }
+
+      question "A headquarters computer shows 169.254.33.10. What does this address tell you?" {
+        - "the computer got an address from the company's backup DHCP"
+        + "the computer got no DHCP reply and gave itself an APIPA address"
+        - "the computer is connected to the guest Wi-Fi"
+        - "the computer is on the VPN link"
+        explanation: "169.254.0.0/16 is the link-local range (RFC 3927), which Windows calls APIPA. The computer assigns it to itself when no DHCP server answers: check the link, the VLAN, the DHCP relay and the scope."
+      }
+
+      question "How many hosts can a /22 hold if it is not split into subnets?" {
+        - "1,024"
+        - "510"
+        + "1,022"
+        - "2,046"
+        explanation: "A /22 leaves 10 host bits: 2^10 = 1,024 addresses, minus the network address and the broadcast, that is 1,022 hosts. 1,024 wrongly counts these two addresses; 510 is a /23."
+      }
+
+      question "A 4th site is to open without breaking the route 10.42.0.0/20 or overlapping the links in 10.42.12.0/24. Which block should it get?" {
+        - "10.42.16.0/23"
+        - "10.42.13.0/23"
+        - "10.42.12.0/23"
+        + "10.42.14.0/23"
+        explanation: "10.42.14.0/23 (14 and 15) is aligned, free and inside the /20. 10.42.16.0/23 is outside the /20; 10.42.13.0/23 is misaligned (13 is odd); 10.42.12.0/23 contains the links."
+      }
+
+      question "The file server is set statically to 10.42.0.100 while the headquarters DHCP hands out 10.42.0.2 to 10.42.0.254. What is the risk?" {
+        - "none, DHCP always skips addresses already configured by hand"
+        + "an address conflict the day DHCP gives 10.42.0.100 to a computer"
+        - "the server receiving two addresses"
+        - "the server switching to APIPA"
+        explanation: "A DHCP server may test the address before offering it, but if the file server is switched off at that moment, the same address is given out twice. Static addresses go outside the range that is handed out, or you make a reservation."
+      }
+
+      question "On a branch computer, ping 127.0.0.1 answers, but the gateway does not. What does the first ping prove?" {
+        - "that the cable and the switch work"
+        - "that the gateway is down"
+        + "that the computer's TCP/IP stack works, saying nothing about the network"
+        - "that the computer's IP address is correct"
+        explanation: "127.0.0.1 is the loopback address (127.0.0.0/8): the packet never goes through the network card. This ping only tests the system's stack. The problem is elsewhere: cable, VLAN, address, mask or gateway."
+      }
+
+      question "After the headquarters VLSM, which block remains free in 10.42.0.0/22?" {
+        - "10.42.1.0/24"
+        + "10.42.2.0/23"
+        - "10.42.3.0/23"
+        - "10.42.2.0/22"
+        explanation: "The six headquarters networks occupy 10.42.0.0 to 10.42.1.255 (512 addresses). That leaves 10.42.2.0 to 10.42.3.255, that is 10.42.2.0/23. 10.42.3.0/23 is misaligned; 10.42.2.0/22 is too, and it goes beyond the site."
+      }
+
+      question "Why was the headquarters given a /22 when a /23 was enough for current needs?" {
+        - "because a /23 does not exist in 10.0.0.0/8"
+        - "because VLSM forbids a block that is 100% full"
+        + "to keep room to grow, with blocks of the same size for every site"
+        - "because a site must always have 1,024 addresses"
+        explanation: "The needs (512 addresses of blocks) fill a /23 exactly: no new network would be possible. A /22 per site leaves room, keeps a regular split and one route per site."
+      }
+
+      question "Which address belongs to the workshop PLC network, 10.42.4.128/27?" {
+        - "10.42.4.160"
+        - "10.42.4.127"
+        - "10.42.4.100"
+        + "10.42.4.150"
+        explanation: "10.42.4.128/27 goes from .128 (network) to .159 (broadcast): .150 is in it. .160 is the start of the printer network, .127 the Wi-Fi broadcast, .100 is in the Wi-Fi network."
+      }
+
+      question "Which wildcard mask matches the /27 networks of the plan?" {
+        - "0.0.0.15"
+        + "0.0.0.31"
+        - "0.0.0.32"
+        - "255.255.255.224"
+        explanation: "The /27 mask is 255.255.255.224; the wildcard mask is 255 - 224 = 31 in the last octet, that is 0.0.0.31. 0.0.0.15 matches a /28. 255.255.255.224 is the mask itself."
+      }
+    }
+  }
+}

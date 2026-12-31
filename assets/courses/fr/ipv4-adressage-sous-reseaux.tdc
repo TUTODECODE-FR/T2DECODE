@@ -16,7 +16,7 @@ Ce cours apprend à lire, calculer et distribuer des adresses IPv4, à la main e
 • construire et documenter le plan d'adressage d'une PME sur trois sites ;
 • diagnostiquer les erreurs d'adressage les plus fréquentes sous Linux et Windows.
 
-Chaque chapitre suit le même rythme : une idée, des exemples calculés pas à pas, des exercices corrigés, puis une banque de questions (5 tirées au hasard à chaque essai, donc refais-les plusieurs fois). Les calculs se font sur papier : c'est ce qu'on te demandera en examen et en entretien. Un outil de vérification hors ligne (Python, déjà installé sur Debian et Ubuntu) est donné au chapitre 9 pour contrôler tes résultats, pas pour les remplacer.
+Chaque chapitre suit le même rythme : une idée, des exemples calculés pas à pas, des exercices corrigés, puis une banque de questions (5 tirées au hasard à chaque fois, 10 au dernier chapitre : refais-les plusieurs fois). Les calculs se font sur papier : c'est ce qu'on te demandera en examen et en entretien. Un outil de vérification hors ligne (Python, déjà installé sur Debian et Ubuntu) est donné au chapitre 9 pour contrôler tes résultats, pas pour les remplacer.
 
 Prérequis : savoir ce qu'est un ordinateur en réseau et ouvrir un terminal. Aucune connaissance du binaire n'est demandée.
 """
@@ -30,7 +30,7 @@ Prérequis : savoir ce qu'est un ordinateur en réseau et ouvrir un terminal. Au
     title: "Chapitre 1 : une adresse IPv4, ce sont 32 bits"
     duration: "35min"
     content: """
-Une adresse IPv4 comme `192.168.1.10` est en réalité un nombre de **32 bits** (32 chiffres 0 ou 1). Pour qu'un humain puisse la lire, on la coupe en **4 octets** de 8 bits, on écrit chaque octet en décimal et on les sépare par des points : c'est la **notation décimale pointée** (dotted decimal).
+Une adresse IPv4 comme `192.168.1.10` s'écrit avec 4 nombres séparés par des points. Pour une machine, c'est un seul nombre de **32 bits** : 32 chiffres, chacun valant 0 ou 1. Écrire les nombres avec seulement des 0 et des 1 s'appelle le **binaire** ; notre écriture de tous les jours, avec les chiffres de 0 à 9, s'appelle le **décimal**. On coupe les 32 bits en 4 groupes de 8. Un groupe de 8 bits s'appelle un **octet**. On écrit ensuite chaque octet en décimal : c'est la **notation décimale pointée** (dotted decimal).
 
 ```text
 192      .168      .1        .10
@@ -39,7 +39,7 @@ Une adresse IPv4 comme `192.168.1.10` est en réalité un nombre de **32 bits** 
 
 Conséquences immédiates :
 • un octet va de `00000000` à `11111111`, donc de **0 à 255**. Une adresse `192.168.1.256` n'existe pas ;
-• il y a 2^32 = **4 294 967 296** adresses IPv4 possibles, soit environ 4,3 milliards. C'est trop peu pour la planète, d'où les adresses privées et la traduction d'adresses (NAT) vues au chapitre 6, et IPv6.
+• il y a 2^32 (2 multiplié par lui-même 32 fois) = **4 294 967 296** adresses IPv4 possibles, soit environ 4,3 milliards. C'est trop peu pour la planète, d'où les adresses privées et la traduction d'adresses (NAT) vues au chapitre 6, et IPv6.
 
 ### Les poids des bits d'un octet
 
@@ -64,7 +64,7 @@ On additionne les poids des positions qui valent 1.
 
 On parcourt les poids de gauche à droite. Si le poids tient dans ce qui reste, on écrit 1 et on le retire ; sinon on écrit 0.
 
-Exemple avec 200 :
+Exemple avec 200. Lis le tableau colonne par colonne, de gauche à droite. 128 tient dans 200 : on écrit 1, et il reste 200 - 128 = 72. 64 tient dans 72 : on écrit 1, et il reste 8. 32 et 16 ne tiennent pas dans 8 : on écrit 0. 8 tient dans 8 : on écrit 1, et il ne reste rien, donc les derniers bits sont à 0.
 
 | Poids | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
 |---|---|---|---|---|---|---|---|---|
@@ -93,7 +93,7 @@ Astuce : chaque ligne ajoute le poids suivant. 128, puis 128 + 64 = 192, puis 19
 
 ### L'opération ET (AND)
 
-Une machine trouve son réseau en faisant un **ET logique** bit à bit entre son adresse et son masque. La règle tient en une ligne : le résultat vaut 1 seulement si les deux bits valent 1.
+Chaque adresse va avec un **masque**, un autre nombre de 32 bits qui montre quelle partie de l'adresse est le réseau (chapitre 3). Pour trouver son réseau, une machine compare son adresse et son masque bit par bit. Cette opération s'appelle un **ET logique**. La règle tient en une ligne : le résultat vaut 1 seulement si les deux bits valent 1.
 
 | A | B | A ET B |
 |---|---|---|
@@ -105,12 +105,12 @@ Une machine trouve son réseau en faisant un **ET logique** bit à bit entre son
 Exemple sur un octet : `11001000` (200) ET `11110000` (240) :
 
 ```text
-  11001000   (200)
+   11001000   (200)
 ET 11110000   (240)
-= 11000000   (192)
+=  11000000   (192)
 ```
 
-Avec un octet de masque à 255, l'octet de l'adresse est recopié tel quel ; avec un octet à 0, il devient 0. Seul l'octet « intéressant » du masque demande un calcul. Tu t'en serviras au chapitre 4.
+Avec un octet de masque à 255, l'octet de l'adresse est recopié tel quel ; avec un octet à 0, il devient 0. On ne calcule donc que là où l'octet du masque ne vaut ni 255 ni 0. Tu t'en serviras au chapitre 4.
 
 ### À toi de jouer
 
@@ -192,7 +192,7 @@ echo $((200 & 240))                 # affiche 192
         - "00111000"
         + "11000000"
         - "11110000"
-        explanation: "Le ET donne 1 seulement si les deux bits valent 1. Bit à bit : 1&1=1, 1&1=1, 0&1=0, 0&1=0, 1&0=0, puis 0. Résultat 11000000 = 192. 11111000 serait le résultat d'un OU, pas d'un ET."
+        explanation: "Le ET donne 1 seulement si les deux bits valent 1. De gauche à droite : 1 ET 1 = 1, 1 ET 1 = 1, 0 ET 1 = 0, 0 ET 1 = 0, 1 ET 0 = 0, et les trois derniers donnent aussi 0. Résultat 11000000 = 192. 11111000 serait le résultat d'un OU, pas d'un ET."
       }
 
       question "Que devient un octet d’adresse quand l’octet correspondant du masque vaut 255 ?" {
@@ -261,7 +261,7 @@ Avant 1993, la taille d'un réseau était imposée par la **valeur du premier oc
 | D | 1110 | 224 à 239 | aucun | multicast |
 | E | 1111 | 240 à 255 | aucun | réservé (expérimental) |
 
-Dans la classe A, deux valeurs sont à part : `0` (« ce réseau-ci ») et `127` (boucle locale, chapitre 6). Les réseaux de classe A utilisables vont donc de 1 à 126.
+Dans la classe A, deux valeurs sont à part : `0` (« ce réseau-ci ») et `127` (boucle locale, chapitre 6). Les réseaux de classe A utilisables vont donc de 1 à 126. Dans la classe D, **multicast** veut dire : un seul message envoyé à un groupe de machines.
 
 ### Comment retrouver la classe sans apprendre le tableau
 
@@ -275,7 +275,7 @@ Les bornes 128, 192, 224, 240 sont exactement les octets de masque du chapitre 1
 
 ### Pourquoi on a abandonné les classes
 
-Avec les classes, une organisation de 2 000 machines était trop grande pour un réseau de classe C (254 hôtes) et recevait donc une classe B : 65 534 adresses, dont plus de 63 000 inutilisées. Les adresses s'épuisaient et les tables de routage d'Internet grossissaient vite. En 1993, le **CIDR** (Classless Inter-Domain Routing, RFC 1519, remplacé par la RFC 4632) a supprimé ce lien entre premier octet et taille du réseau : la taille est donnée par le **préfixe** (`/22`), quel que soit le premier octet.
+Avec les classes, une organisation de 2 000 machines était trop grande pour un réseau de classe C (254 hôtes) et recevait donc une classe B : 65 534 adresses, dont plus de 63 000 inutilisées. Les adresses s'épuisaient et les tables de routage d'Internet grossissaient vite. En 1993, le **CIDR** (Classless Inter-Domain Routing, RFC 1519, remplacé par la RFC 4632 ; les RFC sont les documents publics qui décrivent le fonctionnement d'Internet) a supprimé ce lien entre premier octet et taille du réseau : la taille est donnée par le **préfixe**, le nombre après la barre oblique (`/22`, expliqué au chapitre 3), quel que soit le premier octet.
 
 Aujourd'hui :
 • `10.0.0.0/24` est parfaitement correct, même si 10 est « de classe A » ;
@@ -423,14 +423,14 @@ Le masque est lui aussi un nombre de 32 bits :
 ```text
 Adresse : 192.168.1.10   11000000.10101000.00000001.00001010
 Masque  : 255.255.255.0  11111111.11111111.11111111.00000000
-                         <------- partie réseau ------><hôte->
+                         <----- partie réseau -----><-hôte->
 ```
 
 Toutes les machines d'un même réseau ont la même partie réseau. Elles ne diffèrent que par la partie hôte.
 
 ### La notation CIDR
 
-Écrire `255.255.255.0` est long. La notation CIDR donne simplement **le nombre de bits à 1** du masque, après une barre oblique : `192.168.1.10/24`. On dit aussi **longueur de préfixe** (prefix length). Les deux écritures disent exactement la même chose.
+Écrire `255.255.255.0` est long. La notation CIDR donne simplement **le nombre de bits à 1** du masque, après une barre oblique : `192.168.1.10/24`. On dit aussi **longueur de préfixe** (prefix length). Les deux écritures disent exactement la même chose. Attention : plus le nombre après la barre est grand, plus le réseau est **petit**, car il reste moins de bits pour les machines. /27 est un préfixe plus long que /24, donc un réseau /27 est plus petit qu'un réseau /24.
 
 ### Passer de /n au masque
 
@@ -454,7 +454,7 @@ Exemple : `255.255.252.0` = 8 + 8 + 6 + 0 = **/22**.
 
 ### Le tableau à savoir refaire
 
-Le dernier octet utile de chaque préfixe, et le nombre d'adresses du bloc :
+Le masque de chaque préfixe et le nombre d'adresses du bloc :
 
 | Préfixe | Masque | Adresses | Hôtes utilisables |
 |---|---|---|---|
@@ -475,17 +475,17 @@ Le dernier octet utile de chaque préfixe, et le nombre d'adresses du bloc :
 
 ### Combien d'hôtes ?
 
-Avec `h` bits d'hôte (h = 32 - préfixe), le réseau contient **2^h adresses**. On en retire 2 : la première (adresse du réseau) et la dernière (broadcast). D'où la formule **2^h - 2 hôtes**.
+Avec `h` bits d'hôte (h = 32 - préfixe), le réseau contient **2^h adresses**. 2^h veut dire 2 multiplié par lui-même h fois : 2^3 = 2 × 2 × 2 = 8. Retiens 2^8 = 256, puis double à chaque fois : 2^9 = 512, 2^10 = 1 024, 2^11 = 2 048, 2^12 = 4 096. On en retire 2 : la première (adresse du réseau) et la dernière (broadcast). D'où la formule **2^h - 2 hôtes**.
 
-Exemple : `/26` donne h = 6, 2^6 = 64 adresses, **62 hôtes**.
+Exemple : `/26` donne h = 32 - 26 = 6, 2^6 = 64 adresses, **62 hôtes**.
 
 Deux exceptions à connaître :
-• **/31** : la RFC 3021 autorise les deux adresses comme adresses d'hôtes sur une liaison point à point entre deux routeurs (pas de broadcast nécessaire) ;
-• **/32** : une seule adresse, utilisée pour désigner une machine précise (route vers un hôte, adresse de bouclage d'un routeur, règle de pare-feu).
+• **/31** : la RFC 3021 autorise les deux adresses comme adresses d'hôtes sur une liaison point à point, c'est-à-dire une liaison qui n'a que deux bouts, par exemple entre deux routeurs (pas de broadcast nécessaire) ;
+• **/32** : une seule adresse, utilisée pour désigner une seule machine, par exemple dans une règle de pare-feu.
 
 ### Le masque inverse (wildcard)
 
-Les listes de contrôle d'accès Cisco, la configuration OSPF sur Cisco et certains outils (ipcalc) utilisent le **masque inverse** : on inverse chaque bit, ce qui revient à faire 255 - octet.
+Certains réglages des routeurs Cisco et certains outils (ipcalc) utilisent le **masque inverse** : chaque 1 du masque devient 0, et chaque 0 devient 1. En décimal, on calcule 255 moins chaque octet du masque.
 `/27` : masque 255.255.255.224, masque inverse **0.0.0.31**.
 
 ### À toi de jouer
@@ -495,13 +495,13 @@ Les listes de contrôle d'accès Cisco, la configuration OSPF sur Cisco et certa
 3. Combien d'hôtes utilisables dans un /21 ? dans un /28 ?
 4. Le service informatique propose le masque 255.255.255.160. Est-il valide ?
 5. Donne le masque inverse d'un /20.
-6. Quel est le plus petit préfixe (le moins de bits réseau) qui donne au moins 500 hôtes ? Et au moins 30 hôtes ?
+6. Quel est le plus petit réseau (donc le préfixe le plus long) qui donne au moins 500 hôtes ? Et au moins 30 hôtes ?
 
 ### Correction
 
 1. /12 = 8 + 4 : **255.240.0.0** ; /19 = 16 + 3 : **255.255.224.0** ; /21 = 16 + 5 : **255.255.248.0** ; /26 = 24 + 2 : **255.255.255.192** ; /29 = 24 + 5 : **255.255.255.248**.
 2. 255.255.255.128 = **/25** ; 255.255.248.0 = 16 + 5 = **/21** ; 255.192.0.0 = 8 + 2 = **/10** ; 255.255.255.252 = **/30**.
-3. /21 : h = 11, 2^11 - 2 = **2 046** hôtes. /28 : h = 4, 2^4 - 2 = **14** hôtes.
+3. /21 : h = 32 - 21 = 11, 2^11 - 2 = **2 046** hôtes. /28 : h = 4, 2^4 - 2 = **14** hôtes.
 4. Non. 160 = `10100000` : un 0 entre deux 1. Un masque doit être une suite continue de 1 puis de 0. Les valeurs proches valides sont 128 (/25) et 192 (/26).
 5. Masque 255.255.240.0, inverse : 255-255, 255-255, 255-240, 255-0 = **0.0.15.255**.
 6. Il faut 2^h - 2 ≥ 500. 2^8 - 2 = 254 (trop peu), 2^9 - 2 = 510 : h = 9, préfixe 32 - 9 = **/23**. Pour 30 hôtes : 2^5 - 2 = 30, h = 5, **/27** (juste, sans marge).
@@ -602,10 +602,10 @@ Les listes de contrôle d'accès Cisco, la configuration OSPF sur Cisco et certa
         - "un réseau de 2 adresses"
         + "une seule adresse, cette machine précisément"
         - "un réseau de broadcast"
-        explanation: "/32 signifie que les 32 bits sont des bits réseau : il n'y a plus aucun bit d'hôte, donc une seule adresse. On l'utilise pour une route vers un hôte, une adresse de bouclage de routeur ou une règle de pare-feu ciblée."
+        explanation: "/32 signifie que les 32 bits sont des bits réseau : il n'y a plus aucun bit d'hôte, donc une seule adresse. On l'utilise par exemple dans une règle de pare-feu qui vise une seule machine."
       }
 
-      question "Quel préfixe faut-il au minimum pour 1 000 hôtes ?" {
+      question "Quel est le plus petit réseau qui suffit pour 1 000 hôtes ?" {
         - "/23"
         + "/22"
         - "/21"
@@ -636,17 +636,17 @@ Réseau   : 10101100.00010000.0010 0000.00000000   (ET logique)    = 172.16.32.0
 Broadcast: 10101100.00010000.0010 1111.11111111   (bits hôte à 1) = 172.16.47.255
 ```
 
-Le réseau est obtenu par un ET entre l'adresse et le masque. Le broadcast s'obtient en mettant à 1 tous les bits d'hôte (les bits où le masque vaut 0).
+Regarde l'espace dans le 3e octet : il montre où finissent les 20 bits du réseau. Avant l'espace, on recopie l'adresse. Après, il n'y a que des 0 pour le réseau et que des 1 pour le broadcast. Le réseau est obtenu par un ET entre l'adresse et le masque. Le broadcast s'obtient en mettant à 1 tous les bits d'hôte (les bits où le masque vaut 0).
 
 ### Méthode 2 : le « nombre magique » (la méthode rapide)
 
 Elle donne le même résultat sans écrire les 32 bits.
 
-1. Repère l'**octet intéressant** : celui du masque qui n'est ni 255 ni 0. Si le préfixe est un multiple de 8 (/8, /16, /24), il n'y en a pas, et le calcul est immédiat.
+1. Repère l'**octet intéressant** : celui du masque qui n'est ni 255 ni 0. Si le préfixe est un multiple de 8 (/8, /16, /24), il n'y en a pas. Recopie alors les octets où le masque vaut 255, et remplace les autres par 0 pour le réseau et par 255 pour le broadcast. Exemple : `192.168.1.10/24` donne le réseau 192.168.1.0 et le broadcast 192.168.1.255.
 2. Calcule la **taille du bloc** : 256 - valeur de cet octet du masque.
 3. Les réseaux commencent aux **multiples de la taille du bloc** dans cet octet. Prends le plus grand multiple inférieur ou égal à la valeur de l'adresse dans cet octet.
 4. Les octets **avant** l'octet intéressant sont recopiés. Les octets **après** valent 0 pour le réseau et 255 pour le broadcast.
-5. Le broadcast est l'adresse juste avant le réseau suivant (multiple suivant - 1 dans l'octet intéressant).
+5. Le broadcast est l'adresse juste avant le réseau suivant (multiple suivant - 1 dans l'octet intéressant ; si le multiple suivant est 256, cela donne 255).
 
 Même exemple, `172.16.45.200/20` :
 1. masque 255.255.**240**.0, octet intéressant = le 3e ;
@@ -655,7 +655,7 @@ Même exemple, `172.16.45.200/20` :
 4. réseau = **172.16.32.0** ;
 5. réseau suivant 172.16.48.0, donc broadcast = **172.16.47.255**.
 
-Plage d'hôtes : **172.16.32.1 à 172.16.47.254**, soit 2^12 - 2 = **4 094** hôtes.
+Plage d'hôtes : **172.16.32.1 à 172.16.47.254**, h = 32 - 20 = 12, donc 2^12 - 2 = **4 094** hôtes.
 
 ### Deuxième exemple, dans le 4e octet
 
@@ -668,10 +668,10 @@ Plage d'hôtes : **172.16.32.1 à 172.16.47.254**, soit 2^12 - 2 = **4 094** hô
 ### Troisième exemple, dans le 2e octet
 
 `10.37.130.9/11` :
-• masque 255.**224**.0.0, bloc = **32** dans le 2e octet ;
+• masque 255.**224**.0.0, bloc = 256 - 224 = **32** dans le 2e octet ;
 • 37 est entre 32 et 64, donc **32** ;
 • réseau **10.32.0.0**, broadcast **10.63.255.255** ;
-• hôtes 10.32.0.1 à 10.63.255.254, soit 2^21 - 2 = 2 097 150 hôtes.
+• hôtes 10.32.0.1 à 10.63.255.254, h = 32 - 11 = 21, donc 2^21 - 2 = 2 097 150 hôtes.
 
 ### Le piège des adresses qui « finissent par 0 ou 255 »
 
@@ -710,9 +710,9 @@ Détails des calculs :
 2. /23 : masque 255.255.254.0, bloc 2 dans le 3e octet ; multiples de 2 : 14 est pair, donc réseau 10.0.14.0 ; réseau suivant 10.0.16.0.
 3. /28 : bloc 16 ; 17 est entre 16 et 32. Remarque : l'adresse donnée est elle-même le premier hôte.
 4. /29 : bloc 8 ; 66 est entre 64 et 72.
-5. /30 : bloc 4 ; 10 est entre 8 et 12. Les deux seuls hôtes sont .9 et .10.
-6. /21 : masque 255.255.248.0, bloc 8 dans le 3e octet ; 50 est entre 48 et 56.
-7. /15 : masque 255.254.0.0, bloc 2 dans le 2e octet ; réseau 10.0.0.0, broadcast 10.1.255.255. L'adresse est **le broadcast** : non, on ne peut pas l'attribuer.
+5. /30 : bloc 4 ; 10 est entre 8 et 12. Les deux seuls hôtes sont .9 et .10 (abrégé de 10.10.10.9 et 10.10.10.10 : on n'écrit que le dernier octet).
+6. /21 : masque 255.255.248.0, bloc 8 dans le 3e octet ; 50 est entre 48 et 56. h = 32 - 21 = 11, 2^11 - 2 = 2 046 hôtes.
+7. /15 : masque 255.254.0.0, bloc 2 dans le 2e octet ; 1 est entre 0 et 2, donc le réseau est 10.0.0.0, le réseau suivant 10.2.0.0 et le broadcast 10.1.255.255. h = 32 - 15 = 17, 2^17 - 2 = 131 070 hôtes. L'adresse est **le broadcast** : non, on ne peut pas l'attribuer.
 8. Comme vu plus haut, c'est un hôte du milieu de la plage : **oui**, elle est attribuable (même si certains vieux équipements la refusent, par erreur).
 """
 
@@ -739,7 +739,7 @@ Détails des calculs :
         + "192.168.100.65 à 192.168.100.70"
         - "192.168.100.66 à 192.168.100.72"
         - "192.168.100.65 à 192.168.100.72"
-        explanation: "/29 : bloc 8, réseau 192.168.100.64, broadcast 192.168.100.71. Les hôtes sont entre les deux : .65 à .70. La première réponse inclut le réseau et le broadcast, qui ne sont pas attribuables."
+        explanation: "/29 : bloc 8, réseau 192.168.100.64, broadcast 192.168.100.71. Les hôtes sont entre les deux : .65 à .70. La plage .64 à .71 inclut le réseau et le broadcast, qui ne sont pas attribuables."
       }
 
       question "Pour un masque 255.255.255.240, quelle est la taille d’un bloc ?" {
@@ -842,7 +842,7 @@ Point important : le poste n'utilise que **son** masque. Il ne connaît pas celu
 
 ### Exemple
 
-Poste A : `192.168.1.70/25`. Son réseau : 192.168.1.0 (bloc 128, 70 < 128).
+Poste A : `192.168.1.70/25`. Un /25 correspond au masque 255.255.255.128, donc le bloc vaut 256 - 128 = 128 et les réseaux commencent à .0 et .128. 70 est plus petit que 128, donc son réseau est 192.168.1.0.
 • vers `192.168.1.100` : 100 < 128, réseau 192.168.1.0, **local**, envoi direct ;
 • vers `192.168.1.130` : 130 ≥ 128, réseau 192.168.1.128, **distant**, envoi à la passerelle.
 
@@ -850,7 +850,7 @@ Les deux adresses commencent par 192.168.1, et pourtant l'une est distante. Ne t
 
 ### Vérifier ce que fait réellement la machine
 
-Sous Linux, `ip route get` montre la décision prise par le noyau :
+Sous Linux, `ip route get` montre la décision prise par le noyau, le cœur du système :
 
 ```text
 $ ip route get 192.168.1.130
@@ -861,11 +861,11 @@ $ ip route get 192.168.1.100
     cache
 ```
 
-Le mot `via` indique un passage par la passerelle ; son absence, un envoi direct. Sous Windows, `Find-NetRoute -RemoteIPAddress 192.168.1.130` (PowerShell) donne l'interface et la route choisies, et `route print -4` affiche toute la table.
+Le mot `via` indique un passage par la passerelle ; son absence, un envoi direct. `dev eth0` est la carte réseau (la tienne peut avoir un autre nom) et `src` est l'adresse du poste lui-même. Ignore `uid` et `cache`. Sous Windows, `Find-NetRoute -RemoteIPAddress 192.168.1.130` (PowerShell) donne l'interface et la route choisies, et `route print -4` affiche toute la table.
 
 ### Règle de la passerelle
 
-La passerelle doit **être dans le même réseau que le poste**, sinon le poste ne peut pas la joindre directement. Exemple d'erreur : poste `192.168.10.62/26` (réseau 192.168.10.0, hôtes .1 à .62) avec passerelle `192.168.10.65` (réseau 192.168.10.64). Sous Linux, la commande `ip route add default via 192.168.10.65` est refusée par le noyau avec le message `Error: Nexthop has invalid gateway.` Sous Windows, l'interface graphique affiche un avertissement, et le poste n'atteint pas Internet.
+La passerelle doit **être dans le même réseau que le poste**, sinon le poste ne peut pas la joindre directement. Exemple d'erreur : poste `192.168.10.62/26` (réseau 192.168.10.0, hôtes .1 à .62) avec passerelle `192.168.10.65` (réseau 192.168.10.64). Sous Linux, la commande `sudo ip route add default via 192.168.10.65` est refusée par le noyau avec le message `Error: Nexthop has invalid gateway.` Sous Windows, l'interface graphique affiche un avertissement, et le poste n'atteint pas Internet.
 
 Par convention, beaucoup d'entreprises donnent à la passerelle la **première** adresse d'hôte du réseau (.1 en /24) ; d'autres prennent la dernière (.254). Ce n'est pas une règle technique, juste une habitude à documenter.
 
@@ -878,7 +878,7 @@ Deux machines du même réseau physique, avec des masques différents, n'ont pas
 A calcule : B (192.168.1.200) ET 255.255.255.0 = 192.168.1.0, son propre réseau. Pour A, B est **local**.
 B calcule : son réseau est 192.168.1.128 (bloc 128, 200 ≥ 128). A (192.168.1.10) ET 255.255.255.128 = 192.168.1.0. Pour B, A est **distant** : B envoie ses réponses à la passerelle.
 
-Résultat : la communication est asymétrique, marche parfois (si la passerelle relaie), et produit des pannes incompréhensibles. Dans un même réseau, tout le monde doit avoir **le même masque**.
+Résultat : la communication est **asymétrique**, c'est-à-dire que les deux sens ne prennent pas le même chemin. A envoie directement à B, mais B répond en passant par la passerelle. Cela ne marche que si la passerelle transmet les réponses, donc la panne est difficile à comprendre. Dans un même réseau, tout le monde doit avoir **le même masque**.
 
 ### À toi de jouer
 
@@ -1024,7 +1024,7 @@ ipconfig /all                              # vue classique, masque en décimal
     title: "Chapitre 6 : adresses privées, APIPA, loopback et autres plages réservées"
     duration: "35min"
     content: """
-Toutes les adresses ne se valent pas. Certaines plages ont un rôle fixé par des RFC et le registre des adresses spéciales de l'IANA (RFC 6890). Les reconnaître d'un coup d'œil fait gagner beaucoup de temps en dépannage.
+Toutes les adresses ne se valent pas. Certaines plages ont un rôle particulier, fixé par des RFC. L'IANA, l'organisation qui gère les adresses d'Internet, en tient la liste officielle. Les reconnaître d'un coup d'œil fait gagner beaucoup de temps en dépannage.
 
 ### Les plages privées (RFC 1918)
 
@@ -1038,17 +1038,21 @@ La RFC 1918 réserve trois plages à l'usage interne des organisations. Elles ne
 
 Piège fréquent : **172.16.0.0/12 s'arrête à 172.31.255.255**. Les adresses 172.32.x.x ou 172.15.x.x sont publiques. Vérification : /12 donne un bloc de 16 dans le 2e octet, de 16 à 31.
 
-Pour sortir sur Internet, les machines en adresse privée passent par un routeur qui fait de la **traduction d'adresses** (NAT, et plus précisément PAT ou « masquerade ») : il remplace l'adresse source privée par son adresse publique.
+Pour sortir sur Internet, les machines en adresse privée passent par un routeur qui fait de la **traduction d'adresses** (NAT) : il remplace l'adresse source privée par son adresse publique. Quand plusieurs machines partagent cette seule adresse publique, on parle aussi de PAT ou de « masquerade ».
 
 ### L'espace partagé des opérateurs (RFC 6598)
 
-`100.64.0.0/10` (100.64.0.0 à 100.127.255.255) est réservé aux opérateurs qui font du NAT chez eux (CGNAT, Carrier-Grade NAT). Si ta box reçoit une adresse WAN en 100.64 à 100.127, tu es derrière un CGNAT : tu partages ton adresse publique avec d'autres abonnés, et ouvrir un port depuis Internet ne fonctionnera pas. Ce n'est pas une plage RFC 1918 : ne l'utilise pas pour ton réseau interne.
+`100.64.0.0/10` (100.64.0.0 à 100.127.255.255) est réservé aux opérateurs qui font du NAT chez eux (CGNAT, Carrier-Grade NAT). Si ta box reçoit une adresse WAN (son adresse du côté de l'opérateur) en 100.64 à 100.127, tu es derrière un CGNAT : tu partages ton adresse publique avec d'autres abonnés. Si tu as un serveur chez toi, ouvrir un port sur ta box ne suffit pas pour le joindre depuis Internet. Ce n'est pas une plage RFC 1918 : ne l'utilise pas pour ton réseau interne.
 
 ### APIPA : l'adresse de secours (RFC 3927)
 
 `169.254.0.0/16` est la plage des adresses **lien-local** (link-local). Quand Windows est configuré en DHCP et ne reçoit **aucune réponse** de serveur DHCP, il s'attribue lui-même une adresse dans cette plage : c'est l'**APIPA** (Automatic Private IP Addressing). La RFC 3927 limite le choix à 169.254.1.0 à 169.254.254.255 (les 256 premières et 256 dernières adresses sont réservées).
 
-Ce qu'il faut retenir pour le dépannage : **une adresse en 169.254.x.x signifie que le DHCP n'a pas répondu**. Le poste ne peut joindre que d'autres machines APIPA du même lien, et il n'a pas de passerelle. Cause probable : câble, port de switch, mauvais VLAN, serveur DHCP arrêté ou étendue (scope) pleine, relais DHCP absent sur le routeur.
+Ce qu'il faut retenir pour le dépannage : **une adresse en 169.254.x.x signifie que le DHCP n'a pas répondu**. Le poste ne peut joindre que d'autres machines APIPA du même lien, et il n'a pas de passerelle. Causes probables :
+• le câble ou le port du switch ;
+• un mauvais VLAN sur le port du switch (un **VLAN** est un réseau séparé créé à l'intérieur des mêmes switchs) ;
+• le serveur DHCP est arrêté, ou son **étendue** (scope, la plage d'adresses qu'il peut distribuer) est pleine ;
+• le **relais DHCP** manque sur le routeur (il transmet la demande quand le serveur DHCP est dans un autre réseau).
 
 Dans `ipconfig /all` (Windows en français), la ligne de l'adresse indique alors une adresse IPv4 « d'autoconfiguration » au lieu d'une adresse IPv4 classique.
 
@@ -1060,7 +1064,7 @@ Dans `ipconfig /all` (Windows en français), la ligne de l'adresse indique alors
 
 | Adresse ou plage | Rôle |
 |---|---|
-| 0.0.0.0/8 | « cette machine sur ce réseau » ; 0.0.0.0 sert de source avant d'avoir une adresse (DHCP) et, dans une table de routage, `0.0.0.0/0` désigne la route par défaut |
+| 0.0.0.0/8 | « ce réseau-ci ». Une machine utilise 0.0.0.0 quand elle n'a pas encore d'adresse. Dans une table de routage, `0.0.0.0/0` veut dire la route par défaut |
 | 255.255.255.255 | broadcast limité : tout le réseau local, jamais routé |
 | 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 | documentation (RFC 5737) : à utiliser dans les exemples, jamais en production |
 | 224.0.0.0/4 | multicast (ancienne classe D) |
@@ -1068,7 +1072,7 @@ Dans `ipconfig /all` (Windows en français), la ligne de l'adresse indique alors
 
 ### À toi de jouer
 
-Classe chaque adresse (privée RFC 1918, publique, APIPA, loopback, CGNAT, documentation, multicast, broadcast limité) :
+Classe chaque adresse (privée RFC 1918, publique, APIPA, loopback, CGNAT, documentation, multicast, ou adresse invalide) :
 1. 172.20.3.10
 2. 172.32.1.1
 3. 169.254.12.7
@@ -1095,7 +1099,7 @@ Situation : un poste Windows du lycée affiche l'adresse 169.254.83.12, masque 2
 9. Privée, et c'est aussi le broadcast du réseau 10.0.0.0/8 si on l'utilise en entier.
 10. Publique (résolveur DNS de Google).
 
-Situation APIPA : 1) lien physique : voyant du port, câble, `Get-NetAdapter` montre l'état Up ; 2) le bon VLAN sur le port du switch et la présence d'un relais DHCP si le serveur est dans un autre réseau ; 3) le serveur DHCP : service démarré, étendue active et pas pleine. Puis relancer la demande avec `ipconfig /release` et `ipconfig /renew`.
+Situation APIPA : 1) lien physique : voyant du port, câble, `Get-NetAdapter` montre l'état Up ; 2) le bon VLAN sur le port du switch et la présence d'un relais DHCP si le serveur est dans un autre réseau ; 3) le serveur DHCP : service démarré, étendue active et pas pleine. Puis relancer la demande avec `ipconfig /release` et `ipconfig /renew`, dans une invite de commandes administrateur.
 """
 
     quiz {
@@ -1129,7 +1133,7 @@ Situation APIPA : 1) lien physique : voyant du port, câble, `Get-NetAdapter` mo
         - "que la passerelle répond"
         + "que la pile TCP/IP de la machine fonctionne"
         - "que le DNS fonctionne"
-        explanation: "Un paquet vers 127.0.0.0/8 ne quitte jamais la machine : il ne passe ni par la carte ni par le câble. Pour tester la carte et le réseau local, il faut pinguer sa propre adresse puis la passerelle."
+        explanation: "Un paquet vers 127.0.0.0/8 ne quitte jamais la machine : il ne passe ni par la carte ni par le câble. Un ping vers sa propre adresse reste aussi dans la machine. Pour tester la carte et le réseau local, il faut pinguer une autre machine, par exemple la passerelle."
       }
 
       question "Ta box reçoit l’adresse WAN 100.80.12.4. Qu’est-ce que cela indique ?" {
@@ -1210,9 +1214,9 @@ Situation APIPA : 1) lien physique : voyant du port, câble, `Get-NetAdapter` mo
     title: "Chapitre 7 : découper un réseau en sous-réseaux de même taille (FLSM)"
     duration: "40min"
     content: """
-Découper un réseau, c'est **emprunter des bits à la partie hôte** pour en faire des bits de sous-réseau. Le préfixe s'allonge, chaque morceau devient plus petit, et on obtient plusieurs réseaux séparés (un par service, par étage, par VLAN). Quand tous les morceaux ont la même taille, on parle de **FLSM** (Fixed Length Subnet Mask).
+Découper un réseau, c'est **emprunter des bits à la partie hôte** pour en faire des bits de sous-réseau. Exemple : dans `192.168.10.0/24`, les 8 bits du dernier octet sont des bits d'hôte. Si on en emprunte 3, le préfixe devient 24 + 3 = /27, et il reste 8 - 3 = 5 bits d'hôte. Le préfixe s'allonge, chaque morceau devient plus petit, et on obtient plusieurs réseaux séparés (un par service, par étage, par VLAN). Quand tous les morceaux ont la même taille, on parle de **FLSM** (Fixed Length Subnet Mask).
 
-Pourquoi découper : limiter la taille des domaines de diffusion (broadcast), séparer les usages (postes, serveurs, invités, téléphonie), et filtrer le trafic entre eux sur le routeur ou le pare-feu.
+Pourquoi découper : limiter la taille des domaines de diffusion (broadcast), séparer les usages (postes, serveurs, invités, téléphonie), et filtrer le trafic entre eux sur le routeur ou le pare-feu. Attention : découper le réseau ne suffit pas à protéger les machines. Sans règle de filtrage, le routeur laisse passer le trafic d'un sous-réseau à l'autre.
 
 ### Les deux formules
 
@@ -1227,7 +1231,7 @@ Chaque bit emprunté double le nombre de sous-réseaux et divise par deux leur t
 Énoncé : découper `192.168.10.0/24` en **6** sous-réseaux.
 1. Il faut 2^s ≥ 6 : 2^2 = 4 (trop peu), 2^3 = 8. Donc **s = 3**.
 2. Nouveau préfixe : 24 + 3 = **/27** (masque 255.255.255.224).
-3. Taille du bloc : 256 - 224 = **32**, soit 30 hôtes par sous-réseau.
+3. Taille du bloc : 256 - 224 = **32** adresses, donc 32 - 2 = 30 hôtes par sous-réseau.
 4. On obtient 8 sous-réseaux (2 restent en réserve) :
 
 | N° | Réseau | Premier hôte | Dernier hôte | Broadcast |
@@ -1248,7 +1252,7 @@ Pour construire le tableau sans réfléchir : la colonne « réseau » avance de
 Énoncé : chaque service a besoin de **50 machines**, passerelle comprise.
 1. Il faut 2^h - 2 ≥ 50 : 2^5 - 2 = 30 (trop peu), 2^6 - 2 = 62. Donc **h = 6**.
 2. Préfixe : 32 - 6 = **/26**, bloc de 64.
-3. Dans un /24, on obtient 2^(26-24) = **4** sous-réseaux : .0, .64, .128, .192.
+3. Dans un /24, on emprunte 26 - 24 = 2 bits, donc on obtient 2^2 = **4** sous-réseaux : .0, .64, .128, .192.
 
 Commence toujours par le critère le plus contraignant et vérifie l'autre : si on te demande 6 réseaux de 50 hôtes dans un /24, c'est impossible (il faudrait 6 × 64 = 384 adresses, il n'y en a que 256).
 
@@ -1256,14 +1260,14 @@ Commence toujours par le critère le plus contraignant et vérifie l'autre : si 
 
 Le n-ième sous-réseau commence à : **début + (n - 1) × taille du bloc**, dans l'octet intéressant.
 
-Exemple : `172.16.0.0/16` découpé en /23. Le bloc vaut 2 dans le 3e octet.
+Exemple : `172.16.0.0/16` découpé en /23. Le masque est 255.255.254.0, donc le bloc vaut 256 - 254 = 2 dans le 3e octet.
 • 1er : 172.16.0.0/23 ; 2e : 172.16.2.0/23 ;
 • 10e : (10 - 1) × 2 = 18, donc **172.16.18.0/23** (hôtes 172.16.18.1 à 172.16.19.254) ;
-• nombre total : 2^(23-16) = **128** sous-réseaux ; le dernier est 172.16.254.0/23.
+• nombre total : 23 - 16 = 7 bits empruntés, donc 2^7 = **128** sous-réseaux. Le dernier commence à (128 - 1) × 2 = 254 : 172.16.254.0/23.
 
 ### Le « sous-réseau zéro »
 
-D'anciens documents (RFC 950, 1985) déconseillaient d'utiliser le premier sous-réseau (tous les bits de sous-réseau à 0) et le dernier (tous à 1). Cette restriction est obsolète depuis longtemps (RFC 1878) et tous les équipements actuels les acceptent. Dans ce cours, comme en BTS, on les utilise. Si un exercice dit « sans subnet zero », retire simplement le premier et le dernier.
+D'anciens documents (RFC 950, 1985) déconseillaient d'utiliser le premier sous-réseau (tous les bits de sous-réseau à 0) et le dernier (tous à 1). Cette restriction est obsolète depuis longtemps (RFC 1878) et tous les équipements actuels les acceptent. Dans ce cours, comme en BTS, on les utilise. Si un exercice demande d'appliquer cette ancienne règle, retire simplement le premier et le dernier.
 
 ### À toi de jouer
 
@@ -1283,7 +1287,7 @@ D'anciens documents (RFC 950, 1985) déconseillaient d'utiliser le premier sous-
 2. 12 salles : 2^4 = 16 ≥ 12, s = 4, préfixe 16 + 4 = **/20** (bloc 16 dans le 3e octet), 2^12 - 2 = **4 094** hôtes par salle (beaucoup trop, mais c'est ce que demande « le plus grand possible » ; en pratique on préférera VLSM ou des /24). Salle 12 : (12 - 1) × 16 = 176, **10.12.176.0/20** (hôtes 10.12.176.1 à 10.12.191.254).
 3. 2^h - 2 ≥ 400 : h = 9 (510 hôtes), préfixe **/23**. 2^(23-16) = **128** sous-réseaux. 1er 172.16.0.0/23, 2e 172.16.2.0/23, 10e 172.16.18.0/23, dernier 172.16.254.0/23.
 4. 16 = 2^4, préfixe 8 + 4 = **/12**, bloc 16 dans le 2e octet : 10.0.0.0/12, 10.16.0.0/12, 10.32.0.0/12... dernier **10.240.0.0/12**.
-5. 40 hôtes demandent un /26 (62 hôtes), soit 64 adresses. 5 × 64 = 320 > 256 : **impossible** en FLSM. Un /24 ne contient que 4 /26. Il faut un bloc plus grand (/23) ou réduire certains réseaux avec VLSM (chapitre 8).
+5. 40 hôtes demandent un /26 (62 hôtes), soit 64 adresses. 5 × 64 = 320 > 256 : **impossible** en FLSM. Un /24 ne contient que 4 /26. Il faut un bloc plus grand, par exemple un /23. Même avec le VLSM (chapitre 8), chaque réseau de 40 hôtes demande 64 adresses.
 """
 
     quiz {
@@ -1317,7 +1321,7 @@ D'anciens documents (RFC 950, 1985) déconseillaient d'utiliser le premier sous-
         + "/26"
         - "/25"
         - "/28"
-        explanation: "Un /27 donne 30 hôtes, insuffisant. Un /26 donne 62 hôtes. Un /25 (126) fonctionne aussi mais gaspille deux fois plus d'adresses."
+        explanation: "Un /27 donne 30 hôtes, insuffisant. Un /26 donne 62 hôtes. Un /25 (126) fonctionne aussi mais occupe deux fois plus d'adresses."
       }
 
       question "Dans 172.16.0.0/16 découpé en /23, quel est le 10e sous-réseau ?" {
@@ -1341,7 +1345,7 @@ D'anciens documents (RFC 950, 1985) déconseillaient d'utiliser le premier sous-
         - "oui, avec des /27"
         + "non, il faudrait 5 blocs de 64 adresses, soit 320 adresses"
         - "oui, avec des /25"
-        explanation: "40 hôtes imposent un /26 (bloc de 64). Un /24 ne contient que 4 blocs de 64. Un /27 n'offre que 30 hôtes. Il faut un espace plus grand ou du VLSM."
+        explanation: "40 hôtes imposent un /26 (bloc de 64). Un /24 ne contient que 4 blocs de 64. Un /27 n'offre que 30 hôtes. Il faut un espace plus grand, par exemple un /23."
       }
 
       question "Combien de sous-réseaux /23 contient un réseau /16 ?" {
@@ -1389,7 +1393,7 @@ D'anciens documents (RFC 950, 1985) déconseillaient d'utiliser le premier sous-
         - "non, il est réservé au routeur"
         - "non, il sert de broadcast"
         - "seulement en IPv6"
-        explanation: "La règle « pas de subnet zero » vient de 1985. Elle est obsolète (RFC 1878) et tous les systèmes actuels l'acceptent. Si un énoncé l'interdit explicitement, on retire le premier et le dernier sous-réseau."
+        explanation: "La règle « pas de subnet zero » vient de 1985. Elle est obsolète (RFC 1878) et tous les systèmes actuels l'acceptent. L'ancienne règle de la RFC 950 écartait le premier et le dernier sous-réseau."
       }
     }
   }
@@ -1398,19 +1402,19 @@ D'anciens documents (RFC 950, 1985) déconseillaient d'utiliser le premier sous-
     title: "Chapitre 8 : des sous-réseaux sur mesure (VLSM) et l'agrégation de routes"
     duration: "40min"
     content: """
-En FLSM, tous les morceaux ont la taille du plus gros besoin. Avec un service de 100 postes et une liaison de 2 routeurs, on gaspille 126 adresses sur la liaison. Le **VLSM** (Variable Length Subnet Mask) donne à chaque réseau **le préfixe qui lui convient**.
+En FLSM, tous les morceaux ont la taille du plus gros besoin. Avec un service de 100 postes et une liaison de 2 routeurs, on gaspille 126 - 2 = 124 adresses sur la liaison. Le **VLSM** (Variable Length Subnet Mask) donne à chaque réseau **le préfixe qui lui convient**.
 
 ### La méthode en 5 étapes
 
 1. **Liste les besoins** et ajoute la passerelle à chaque réseau de machines (+1). Ajoute de la marge si l'énoncé le demande.
-2. **Trie** les besoins du plus grand au plus petit. C'est obligatoire : c'est ce qui garantit que chaque bloc tombe sur une frontière valide.
-3. Pour chaque besoin, choisis le **plus petit préfixe** qui suffit (2^h - 2 ≥ besoin).
+2. **Trie** les besoins du plus grand au plus petit. C'est le plus simple : chaque bloc commence alors sur une frontière valide (un multiple de sa taille) sans travail en plus.
+3. Pour chaque besoin, choisis le **plus petit bloc** qui suffit, donc le préfixe le plus long (2^h - 2 ≥ besoin).
 4. **Attribue** les blocs dans l'ordre, chacun commençant juste après la fin du précédent.
 5. **Vérifie** : chaque début de bloc doit être un multiple de sa taille, aucun bloc ne doit en chevaucher un autre, et note l'espace restant.
 
 ### Exemple complet
 
-Réseau disponible : `192.168.50.0/24`. Besoins :
+Réseau disponible : `192.168.50.0/24`. Dans le tableau, `/25 (126)` veut dire un /25, qui permet 126 hôtes. R1, R2 et R3 sont des routeurs. Une liaison entre deux routeurs n'a pas de +1, car les deux routeurs sont les seules machines de cette liaison. Besoins :
 
 | Réseau | Machines | + passerelle | Préfixe | Bloc |
 |---|---|---|---|---|
@@ -1421,7 +1425,7 @@ Réseau disponible : `192.168.50.0/24`. Besoins :
 | Liaison R1-R2 | 2 | 2 | /30 (2) | 4 |
 | Liaison R1-R3 | 2 | 2 | /30 (2) | 4 |
 
-Attribution dans l'ordre :
+Attribution dans l'ordre. Pour trouver le début d'un réseau, prends le début du précédent et ajoute son bloc : 0 + 128 = 128, 128 + 64 = 192, 192 + 32 = 224, 224 + 16 = 240, 240 + 4 = 244. On obtient :
 
 | Réseau | Adresse réseau | Hôtes | Broadcast |
 |---|---|---|---|
@@ -1433,11 +1437,11 @@ Attribution dans l'ordre :
 | Liaison R1-R3 | 192.168.50.244/30 | .245 et .246 | .247 |
 | Libre | 192.168.50.248/29 | .249 à .254 | .255 |
 
-Total utilisé : 128 + 64 + 32 + 16 + 4 + 4 = 248 adresses ; il reste un /29 libre pour plus tard.
+Total utilisé : 128 + 64 + 32 + 16 + 4 + 4 = 248 adresses ; il reste un /29 libre pour plus tard. Pour écrire l'espace libre sous forme de réseaux, pars de la première adresse libre et prends le plus grand bloc qui peut commencer là. Recommence ensuite à l'adresse libre suivante, jusqu'à la fin.
 
 ### Pourquoi l'ordre compte
 
-Si on commence par le petit /28 en 192.168.50.0, le /25 des postes ne peut pas commencer en .16 : un /25 doit commencer à un multiple de 128 (.0 ou .128). Il irait en .128, le /26 du Wi-Fi devrait être en .64, et le découpage devient un puzzle avec des trous. Trier du plus grand au plus petit évite tout ce travail.
+Si on commence par le petit /28 en 192.168.50.0, le /25 des postes ne peut pas commencer en .16, la première adresse libre : un /25 doit commencer à un multiple de 128 (.0 ou .128). Il irait en .128, le /26 du Wi-Fi devrait être en .64, et le découpage devient un puzzle avec des trous. Trier du plus grand au plus petit évite tout ce travail.
 
 ### La règle d'alignement
 
@@ -1447,19 +1451,19 @@ Une adresse n'est **l'adresse d'un réseau /n** que si elle est un multiple de l
 
 ### Agrégation de routes (supernetting)
 
-C'est l'opération inverse : regrouper plusieurs réseaux contigus en un seul préfixe plus court, pour qu'un routeur annonce une seule route au lieu de plusieurs. Exemple : les quatre réseaux 172.16.4.0/24 à 172.16.7.0/24.
+C'est l'opération inverse : regrouper plusieurs réseaux contigus (ils se suivent sans trou) en un seul préfixe plus court. Un routeur annonce alors aux autres routeurs une seule route au lieu de plusieurs. Exemple : les quatre réseaux 172.16.4.0/24 à 172.16.7.0/24. Ci-dessous, seul le 3e octet est écrit en binaire, et l'espace montre où finissent les bits communs.
 
 ```text
 172.16.4.0 = 172.16.000001 00.0
 172.16.5.0 = 172.16.000001 01.0
 172.16.6.0 = 172.16.000001 10.0
 172.16.7.0 = 172.16.000001 11.0
-             <- 22 bits communs ->
+             <- 22 bits ->
 ```
 
-Les 22 premiers bits sont communs : la route agrégée est **172.16.4.0/22**. Conditions pour une agrégation exacte : le nombre de réseaux est une puissance de 2, ils sont contigus, et le premier est aligné (4 est un multiple de 4).
+Les 22 premiers bits sont communs (8 + 8 + 6) : la route agrégée est **172.16.4.0/22**. Méthode rapide : 4 réseaux = 2^2, donc le préfixe a 2 bits de moins : 24 - 2 = 22. Une agrégation est **exacte** quand elle contient les réseaux regroupés et rien d'autre. Pour des réseaux de même taille, il y a trois conditions : il y en a 2, 4, 8, 16... (une puissance de 2), ils sont contigus (ils se suivent sans trou), et le premier est aligné (4 est un multiple de 4).
 
-Contre-exemple : 192.168.1.0/24 à 192.168.4.0/24. Le plus petit préfixe qui les contient tous est 192.168.0.0/21, qui englobe aussi 192.168.0.0, .5, .6 et .7 : l'agrégation n'est pas exacte. Si ces autres réseaux existent ailleurs, la route serait fausse.
+Contre-exemple : 192.168.1.0/24 à 192.168.4.0/24. Le plus petit bloc qui les contient tous est 192.168.0.0/21. Un /22 ne suffit pas : dans le 3e octet, il couvre 0 à 3 ou 4 à 7. Le /21 couvre 0 à 7, donc il prend aussi 0, 5, 6 et 7, qui ne sont pas dans la liste : l'agrégation n'est pas exacte. Si ces autres réseaux existent ailleurs, la route serait fausse.
 
 ### À toi de jouer
 
@@ -1477,11 +1481,11 @@ Contre-exemple : 192.168.1.0/24 à 192.168.4.0/24. Le plus petit préfixe qui le
    • CDI 13 : /28 (14). **10.50.0.96/28**, hôtes .97 à .110, broadcast .111.
    • Vidéosurveillance 6 : /29 (6, juste). **10.50.0.112/29**, hôtes .113 à .118, broadcast .119. Sans marge : un /28 serait plus prudent si des caméras doivent s'ajouter.
    • Liaison : /30. **10.50.0.120/30**, hôtes .121 et .122, broadcast .123.
-   • Libre : 10.50.0.124/30, puis 10.50.0.128/25 (la moitié du /24 reste disponible).
+   • Libre : la première adresse libre est .124. C'est un multiple de 4 mais pas de 8, donc le plus grand bloc qui peut commencer là a 4 adresses : 10.50.0.124/30. Le suivant commence en .128 : 10.50.0.128/25 (la moitié du /24 reste disponible).
 2. 192.168.8.64/26 : correct (64 multiple de 64). 192.168.8.96/26 : **faux**, 96 n'est pas multiple de 64 (ce serait 192.168.8.64/26). 172.16.12.0/22 : correct (12 multiple de 4). 10.0.6.0/23 : correct (6 pair). 10.0.5.0/23 : **faux** (5 impair, le réseau est 10.0.4.0/23).
 3. Non. 192.168.50.64/26 couvre .64 à .127, et 192.168.50.96/27 (.96 à .127) est entièrement dedans : **chevauchement**. Deux interfaces de routeur ne peuvent pas avoir des réseaux qui se chevauchent.
-4. 8 réseaux (puissance de 2), contigus, 8 est un multiple de 8 : **10.1.8.0/21**.
-5. La première agrégation est juste (6 est pair). La seconde est fausse : 192.168.7.0/23 n'est pas aligné (7 impair) ; le /23 qui contient 192.168.7.0 est 192.168.6.0/23. 192.168.7.0/24 et 192.168.8.0/24 ne peuvent pas être agrégés exactement : le plus petit préfixe commun est 192.168.0.0/20.
+4. Il y a 8 réseaux et 8 = 2^3, donc le préfixe a 3 bits de moins : 24 - 3 = 21. Ils sont contigus, et le premier commence à 8, un multiple de 8 : **10.1.8.0/21**.
+5. La première agrégation est juste (6 est pair). La seconde est fausse : 192.168.7.0/23 n'est pas aligné (7 impair) ; le /23 qui contient 192.168.7.0 est 192.168.6.0/23. 192.168.7.0/24 et 192.168.8.0/24 ne peuvent pas être agrégés exactement : le plus petit bloc qui les contient tous les deux est 192.168.0.0/20 (un /21 couvre 0 à 7 ou 8 à 15, jamais 7 et 8 ensemble).
 """
 
     quiz {
@@ -1491,7 +1495,7 @@ Contre-exemple : 192.168.1.0/24 à 192.168.4.0/24. Le plus petit préfixe qui le
         - "du plus petit besoin au plus grand"
         - "dans l'ordre alphabétique des services"
         - "dans un ordre quelconque, cela ne change rien"
-        explanation: "En commençant par les plus grands blocs, chaque bloc suivant tombe naturellement sur une frontière valide. En commençant par les petits, les grands blocs ne trouvent plus de début aligné et le plan se remplit de trous."
+        explanation: "En commençant par les plus grands blocs, chaque bloc suivant tombe naturellement sur une frontière valide. En commençant par les petits, on risque de laisser des trous dans le plan."
       }
 
       question "Un service a 25 machines plus sa passerelle. Quel préfixe lui donner ?" {
@@ -1515,7 +1519,7 @@ Contre-exemple : 192.168.1.0/24 à 192.168.4.0/24. Le plus petit préfixe qui le
         + "non, 192.168.50.96/27 est contenu dans 192.168.50.64/26"
         - "oui, si on les met sur deux VLAN"
         - "non, car un /27 ne peut pas suivre un /26"
-        explanation: "192.168.50.64/26 couvre .64 à .127 et 192.168.50.96/27 couvre .96 à .127 : les plages se chevauchent. Un VLAN n'y change rien, le routage serait ambigu."
+        explanation: "192.168.50.64/26 couvre .64 à .127 et 192.168.50.96/27 couvre .96 à .127 : les plages se chevauchent. Un VLAN n'y change rien : les postes du /26 croiraient que ceux du /27 sont dans leur propre réseau."
       }
 
       question "Quelle route agrège exactement 172.16.4.0/24, 172.16.5.0/24, 172.16.6.0/24 et 172.16.7.0/24 ?" {
@@ -1582,7 +1586,7 @@ Contre-exemple : 192.168.1.0/24 à 192.168.4.0/24. Le plus petit préfixe qui le
         explanation: "Un routeur de siège peut annoncer 172.16.4.0/22 au lieu de quatre /24. Les tables sont plus petites, et un changement interne à un site n'oblige pas à modifier les routes des autres."
       }
 
-      question "Une vidéosurveillance compte 5 caméras plus la passerelle. Quel préfixe est le plus petit possible ?" {
+      question "Une vidéosurveillance compte 5 caméras plus la passerelle. Quel préfixe donne le plus petit réseau suffisant ?" {
         - "/30"
         + "/29"
         - "/28"
@@ -1598,23 +1602,25 @@ Contre-exemple : 192.168.1.0/24 à 192.168.4.0/24. Le plus petit préfixe qui le
     content: """
 Tu sais maintenant tout calculer à la main. En entreprise, on vérifie ensuite avec un outil, et on doit surtout savoir **reconnaître une erreur d'adressage sur une machine qui ne marche pas**.
 
-### Outil 1 : Python, déjà installé
+### Outil 1 : Python, déjà installé sur Debian et Ubuntu
 
-Le module `ipaddress` de la bibliothèque standard de Python fait tous les calculs de ce cours. Il fonctionne hors ligne, sous Linux comme sous Windows.
+Pas besoin de connaître Python : copie la commande sans le signe `$` et change seulement ce qui est entre les apostrophes, l'adresse et son préfixe. Pour ce premier exemple, choisis un préfixe de /8 à /30. L'outil utilisé ici, `ipaddress`, est fourni avec Python et fait tous les calculs de ce cours. Il fonctionne hors ligne, sous Linux comme sous Windows. Sous Windows, installe d'abord Python (python.org), puis tape `python` au lieu de `python3`.
 
 ```text
 $ python3 -c "import ipaddress as i; n=i.ip_interface('172.16.45.200/20').network; print(n, n.netmask, n.broadcast_address, n.num_addresses-2)"
 172.16.32.0/20 255.255.240.0 172.16.47.255 4094
 ```
 
-Lister les sous-réseaux d'un découpage :
+Le résultat donne, dans cet ordre : le réseau, le masque, le broadcast et le nombre d'hôtes. `num_addresses` compte toutes les adresses du bloc, donc la commande retire 2.
+
+Lister les sous-réseaux d'un découpage (`new_prefix` est le nouveau préfixe voulu) :
 
 ```text
 $ python3 -c "import ipaddress as i; print(*i.ip_network('192.168.10.0/24').subnets(new_prefix=26))"
 192.168.10.0/26 192.168.10.64/26 192.168.10.128/26 192.168.10.192/26
 ```
 
-`ip_network` est strict : il refuse une adresse qui n'est pas l'adresse d'un réseau, ce qui détecte les erreurs d'alignement du chapitre 8.
+`ip_network` est strict : il refuse une adresse qui n'est pas l'adresse d'un réseau, ce qui détecte les erreurs d'alignement du chapitre 8. Dans l'erreur ci-dessous, lis seulement la dernière ligne : `has host bits set` veut dire que des bits d'hôte sont à 1, donc que cette adresse n'est pas le début d'un réseau.
 
 ```text
 $ python3 -c "import ipaddress as i; print(i.ip_network('192.168.50.32/26'))"
@@ -1640,11 +1646,11 @@ Broadcast: 192.168.5.95
 Hosts/Net: 30                    Class C, Private Internet
 ```
 
-Sans `-b`, ipcalc affiche aussi chaque adresse en binaire, avec un espace à la frontière entre réseau et hôte : c'est un bon moyen de vérifier tes conversions du chapitre 1.
+`HostMin` et `HostMax` sont le premier et le dernier hôte, et `Hosts/Net` est le nombre d'hôtes. Ignore `Class C` : c'est l'ancien vocabulaire du chapitre 2. Sans `-b`, ipcalc affiche aussi chaque adresse en binaire, avec un espace à la frontière entre réseau et hôte : c'est un bon moyen de vérifier tes conversions du chapitre 1.
 
 ### Outil 3 : un vérificateur de plan d'adressage
 
-Le petit script ci-dessous (dans le bloc de code) lit un fichier texte qui décrit ton plan et signale trois erreurs : réseau mal aligné, réseau trop petit, chevauchement entre deux réseaux. Il te servira pour le mini-projet du chapitre 10.
+Le petit script ci-dessous (dans le bloc de code) lit un fichier texte qui décrit ton plan et signale trois erreurs : réseau mal aligné, réseau trop petit, chevauchement entre deux réseaux (trouvé avec la fonction Python `overlaps()`). Pas besoin de comprendre le code. Enregistre-le sous le nom `verif-plan.py`. Dans le même dossier, écris ton plan dans `plan.txt`, un réseau par ligne : un nom sans espace, le réseau, le nombre d'hôtes nécessaires. Ouvre ensuite un terminal dans ce dossier et lance `python3 verif-plan.py plan.txt`. Il te servira pour le mini-projet du chapitre 10.
 
 ### Les erreurs classiques, et comment les reconnaître
 
@@ -1654,7 +1660,7 @@ Le petit script ci-dessous (dans le bloc de code) lit un fichier texte qui décr
 | Le poste joint ses voisins mais pas Internet | passerelle absente, fausse, ou hors du réseau du poste | `ip route`, `Get-NetIPConfiguration`, calcul du réseau |
 | Certains voisins répondent, d'autres non | masque différent d'un poste à l'autre | comparer les préfixes de chaque poste |
 | Coupures aléatoires, message de conflit d'adresse sous Windows | même adresse sur deux machines | `ip neigh`, `arp -a`, sortir les adresses statiques de la plage distribuée par le DHCP |
-| Le VPN se connecte mais rien ne répond | même réseau des deux côtés (souvent 192.168.1.0/24) | choisir des plages internes peu courantes |
+| Le VPN (liaison protégée vers l'entreprise à travers Internet) se connecte mais rien ne répond | même réseau des deux côtés (souvent 192.168.1.0/24) | choisir des plages internes peu courantes |
 | Les réseaux de deux sites se « mélangent » | chevauchement de plages | vérifier le plan, script de vérification |
 | Un nouveau service manque d'adresses | réseau trop juste, pas de marge | prévoir 20 à 30 % de marge ou un bloc de réserve |
 
@@ -1679,7 +1685,7 @@ Diagnostique chaque situation et propose une correction.
 
 1. Il n'y a **pas de route par défaut** : aucune ligne `default via`. Le poste joint son réseau local mais ne sait pas où envoyer le reste. Correction temporaire : `sudo ip route add default via 192.168.1.1` (si .1 est bien le routeur) ; correction durable dans la configuration réseau (NetworkManager, netplan, `/etc/network/interfaces`) ou côté DHCP (option routeur).
 2. Avec le masque /24, le poste est dans 10.0.20.0/24 et la passerelle 10.0.21.1 est hors de son réseau. Le réseau prévu est 10.0.20.0/23 (10.0.20.0 à 10.0.21.255) : il faut corriger le **masque** en 255.255.254.0, et la passerelle redevient joignable.
-3. **Conflit d'adresses** : l'adresse statique du serveur est dans la plage du DHCP. Quand le DHCP la distribue à un poste, deux machines répondent. Correction : sortir le serveur de la plage (par exemple 192.168.10.10) ou exclure .100 de l'étendue, ou faire une réservation DHCP.
+3. **Conflit d'adresses** : l'adresse statique du serveur est dans la plage du DHCP. Quand le DHCP la distribue à un poste, deux machines répondent. Correction : sortir le serveur de la plage (par exemple 192.168.10.10) ou exclure .100 de l'étendue, ou faire une réservation DHCP (le DHCP garde alors cette adresse pour ce serveur seulement).
 4. Les deux réseaux sont identiques : pour le poste, 192.168.1.10 est **local**, il le cherche avec ARP chez lui au lieu de passer par le tunnel. Correction côté entreprise : utiliser des plages internes moins courantes (par exemple dans 10.0.0.0/8 ou 172.16.0.0/12, sous-réseaux choisis au hasard), ce que le plan du chapitre 10 fait.
 5. `ERREUR postes : 10.0.3.0/22 has host bits set` : en /22, le bloc vaut 4 dans le 3e octet, et 3 n'est pas un multiple de 4. Le bon réseau est 10.0.0.0/22 (1 022 hôtes, assez pour 300).
 """
@@ -1723,6 +1729,7 @@ postes     192.168.50.0/25   101
 wifi       192.168.50.128/26 51
 serveurs   192.168.50.192/27 26
 erreur     192.168.50.32/26  20
+# Fin de plan.txt. Dessous : la commande à lancer et son résultat (ne les copie pas dans le fichier)
 
 $ python3 verif-plan.py plan.txt
 OK         postes       192.168.50.0/25    hôtes   126 / besoin 101
@@ -1825,9 +1832,9 @@ ERREUR erreur : 192.168.50.32/26 has host bits set
       question "Le poste reçoit bien une adresse DHCP du bon réseau, mais un ping vers 8.8.8.8 échoue alors que la passerelle répond. Qu’est-ce qui est hors de cause ?" {
         - "le pare-feu du routeur"
         - "la route de sortie du routeur"
-        + "l'adressage du poste (adresse, masque, passerelle)"
+        + "une coupure complète de la liaison entre le poste et la passerelle"
         - "le NAT du routeur"
-        explanation: "Si le poste a une adresse correcte et joint sa passerelle, sa configuration locale est bonne. Le problème est au-delà : routage, NAT ou filtrage sur le routeur, ou accès de l'opérateur."
+        explanation: "La passerelle répond, donc le poste peut communiquer avec elle. Il faut encore vérifier le masque et la route par défaut du poste, puis le routeur et l'accès Internet."
       }
     }
   }
@@ -1884,7 +1891,7 @@ Le plus gros site est le siège. On ajoute la passerelle à chaque réseau puis 
 | Imprimantes | 13 | /28 (14) | 16 |
 | Administration | 9 | /28 (14) | 16 |
 
-Total : 256 + 128 + 64 + 32 + 16 + 16 = **512 adresses**. Un /23 suffirait tout juste, sans aucune place pour grandir. On donne donc un **/22 (1 024 adresses)** à chaque site. Découper 10.42.0.0/20 en /22, c'est du FLSM : 2 bits empruntés, 4 blocs de 4 dans le 3e octet.
+Total : 256 + 128 + 64 + 32 + 16 + 16 = **512 adresses**. Un /23 suffirait tout juste, sans aucune place pour grandir. On donne donc un **/22 (1 024 adresses)** à chaque site. Découper 10.42.0.0/20 en /22, c'est du FLSM : on emprunte 22 - 20 = 2 bits, donc on obtient 2^2 = 4 blocs. Le masque d'un /22 est 255.255.252.0, donc les blocs commencent tous les 256 - 252 = 4 dans le 3e octet : 0, 4, 8 et 12.
 
 | Bloc | Usage |
 |---|---|
@@ -1928,9 +1935,10 @@ Remarque : la RFC 3021 autorise aussi les /31 sur les liaisons point à point (d
 
 Un plan n'est utile que si tout le monde l'applique de la même façon. On écrit les conventions :
 • la **passerelle** est toujours la première adresse utilisable du réseau ;
-• dans les réseaux de postes et de Wi-Fi, les **adresses statiques** (passerelle, bornes, équipements fixes) sont prises au début, de la 1re à la 19e adresse, et le **DHCP** distribue le reste (au siège : 10.42.0.20 à 10.42.0.254, soit 235 adresses pour 180 postes) ;
+• dans les réseaux de postes et de Wi-Fi, seule la passerelle a une **adresse statique** (réglée à la main). Le **DHCP** distribue toutes les autres adresses utilisables. Pour les postes du siège : passerelle 10.42.0.1, DHCP de 10.42.0.2 à 10.42.0.254. Il y a assez d'adresses, car tu as déjà compté la passerelle (+1) pour choisir le préfixe ;
 • serveurs, imprimantes et administration : adresses fixes ou réservations DHCP, **jamais** dans une plage distribuée ;
-• chaque réseau est noté avec son préfixe, son masque, sa passerelle, son VLAN et son usage dans un tableau partagé.
+• chaque réseau est noté avec son préfixe, son masque, sa passerelle, son VLAN et son usage dans un tableau partagé ;
+• le **pare-feu** limite l'accès aux réseaux sensibles : seuls les postes qui en ont besoin peuvent joindre l'administration et les automates, jamais tout le Wi-Fi.
 
 ### Étape 6 : vérifier avec le script
 
@@ -1966,7 +1974,7 @@ Sous Linux : `ip -4 -br addr` et `ip route`. Sous Windows : `ipconfig` ou `Get-N
 | Imprimantes (6) | 10.42.4.160/29 | 10.42.4.161 | .161 à .166 | 10.42.4.167 |
 | Administration (6) | 10.42.4.168/29 | 10.42.4.169 | .169 à .174 | 10.42.4.175 |
 
-Libre : 10.42.4.176/28, 10.42.4.192/26, 10.42.5.0/24 et 10.42.6.0/23. Le réseau des postes est plein à 61 sur 62 : la marge est déjà comptée, mais il faudra passer en /25 si l'atelier grandit encore.
+Libre : 10.42.4.176/28, 10.42.4.192/26, 10.42.5.0/24 et 10.42.6.0/23. Le réseau des postes est presque plein (61 adresses utilisées sur 62) : la marge est déjà comptée, mais si l'atelier grandit encore, il faudra déplacer ce réseau vers un /25 libre, par exemple 10.42.5.0/25. L'agrandir sur place le ferait chevaucher le Wi-Fi.
 
 2. **Agence** (besoins avec passerelle : 21, 16, 5, 4 ; les imprimantes et l'administration ont toutes deux un /29, l'ordre entre elles ne change rien). Le Wi-Fi demande 16 adresses : un /28 n'en offre que 14, il faut un **/27**.
 
@@ -1983,7 +1991,7 @@ Libre : 10.42.8.80/28, 10.42.8.96/27, 10.42.8.128/25, 10.42.9.0/24 et 10.42.10.0
 
 4. 255.255.255.224 = /27. 10.42.8.40 est dans **10.42.8.32/27** (32 ≤ 40 < 64), le réseau du Wi-Fi. La passerelle 10.42.8.1 est dans 10.42.8.0/27, l'autre réseau : elle est hors du réseau du poste, qui ne peut pas la joindre. La bonne passerelle est **10.42.8.33**. Mieux : remettre le poste en DHCP.
 
-5. 169.254.x.x est une adresse **APIPA** : le poste n'a reçu aucune réponse DHCP. Après un changement de switch, on vérifie d'abord le port : lien actif, bon VLAN (celui des postes), puis le relais DHCP (helper) sur le routeur du siège et l'étendue DHCP. Ensuite `ipconfig /renew` sous Windows ou un redémarrage du client DHCP sous Linux.
+5. 169.254.x.x est une adresse **APIPA** : le poste n'a reçu aucune réponse DHCP. Après un changement de switch, on vérifie d'abord le port : lien actif, bon VLAN (celui des postes), puis le relais DHCP (helper) sur le routeur du siège et l'étendue DHCP. Ensuite `ipconfig /renew` dans une invite de commandes administrateur sous Windows ou un redémarrage du client DHCP sous Linux.
 
 ### Pour aller plus loin
 • RFC 1918, Address Allocation for Private Internets, IETF : https://www.rfc-editor.org/rfc/rfc1918
@@ -2020,6 +2028,7 @@ agen-admin    10.42.8.72/29   5
 lien-si-at    10.42.12.0/30   2
 lien-si-ag    10.42.12.4/30   2
 lien-at-ag    10.42.12.8/30   2
+# Fin de plan.txt. Dessous : la commande à lancer et son résultat (ne les copie pas dans le fichier)
 
 $ python3 verif-plan.py plan.txt
 OK         siege-postes 10.42.0.0/24       hôtes   254 / besoin 181
@@ -2141,7 +2150,7 @@ OK         lien-at-ag   10.42.12.8/30      hôtes     2 / besoin 2
         explanation: "169.254.0.0/16 est la plage link-local (RFC 3927), que Windows appelle APIPA. Le poste se l’attribue seul quand aucun serveur DHCP ne répond : on vérifie le lien, le VLAN, le relais DHCP et l’étendue."
       }
 
-      question "Combien d’hôtes peut contenir le bloc /22 d’un site ?" {
+      question "Combien d’hôtes peut contenir un /22 si on ne le découpe pas ?" {
         - "1 024"
         - "510"
         + "1 022"
@@ -2157,7 +2166,7 @@ OK         lien-at-ag   10.42.12.8/30      hôtes     2 / besoin 2
         explanation: "10.42.14.0/23 (14 et 15) est aligné, libre et dans le /20. 10.42.16.0/23 est hors du /20 ; 10.42.13.0/23 est mal aligné (13 est impair) ; 10.42.12.0/23 contient les liaisons."
       }
 
-      question "Le serveur de fichiers est fixé en 10.42.0.100 alors que le DHCP du siège distribue 10.42.0.20 à 10.42.0.254. Que risque-t-on ?" {
+      question "Le serveur de fichiers est fixé en 10.42.0.100 alors que le DHCP du siège distribue 10.42.0.2 à 10.42.0.254. Que risque-t-on ?" {
         - "rien, le DHCP saute toujours les adresses déjà configurées à la main"
         + "un conflit d’adresses le jour où le DHCP donne 10.42.0.100 à un poste"
         - "que le serveur reçoive deux adresses"
