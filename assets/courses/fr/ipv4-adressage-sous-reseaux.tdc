@@ -1928,7 +1928,7 @@ Remarque : la RFC 3021 autorise aussi les /31 sur les liaisons point à point (d
 
 Un plan n'est utile que si tout le monde l'applique de la même façon. On écrit les conventions :
 • la **passerelle** est toujours la première adresse utilisable du réseau ;
-• dans les réseaux de postes et de Wi-Fi, les **adresses statiques** (passerelle, bornes, équipements fixes) sont prises au début, de la 1re à la 19e adresse, et le **DHCP** distribue le reste (au siège : 10.42.0.20 à 10.42.0.254, soit 235 adresses pour 180 postes) ;
+• dans les réseaux de postes et de Wi-Fi, seule la passerelle a une **adresse statique** (réglée à la main). Le **DHCP** distribue toutes les autres adresses utilisables. Pour les postes du siège : passerelle 10.42.0.1, DHCP de 10.42.0.2 à 10.42.0.254. Il y a assez d'adresses, car tu as déjà compté la passerelle (+1) pour choisir le préfixe ;
 • serveurs, imprimantes et administration : adresses fixes ou réservations DHCP, **jamais** dans une plage distribuée ;
 • chaque réseau est noté avec son préfixe, son masque, sa passerelle, son VLAN et son usage dans un tableau partagé.
 
@@ -2157,7 +2157,7 @@ OK         lien-at-ag   10.42.12.8/30      hôtes     2 / besoin 2
         explanation: "10.42.14.0/23 (14 et 15) est aligné, libre et dans le /20. 10.42.16.0/23 est hors du /20 ; 10.42.13.0/23 est mal aligné (13 est impair) ; 10.42.12.0/23 contient les liaisons."
       }
 
-      question "Le serveur de fichiers est fixé en 10.42.0.100 alors que le DHCP du siège distribue 10.42.0.20 à 10.42.0.254. Que risque-t-on ?" {
+      question "Le serveur de fichiers est fixé en 10.42.0.100 alors que le DHCP du siège distribue 10.42.0.2 à 10.42.0.254. Que risque-t-on ?" {
         - "rien, le DHCP saute toujours les adresses déjà configurées à la main"
         + "un conflit d’adresses le jour où le DHCP donne 10.42.0.100 à un poste"
         - "que le serveur reçoive deux adresses"
