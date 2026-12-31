@@ -31,7 +31,9 @@ class _GhostLinkScreenState extends State<GhostLinkScreen> {
         showBackButton: true,
         actions: [
           Consumer<GhostLinkService>(
-            builder: (context, gl, _) => IconButton(
+            // The bar stands above the Navigator (main.dart): the dialog needs
+            // the context of this screen.
+            builder: (_, gl, __) => IconButton(
               icon: Icon(Icons.key,
                   color: gl.isRunning ? _color : TdcColors.textMuted),
               tooltip: gl.isRunning
