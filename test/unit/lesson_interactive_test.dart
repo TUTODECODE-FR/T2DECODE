@@ -24,6 +24,17 @@ void main() {
     expect(s.last.markdown, contains('Solution'));
   });
 
+  test('cours anglais : exercice et correction reconnus', () {
+    const md = 'Intro\n\n### Idea\nText\n\n### Your turn\nTask\n\n'
+        '### Solution\nAnswer\n';
+    expect(splitLessonSegments(md).map((e) => e.kind).toList(), [
+      LessonSegmentKind.prose,
+      LessonSegmentKind.prose,
+      LessonSegmentKind.exercise,
+      LessonSegmentKind.correction,
+    ]);
+  });
+
   test('ne coupe pas un titre dans un bloc de code', () {
     const md = '### Partie\n```bash\n### pas un titre\necho ok\n```\nSuite\n';
     final s = splitLessonSegments(md);
