@@ -241,7 +241,7 @@ La plupart des moteurs modernes proposent des abréviations :
 | `\w` | un caractère de mot : lettre, chiffre ou `_` | `\W` |
 | `\s` | un blanc : espace, tabulation, saut de ligne | `\S` : tout sauf un blanc |
 
-Ces raccourcis existent en Python, JavaScript, PowerShell (.NET) et `grep -P`. Mais **pas tous dans grep -E** : GNU grep reconnaît `\w`, `\W`, `\s` et `\S`, mais **pas `\d`**. Depuis grep 3.8 (Debian 12 en a la version 3.8), `grep -E '\d'` affiche un avertissement `stray \ before d` et cherche simplement la lettre d. Dans grep, écris `[0-9]` ou `[[:digit:]]`.
+Ces raccourcis existent en Python, JavaScript, PowerShell (.NET) et `grep -P`. Mais **pas tous dans grep -E** : GNU grep reconnaît `\w`, `\W`, `\s` et `\S`, mais **pas `\d`**. `grep -E '\d'` cherche simplement la lettre d, et sur Debian ou Ubuntu aucun message ne te prévient (d'autres systèmes affichent `stray \ before d`). Dans grep, écris `[0-9]` ou `[[:digit:]]`.
 
 ### Les classes POSIX
 Les outils Unix (grep, sed, awk) connaissent des noms de classes, à placer **à l'intérieur** de crochets :
@@ -284,7 +284,7 @@ grep -E '[[:space:]]+$' script.sh                              # lignes avec des
 1. `[aeiouyAEIOUY]` (ou `[aeiouy]` avec l'option -i de grep).
 2. `grep -E '[A-F][0-9]{3}' salles.txt`. Si le numéro doit être un mot entier, ajoute `-w` : sinon « XB2045 » correspondrait aussi.
 3. `^[^;]*` : depuis le début de la ligne, autant de caractères que possible qui ne sont pas des points-virgules. Avec grep : `grep -o '^[^;]*' fichier.csv`.
-4. `\d` n'existe pas en syntaxe étendue de grep : grep 3.8 et plus avertit `stray \ before d` et cherche 5 fois la lettre d. Corrections : `grep -E '[0-9]{5}' adresses.txt`, ou `grep -E '[[:digit:]]{5}' adresses.txt`, ou `grep -P '\d{5}' adresses.txt`.
+4. `\d` n'existe pas en syntaxe étendue de grep : grep cherche 5 fois la lettre d, sans prévenir sur Debian et Ubuntu. Corrections : `grep -E '[0-9]{5}' adresses.txt`, ou `grep -E '[[:digit:]]{5}' adresses.txt`, ou `grep -P '\d{5}' adresses.txt`.
 """
 
     codeblock "python" {
@@ -331,10 +331,10 @@ print(re.findall(r'"[^"]*"', 'a "x" b "y"'))     # ['"x"', '"y"']
       }
       question "Que se passe-t-il avec grep -E et le motif \\d+ sur Debian 12 ?" {
         - "grep trouve les nombres du fichier"
-        + "grep avertit « stray \\ before d » et cherche la lettre d"
+        + "grep cherche la lettre d, pas les chiffres"
         - "grep refuse de démarrer"
         - "grep active automatiquement le mode Perl"
-        explanation: "GNU grep ne connaît pas \\d en syntaxe de base ni étendue. Depuis la version 3.8, il signale l'antislash inutile et traite \\d comme la lettre d. Il faut écrire [0-9], [[:digit:]] ou passer à grep -P."
+        explanation: "GNU grep ne connaît pas \\d en syntaxe de base ni étendue. Il traite \\d comme la lettre d, sans message d'erreur sur Debian et Ubuntu. Il faut écrire [0-9], [[:digit:]] ou passer à grep -P."
       }
       question "Comment écrit-on correctement la classe POSIX des chiffres dans grep ?" {
         - "[:digit:]"
@@ -1194,7 +1194,7 @@ Select-String -Path .\auth.txt -Pattern 'from (\d{1,3}\.){3}\d{1,3}' | ForEach-O
 1. Traduis le motif Python `r"\b\d{1,3}(?:\.\d{1,3}){3}\b"` pour `grep -E`.
 2. Ce code Python ne trouve rien : `re.findall("\bport\b", "port 22")`. Pourquoi ? Corrige.
 3. En PowerShell, écris une commande qui transforme `2026-11-26` en `26/11/2026`.
-4. Un script Bash doit afficher « mot de passe interdit » si le fichier `/etc/ssh/sshd_config` contient une ligne non commentée `PasswordAuthentication yes`. Écris le test.
+4. Un script Bash doit afficher « attention : connexion par mot de passe autorisée » si le fichier `/etc/ssh/sshd_config` contient une ligne non commentée `PasswordAuthentication yes`. Écris le test.
 
 ### Correction
 1. `grep -E '\b[0-9]{1,3}(\.[0-9]{1,3}){3}\b'` : `\d` devient `[0-9]` et le groupe non capturant devient un groupe ordinaire (grep -E ne connaît pas `(?:`).
@@ -1202,11 +1202,11 @@ Select-String -Path .\auth.txt -Pattern 'from (\d{1,3}\.){3}\d{1,3}' | ForEach-O
 3. `'2026-11-26' -replace '(\d{4})-(\d{2})-(\d{2})', '$3/$2/$1'` (guillemets simples obligatoires autour du remplacement).
 4.
 ```bash
-if grep -qE '^[[:space:]]*PasswordAuthentication[[:space:]]+yes' /etc/ssh/sshd_config; then
-  echo "mot de passe interdit"
+if grep -qiE '^[[:space:]]*PasswordAuthentication[[:space:]]+yes' /etc/ssh/sshd_config; then
+  echo "attention : connexion par mot de passe autorisée"
 fi
 ```
-Le `^[[:space:]]*` refuse les lignes commentées (`#PasswordAuthentication yes`) tout en acceptant une indentation. Note : sur Debian, des fichiers de `/etc/ssh/sshd_config.d/` peuvent aussi régler cette option ; la commande `sshd -T` (en root) affiche la configuration réellement appliquée.
+Le `^[[:space:]]*` refuse les lignes commentées (`#PasswordAuthentication yes`) tout en acceptant une indentation. `-i` est utile, car sshd ignore la casse des mots-clés. Si aucune ligne ne règle cette option, sa valeur par défaut est `yes`. Note : sur Debian, des fichiers de `/etc/ssh/sshd_config.d/` peuvent aussi régler cette option ; la commande `sshd -T` (en root) affiche la configuration réellement appliquée.
 """
 
     codeblock "javascript" {
@@ -1665,7 +1665,7 @@ def ipv4_valide(s):
 
 Situations :
 1. Lis une vraie ligne du serveur et compare-la au motif : une différence de texte suffit (deux espaces, un autre message comme `Failed publickey`, ou un fichier lu qui n'est pas celui que tu crois). Teste le motif seul sur une ligne copiée : `echo 'ligne' | grep -P 'motif'`. Vérifie aussi que le script lit bien la sortie de `journalctl` (redirigée dans un fichier) et pas un `auth.txt` vide.
-2. Le motif est trop large (il accepte `2026` ou `1.2.3.4.5.6`) et dangereux : `(\d+\.?)+` est un groupe répété qui contient une répétition, avec un point facultatif. Sur une longue suite de chiffres sans correspondance complète, le retour arrière explose (ReDoS). Garde `\b([0-9]{1,3}\.){3}[0-9]{1,3}\b` pour chercher, ou le motif strict pour valider.
+2. Le motif est trop large (il accepte `2026` ou `1.2.3.4.5.6`) et dangereux : `(\d+\.?)+` est un groupe répété qui contient une répétition, avec un point facultatif. Pour une simple recherche, il répond vite. Mais si on l'utilise pour valider tout le texte (`fullmatch`, ou `^` et `$`), une longue suite de chiffres suivie d'une lettre fait exploser le retour arrière (ReDoS). Garde `\b([0-9]{1,3}\.){3}[0-9]{1,3}\b` pour chercher, ou le motif strict pour valider.
 3. Les lignes commencent par `Nov 26 10:15:02` : le motif `^\w{3} +\d{1,2} (?P<heure>\d{2}):` capture l'heure. ` +` et `\d{1,2}` acceptent les deux écritures du jour : `Nov 06` (journalctl) et `Nov  6` avec deux espaces (fichier syslog classique). Ajoute un `Counter` par heure dans la branche des échecs.
 
 ### Pour aller plus loin
@@ -1749,10 +1749,10 @@ grep -c '203.0.113.45' auth-anonyme.txt                              # 0
       }
       question "Quel motif est vulnérable au ReDoS ?" {
         - "\\b([0-9]{1,3}\\.){3}[0-9]{1,3}\\b"
-        + "(\\d+\\.?)+"
+        + "^(\\d+\\.?)+$"
         - "^[0-9]{5}$"
         - "\"[^\"]*\""
-        explanation: "(\\d+\\.?)+ répète un groupe qui contient lui-même une répétition, et le point facultatif permet de découper une suite de chiffres d'un très grand nombre de façons. Les autres motifs sont bornés ou sans imbrication."
+        explanation: "^(\\d+\\.?)+$ répète un groupe qui contient lui-même une répétition, et le point facultatif permet de découper une suite de chiffres d'un très grand nombre de façons. Les autres motifs sont bornés ou sans imbrication."
       }
       question "Pourquoi tester len(s) > 15 avant la regex dans ipv4_valide ?" {
         - "parce que la regex ne sait pas compter"

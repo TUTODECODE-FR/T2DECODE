@@ -1,0 +1,2146 @@
+tdc-version: 2
+type: course
+
+course "linux-basics" {
+  title: "Linux: first steps in the terminal"
+  description: """
+This course teaches you to use a Linux system from the command line, without a graphical interface: finding your way around the directory tree, working with files, looking for information, chaining commands, managing permissions and installing software. It is for students in French IT and networking diplomas (bac pro CIEL, BTS SIO, BTS CIEL, BUT) and anyone opening a terminal for the first time.
+
+By the end, you will be able to:
+• tell the terminal, the shell and the console apart, and read a command prompt
+• move around the directory tree with absolute and relative paths, and know what each main system directory is for
+• create, copy, move and delete files and directories without nasty surprises
+• read a file or a log with cat, less, head and tail, and search it for a line with grep
+• find a file with find by its name, type, size or date
+• redirect the output of a command and chain several commands with pipes
+• read and change the permissions of a file (rwx, chmod, chown) and explain who can do what
+• find help on your own (man, --help), edit a configuration file with nano and install a package with apt
+
+You practice on a Debian 12 or 13 machine, or Ubuntu 22.04 or 24.04: a virtual machine, an old PC, or WSL on Windows. Each chapter has a practical exercise with its solution and a bank of questions drawn at random.
+
+Prerequisites: none, apart from knowing how to install a virtual machine or ask for access to a Linux machine.
+"""
+  category: "linux"
+  level: "beginner"
+  duration: "6h"
+  icon: "Terminal"
+  keywords: ["linux", "terminal", "shell", "bash", "debian", "ubuntu", "ls", "cd", "path", "fhs", "cp", "mv", "rm", "cat", "less", "tail", "grep", "find", "redirection", "pipeline", "pipe", "chmod", "chown", "permissions", "sudo", "man", "nano", "apt", "package"]
+
+  module "terminal-shell" {
+    title: "Chapter 1: terminal, shell and your first command"
+    duration: "25min"
+    content: """
+### Why the command line
+Most Linux servers have no screen and no graphical interface: you manage them remotely, by typing commands. The terminal has three practical advantages: it works remotely, even over a slow connection (with SSH, a tool for connecting securely to another machine), you can copy a command and run it again exactly the same way, and you can chain several commands in a script (a text file that contains commands). What you learn here will be useful on a web server, a router, a home router (the all-in-one box from your internet provider), a Docker container or a Raspberry Pi.
+
+### Three words people often confuse
+• The **terminal** (or terminal emulator) is the window you type in: GNOME Terminal, Konsole, Windows Terminal, the SSH client PuTTY. It displays text and passes on what you type, nothing more.
+• The **shell** is the program that reads your command, interprets it and starts the programs you asked for. On Debian and Ubuntu, the interactive shell for users is **bash** (Bourne Again SHell). There are others: `sh` (on Debian, it is `dash`, a lighter shell used for system scripts), `zsh`, `fish`.
+• The **console** is the machine's "physical" text screen, without a graphical interface (the one you see on a server, or with Ctrl+Alt+F3 on a Linux computer).
+
+To find out your default shell:
+
+```bash
+echo $SHELL
+```
+
+`echo` displays text. `$SHELL` is a variable: the shell replaces it with the value it contains. The answer is usually `/bin/bash`.
+
+### Reading the prompt
+When the shell is waiting for a command, it displays a **prompt**:
+
+```text
+student@debian:~$
+```
+
+| Part | Meaning |
+|---|---|
+| `student` | the user who is logged in (you will see your own name) |
+| `debian` | the name of the machine (hostname) |
+| `~` | the current directory (`~` stands for your home directory) |
+| `$` | you are a regular user |
+
+If the prompt ends with `#` (for example `root@debian:~#`), you are logged in as **root**, the administrator, who has every permission. A typing mistake as root can destroy the system: you work as root only as long as you need to.
+
+### Anatomy of a command
+A command is made of a **name**, **options** and **arguments**, separated by spaces:
+
+```bash
+ls -l -a /etc
+```
+
+• `ls` is the command (list the contents of a directory)
+• `-l` and `-a` are short options (one letter, one hyphen); you can group them: `ls -la`
+• many options have a long form with two hyphens: `ls --all` is the same as `ls -a`
+• `/etc` is the argument: what the command works on
+
+Linux is **case-sensitive** (uppercase and lowercase letters are different): `ls` works, `LS` gives `command not found`; `Notes.txt` and `notes.txt` are two different files.
+
+### A few commands to get your bearings
+In the examples, the text that starts with `#` after a command is a note for you: you do not need to type it. In later chapters, some lines start with a `$` and a space: this is the prompt, do not type it.
+
+The name `student` is only an example. In commands, replace it with your own user name (`whoami` shows it).
+```bash
+whoami          # who am I? -> student
+hostname        # name of the machine -> debian
+date            # current date and time
+uname -r        # version of the kernel (the core of the system), for example 6.1.0-28-amd64
+cat /etc/os-release   # name and version of the distribution (the Linux system you installed: Debian, Ubuntu...)
+```
+
+### Shortcuts that save time
+| Key | Effect |
+|---|---|
+| Tab | completes a command name or a file name; pressing it twice lists the possibilities |
+| Up and down arrows | go through the commands you typed before (the history) |
+| Ctrl+R | searches the history: type a few letters of an old command |
+| Ctrl+C | interrupts the running command (a `ping` that does not stop, for example) |
+| Ctrl+L | clears the screen (like the `clear` command) |
+| Ctrl+D | signals the end of input; at an empty prompt, closes the shell |
+| Ctrl+Shift+C / Ctrl+Shift+V | copy and paste in most graphical terminals |
+
+The `history` command shows the numbered history. It is saved in the file `~/.bash_history` when the shell closes. So never write a password in a command: it would stay in this file. Wait until the program asks for it.
+
+Warning: in a terminal, Ctrl+C is not "copy", it is "interrupt". This is the most common beginner mistake.
+
+### Setting up your lab
+Three options, your choice:
+• a Debian **virtual machine** (VirtualBox, VMware, Proxmox), installed with the user `student`
+• **WSL** on Windows 10 or 11: in an administrator PowerShell, `wsl --install` installs Ubuntu by default; then restart the computer
+• a physical machine or a Raspberry Pi
+
+During the Debian installation, if you leave the root password empty, your first user gets the right to use `sudo`. Otherwise, you must first set up `sudo`. Type `su -` and the root password: you are now root. Run `apt install sudo`, then `usermod -aG sudo student` (replace `student` with your user name). Then log out completely and log back in. Be careful: a member of the `sudo` group can do anything on the machine, like root.
+
+### sudo, a first look
+Some commands change the system and require administrator privileges. You put `sudo` in front of them ("do as superuser"):
+
+```bash
+sudo apt update
+```
+
+`sudo` asks for **your** password (not root's), then does not ask for it again for a few minutes. While you type it, nothing appears on the screen, not even asterisks: this is normal.
+
+### Your turn
+1. Open a terminal and write down your full prompt. Identify the user, the machine, the current directory and the type of account.
+2. Type `whoami`, `hostname`, `uname -r`, then `cat /etc/os-release`. Note the exact name of the distribution (the `PRETTY_NAME` line).
+3. Run `ping 127.0.0.1`: `ping` tests whether a machine answers, and `127.0.0.1` is always your own machine. The command does not stop: stop it cleanly.
+4. Type `LS -LA`, look at the message, then type the correct version.
+5. Get the `uname -r` command back without typing it again, in two different ways.
+
+### Solution
+1. With `student@debian:~$`: user `student`, machine `debian`, current directory `~` (your home directory, `/home/student`), `$` so it is a regular account.
+2. `whoami` shows `student`, `hostname` shows `debian`, `uname -r` shows a kernel version (for example `6.1.0-28-amd64` on Debian 12). In `/etc/os-release`, the value of `PRETTY_NAME` is for example `"Debian GNU/Linux 12 (bookworm)"`.
+3. Ctrl+C interrupts `ping`, which then shows a summary (packets sent, received, lost).
+4. The shell answers `bash: LS: command not found` (or 'commande introuvable' on a system set to French): commands are written in lowercase. The correct command is `ls -la`.
+5. Press the up arrow until you find the line, then Enter; or press Ctrl+R, type `uname`, then Enter. The `history` command also shows its number: if it is 42, `!42` runs the command again.
+"""
+
+    quiz {
+      pick: 5
+      question "Which program reads and interprets the command you type?" {
+        - "the terminal"
+        + "the shell, for example bash"
+        - "the Linux kernel directly"
+        - "the console"
+        explanation: "The shell reads the line, separates the command from its arguments, then starts the program. The terminal is only the window that displays the text; the kernel runs programs but does not read what you type."
+      }
+      question "The prompt shows 'root@srv-web:/var/log#'. What can you conclude?" {
+        - "you are the user srv-web in the directory root"
+        + "you are root, on the machine srv-web, in the directory /var/log"
+        - "you are a regular user on the machine root"
+        - "the previous command failed"
+        explanation: "The prompt follows the format user@machine:directory, and the final # indicates the root account. A regular user would have a $ at the end."
+      }
+      question "What does Ctrl+C do in a terminal where the ping command is running?" {
+        - "it copies the selected text"
+        - "it closes the terminal window"
+        + "it interrupts the running command"
+        - "it pauses the command"
+        explanation: "In a terminal, Ctrl+C sends an interrupt signal to the running program. To copy, you usually use Ctrl+Shift+C. Ctrl+D closes the shell at an empty prompt."
+      }
+      question "Which command is equivalent to 'ls --all'?" {
+        - "ls -l"
+        + "ls -a"
+        - "ls -A -l"
+        - "ls --list"
+        explanation: "--all is the long form of -a, which also shows hidden files. -l gives the detailed format; --list does not exist."
+      }
+      question "You type 'Ls /etc' and the shell answers 'command not found'. Why?" {
+        - "the directory /etc does not exist"
+        - "you have to be root to list /etc"
+        + "Linux is case-sensitive: the command is called ls"
+        - "the -l option is missing"
+        explanation: "The shell looks for a program named exactly Ls, which does not exist. Command names and file names are case-sensitive on Linux."
+      }
+      question "Which shortcut lets you find an old command by typing a few of its letters?" {
+        - "Ctrl+L"
+        + "Ctrl+R"
+        - "Ctrl+D"
+        - "Tab twice"
+        explanation: "Ctrl+R starts a reverse search through the history. Ctrl+L clears the screen, Ctrl+D closes the shell at an empty prompt and Tab completes names."
+      }
+      question "While you type your password after 'sudo', nothing appears. What is going on?" {
+        - "the keyboard is locked, you have to restart the terminal"
+        + "this is normal: the input is hidden, type it and press Enter"
+        - "sudo is waiting for the root password, not yours"
+        - "you have to press Ctrl+D first"
+        explanation: "For security, typing a password displays nothing, not even asterisks. sudo asks for the password of the user who runs the command, not root's."
+      }
+      question "On Debian, which shell is used by default for users' interactive sessions?" {
+        - "sh"
+        - "zsh"
+        + "bash"
+        - "PowerShell"
+        explanation: "Accounts created on Debian and Ubuntu have /bin/bash as their shell. /bin/sh points to dash, a lighter shell used for system scripts. zsh is the default on macOS, not on Debian."
+      }
+      question "In the command 'cp -r photos /mnt/usb', which item is an option?" {
+        - "cp"
+        + "-r"
+        - "photos"
+        - "/mnt/usb"
+        explanation: "cp is the name of the command, -r is an option (it starts with a hyphen), photos and /mnt/usb are the arguments: the source and the destination."
+      }
+      question "Which command shows the version of the Linux kernel?" {
+        - "cat /etc/hostname"
+        - "whoami -v"
+        + "uname -r"
+        - "lsb --kernel"
+        explanation: "uname -r shows the version (release) of the kernel, for example 6.1.0-28-amd64. The version of the distribution is read in /etc/os-release, which is not the same thing."
+      }
+      question "What is the difference between the terminal and the console?" {
+        - "none, they are two words for the shell"
+        + "the terminal is a window, the console is the machine's own screen"
+        - "the console works as root, the terminal as a regular user"
+        - "the terminal exists only on Windows"
+        explanation: "The console is the text display connected directly to the machine (the server's screen, Ctrl+Alt+F3). A graphical terminal or an SSH client imitates it in a window. In both cases, a shell interprets the commands."
+      }
+      question "Where does bash save a user's command history?" {
+        - "in /var/log/history"
+        + "in the file ~/.bash_history"
+        - "in /etc/bash.bashrc"
+        - "nowhere, it is lost when the shell closes"
+        explanation: "bash keeps the history in memory during the session and writes it to ~/.bash_history when the shell closes. /etc/bash.bashrc is a shared configuration file, not a history."
+      }
+    }
+  }
+
+  module "arborescence-chemins" {
+    title: "Chapter 2: the directory tree and paths"
+    duration: "35min"
+    content: """
+### One tree, one root
+On Windows, each disk has its own letter (`C:`, `D:`). On Linux, everything starts from **a single root**, written `/`. Disks, USB drives and network shares are **mounted** somewhere in this tree, which means that their contents appear in a directory: a USB drive appears, for example, in `/media/student/USB-DRIVE`. The separator is the forward slash `/`, not the Windows backslash `\`.
+
+### The main system directories (FHS)
+The layout of the directories is described by a standard, the **FHS** (Filesystem Hierarchy Standard, version 3.0, published by the Linux Foundation). All common distributions follow it, apart from a few details. Do not learn the whole table: for now, remember `/etc`, `/home`, `/tmp` and `/var/log`, and come back to the others when you need them.
+
+| Directory | Contents |
+|---|---|
+| `/` | the root, the starting point of everything |
+| `/bin`, `/sbin` | basic and administration commands (on Debian 12 and recent Ubuntu, they are links to `/usr/bin` and `/usr/sbin`) |
+| `/boot` | kernel and boot loader |
+| `/dev` | special files that represent devices (`/dev/sda`: first disk) |
+| `/etc` | **configuration files** (text) of the system and of the services (programs that run in the background, such as a web server) |
+| `/home` | users' home directories (`/home/student`) |
+| `/root` | root's home directory (not in `/home`) |
+| `/lib` | shared libraries and kernel modules |
+| `/media`, `/mnt` | mount points: removable media, temporary mounts |
+| `/opt` | third-party software installed as a single block |
+| `/proc`, `/sys` | virtual filesystems created by the kernel (processes, hardware) |
+| `/run` | runtime data, erased at every boot |
+| `/srv` | data served by the machine (website, files offered over FTP) |
+| `/tmp` | temporary files, not to be considered permanent |
+| `/usr` | programs and shared data installed by packages |
+| `/var` | data that **varies**: logs (`/var/log`, files where programs write down what happens), caches, print queues, databases |
+
+On Debian 13, `/tmp` is held in RAM and emptied at every reboot; files unused for 10 days are also deleted from it. Never keep your work in `/tmp`. Do not put confidential files there either: the other accounts on the machine can often read them.
+
+Remember this for administration work: **configuration is in `/etc`, logs are in `/var/log`, your files are in `/home`.**
+
+### Where am I? pwd
+The `pwd` command (print working directory) shows the **current directory**, the one you are in:
+
+```bash
+pwd
+/home/student
+```
+
+### What is in this directory? ls
+```bash
+ls                # names of the items in the current directory
+ls /etc           # contents of another directory
+ls -l             # long format: permissions, owner, size, date
+ls -a             # also shows hidden files
+ls -lh            # human-readable sizes (K, M, G)
+ls -lt            # sorted by modification date, newest at the top
+ls -ld /etc       # information about the directory itself, not its contents
+ls -R             # recursive: also shows the subdirectories, what is inside them, and so on
+```
+
+A file whose name starts with a dot is **hidden**: `.bashrc`, `.ssh`. It is not protected, only hidden by default. Here is part of an output of `ls -la`:
+
+```text
+drwxr-xr-x 3 student student 4096 Nov 26 10:02 .
+drwxr-xr-x 3 root    root    4096 Nov 20 08:15 ..
+-rw-r--r-- 1 student student  220 Nov 20 08:15 .bash_logout
+-rw-r--r-- 1 student student 3526 Nov 20 08:15 .bashrc
+drwxr-xr-x 2 student student 4096 Nov 26 10:02 Documents
+-rw-r--r-- 1 student student  118 Nov 26 09:58 notes.txt
+lrwxrwxrwx 1 student student    9 Nov 26 10:05 shortcut -> notes.txt
+```
+
+The first character gives the **type**: `-` regular file, `d` directory, `l` symbolic link (a shortcut to another file, see chapter 3). Then come, from left to right: the permissions, a number you can ignore, the owner, the group, the size in bytes, the date and the name. Permissions, owner and group are explained in chapter 7.
+
+### Moving around: cd
+```bash
+cd /var/log       # go to /var/log
+cd ..             # go up one level (parent directory)
+cd                # go back to your home directory
+cd ~              # same thing
+cd -              # go back to the previous directory
+```
+
+### Absolute and relative paths
+An **absolute path** starts with `/`: it starts from the root and works whatever the current directory is. `/etc/apt/sources.list` always means the same file.
+
+A **relative path** does not start with `/`: it starts from the current directory. If you are in `/home/student`, the path `Documents/cv.txt` means `/home/student/Documents/cv.txt`.
+
+Three special notations:
+• `.`: the current directory (`./script.sh` runs the script located here)
+• `..`: the parent directory
+• `~`: your home directory (`~/Documents` = `/home/student/Documents`); `~paul` is the home directory of the user paul
+
+Example: from `/var/log`, to go to `/etc/apt`, two equivalent paths:
+
+```bash
+cd /etc/apt          # absolute
+cd ../../etc/apt     # relative: /var/log -> /var -> / -> /etc/apt
+```
+
+Rule of thumb: in a script or in documentation, prefer absolute paths: they do not depend on where you are.
+
+### Spaces in names
+The shell uses spaces to separate arguments. For a directory named `My lessons`, you need quotes or a backslash:
+
+```bash
+cd "My lessons"
+cd My\ lessons
+```
+
+The Tab key adds this protection by itself. On a server, avoid spaces and accented letters in file names.
+
+### Your turn
+1. Show your current directory, then the full list (including hidden files, long format) of your home directory. How many hidden files do you see?
+2. Go to `/var/log` with an absolute path, check with `pwd`, then list the files from newest to oldest with human-readable sizes.
+3. From `/var/log`, go to `/etc/apt` with a **relative** path, then come back to `/var/log` with `cd` followed by a space and a single character.
+4. Without changing directory, list the contents of `/home`, then show the information about the `/tmp` directory itself.
+5. In which directory would you look for: the configuration file of the SSH server? the log of package installations? the first disk?
+
+### Solution
+1. `pwd` then `ls -la ~` (or `ls -la` if you are already in your home directory). Hidden files are those whose name starts with a dot, not counting `.` and `..`: on a fresh installation, you find at least `.bashrc`, `.bash_logout` and `.profile`.
+2. `cd /var/log`, `pwd` shows `/var/log`, then `ls -lht`.
+3. `cd ../../etc/apt` then `cd -`: the hyphen takes you back to the previous directory and shows its path.
+4. `ls /home` (you see `student` there), then `ls -ld /tmp`. The line starts with `drwxrwxrwt`: the final `t` is explained in chapter 7.
+5. SSH configuration: `/etc/ssh/sshd_config`. Package log: `/var/log/apt/history.log` or `/var/log/dpkg.log`. First disk: `/dev/sda` (or `/dev/nvme0n1` on an NVMe SSD, `/dev/vda` on some virtual machines).
+"""
+
+    quiz {
+      pick: 5
+      question "Which directory contains the system configuration files?" {
+        - "/usr"
+        + "/etc"
+        - "/var"
+        - "/opt"
+        explanation: "The FHS reserves /etc for the configuration specific to the machine. /usr contains the installed programs, /var variable data such as logs, /opt third-party software."
+      }
+      question "Where should you look first for the logs of the system and services?" {
+        - "/etc/log"
+        - "/tmp"
+        + "/var/log"
+        - "/home/log"
+        explanation: "Logs change all the time: they are in /var, more precisely in /var/log. /etc/log does not exist, and /tmp can be emptied at any time."
+      }
+      question "You are in /home/student. Which absolute path means 'Documents/lab1.txt'?" {
+        - "/Documents/lab1.txt"
+        + "/home/student/Documents/lab1.txt"
+        - "/home/Documents/lab1.txt"
+        - "~/home/student/Documents/lab1.txt"
+        explanation: "A relative path starts from the current directory: you append it to /home/student. /Documents/lab1.txt would start from the root, which is a different destination."
+      }
+      question "You are in /var/log. Where does 'cd ../../etc' take you?" {
+        - "/var/etc"
+        - "/var/log/etc"
+        + "/etc"
+        - "/log/etc"
+        explanation: "The first .. goes up to /var, the second to /, then etc goes down into /etc. Counting the .. one by one avoids mistakes."
+      }
+      question "Which command takes you back to your home directory, wherever you are?" {
+        - "cd /"
+        - "cd .."
+        + "cd with no argument"
+        - "cd ."
+        explanation: "cd on its own (or cd ~) takes you back to your home directory. cd / goes to the root, cd .. goes up one level and cd . stays where you are."
+      }
+      question "In the output of 'ls -l', a line starts with 'd'. What is it?" {
+        - "a deleted file"
+        + "a directory"
+        - "a device file"
+        - "a symbolic link"
+        explanation: "The first character indicates the type: d for a directory, - for a regular file, l for a symbolic link. Devices are marked b or c."
+      }
+      question "Why does 'ls' not show the file .bashrc?" {
+        - "because it belongs to root"
+        - "because it is empty"
+        + "because its name starts with a dot"
+        - "because it is in /etc"
+        explanation: "Files whose name starts with a dot are hidden by default. ls -a shows them. This is not a protection: anyone with the permissions can read it."
+      }
+      question "Which command shows the information about the /etc directory itself, without listing its contents?" {
+        - "ls -l /etc"
+        + "ls -ld /etc"
+        - "ls -R /etc"
+        - "pwd /etc"
+        explanation: "The -d option treats the directory as a single item. Without it, ls -l /etc lists everything it contains; -R goes down into all the subdirectories."
+      }
+      question "What does the path './backup.sh' mean?" {
+        - "the script backup.sh located at the root"
+        + "the file backup.sh located in the current directory"
+        - "the hidden file .backup.sh"
+        - "the script backup.sh in the parent directory"
+        explanation: "A dot on its own stands for the current directory. The parent directory would be ../backup.sh, and a hidden file would have a dot attached to the name, without a slash."
+      }
+      question "On Linux, where does a USB drive usually appear on a computer with a graphical interface?" {
+        - "under a new drive letter E:"
+        - "in /etc/usb"
+        + "in a directory under /media"
+        - "in /boot"
+        explanation: "Linux has no drive letters: each storage device is mounted in the single tree. Desktop computers mount removable media under /media/username."
+      }
+      question "Which command sorts the contents of a directory from newest to oldest?" {
+        - "ls -lS"
+        + "ls -lt"
+        - "ls -lr"
+        - "ls -la"
+        explanation: "-t sorts by modification date, newest first. -S sorts by size, -r reverses the order and -a shows hidden files."
+      }
+      question "Why should you not leave important work in /tmp?" {
+        - "because only root can write to it"
+        + "because its contents can be erased at reboot"
+        - "because the files in it are encrypted"
+        - "because /tmp is on a USB drive"
+        explanation: "/tmp is meant for temporary files: on Debian 13, it is held in memory and emptied at every boot, and files unused for 10 days are deleted. Everyone can write to it."
+      }
+    }
+  }
+
+  module "fichiers-dossiers" {
+    title: "Chapter 3: creating, copying, moving and deleting"
+    duration: "35min"
+    content: """
+### Creating
+```bash
+touch report.txt           # creates an empty file (or updates its date if it exists)
+mkdir linux-lab            # creates a directory (or several: mkdir a b c)
+mkdir -p linux-lab/week1/day1      # creates the whole chain of directories at once
+```
+
+Without `-p`, `mkdir a/b/c` fails if `a/b` does not exist yet. With `-p`, the missing directories are created, and no error appears if the directory already exists: handy in a script.
+
+### Copying: cp
+```bash
+cp report.txt report.bak            # copy under another name
+cp report.txt linux-lab/            # copy into a directory, same name
+cp -r linux-lab linux-lab-backup    # copy a directory and everything in it
+cp -i report.txt linux-lab/         # ask for confirmation before overwriting
+sudo cp -a site/ /srv/site-backup        # faithful copy: permissions, owners, dates, links
+```
+
+By default, `cp` refuses to copy a directory: `cp: -r not specified; omitting directory 'linux-lab'`. Warning: if the destination already exists, `cp` **overwrites it without warning**, unless you use `-i`.
+
+### Moving and renaming: mv
+On Linux, renaming and moving are the same operation:
+
+```bash
+mv report.txt final-report.txt         # rename
+mv final-report.txt linux-lab/         # move into a directory
+mv linux-lab/week1 ~/archives/         # move a whole directory (no need for -r)
+mv -i notes.txt linux-lab/             # ask before overwriting
+```
+
+### Deleting: rm and rmdir
+```bash
+rm report.bak           # delete a file
+rm -i *.bak             # ask for confirmation for each file
+rmdir empty/            # delete a directory, only if it is empty
+rm -r linux-lab-backup      # delete a directory and everything in it
+```
+
+**There is no trash can in the terminal.** A file deleted by `rm` is lost, unless you have a backup. The command `rm -rf` (recursive, with no confirmation) is the most dangerous one you will ever type: one space too many (`~/ tmp` instead of `~/tmp`) can make you lose all your personal files. By default, `rm` refuses to act on `/` itself (the `--preserve-root` protection), but `rm -rf /*` is not protected. Before every `rm -r`, reread the path and check with `ls -aR` what is going to disappear (`-a`: hidden files too, `-R`: subdirectories too).
+
+### Wildcards (globbing)
+The shell replaces certain characters with the list of matching files, **before** running the command:
+
+| Pattern | Matches | Example |
+|---|---|---|
+| `*` | any sequence of characters, even an empty one | `*.txt`: all files ending in .txt |
+| `?` | exactly one character | `lab?.txt`: lab1.txt, lab2.txt, not lab10.txt |
+| `[abc]` | one character from the list | `lab[12].txt`: lab1.txt and lab2.txt |
+| `[0-9]` | one character in the range | `log[0-9]` |
+
+`*` does not match hidden files (those that start with a dot). A good habit: test a pattern with `ls` before using it with `rm`. `ls *.bak` shows exactly what `rm *.bak` will delete.
+
+bash also offers **braces**, which generate words even if the files do not exist:
+
+```bash
+mkdir -p project/{doc,src,tests}    # creates three subdirectories
+cp config.ini{,.bak}                # same as cp config.ini config.ini.bak
+```
+
+### Symbolic links
+A symbolic link is a shortcut to another path. Write the existing file first, then the name of the shortcut:
+
+```bash
+ln -s /var/log/apt/history.log ~/apt-history
+```
+
+Deleting the link (`rm ~/apt-history`) does not delete the target file. If the target disappears, the link becomes "broken".
+
+### A real situation
+Before changing a configuration file, an administrator always keeps a dated copy of it:
+
+```bash
+sudo cp -a /etc/ssh/sshd_config /etc/ssh/sshd_config.2025-11-26
+```
+
+If the change breaks the service, they restore the copy with `cp` (or `mv`) and restart the service, here with `sudo systemctl restart ssh`.
+
+### Your turn
+In your home directory:
+1. Create the directory tree `lab3/lessons/linux`, `lab3/lessons/network` and `lab3/archives` with a single command.
+2. Create three empty files `lab1.txt`, `lab2.txt` and `lab10.txt` in `lab3/lessons/linux`.
+3. Copy the whole `lab3/lessons` directory into `lab3/archives`. What happens without the right option?
+4. Rename `lab3/lessons/linux/lab10.txt` to `lab3/lessons/linux/lab03.txt`.
+5. In `lab3/lessons/linux`, list only the files whose name is 'lab' followed by a single character, then '.txt'.
+6. Delete the `lab3/archives` directory and everything in it, checking first what will be deleted.
+
+### Solution
+1. `mkdir -p lab3/lessons/{linux,network} lab3/archives` (or three separate `mkdir -p` commands).
+2. `touch lab3/lessons/linux/lab1.txt lab3/lessons/linux/lab2.txt lab3/lessons/linux/lab10.txt`, or shorter: `cd lab3/lessons/linux` then `touch lab1.txt lab2.txt lab10.txt`, then `cd` to go back to your home directory.
+3. `cp -r lab3/lessons lab3/archives/`. Without `-r`, `cp` answers `-r not specified; omitting directory` and copies nothing.
+4. `mv lab3/lessons/linux/lab10.txt lab3/lessons/linux/lab03.txt`.
+5. `cd lab3/lessons/linux`, then `ls lab?.txt` shows `lab1.txt` and `lab2.txt`: `lab03.txt` has two characters between 'lab' and '.txt', so it is not selected.
+6. `cd` to go back to your home directory, `ls -aR lab3/archives` to see the contents, including hidden files, then `rm -r lab3/archives`. An `rm -ri` would have asked for confirmation for each item.
+"""
+
+    quiz {
+      pick: 5
+      question "What does 'touch notes.txt' do if the file notes.txt already exists?" {
+        - "it empties the file"
+        - "it displays an error"
+        + "it updates its modification date"
+        - "it creates notes.txt.1"
+        explanation: "touch is mainly used to change the dates of a file; if the file does not exist, it creates it empty. Existing contents are never changed."
+      }
+      question "Which command creates 'lessons/linux/lab1' when none of these directories exists?" {
+        - "mkdir lessons/linux/lab1"
+        + "mkdir -p lessons/linux/lab1"
+        - "mkdir -r lessons/linux/lab1"
+        - "touch lessons/linux/lab1"
+        explanation: "The -p (parents) option creates the missing intermediate directories. Without it, mkdir fails because lessons/linux does not exist. -r does not exist for mkdir, and touch creates files, not directories."
+      }
+      question "You type 'cp photos /mnt/backup' and photos is a directory. What happens?" {
+        - "the directory is copied with its contents"
+        + "cp refuses and says that the -r option is needed"
+        - "only the files at the top level of photos are copied"
+        - "the directory is moved"
+        explanation: "cp does not copy a directory without -r (recursive): it displays '-r not specified; omitting directory'. mv, on the other hand, moves a directory without any special option."
+      }
+      question "How do you rename the file draft.txt to final.txt?" {
+        - "rename draft.txt final.txt"
+        - "cp -n draft.txt final.txt"
+        + "mv draft.txt final.txt"
+        - "ren draft.txt final.txt"
+        explanation: "On Linux, mv is used both to move and to rename. ren is a Windows command; cp would leave the original in place."
+      }
+      question "Why does 'rmdir project' fail with 'Directory not empty'?" {
+        - "because you have to be root"
+        + "because rmdir only deletes empty directories"
+        - "because the directory name is misspelled"
+        - "because rmdir only deletes files"
+        explanation: "rmdir is deliberately cautious: it refuses a directory that contains something. To delete everything, you need rm -r, after checking the contents."
+      }
+      question "Which pattern selects lab1.txt and lab2.txt but not lab10.txt?" {
+        - "lab*.txt"
+        + "lab?.txt"
+        - "lab[10].txt"
+        - "lab??.txt"
+        explanation: "? stands for exactly one character. * would also accept lab10.txt, ?? requires two characters, and [10] accepts only one character, either 1 or 0."
+      }
+      question "What does the command 'rm -rf mydir' do?" {
+        - "it moves mydir to the trash"
+        - "it deletes mydir only if it is empty"
+        + "it deletes mydir and everything in it"
+        - "it asks for confirmation for each file"
+        explanation: "-r makes the deletion recursive and -f forces it, with no confirmation and no message for missing files. There is no trash: it is permanent. File-by-file confirmation is -i."
+      }
+      question "What is the good habit before running 'rm *.log'?" {
+        - "run the command twice to be sure"
+        + "run 'ls *.log' first to see the list"
+        - "add -f to avoid errors"
+        - "switch to root"
+        explanation: "The shell replaces *.log in the same way for ls and for rm: so ls shows the list that would be deleted. -f and root only increase the possible damage."
+      }
+      question "You overwrote a file by mistake with cp. Which option would have protected you?" {
+        - "-r"
+        - "-a"
+        + "-i"
+        - "-v"
+        explanation: "-i (interactive) asks for confirmation before overwriting. -r copies recursively, -a keeps the attributes, -v shows what is copied: none of them protects you."
+      }
+      question "What does 'mkdir -p site/{css,js,img}' produce in bash?" {
+        - "one directory named {css,js,img}"
+        + "three directories site/css, site/js and site/img"
+        - "an error, because braces are forbidden"
+        - "three empty files in site"
+        explanation: "bash expands the braces into three words before running the command: mkdir receives site/css site/js site/img. The expansion happens even if nothing exists yet, unlike wildcards."
+      }
+      question "You delete a symbolic link with rm. What happens to the file it pointed to?" {
+        - "it is deleted too"
+        + "it stays intact, only the link disappears"
+        - "it becomes empty"
+        - "it is moved to where the link was"
+        explanation: "A symbolic link is a file that contains only a path. Deleting it does not affect the target. The other way round, deleting the target leaves the link broken."
+      }
+      question "Which command copies a website while keeping permissions, owners and dates?" {
+        - "sudo cp site /srv/copy"
+        - "sudo mv -a site /srv/copy"
+        + "sudo cp -a site /srv/copy"
+        - "sudo cp -i site /srv/copy"
+        explanation: "cp -a (archive) copies recursively and preserves attributes and links. Without -a or -r, cp refuses the directory; mv has no -a option and would move instead of copying."
+      }
+    }
+  }
+
+  module "lire-fichiers" {
+    title: "Chapter 4: reading files and logs"
+    duration: "30min"
+    content: """
+### Text files everywhere
+On Linux, almost all configuration and most logs are plain text files. Being able to read them quickly is the basis of troubleshooting.
+
+### cat: display a short file
+```bash
+cat /etc/hostname         # a single line: the name of the machine
+cat -n /etc/hosts         # with line numbers
+cat part1.txt part2.txt       # displays both, one after the other (cat = concatenate)
+```
+
+`cat` displays everything at once: with a 5,000-line file, you only see the end scroll past.
+
+### less: browse a long file
+```bash
+less /etc/services
+```
+
+| Key | Effect |
+|---|---|
+| Space or Page Down | next page |
+| b | previous page |
+| arrows | line by line |
+| g / G | start / end of the file |
+| /word | searches for "word" downwards |
+| n / N | next / previous match |
+| q | quit |
+
+`less` does not load the whole file into memory and cannot change it: it is the safe tool for reading a large log. The `man` help pages and the `journalctl` command use the same kind of display.
+
+### head and tail: the beginning and the end
+```bash
+head /etc/passwd          # the first 10 lines (default value)
+head -n 3 /etc/passwd     # the first 3
+tail /var/log/dpkg.log    # the last 10
+tail -n 50 /var/log/dpkg.log   # the last 50
+sudo tail -f /var/log/apt/history.log   # follows the file live
+```
+
+`tail -f` (follow) displays new lines as they are written: this is what you do while you reproduce a fault. Ctrl+C stops following.
+
+Example with the first three lines of `/etc/passwd` on Debian. Each line describes one account, in seven fields separated by `:`. For now, look at the first field (the name) and the last one (the shell); chapter 7 explains the others.
+
+```text
+root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin:x:2:2:bin:/bin:/usr/sbin/nologin
+```
+
+### Logs on a recent Debian
+On Debian 12 and 13, the rsyslog service is no longer installed by default: so there is no `/var/log/syslog` and no `/var/log/auth.log`. System messages are handled by **journald** and are read with `journalctl`:
+
+```bash
+sudo journalctl -n 20     # the last 20 lines
+sudo journalctl -f        # follow live, like tail -f
+sudo journalctl -u ssh    # only the ssh service
+```
+
+Without `sudo` (or without belonging to the `adm` or `systemd-journal` groups), `journalctl` only shows your own messages and tells you so with a 'Hint' line.
+
+Some files in `/var/log` are still text files: `dpkg.log` and `apt/history.log` (packages), and the Apache or Nginx logs if they are installed. On Ubuntu, rsyslog is present and `/var/log/syslog` exists.
+
+### Counting and identifying
+```bash
+wc -l /etc/passwd         # number of lines, for example "27 /etc/passwd"
+wc -w report.txt          # number of words
+file /bin/ls              # file type: ELF 64-bit LSB pie executable...
+file photo.jpg            # JPEG image data...
+```
+
+`file` looks at the contents, not the extension. A binary file displayed with `cat` fills the screen with unreadable characters and can mess up the terminal; the `reset` command puts it back in order.
+
+### Your turn
+1. Display the name and version of your distribution, with line numbers.
+2. How many lines does `/etc/passwd` contain? Display only its last 5.
+3. Open `/etc/services` in `less`, search for the port of `ssh`, then the port of `https`, and quit.
+4. Open a second terminal. In the first one, start following `/var/log/apt/history.log` live. In the second one, install the small package `tree` with `sudo apt install tree`. What do you see in the first terminal?
+5. What is the real type of the file `/usr/bin/zcat`?
+
+### Solution
+1. `cat -n /etc/os-release`.
+2. `wc -l /etc/passwd`, then `tail -n 5 /etc/passwd`. The number depends on the installed packages (about twenty to about forty lines).
+3. `less /etc/services`, then `/ssh` and Enter: the line `ssh 22/tcp` appears. Then `/https`: `https 443/tcp` (and `443/udp` on recent versions). Press `q` to quit.
+4. `sudo tail -f /var/log/apt/history.log` in the first terminal. During the installation, lines appear: `Start-Date:`, `Commandline: apt install tree`, `Requested-By: student (1000)`, `Install: tree:amd64 (...)`, `End-Date:`. Press Ctrl+C to stop.
+5. `file /usr/bin/zcat` answers that it is a shell script (`POSIX shell script, ASCII text executable`): it is not a compiled program. So you can read it with `less`.
+"""
+
+    quiz {
+      pick: 5
+      question "Which command lets you browse a 10,000-line file page by page?" {
+        - "cat"
+        + "less"
+        - "touch"
+        - "wc"
+        explanation: "less displays the file page by page and lets you search and go back. cat displays everything in one block, wc counts, touch changes dates."
+      }
+      question "In less, how do you search for the word 'error'?" {
+        - "by pressing Ctrl+F then typing error"
+        + "by typing /error then Enter"
+        - "by typing :find error"
+        - "by typing ?error!"
+        explanation: "The slash starts a search downwards, n goes to the next match. A question mark on its own searches upwards. Ctrl+F moves forward one page."
+      }
+      question "How many lines does 'head file.txt' display without any option?" {
+        - "5"
+        + "10"
+        - "20"
+        - "the whole file"
+        explanation: "head and tail display 10 lines by default. You change this number with -n, for example head -n 3."
+      }
+      question "Which command displays the lines added to a log, live?" {
+        - "tail -n app.log"
+        - "less -n app.log"
+        + "tail -f app.log"
+        - "cat -f app.log"
+        explanation: "tail -f (follow) stays open and displays each new line written to the file. You stop it with Ctrl+C. cat has no -f option."
+      }
+      question "On a freshly installed Debian 12, 'cat /var/log/syslog' answers 'No such file or directory'. Why?" {
+        - "the disk is full"
+        - "you have to be root to see this file"
+        + "rsyslog is not installed by default"
+        - "the logs are in /etc/log"
+        explanation: "Since Debian 12, rsyslog is no longer installed by default. The messages are in the systemd journal, read with journalctl. A permission problem would give 'Permission denied', not a missing file."
+      }
+      question "What does 'wc -l /etc/passwd' give?" {
+        - "the size of the file in bytes"
+        + "the number of lines in the file"
+        - "the list of logged-in users"
+        - "the date of the last modification"
+        explanation: "wc -l counts lines. In /etc/passwd, each line describes an account (users and system accounts). You get the size in bytes with wc -c."
+      }
+      question "How do you quit less?" {
+        - "Ctrl+X"
+        - "Esc"
+        + "q"
+        - ":exit"
+        explanation: "q quits less (and therefore man). Ctrl+X is the nano shortcut for quitting, Esc does nothing in particular in less."
+      }
+      question "You want to see the last 30 lines of /var/log/dpkg.log. Which command do you type?" {
+        - "head -n 30 /var/log/dpkg.log"
+        + "tail -n 30 /var/log/dpkg.log"
+        - "tail -f 30 /var/log/dpkg.log"
+        - "less -30 /var/log/dpkg.log"
+        explanation: "tail shows the end of the file, -n sets the number of lines. head shows the beginning, and -f does not expect a number."
+      }
+      question "How can you tell whether a file with no extension is an image, a script or a program?" {
+        - "by looking at its size with ls -lh"
+        + "with the file command, which examines its contents"
+        - "with cat -n"
+        - "it is impossible without an extension"
+        explanation: "file reads the first bytes of the contents (known signatures) and works out the type from them. On Linux, the extension is only a convention; it can be missing or misleading."
+      }
+      question "Which command displays the last 20 lines of the system log on Debian 12?" {
+        - "tail -n 20 /var/log/messages"
+        + "sudo journalctl -n 20"
+        - "head -n 20 /var/log/journal"
+        - "cat -n 20 /var/log/syslog"
+        explanation: "journalctl -n 20 reads the last 20 entries of the systemd journal; sudo also lets you see the system messages. /var/log/messages is used on other distributions, and the directory /var/log/journal contains binary files, unreadable with head."
+      }
+      question "Your terminal shows strange symbols after 'cat' on a binary file. What do you do?" {
+        - "you reboot the machine"
+        + "you type reset"
+        - "you delete the binary file"
+        - "you type cat -n to fix it"
+        explanation: "A binary file can contain control codes that mess up the display. reset reinitializes the terminal. Next time, check the type with file before displaying it."
+      }
+    }
+  }
+
+  module "rechercher" {
+    title: "Chapter 5: finding a file and a line (find, grep)"
+    duration: "35min"
+    content: """
+### Two tools, two questions
+• `find` answers "**where is this file**?": it walks through the directory tree and filters by name, type, size, date, owner.
+• `grep` answers "**which line contains this word**?": it reads the contents of files and displays the matching lines.
+
+### find: searching for files
+The general form is: `find <where to search> <criteria> <action>`.
+
+```bash
+find /etc -name "hosts"              # exact name
+find ~ -name "*.txt"                 # pattern: all the .txt files in your home directory
+find ~ -iname "*report*"             # ignoring uppercase and lowercase
+find /var/log -type f                # only regular files
+find ~ -type d -name "lab*"          # only directories
+find /var -type f -size +100M        # files larger than 100 MiB
+find ~ -type f -mtime -7             # modified less than 7 days ago
+find /tmp -user student              # belonging to the user student
+```
+
+Always put the pattern **in quotes**: without them, the shell would replace `*.txt` with the files of the current directory before `find` sees it, and the result would be wrong.
+
+Criteria are combined (logical AND: a file must match all of them): `find /var/log -type f -name "*.log" -size +1M` searches for `.log` files larger than 1 MiB.
+
+The units of `-size` are `k` (kibibytes), `M` (mebibytes, MiB) and `G` (gibibytes, GiB); 1 MiB is a little more than 1 MB; `+` means "more than", `-` "less than". `-mtime` counts in full days: `-mtime -7` means less than 7 days, `-mtime +30` means 31 days or more.
+
+### "Permission denied" errors
+A regular user is not allowed to enter some directories. So a search in `/` produces dozens of lines such as `find: '/root': Permission denied`. Two solutions: use `sudo`, or add `2>/dev/null` at the end, which throws the error messages away (explained in chapter 6):
+
+```bash
+find / -name "sshd_config" 2>/dev/null
+```
+
+### Acting on the results
+```bash
+find ~/labs -name "*.sh" -exec chmod u+x {} \;  # makes all the scripts executable
+find /tmp -user student -name "*.tmp" -delete   # deletes the results
+```
+
+`-exec` runs a command on each file found, here `chmod u+x`, which makes a file executable (chapter 7). `{}` is replaced with the file found, and `\;` marks the end of the command. **Be careful with `-delete`**: first run the same command without `-delete` to see the list, and always put `-delete` last. Placed before the criteria, it would delete everything `find` walks through.
+
+To find out where a command is, `find` is not needed: `command -v nano` answers `/usr/bin/nano`.
+
+### grep: searching in the contents
+```bash
+grep ssh /etc/services               # lines containing "ssh"
+grep -i error app.log                # ignoring uppercase and lowercase
+grep -n PermitRootLogin /etc/ssh/sshd_config   # with the line number
+grep -v nologin /etc/passwd          # lines that do NOT contain nologin
+grep -c Failed log.txt               # number of matching lines
+grep -rwF "192.168.10.1" /etc/       # in all the files of a directory (-F: exact text, -w: whole address)
+grep -rl "Listen" /etc/apache2/      # only the names of the matching files
+grep -w ssh /etc/services            # the whole word "ssh", not "sshd"
+```
+
+Example (extract: the command may display other lines):
+
+```text
+$ grep -n PermitRootLogin /etc/ssh/sshd_config
+33:#PermitRootLogin prohibit-password
+```
+
+The line starts with `#`: it is a **comment**, the value shown is only the documented default value.
+
+### A little about regular expressions
+`grep` understands patterns (regular expressions). Two symbols are enough to start with:
+• `^`: start of line; `grep "^student:" /etc/passwd` finds the line of the student account and not that of another account that happens to contain "student"
+• `$`: end of line; `grep "bash$" /etc/passwd` lists the accounts whose shell is bash; `^$` is an empty line
+
+With `-E`, the sign `|` inside the quotes means "or": `grep -E "error|fail" app.log` finds the lines that contain "error" or "fail".
+
+To display only the useful lines of a configuration file, remove the comments and the empty lines. In the pattern below, `^` is the start of the line, and `(#|$)` means: then a `#`, or the end of the line at once (an empty line). `-v` keeps all the other lines:
+
+```bash
+grep -Ev "^(#|$)" /etc/ssh/sshd_config
+```
+
+### A real situation
+A user says that "the web server has been refusing connections since this morning". You search for the server's IP address in the whole Apache configuration, then you look at the latest errors:
+
+```bash
+grep -rnwF "192.168.10.20" /etc/apache2/
+sudo grep -i "error" /var/log/apache2/error.log | tail -n 20
+```
+
+### Your turn
+1. Find all the files whose name ends with `.conf` anywhere under `/etc`, directly or in subdirectories, without displaying the permission errors. How many are there? (hint: add `| wc -l` at the end to count the lines; chapter 6 explains the `|`)
+2. Find, in your home directory, the files modified less than a day ago.
+3. Find the files larger than 50 MiB on the whole system (with sudo).
+4. Display the line of your account in `/etc/passwd` with a pattern that cannot match any other account.
+5. List the accounts whose last field ends neither with `nologin` nor with `false`: most of them have a real shell.
+6. Display, with their numbers, the active lines (not commented out, not empty) of `/etc/ssh/sshd_config`. If this file does not exist, use `/etc/hosts`.
+
+### Solution
+1. `find /etc -name "*.conf" 2>/dev/null | wc -l`. The number depends on the installed packages (often more than a hundred).
+2. `find ~ -type f -mtime -1` (or `-mtime 0`).
+3. `sudo find / -type f -size +50M 2>/dev/null`. You will often see files in `/usr/lib` or `/var/cache/apt`; `/proc` can show fake giant files, in practice you exclude it like this: `sudo find / -path /proc -prune -o -type f -size +50M -print 2>/dev/null`.
+4. `grep "^student:" /etc/passwd` gives for example `student:x:1000:1000:Student,,,:/home/student:/bin/bash`. With the `^` and the `:`, the pattern does not match an account `student2` or a line that contains "student" somewhere else.
+5. `grep -v -E "nologin$|false$" /etc/passwd`: the accounts left are, for example, `root` and `student` (with `/bin/bash`), and `sync` (with `/bin/sync`). The last one is an exception: `/bin/sync` is just a command, not a shell.
+6. `grep -nEv "^(#|$)" /etc/ssh/sshd_config`. On Debian 12, you will see lines such as `Include /etc/ssh/sshd_config.d/*.conf`, `KbdInteractiveAuthentication no`, `UsePAM yes`, `X11Forwarding yes`, `PrintMotd no`, `AcceptEnv LANG LC_*` and the `Subsystem sftp` line. With `/etc/hosts`, the lines that contain an address remain.
+"""
+
+    quiz {
+      pick: 5
+      question "Which command finds a file when you know its name but not where it is?" {
+        + "find / -name \"budget.ods\""
+        - "grep budget.ods /"
+        - "ls budget.ods"
+        - "cat / budget.ods"
+        explanation: "find walks through the directory tree and filters by name. grep searches in the contents of files, not in their names; ls only looks in the directory given."
+      }
+      question "In a find command, why do you have to put quotes around the pattern *.txt?" {
+        - "because find requires quotes around every argument"
+        + "so that the shell does not replace *.txt first"
+        - "to search in hidden files too"
+        - "to make the search ignore uppercase and lowercase"
+        explanation: "Without quotes, bash expands *.txt if it finds .txt files in the current directory, and find receives a list of names instead of the pattern. The quotes pass the pattern to find as it is."
+      }
+      question "What does 'find /var/log -type f -mtime -2' find?" {
+        - "files more than 2 days old"
+        + "files modified less than 2 days ago"
+        - "files smaller than 2 MiB"
+        - "directories modified exactly 2 days ago"
+        explanation: "-mtime counts in full days; -2 means less than 2 days, +2 means 3 days or more. -type f limits the search to regular files, so no directories."
+      }
+      question "Which grep option displays the lines that do NOT contain the pattern?" {
+        - "-n"
+        - "-c"
+        + "-v"
+        - "-l"
+        explanation: "-v (invert) reverses the selection. -n adds line numbers, -c counts lines, -l displays only file names."
+      }
+      question "Which command searches for 'DocumentRoot' in all the files of /etc/apache2 and its subdirectories?" {
+        - "grep DocumentRoot /etc/apache2"
+        + "grep -r DocumentRoot /etc/apache2"
+        - "find /etc/apache2 -name DocumentRoot"
+        - "grep -c DocumentRoot /etc/apache2/*"
+        explanation: "-r goes through the directory recursively. Without -r, grep reports that /etc/apache2 is a directory. find would look for a file named DocumentRoot, not for a line that contains it."
+      }
+      question "What does grep find with the pattern ^root in /etc/passwd?" {
+        - "all the lines that contain root anywhere"
+        + "the lines that start with root"
+        - "the lines that end with root"
+        - "the files belonging to root"
+        explanation: "^ anchors the pattern to the start of the line. The line of an account that has /root as its home directory but another name would not be selected. $ anchors to the end of the line."
+      }
+      question "A search 'find / -name hosts' displays many 'Permission denied' messages. How do you keep only the results?" {
+        - "add the -quiet option"
+        + "add 2>/dev/null"
+        - "add | grep -v hosts"
+        - "replace / with ~"
+        explanation: "Error messages go to standard error (stream 2); 2>/dev/null throws them away. Searching only in ~ would also remove the results from /etc. -quiet does not exist."
+      }
+      question "Why does 'grep ftp /etc/services' also display the 'tftp' line?" {
+        - "because grep ignores case by default"
+        + "because grep also matches inside a word"
+        - "because /etc/services is corrupted"
+        - "because the -r option is missing"
+        explanation: "grep searches for a sequence of characters, not a word. For the whole word, you add -w. grep is case-sensitive by default; -i turns that off."
+      }
+      question "What precaution is essential before running find with the -delete action?" {
+        - "run the command as root"
+        + "run it first without -delete"
+        - "add -type d"
+        - "replace -delete with rm -rf"
+        explanation: "-delete permanently deletes each result. Without -delete, find displays the exact list that would be deleted. You also have to keep -delete in the last position."
+      }
+      question "What does 'grep -c Failed /tmp/logins.txt' do?" {
+        - "it deletes the lines containing Failed"
+        - "it displays the lines with their numbers"
+        + "it displays the number of lines containing Failed"
+        - "it colors the word Failed"
+        explanation: "-c (count) displays only a number: that of the matching lines. It is handy for counting failed logins in a log."
+      }
+      question "Which command finds the files larger than 1 GiB in /home?" {
+        - "find /home -size 1G"
+        + "find /home -type f -size +1G"
+        - "grep -size +1G /home"
+        - "ls -lh /home | find 1G"
+        explanation: "The + means 'more than'. Without +, -size 1G would look for a rounded size equal to 1 GiB. grep and ls do not filter by size."
+      }
+      question "Which command displays only the active lines of a configuration file (no comments, no empty lines)?" {
+        - "grep \"#\" file.conf"
+        + "grep -Ev \"^(#|$)\" file.conf"
+        - "grep -v \"$\" file.conf"
+        - "cat -n file.conf"
+        explanation: "-E allows the alternative, -v reverses it: you remove the lines that start with # and the empty lines (^$). grep \"#\" does the opposite: it displays only the lines containing a #."
+      }
+    }
+  }
+
+  module "redirections-tubes" {
+    title: "Chapter 6: redirections and pipes"
+    duration: "40min"
+    content: """
+### The three streams of a command
+Every command you run has three **streams**: one path for the text that comes in, and two for the text that goes out. Each has a number:
+
+| Number | Name | By default |
+|---|---|---|
+| 0 | standard input (stdin) | the keyboard |
+| 1 | standard output (stdout) | the screen |
+| 2 | standard error (stderr) | the screen |
+
+Results go to stream 1, error messages to stream 2. On the screen, you cannot see the difference; as soon as you redirect, it becomes essential.
+
+### Sending output to a file
+```bash
+ls /etc > list.txt            # creates or OVERWRITES list.txt
+date >> log.txt               # APPENDS to the end of log.txt
+ls /etc /missing 2> errors.txt       # only the errors go to the file (/missing does not exist)
+ls /etc /missing > ok.txt 2> errors.txt       # each stream in its own file
+```
+
+`>` overwrites the file without warning. A single typing mistake (`>` instead of `>>`) and the old contents are lost.
+
+### Everything in the same file
+```bash
+some-command > all.txt 2>&1   # output AND errors in all.txt (some-command = any command)
+some-command &> all.txt       # short form, specific to bash
+```
+
+`2>&1` means "send stream 2 to where stream 1 currently goes". **Order matters**: in `some-command 2>&1 > all.txt`, the errors are sent to the screen (where stream 1 was going at that moment), then only the normal output goes to the file.
+
+### The black hole: /dev/null
+`/dev/null` is a special file that swallows everything written to it:
+
+```bash
+find / -name "*.conf" 2>/dev/null     # hides the errors
+ping -c 1 192.168.10.1 > /dev/null    # sends one ping (-c 1) and hides the normal output
+```
+
+### Reading input from a file
+`<` supplies a file on standard input:
+
+```bash
+wc -l < /etc/passwd       # displays only the number, without the file name
+```
+
+### Pipes: connecting commands
+The pipe `|` sends the standard output of one command to the standard input of the next one. This is the central idea of Unix: small tools, each doing one thing, that you put together.
+
+```bash
+ls /etc | wc -l                         # how many items in /etc?
+cat /etc/passwd | grep bash             # (grep bash /etc/passwd is enough)
+dpkg -l | grep -i ssh                   # packages containing ssh ("ii" at the start: installed)
+history | grep apt                      # find an apt command typed earlier
+```
+
+Only stream 1 goes through the pipe. Errors still appear on the screen, unless you add `2>&1` before the `|`.
+
+### The tools you connect most often
+| Command | Purpose |
+|---|---|
+| `sort` | sorts lines; `-n` numeric, `-r` reversed, `-h` human-readable sizes (10K, 2M) |
+| `uniq` | removes identical **consecutive** lines; `-c` counts them |
+| `cut -d: -f1` | keeps one field: here the first one, with `:` as the separator |
+| `wc -l` | counts lines |
+| `head`, `tail` | keep the beginning or the end |
+| `tee` | writes to a file **and** also passes the output on to the screen |
+
+`uniq` only sees duplicates that follow each other: you almost always sort first (`sort | uniq -c`).
+
+Example: which shells do the accounts use, and how many times each? Read the line from left to right: `cut` keeps field 7 (the shell), `sort` puts identical lines together, `uniq -c` counts them, and `sort -rn` puts the largest number first.
+
+```text
+$ cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn
+     18 /usr/sbin/nologin
+      2 /bin/bash
+      1 /bin/sync
+```
+
+Example: the five largest items in `/var/log`. `du -sh` displays the total size of each item:
+
+```bash
+sudo du -sh /var/log/* | sort -h | tail -n 5
+```
+
+### Writing to a protected file: the sudo trap
+The file `/etc/hosts` links machine names to IP addresses, and only root can change it. This command fails, even with `sudo`:
+```bash
+sudo echo "192.168.10.20 nas" >> /etc/hosts
+# bash: /etc/hosts: Permission denied
+```
+
+The `>>` redirection is done by **your** shell, even before `sudo` starts. Your shell is not allowed to write to this file: it stops there, and `sudo` never runs. The solution is `tee`, run with `sudo`:
+
+```bash
+echo "192.168.10.20 nas" | sudo tee -a /etc/hosts
+```
+
+`-a` (append) adds to the end; without `-a`, `tee` would overwrite the file.
+
+### The exit code
+Every command returns an **exit code**: `0` if everything went well, another number if it failed. The variable `$?` contains the exit code of the last command. Below, `-q` tells `grep` to display nothing, and `;` separates two commands on the same line:
+
+```bash
+grep -q "^student:" /etc/passwd ; echo $?  # 0: found
+grep -q "^zorro:" /etc/passwd ; echo $?    # 1: not found
+```
+
+For `grep`, 0 means "found", 1 "not found", 2 "error" (a missing file, for example). You can then chain commands depending on the result:
+
+```bash
+sudo apt update && sudo apt upgrade     # upgrade only if update succeeded
+ping -c 1 192.168.10.1 > /dev/null || echo "no reply to the ping"
+cd /tmp ; ls                            # ; chains with no condition
+```
+
+### Your turn
+1. Save the detailed list of `/etc` in `~/etc.txt`, then add the date to the end of the same file without overwriting it. Check with `tail`.
+2. Run `ls /etc /nowhere`, sending the results to `ok.txt` and the error to `failed.txt`. What does each file contain?
+3. Count the number of accounts whose shell is `/usr/sbin/nologin`, in a single command line.
+4. Display the list of account names from `/etc/passwd`, sorted in alphabetical order.
+5. Add the line `192.168.10.30 printer` to the end of `/etc/hosts`, then check that it is there.
+6. Write a line that displays 'gateway OK' if `ping -c 1 192.168.10.1` succeeds, 'gateway FAILED' otherwise, without displaying the output of ping. Replace `192.168.10.1` with the address of your gateway, the router that connects you to other networks (`ip route` shows it after `default via`).
+
+### Solution
+1. `ls -l /etc > ~/etc.txt`, then `date >> ~/etc.txt`, then `tail -n 3 ~/etc.txt`: the date is on the last line.
+2. `ls /etc /nowhere > ok.txt 2> failed.txt`. `ok.txt` contains the contents of `/etc`; `failed.txt` contains `ls: cannot access '/nowhere': No such file or directory`.
+3. `grep -c "/usr/sbin/nologin$" /etc/passwd`, or `cut -d: -f7 /etc/passwd | grep -c nologin`.
+4. `cut -d: -f1 /etc/passwd | sort`.
+5. `echo "192.168.10.30 printer" | sudo tee -a /etc/hosts`, then `tail -n 1 /etc/hosts`. Remember to keep a copy first: `sudo cp /etc/hosts /etc/hosts.bak`.
+6. `ping -c 1 192.168.10.1 > /dev/null 2>&1 && echo "gateway OK" || echo "gateway FAILED"`. Change the address to your own gateway (`ip route` shows it after `default via`).
+"""
+
+    quiz {
+      pick: 5
+      question "What is the difference between '>' and '>>'?" {
+        - "> appends to the end, >> overwrites"
+        + "> creates or overwrites the file, >> appends to the end"
+        - "> redirects errors, >> normal output"
+        - "none, >> is just easier to read"
+        explanation: "> replaces the whole contents of the file, >> adds after the existing contents. Confusing the two on a configuration file makes you lose its contents."
+      }
+      question "Which number refers to standard error?" {
+        - "0"
+        - "1"
+        + "2"
+        - "3"
+        explanation: "0 is standard input, 1 standard output and 2 standard error. You redirect errors with 2> or 2>/dev/null."
+      }
+      question "What does 'some-command > log.txt 2>&1' do?" {
+        - "it sends only the errors to log.txt"
+        + "it sends the normal output and the errors to log.txt"
+        - "it sends the output to log.txt and the errors to a file named 1"
+        - "it displays everything on the screen and in log.txt"
+        explanation: "Stream 1 is first sent to log.txt, then 2>&1 sends stream 2 to the same place. Without the &, 2>1 would create a file named 1. To write both to the screen and to a file, you use tee."
+      }
+      question "What is /dev/null for?" {
+        - "storing deleted files"
+        + "throwing away what you send to it"
+        - "referring to an empty disk"
+        - "resetting a file to zero at boot"
+        explanation: "/dev/null swallows everything written to it and returns nothing when read. You redirect to it the output you do not want. It is not a trash can: nothing can be recovered."
+      }
+      question "What does the pipe do in 'ls /etc | wc -l'?" {
+        - "it writes the list to a file named wc"
+        + "it sends the output of ls to the input of wc, which counts the lines"
+        - "it runs ls and wc one after the other with no link"
+        - "it compares /etc and wc"
+        explanation: "The pipe connects the standard output of the first command to the standard input of the second one. wc -l receives the list and counts its lines."
+      }
+      question "Why 'sort | uniq -c' and not just 'uniq -c'?" {
+        - "because uniq only works with numbers"
+        + "because uniq only merges identical lines that follow each other"
+        - "because sort removes empty lines"
+        - "because uniq -c already sorts in reverse order"
+        explanation: "uniq compares each line with the previous one only. Duplicates separated by other lines would be counted several times. sort groups them together first."
+      }
+      question "'sudo echo test >> /etc/hosts' answers 'Permission denied'. Why?" {
+        - "because sudo does not work with echo"
+        + "because your own shell does the redirection"
+        - "because /etc/hosts is read-only for root too"
+        - "because you have to write sudo twice"
+        explanation: "The shell opens /etc/hosts for the redirection before starting sudo. But your shell is not allowed to write to this file, so the command stops there. The solution: send the text through a pipe to sudo tee -a /etc/hosts."
+      }
+      question "Which command displays the first field (the name) of each line of /etc/passwd?" {
+        - "cut -f1 /etc/passwd"
+        + "cut -d: -f1 /etc/passwd"
+        - "cut -d1 -f: /etc/passwd"
+        - "head -n 1 /etc/passwd"
+        explanation: "-d: says that the separator is the colon, -f1 keeps the first field. Without -d, cut uses the tab as the separator and would return whole lines."
+      }
+      question "After 'grep -q zorro /etc/passwd', echo $? displays 1. What does it mean?" {
+        - "grep found a line"
+        + "grep found no matching line"
+        - "the file /etc/passwd does not exist"
+        - "the command was interrupted with Ctrl+C"
+        explanation: "For grep, 0 means found, 1 not found and 2 error (such as a missing file). By convention, 0 is always the code for success."
+      }
+      question "In 'sudo apt update && sudo apt upgrade', when does the second command run?" {
+        - "always, right after the first one"
+        + "only if the first one succeeded (exit code 0)"
+        - "only if the first one failed"
+        - "at the same time as the first one"
+        explanation: "&& runs the next command only on success. || runs it only on failure, and ; chains it with no condition."
+      }
+      question "What does 'ls /etc | tee list.txt' do?" {
+        - "it writes the output only to list.txt"
+        + "it displays the output on the screen and saves it in list.txt"
+        - "it appends the output to the end of list.txt without displaying it"
+        - "it compares the output with list.txt"
+        explanation: "tee duplicates the stream: one copy to the file, one copy to its standard output. Without -a, it overwrites the file; with -a, it appends to the end."
+      }
+      question "In 'ls /etc /nowhere | wc -l', where does the error message from ls appear?" {
+        - "it is counted by wc -l"
+        + "directly on the screen"
+        - "nowhere, pipes remove errors"
+        - "in a file named error"
+        explanation: "The pipe carries only the standard output. Standard error stays connected to the screen, unless you add 2>&1 before the pipe."
+      }
+    }
+  }
+
+  module "utilisateurs-droits" {
+    title: "Chapter 7: users, groups and permissions"
+    duration: "40min"
+    content: """
+### A multi-user system
+Linux was designed so that several people and several services can share the same machine without getting in each other's way. Each file belongs to **one user** and to **one group**, and each program runs under the identity of a user. The Apache web server, for example, handles visitors' requests as the user `www-data`: if it is hacked, the attacker starts with only the permissions of `www-data`, not those of the administrator.
+
+### Who am I?
+```text
+$ id
+uid=1000(student) gid=1000(student) groups=1000(student),24(cdrom),27(sudo),100(users)
+```
+
+• `uid`: the user number. **root always has UID 0**; human accounts start at 1000 on Debian and Ubuntu, service accounts are below that.
+• `gid`: the primary group, the one your new files normally get; on Debian, each user has a group with the same name. Your other groups are called **secondary groups**.
+• `groups`: all the groups the user is a member of. Being in the `sudo` group (on Debian and Ubuntu) gives you the right to use `sudo`.
+
+### Where accounts are described
+| File | Contents | Readable by |
+|---|---|---|
+| `/etc/passwd` | one account per line: `name:x:UID:GID:comment:directory:shell` | everyone |
+| `/etc/shadow` | password hashes (codes calculated from the passwords, not the passwords themselves) and their dates | root and the `shadow` group |
+| `/etc/group` | the groups and their members | everyone |
+
+The `x` in the second field of `/etc/passwd` indicates that the password is stored in `/etc/shadow`. A `/usr/sbin/nologin` shell prevents any interactive login: this is the case for service accounts.
+
+### Managing accounts (quick reminder)
+```bash
+sudo adduser paul                # creates paul, his directory, asks for a password (Debian, Ubuntu)
+sudo passwd paul                 # changes paul's password
+sudo addgroup teachers           # creates a group
+sudo usermod -aG teachers paul   # adds paul to the teachers group
+```
+
+In `usermod -aG`, the `-a` (append) is **essential**: without it, `-G` replaces the list of secondary groups, and paul would lose, for example, his membership of the `sudo` group. A new group only takes effect at the user's **next login**.
+
+### Reading permissions
+```text
+-rw-r----- 1 student teachers 2048 Nov 26 10:12 lab-report.odt
+```
+
+The first ten characters are read like this:
+
+| Position | `-` | `rw-` | `r--` | `---` |
+|---|---|---|---|---|
+| Meaning | type | owner (u, user) | group (g, group) | everyone else (o, others) |
+
+Each set of three contains `r` (read), `w` (write) and `x` (execute, run), or a hyphen if the permission is missing. Here: `student` reads and changes the file, the members of `teachers` can only read it, others have no access.
+
+The system looks at **only one** category: if you are the owner, the owner's permissions are the ones that count, even if the group has more.
+
+### On a directory, the letters mean something else
+| Permission | On a file | On a directory |
+|---|---|---|
+| `r` | read the contents | list the names it contains |
+| `w` | change the contents | create, rename, **delete** files in it |
+| `x` | execute (program, script) | enter it (`cd`) and access the files |
+
+A surprising consequence: **deleting a file depends on the permissions of the directory**, not of the file. A read-only file can be deleted by someone who has `w` and `x` on the directory.
+
+The `/tmp` directory has the permissions `drwxrwxrwt`: everyone can write to it, and the final `t` (the **sticky bit**) stops people from deleting other people's files.
+
+### Changing permissions: chmod in symbolic notation
+```bash
+chmod u+x script.sh        # adds execute permission for the owner
+chmod g-w report.txt       # removes write permission from the group
+chmod o= report.txt        # removes all permissions from others
+chmod a+r public.txt       # adds read permission for everyone (a = all)
+chmod ug=rw,o= grades.ods  # sets exactly rw for u and g, nothing for o
+```
+
+### chmod in octal notation
+Each permission is worth a number: **r = 4, w = 2, x = 1**. You add them up for each set of three:
+
+| Digit | Permissions | Calculation |
+|---|---|---|
+| 7 | rwx | 4 + 2 + 1 |
+| 6 | rw- | 4 + 2 |
+| 5 | r-x | 4 + 1 |
+| 4 | r-- | 4 |
+| 0 | --- | 0 |
+
+```bash
+chmod 644 page.html       # rw-r--r--: file readable by everyone, changeable by the owner
+chmod 640 grades.ods      # rw-r-----: the group reads, others nothing
+chmod 600 ~/.ssh/id_ed25519   # rw-------: private key, owner only
+chmod 755 script.sh       # rwxr-xr-x: executable by everyone, changeable by the owner
+chmod 750 ~/project       # rwxr-x---: directory reserved for the owner and the group
+```
+
+**Never use `chmod 777`** to "fix a permission problem": any account on the machine, including a compromised service, could then change or replace the file. Instead, work out which user needs which permission.
+
+### Changing the owner: chown and chgrp
+```bash
+sudo chown paul report.txt               # new owner
+sudo chown paul:teachers report.txt      # owner and group
+sudo chown -R www-data:www-data /var/www/site/uploads   # a whole directory, recursively
+sudo chgrp teachers report.txt           # changes only the group
+```
+
+Only root can give a file to another user. The owner can change the group of their file, but only to a group they are a member of. With `-R`, check the path twice: a `chown -R` on the wrong directory can make a system unusable.
+
+### Permissions at creation: umask
+A new file starts from `666` (`rw-rw-rw-`) and a new directory from `777`. Then the **umask** removes some permissions: `022` removes `w` (2) from the group and from others. With a umask of `022` (common on Debian 12), a file is created with `644` and a directory with `755`. With `002` (common on Debian 13 and Ubuntu), the group keeps `w`: you get `664` and `775`. The `umask` command displays the current value, for example `0022` or `0002` (ignore the first 0 here).
+
+### A real situation
+A backup script does not start:
+
+```text
+$ ./backup.sh
+bash: ./backup.sh: Permission denied
+$ ls -l backup.sh
+-rw-r--r-- 1 student student 412 Nov 26 11:02 backup.sh
+```
+
+The `x` permission is missing. `chmod u+x backup.sh` is enough; there is no need to switch to root or to open everything up.
+
+### Your turn
+1. With `id`, note your UID and your groups. With `grep`, display your line in `/etc/passwd` and name each of the seven fields.
+2. Try `cat /etc/shadow`. What happens? Explain it with `ls -l /etc/shadow`.
+3. Create `secret.txt` and give it the permissions `rw-------` in two ways (symbolic and octal).
+4. Translate into octal: `rwxr-x---`, `rw-rw-r--`, `r--r--r--`. Translate into letters: `711`, `664`.
+5. Create a group `project`, add yourself to it, create the directory `/srv/project` owned by root and the group `project`, with the permissions `rwxrwx---`. Check that you can create a file in it (watch out for the trap of having to log in again).
+6. A colleague suggests `sudo chmod -R 777 /var/www` because "the site cannot write to uploads". What do you suggest instead?
+
+### Solution
+1. `id` gives for example `uid=1000(student)`. `grep "^student:" /etc/passwd` gives `student:x:1000:1000:Student,,,:/home/student:/bin/bash`: name, password stored elsewhere (`x`), UID, GID, comment (full name), home directory, shell.
+2. `Permission denied`. `ls -l /etc/shadow` shows `-rw-r----- 1 root shadow`: only root (read and write) and the `shadow` group (read) have access, others have none. This is intentional: password hashes must not be readable by everyone, because someone can use them to try passwords until the right one is found.
+3. `touch secret.txt`, then `chmod u=rw,go= secret.txt` or `chmod 600 secret.txt`. Check with `ls -l secret.txt`.
+4. `rwxr-x---` = 750, `rw-rw-r--` = 664, `r--r--r--` = 444; `711` = `rwx--x--x`, `664` = `rw-rw-r--`.
+5. `sudo addgroup project`, `sudo usermod -aG project student`, `sudo mkdir /srv/project`, `sudo chown root:project /srv/project`, `sudo chmod 770 /srv/project`. `touch /srv/project/test` fails until you have **logged in again** (log out then log in, or a new SSH session): `id` does not show the `project` group yet. After logging in again, creating the file works.
+6. Give write access only where it is needed, to the service's user: `sudo chown -R www-data:www-data /var/www/site/uploads` and `sudo chmod 750 /var/www/site/uploads` (if an `admins` group must also write there: `sudo chown -R www-data:admins /var/www/site/uploads`, then 770 instead of 750). The rest of the site stays unchangeable by the web service, which limits the damage if there is a vulnerability.
+"""
+
+    quiz {
+      pick: 5
+      question "What do the permissions '-rwxr-x---' mean?" {
+        - "everyone can read and execute"
+        + "the owner has all permissions, the group reads and executes, others nothing"
+        - "the group has all permissions, the owner reads and executes"
+        - "the file is a directory open to everyone"
+        explanation: "After the type character, the sets of three are read in the order owner, group, others. rwx, r-x, then ---: no permission for others. A directory would start with d."
+      }
+      question "Which octal value matches 'rw-r--r--'?" {
+        - "755"
+        + "644"
+        - "664"
+        - "600"
+        explanation: "rw- = 4 + 2 = 6, r-- = 4, r-- = 4, so 644. 664 would give rw- to the group, 755 would add x everywhere, 600 would remove everything from the group and others."
+      }
+      question "What does 'chmod 750 mydir' give?" {
+        - "rwxr-xr-x"
+        + "rwxr-x---"
+        - "rwxrwx---"
+        - "rw-r-----"
+        explanation: "7 = rwx for the owner, 5 = r-x for the group, 0 = no permission for others. On a directory, x lets you enter it: the group can list and enter, others cannot."
+      }
+      question "What is root's UID?" {
+        - "1"
+        - "1000"
+        + "0"
+        - "65534"
+        explanation: "root always has UID 0: it is this number, not the name, that gives full power. 1000 is the first human account on Debian, 65534 is the nobody account."
+      }
+      question "Your script displays 'Permission denied' when you type ./script.sh. What is the right fix?" {
+        - "sudo chmod 777 script.sh"
+        + "chmod u+x script.sh"
+        - "sudo chown root script.sh"
+        - "chmod o+w script.sh"
+        explanation: "Only the execute permission for you is missing. 777 would open writing to everyone, and changing the owner or adding w for others does not solve the problem."
+      }
+      question "Why is 'sudo usermod -G teachers paul' dangerous?" {
+        - "because the command deletes the account paul"
+        + "because paul loses his other secondary groups"
+        - "because paul becomes root"
+        - "because the teachers group is deleted"
+        explanation: "-G on its own replaces the list of secondary groups. With -aG, teachers is added without removing the others. Forgetting the -a on an administrator can take away their access to sudo."
+      }
+      question "A file is 'r--r--r--' in a directory that is 'rwxrwxrwx'. Can another user delete it?" {
+        - "no, because the file is read-only for everyone"
+        + "yes, because deletion depends on the w permission on the directory"
+        - "only if they are root"
+        - "only if they are in the file's group"
+        explanation: "Deleting a file means removing an entry from the directory: you need w and x on the directory. The permissions of the file itself play no part. This is why /tmp has a sticky bit."
+      }
+      question "What is the 't' at the end of 'drwxrwxrwt' on /tmp for?" {
+        - "it makes the directory temporary"
+        + "it stops users from deleting each other's files"
+        - "it encrypts the files in the directory"
+        - "it forbids running programs"
+        explanation: "This is the sticky bit: in a directory where everyone can write, only the owner of a file, the owner of the directory or root can delete or rename it."
+      }
+      question "Which command gives the directory /var/www/site and all its contents to the user and group www-data?" {
+        - "chmod -R www-data /var/www/site"
+        + "sudo chown -R www-data:www-data /var/www/site"
+        - "sudo chgrp www-data:www-data /var/www/site"
+        - "sudo usermod -aG www-data /var/www/site"
+        explanation: "chown changes the owner (and the group after the colon), -R applies it recursively. chmod changes permissions, not the owner; usermod changes an account, not a file. On a real server, give the web service only the directories it must write to, for example uploads."
+      }
+      question "You have just been added to the project group, but 'id' does not show it. Why?" {
+        - "the usermod command failed"
+        + "groups are read only at login"
+        - "id only shows the primary group"
+        - "you have to reboot the machine"
+        explanation: "The groups of a process are set when the session opens. Logging out and back in is enough; a full reboot is not necessary."
+      }
+      question "Why is 'cat /etc/shadow' refused to a regular user?" {
+        - "because the file is encrypted"
+        + "because it contains the password hashes"
+        - "because the file is empty"
+        - "because cat does not read the files in /etc"
+        explanation: "/etc/shadow has the permissions rw-r----- with root as owner and shadow as group. /etc/passwd, on the other hand, is readable by everyone because it no longer contains any password (the field is x)."
+      }
+      question "With a umask of 022, which permissions does a new text file get?" {
+        - "rw-rw-rw- (666)"
+        + "rw-r--r-- (644)"
+        - "rwxr-xr-x (755)"
+        - "rw------- (600)"
+        explanation: "A file starts from 666 and the mask removes 022: 644 is left. A directory starts from 777 and becomes 755. The x permission is never given automatically to a file."
+      }
+    }
+  }
+
+  module "aide-nano" {
+    title: "Chapter 8: finding help and editing with nano"
+    duration: "30min"
+    content: """
+### Nobody remembers every option
+An administrator does not know the options of every command by heart: they know **where to find them**, without the Internet, directly on the machine.
+
+### --help: the quick summary
+Most commands accept `--help` and display a summary of their options:
+
+```bash
+ls --help | less
+cp --help | grep -- "-i"
+```
+
+The `--` in `grep -- "-i"` tells grep that what follows is no longer an option: otherwise it would take `-i` as one of its own options.
+
+### man: the full manual
+```bash
+man ls
+```
+
+A manual page is displayed with `less` (same keys: `/` to search, `q` to quit) and always follows the same outline:
+
+| Section | Contents |
+|---|---|
+| NAME | name and one-line summary |
+| SYNOPSIS | form of the command |
+| DESCRIPTION, OPTIONS | what each option does |
+| EXAMPLES | examples (not always present) |
+| SEE ALSO | related commands |
+
+In the SYNOPSIS, what is between square brackets `[ ]` is optional and `...` means "can be repeated": `ls [OPTION]... [FILE]...`.
+
+### The sections of the manual
+The manual is divided into numbered sections. The most useful ones:
+
+| No. | Contents | Example |
+|---|---|---|
+| 1 | user commands | `man 1 passwd`: the passwd command |
+| 5 | file formats and conventions | `man 5 passwd`: the /etc/passwd file |
+| 8 | administration commands | `man 8 usermod` |
+
+When the same name exists in several sections, `man passwd` displays the first one found (section 1): to read the description of the file, you need `man 5 passwd`.
+
+### Looking for a command when you do not know its name
+```bash
+man -k password        # same thing as: apropos password
+whatis ls              # ls (1) - list directory contents
+```
+
+`man -k` searches for the word in the summaries (the NAME section) of all the installed pages.
+
+### The shell's built-in commands
+Some commands, such as `cd`, `echo` or `history`, are built into bash and do not necessarily have a manual page (`man cd` answers `No manual entry for cd` on Debian). In that case, you use `help`:
+
+```text
+$ type cd
+cd is a shell builtin
+$ help cd
+```
+
+`type` tells you whether a command is built in (builtin), an alias (a short name that stands for another command) or a program. For `ls`, it answers `ls is /usr/bin/ls`, or else reports an alias to `ls --color=auto` (this is the case with the `.bashrc` file provided by default on Debian and Ubuntu, which adds colors).
+
+Manual pages also exist in other languages, for example French: `sudo apt install manpages-fr`. Not all the pages of the administration tools are translated.
+
+### nano: the beginner's editor
+To change a configuration file without a graphical interface, you need a text-mode editor. `nano` is installed by default on Debian and Ubuntu and displays its shortcuts at the bottom of the screen. In this help, `^` means Ctrl and `M-` means Alt.
+
+```bash
+nano notes.txt            # opens (or creates) notes.txt
+nano -l notes.txt         # displays line numbers
+sudo nano /etc/hosts      # system file: root privileges needed
+```
+
+| Shortcut | Action |
+|---|---|
+| Ctrl+O then Enter | save (write the file) |
+| Ctrl+S | save without asking |
+| Ctrl+X | quit (nano asks whether to save) |
+| Ctrl+W | search for a text (also Ctrl+F from nano 8 on) |
+| Ctrl+K | cut the whole line |
+| Ctrl+U | paste |
+| Alt+U / Alt+E | undo / redo |
+| Ctrl+C | show the cursor position (line, column) |
+| Alt+G (or Ctrl+_) | go to a given line |
+| Ctrl+G | full help |
+
+When you quit a changed file with Ctrl+X, nano asks whether to save: answer with the letter shown (`Y` in English, `O` for "oui" on a French system), then press Enter to confirm the name.
+
+### A safe way to change a configuration file
+1. Make a copy: `sudo cp -a /etc/hosts /etc/hosts.bak`.
+2. Edit: `sudo nano /etc/hosts` (or `sudoedit /etc/hosts`, which has you edit a temporary copy with your own permissions, then puts it back in place).
+3. Check the syntax when a tool exists (for example `sudo sshd -t` for SSH, `sudo apachectl configtest` for Apache).
+4. Reload or restart the service if there is one (nothing to do for `/etc/hosts`), then test. For SSH on a remote machine, keep your session open and test with a second connection: if it is refused, you can still repair the file from the first one.
+5. If there is a problem, restore: `sudo cp -a /etc/hosts.bak /etc/hosts`.
+
+If you open a system file with `nano` without `sudo`, you can read it, but saving fails with a permission denied message. You then lose your changes if you quit without saving them somewhere else.
+
+### Your turn
+1. With `--help`, find the `cp` option that never overwrites an existing file.
+2. Open `man ls`, search for the option that sorts by size, then quit.
+3. You want to change a user's password but you have forgotten the command. Find it with the manual.
+4. What is the difference between `man passwd` and `man 5 passwd`?
+5. Say whether `cd`, `ls` and `history` are built-in commands or programs, and how to get help for each of them.
+6. With nano, create `~/memo.txt` containing three lines: your distribution, your machine name, your UID. Cut the second line and paste it at the end, save, quit, then check with `cat`.
+
+### Solution
+1. `cp --help | grep -i "clobber"` brings up `-n, --no-clobber`: do not overwrite an existing file (on recent versions of coreutils, `--update=none` has the same effect).
+2. `man ls`, then `/size` and `n` until you reach the `-S` option ("sort by file size, largest first"), then `q`. If your pages are in French, search for `/taille`.
+3. `man -k password` (or `apropos password`) lists several pages, including `passwd (1) - change user password`. If your pages are in French, also try `man -k "mot de passe"`. So the command is `passwd` (`sudo passwd paul` for another account).
+4. `man passwd` displays section 1: the command that changes a password. `man 5 passwd` describes the format of the `/etc/passwd` file and its seven fields.
+5. `type cd` and `type history`: `shell builtin`, help with `help cd`, `help history`. `type ls`: a program (`/usr/bin/ls`) or an alias for this program, help with `man ls` and `ls --help`.
+6. `nano ~/memo.txt`, type the three lines, put the cursor on the second one, Ctrl+K, go down to the end of the file, Ctrl+U, then Ctrl+O, Enter, Ctrl+X. `cat ~/memo.txt` shows the line moved to the end.
+"""
+
+    quiz {
+      pick: 5
+      question "Which command displays the manual page describing the format of the /etc/passwd file?" {
+        - "man passwd"
+        + "man 5 passwd"
+        - "man 8 passwd"
+        - "help passwd"
+        explanation: "Section 5 describes file formats. man passwd on its own opens section 1, the page of the passwd command. help only covers bash built-in commands."
+      }
+      question "How do you find a command related to a keyword when you do not know its name?" {
+        - "man --name word"
+        + "man -k word (or apropos word)"
+        - "help word"
+        - "whatis -all word"
+        explanation: "man -k, equivalent to apropos, searches for the word in the summary of all the installed pages. whatis displays the summary of a command whose name you already know."
+      }
+      question "'man cd' answers 'No manual entry for cd'. How do you get help for cd?" {
+        - "cd --manual"
+        + "help cd"
+        - "man 8 cd"
+        - "sudo man cd"
+        explanation: "cd is built into the shell (type cd displays 'shell builtin'). Built-in commands are documented with help. The manual mainly describes installed programs."
+      }
+      question "In the SYNOPSIS 'ls [OPTION]... [FILE]...', what do the square brackets mean?" {
+        - "that you have to type the brackets"
+        + "that the item is optional"
+        - "that the item is required"
+        - "that the item must be in quotes"
+        explanation: "Square brackets mark an optional item, and the three dots indicate that it can be repeated. So ls works without any argument."
+      }
+      question "In nano, which shortcut saves the file and asks you to confirm its name?" {
+        - "Ctrl+X"
+        + "Ctrl+O"
+        - "Ctrl+W"
+        - "Ctrl+K"
+        explanation: "Ctrl+O (write Out) writes the file after you confirm the name with Enter. Ctrl+X quits, Ctrl+W searches for a text, Ctrl+K cuts the line."
+      }
+      question "In nano, how do you move a line to another place?" {
+        - "Ctrl+C then Ctrl+V"
+        + "Ctrl+K then Ctrl+U"
+        - "Alt+U then Alt+E"
+        - "Ctrl+W then Ctrl+O"
+        explanation: "Ctrl+K cuts the current line and Ctrl+U pastes. In nano, Ctrl+C shows the cursor position and Alt+U undoes the last action."
+      }
+      question "You change /etc/hosts with 'nano /etc/hosts' without sudo. What happens when you save?" {
+        - "the file is saved normally"
+        + "saving is refused: permission denied"
+        - "nano asks for the root password"
+        - "the file is saved in your home directory"
+        explanation: "/etc/hosts belongs to root and only root can change it. nano refuses to write. You have to open the file with sudo nano or sudoedit."
+      }
+      question "What is the first step before changing an important configuration file?" {
+        - "restart the service"
+        + "make a backup copy of it"
+        - "give it the permissions 777"
+        - "delete the old file"
+        explanation: "A copy lets you go back in a few seconds if the service no longer starts. cp -a also keeps the original permissions and owner."
+      }
+      question "What does the command 'type ls' do?" {
+        - "it displays the contents of the ls program"
+        + "it says whether ls is an alias, a built-in command or a program"
+        - "it changes the type of the ls file"
+        - "it displays the manual page of ls"
+        explanation: "type says how the shell will interpret a name: alias, built-in command (builtin) or program with its path. For the manual, use man."
+      }
+      question "How do you quickly display the summary of the options of the tar command?" {
+        - "tar -help"
+        + "tar --help"
+        - "help tar"
+        - "tar /help"
+        explanation: "Most GNU programs display a summary with --help. help is reserved for the shell's built-in commands, and /help is a Windows convention."
+      }
+      question "In the help shown at the bottom of nano, what does 'M-U' mean?" {
+        - "Shift+U"
+        + "Alt+U"
+        - "Ctrl+M then U"
+        - "Menu then U"
+        explanation: "In nano, ^ stands for the Ctrl key and M- for the Meta key, which is Alt on a PC. M-U undoes the last change."
+      }
+      question "Which section of the manual contains administration commands such as usermod?" {
+        - "1"
+        - "5"
+        + "8"
+        - "3"
+        explanation: "Section 8 groups the system administration commands. Section 1 contains user commands, 5 file formats, 3 library functions."
+      }
+    }
+  }
+
+  module "paquets-apt" {
+    title: "Chapter 9: installing and updating software with apt"
+    duration: "35min"
+    content: """
+### Packages and repositories
+On Debian and Ubuntu, you do not install software by downloading an installer from a website. You use a **package manager**:
+• a **package** (a `.deb` file) contains the files of a piece of software, installation scripts and the list of its **dependencies** (the other packages it needs)
+• a **repository** is a server that offers thousands of packages, with a list signed by the distribution (the digital signature proves that nobody has changed this list)
+• `apt` downloads packages from the repositories, checks the signature of the list and compares each package with that list, works out the dependencies and calls `dpkg`, the low-level tool that actually installs the files
+
+Advantages: a single command updates the **whole** system, and the packages come from a verified source.
+
+### The configured repositories
+Depending on the version, the list of repositories is in `/etc/apt/sources.list` (Debian 12 and 13, Ubuntu 22.04) or in a `.sources` file in `/etc/apt/sources.list.d/` (Ubuntu 24.04, some Debian 13 images). On Debian 12, the lines look like this:
+
+```text
+deb http://deb.debian.org/debian bookworm main non-free-firmware
+deb http://security.debian.org/debian-security bookworm-security main non-free-firmware
+```
+
+`bookworm` is the name of Debian 12 (`trixie` for Debian 13); `main` contains the free (open source) software, and `non-free-firmware` contains the non-free files that some hardware needs to work. The `-security` repository brings the security patches: it must never be removed.
+
+### Everyday commands
+```bash
+sudo apt update              # downloads the up-to-date list of available packages
+apt list --upgradable        # shows what can be updated
+sudo apt upgrade             # installs the updates
+sudo apt full-upgrade        # same, but may remove packages if necessary
+sudo apt install tree        # installs a package and its dependencies
+sudo apt install -y htop curl   # several packages, without asking
+sudo apt remove tree         # uninstalls, keeps the configuration files
+sudo apt purge tree          # uninstalls and also deletes the configuration
+sudo apt autoremove          # removes dependencies that are no longer needed
+apt search "directory tree"  # searches in names and descriptions
+apt show tree                # details: version, size, dependencies, description
+apt policy nano              # installed version, candidate version (the one apt would install), and their repository
+```
+
+The point that catches everyone out: **`apt update` installs nothing.** It only updates the list of what exists. Without it, `apt upgrade` does not see the new versions and `apt install` may fail on a package that cannot be found or a file that no longer exists on the repository (error 404). So you chain them:
+
+```bash
+sudo apt update && sudo apt upgrade
+```
+
+`apt upgrade` never removes a package that is already installed (it may install new ones if a dependency requires it). `apt full-upgrade` may remove some to resolve a conflict: read the list it displays before answering yes.
+
+### Checking what is installed
+```bash
+apt list --installed | wc -l     # number of installed packages (approximate: 1 header line)
+dpkg -l tree                     # status of the package: "ii" = installed
+dpkg -L tree                     # files installed by the package
+dpkg -S /etc/nanorc              # which package installed this file? -> nano: /etc/nanorc
+```
+
+Installations, updates and removals are recorded in `/var/log/apt/history.log` and `/var/log/dpkg.log`: very useful to answer "what changed on this server yesterday?".
+
+### apt or apt-get?
+`apt` is made for a human: progress bar, colors, output that may change from one version to another. In fact, when its output goes to a pipe or a file, it displays `WARNING: apt does not have a stable CLI interface`. In scripts, you use `apt-get` and `apt-cache`, whose behavior is stable.
+
+### Common errors
+| Message | Cause | Solution |
+|---|---|---|
+| `E: Unable to locate package` | misspelled name, or lists not up to date | check the name with `apt search`, run `apt update` |
+| `Could not open lock file ... Permission denied` | command run without `sudo` | run it again with `sudo` |
+| `Could not get lock /var/lib/dpkg/lock-frontend. It is held by process ...` | another apt is running (automatic update, another terminal) | wait for the other process to finish; do not delete the lock by hand (it stops two installations from changing packages at the same time) |
+| `Temporary failure resolving 'deb.debian.org'` | names cannot be turned into IP addresses | check the network and the DNS |
+
+### Good security practices
+• Install from your distribution's official repositories. A `.deb` file downloaded from just anywhere, or a script run with `curl ... | sudo bash`, runs as root without any check by the distribution.
+• Do not mix versions (for example Debian 13 repositories on a Debian 12 system): this is the classic cause of a system that no longer updates.
+• Apply security updates quickly. On a server, the `unattended-upgrades` package can install them automatically.
+• After a kernel update, reboot the machine. After an update of an important library, restart the programs that use it, or the machine if you do not know which ones.
+• Remove what is not used (`apt purge`, `apt autoremove`): software that is not there cannot be attacked.
+
+### Your turn
+1. Update the package list and display the packages that can be updated, then apply the updates with a single line that only starts the installation if updating the lists succeeded.
+2. Search for a package that displays the directory tree, display its details, then install it (if you did the chapter 4 exercise, apt says it is already there) and test it on your home directory.
+3. Which package installed the file `/etc/nanorc`? Which version of nano is installed, and which one is available?
+4. Uninstall `tree` while keeping its configuration, then check its status with `dpkg -l`. Then remove it completely.
+5. Find in the apt log the date on which you installed `tree` (hint: `grep -B1` also displays the line before each match).
+6. You type `apt install htop` and get `Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)`. Explain and fix it.
+
+### Solution
+1. `sudo apt update`, `apt list --upgradable`, then `sudo apt update && sudo apt upgrade`.
+2. `apt search tree` gives many results; `apt search "directory tree"` is more precise and brings up `tree`. `apt show tree`, then `sudo apt install tree`, then `tree -L 2 ~` (two levels deep).
+3. `dpkg -S /etc/nanorc` answers `nano: /etc/nanorc`. `apt policy nano` displays `Installed:` and `Candidate:`; if they are equal, nano is up to date (for example `7.2-1+deb12u1` on Debian 12).
+4. `sudo apt remove tree`, then `dpkg -l tree`: the status becomes `rc` (removed, config-files remaining) if there was any configuration left, otherwise the package no longer appears as installed. `sudo apt purge tree` removes everything. `tree` has no configuration file, so you will see the second case. The `rc` status appears with a service such as `apache2`.
+5. `grep -B1 "Commandline: apt install tree" /var/log/apt/history.log`: the `-B1` option also displays the previous line, `Start-Date:`, which gives the date and time.
+6. `apt install` changes the system and must be run as root: `sudo apt install htop`. The message does not mean that another apt is running: `Permission denied` is what gives the cause.
+"""
+
+    quiz {
+      pick: 5
+      question "What does 'sudo apt update' do?" {
+        - "it installs all the available updates"
+        + "it downloads the up-to-date package lists"
+        - "it updates the kernel and reboots"
+        - "it updates apt itself only"
+        explanation: "apt update only refreshes the package lists. apt upgrade is the command that installs the new versions. You chain the two: sudo apt update && sudo apt upgrade."
+      }
+      question "What is the difference between 'apt remove' and 'apt purge'?" {
+        - "remove also deletes the dependencies, purge does not"
+        + "remove keeps the configuration files, purge deletes them too"
+        - "purge empties the cache of downloaded packages"
+        - "none, purge is an alias for remove"
+        explanation: "remove uninstalls the program but leaves its configuration in /etc (rc status in dpkg -l). purge also erases this configuration. Unneeded dependencies are removed with autoremove."
+      }
+      question "'sudo apt install tre' answers 'Unable to locate package tre'. What do you do first?" {
+        - "you delete /var/lib/dpkg/lock"
+        + "you check the name with apt search"
+        - "you add a repository found on a forum"
+        - "you run the command again with -f"
+        explanation: "This message means that apt does not know this name: a typing mistake or lists that are not up to date (then run apt update). Adding an unknown repository or touching the locks is risky and does not fix a typing mistake."
+      }
+      question "Which tool, called by apt, actually installs the files of a .deb package?" {
+        - "snap"
+        - "rpm"
+        + "dpkg"
+        - "make"
+        explanation: "apt manages repositories and dependencies, then hands the installation to dpkg. rpm is the equivalent for Red Hat and Fedora; snap is another Ubuntu package system."
+      }
+      question "Which command tells you which package installed the file /etc/nanorc?" {
+        - "dpkg -L /etc/nanorc"
+        + "dpkg -S /etc/nanorc"
+        - "apt show /etc/nanorc"
+        - "apt search nanorc --file"
+        explanation: "dpkg -S (search) looks for the package that owns a file. dpkg -L does the opposite: it lists the files of a package whose name you give."
+      }
+      question "Why use apt-get rather than apt in a script?" {
+        - "because apt-get is faster"
+        + "because the output of apt-get is stable"
+        - "because apt does not work without a terminal"
+        - "because apt-get does not need sudo"
+        explanation: "apt itself displays a 'does not have a stable CLI interface' warning when its output goes to a pipe or a file. apt-get and apt-cache keep a stable interface. Both require root privileges to install."
+      }
+      question "Which command installs updates and is allowed to remove a package if necessary?" {
+        - "apt upgrade"
+        + "apt full-upgrade"
+        - "apt autoremove"
+        - "apt update --force"
+        explanation: "apt upgrade never removes an installed package. full-upgrade may remove some to resolve a conflict, which is why you should read its list before confirming. autoremove only removes unneeded dependencies."
+      }
+      question "apt displays 'Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 1342'. What do you do?" {
+        - "you delete the lock file with rm"
+        + "you wait for the other process to finish"
+        - "you reboot the machine immediately"
+        - "you run it again with sudo sudo"
+        explanation: "Another apt or dpkg is already working (often an automatic update). Deleting the lock or switching off the machine in the middle of an installation can break the package database. Wait until it finishes, then run the command again."
+      }
+      question "In the output of 'dpkg -l', what does the status 'ii' mean?" {
+        - "the package is ignored"
+        + "the package is installed normally"
+        - "the package is being installed"
+        - "the package is removed but its configuration remains"
+        explanation: "ii means that installation is wanted and the package is actually installed. rc indicates a removed package whose configuration files remain, which happens after apt remove."
+      }
+      question "Why avoid 'curl https://unknown-site/install.sh | sudo bash'?" {
+        - "because curl cannot download scripts"
+        + "because the script runs unchecked as root"
+        - "because bash cannot read from a pipe"
+        - "because the command is reserved for Ubuntu"
+        explanation: "The contents of the script are neither signed nor reviewed by the distribution, and it gets all permissions. For the official repositories, apt checks that the packages really come from the distribution, which also publishes security updates."
+      }
+      question "Where can you find the list of installations and updates made with apt?" {
+        - "in /etc/apt/history"
+        + "in /var/log/apt/history.log"
+        - "in ~/.bash_history only"
+        - "in /tmp/apt.log"
+        explanation: "apt writes each operation to /var/log/apt/history.log (command, user, packages, dates) and dpkg to /var/log/dpkg.log. ~/.bash_history only contains the commands typed by one user."
+      }
+      question "What does 'apt policy openssh-server' do?" {
+        - "it displays the security policy of the SSH server"
+        + "it displays the installed and candidate versions"
+        - "it installs the recommended version"
+        - "it blocks updates of the package"
+        explanation: "apt policy compares the installed version (Installed) and the version that would be installed (Candidate), with the repositories they come from. If the two are equal, the package is up to date."
+      }
+    }
+  }
+
+  module "synthese" {
+    title: "Chapter 10: putting it together, preparing a server for a class project"
+    duration: "40min"
+    content: """
+### The context
+The school provides a Debian server for a group project. You have to prepare it: check the machine, update it, create a shared space for the `class1` group, write a small inventory script and check the result. Each step reuses a chapter of the course.
+
+### Step 1: look at the state of the machine (chapters 1, 2, 4)
+```bash
+whoami ; hostname ; id
+grep PRETTY_NAME /etc/os-release
+uname -r
+df -h /                 # free disk space on the root
+```
+
+Note the distribution and the free space: if less than a few gigabytes are left, the updates may fail.
+
+### Step 2: update and install the tools (chapter 9)
+```bash
+sudo apt update && sudo apt upgrade
+sudo apt install tree
+```
+
+### Step 3: create the shared space (chapters 3 and 7)
+We want:
+• `/srv/class1/docs`: the group's documents; each member can read them, add new ones and delete them
+• `/srv/class1/submissions`: everyone hands in their files there, but nobody can delete other people's
+• no access for accounts that are not in the group
+
+```bash
+sudo addgroup class1
+sudo usermod -aG class1 student
+sudo mkdir -p /srv/class1/{docs,submissions}
+sudo chown root:class1 /srv/class1 /srv/class1/{docs,submissions}
+sudo chmod 750 /srv/class1         # only root can rename or delete docs and submissions
+sudo chmod 770 /srv/class1/docs
+sudo chmod 1770 /srv/class1/submissions
+```
+
+The `1` in front of `770` adds the **sticky bit** seen on `/tmp`: in `submissions`, a member can only delete their own files. Since others do not have the `x` permission, `ls -ld` shows it as an uppercase `T`: `drwxrwx--T`.
+
+Log out and log back in so that the `class1` group takes effect, and check with `id`.
+
+### Step 4: write an inventory script (chapters 6 and 8)
+With `nano ~/inventory.sh`, write:
+
+```bash
+#!/bin/bash
+# inventory.sh: summary of the state of the machine
+echo "Inventory taken on $(date '+%Y-%m-%d %H:%M')"
+echo "Machine: $(hostname)"
+grep PRETTY_NAME /etc/os-release
+echo "Kernel: $(uname -r)"
+echo "Installed packages: $(dpkg -l | grep -c '^ii')"
+echo "Accounts using bash:"
+grep 'bash$' /etc/passwd | cut -d: -f1
+df -h /
+```
+
+The first line (`#!/bin/bash`) indicates the program that runs the script. `$(command)` is replaced with the result of the command: this is how you insert the date or the name of the machine into a sentence (the bash scripting course goes into this in more detail).
+
+Make the script executable and put the result in the shared space:
+
+```bash
+chmod u+x ~/inventory.sh
+~/inventory.sh > /srv/class1/docs/inventory.txt 2>&1
+cat /srv/class1/docs/inventory.txt
+```
+
+### Step 5: check (chapters 2, 5, 7)
+```bash
+tree /srv/class1
+ls -ld /srv/class1 /srv/class1/docs /srv/class1/submissions
+find /srv/class1 -type f -user student
+sudo -u nobody ls /srv/class1    # must be refused: Permission denied
+```
+
+`sudo -u nobody` runs a command under the identity of the `nobody` account, which is not in the group: it is a simple way to check that the space really is closed to others.
+
+### Your turn
+Carry out the five steps on your machine, then:
+1. Create a second account `paul` (unless it already exists from chapter 7), add it to the `class1` group, and check that paul cannot delete a file you have put in `submissions` (use `sudo -u paul rm -f /srv/class1/submissions/your-file`; `-f` avoids the confirmation question).
+2. Add to the end of `inventory.sh` a line that displays the 5 largest items in `/var/log`, then generate `inventory.txt` again.
+3. Find in `/var/log/apt/history.log` all the `install` commands run on the machine.
+4. Make a dated backup copy of the whole of `/srv/class1` in `/root`, keeping permissions and owners (hint: `$(date +%F)` is replaced with today's date).
+
+### Solution
+1. `sudo adduser paul`, `sudo usermod -aG class1 paul`. Then `touch /srv/class1/submissions/student-lab.txt` and `sudo -u paul rm -f /srv/class1/submissions/student-lab.txt`: the answer is `rm: cannot remove '/srv/class1/submissions/student-lab.txt': Operation not permitted`, thanks to the sticky bit. The same attempt in `docs` would succeed, because `docs` has no sticky bit. (`sudo -u paul` opens a new session for paul: his groups are read, so there is no need to log in again.)
+2. Add the line `du -sh /var/log/* 2>/dev/null | sort -h | tail -n 5`, then run `~/inventory.sh > /srv/class1/docs/inventory.txt 2>&1` again. As a regular user, some directories are not readable: that is why the errors are thrown away; run with `sudo`, the script would see everything.
+3. `grep "Commandline:.* install " /var/log/apt/history.log`. The spaces around `install` keep `reinstall` out of the results.
+4. `sudo cp -a /srv/class1 /root/class1-$(date +%F)`: `date +%F` gives the date in the format `YYYY-MM-DD`, and `-a` keeps permissions, owners, dates and the sticky bit.
+
+### Summary of the course commands
+| Need | Commands |
+|---|---|
+| find your way | `pwd`, `ls -la`, `cd`, `cd -`, `~`, `..` |
+| handle files | `touch`, `mkdir -p`, `cp -a`, `mv`, `rm -r` (with care) |
+| read | `cat`, `less`, `head`, `tail -f`, `journalctl`, `wc -l` |
+| search | `find -name -type -size -mtime`, `grep` with `-r`, `-i`, `-n` or `-v` |
+| chain | `>`, `>>`, `2>`, `2>&1`, `/dev/null`, `\|`, `tee`, `&&`, `\|\|` |
+| permissions | `id`, `chmod` (symbolic, octal), `chown`, `usermod -aG` |
+| help and editing | `man`, `man -k`, `--help`, `help`, `nano` |
+| software | `apt update`, `apt upgrade`, `apt install`, `apt purge`, `dpkg -S` |
+
+### Going further
+• Filesystem Hierarchy Standard 3.0, Linux Foundation: https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html
+• GNU Coreutils Manual (ls, cp, mv, rm, chmod, chown…), GNU project: https://www.gnu.org/software/coreutils/manual/
+• Bash Reference Manual (redirections, expansions, built-in commands), GNU project: https://www.gnu.org/software/bash/manual/
+• The Debian Administrator's Handbook, Raphaël Hertzog and Roland Mas: https://debian-handbook.info
+• nano documentation, GNU nano project: https://www.nano-editor.org/docs.php
+• Configuration recommendations for a GNU/Linux system (ANSSI-BP-028), ANSSI (the French national cybersecurity agency): https://cyber.gouv.fr
+"""
+
+    codeblock "bash" {
+      title: "Quick check of the shared space"
+      code: """
+id | grep -o 'class1'                        # class1: the group is active
+ls -ld /srv/class1 /srv/class1/docs /srv/class1/submissions
+# drwxr-x--- root class1 /srv/class1
+# drwxrwx--- root class1 /srv/class1/docs
+# drwxrwx--T root class1 /srv/class1/submissions
+sudo -u nobody ls /srv/class1                # Permission denied
+test -x ~/inventory.sh && echo "script is executable"    # test -x: do I have the x permission?
+head -n 3 /srv/class1/docs/inventory.txt     # date, machine, distribution
+dpkg -l tree | tail -n 1                     # line starting with ii
+"""
+    }
+
+    quiz {
+      pick: 10
+      question "Which directory contains the configuration files, and which one the logs?" {
+        - "/usr for configuration, /tmp for logs"
+        + "/etc for configuration, /var/log for logs"
+        - "/var for configuration, /etc/log for logs"
+        - "/home for configuration, /boot for logs"
+        explanation: "The FHS puts the machine's configuration in /etc and variable data, including logs, in /var, in particular /var/log."
+      }
+      question "You are in /srv/class1/docs. What does the path '../submissions' mean?" {
+        - "/srv/submissions"
+        + "/srv/class1/submissions"
+        - "/srv/class1/docs/submissions"
+        - "/submissions"
+        explanation: ".. goes up to the parent, /srv/class1, then submissions goes down into it. A relative path always depends on the current directory."
+      }
+      question "Which command creates /srv/class1/docs and /srv/class1/submissions in one go, even if /srv/class1 does not exist?" {
+        - "sudo mkdir /srv/class1/docs /srv/class1/submissions"
+        + "sudo mkdir -p /srv/class1/{docs,submissions}"
+        - "sudo touch -p /srv/class1/{docs,submissions}"
+        - "sudo mkdir -r /srv/class1/docs,submissions"
+        explanation: "-p creates the missing parents and the braces produce the two paths. Without -p, mkdir fails because /srv/class1 does not exist yet; touch creates files."
+      }
+      question "What does 'chmod 1770 /srv/class1/submissions' give?" {
+        - "rwxrwxrwx with a lock"
+        + "rwxrwx--- for the owner and the group, plus the sticky bit"
+        - "a directory that is read-only for everyone"
+        - "rwxrwx--- and automatic execution of the scripts put there"
+        explanation: "770 gives rwx to the owner and the group, nothing to others; the leading 1 adds the sticky bit. ls -ld shows it as drwxrwx--T: the T is uppercase because others do not have x."
+      }
+      question "In a directory with a sticky bit, what can a group member who has w and x do?" {
+        - "delete all the files in the directory"
+        + "create files and delete only their own"
+        - "read files but create none"
+        - "only enter the directory"
+        explanation: "The sticky bit reserves deleting and renaming a file for its owner, the owner of the directory and root. Creating files is still possible for everyone who has w and x on the directory."
+      }
+      question "After 'sudo usermod -aG class1 student', what must the user student do to get the permissions of the group?" {
+        - "reboot the server"
+        + "log out then log back in"
+        - "run apt update"
+        - "type chmod 770 on the home directory"
+        explanation: "Groups are assigned when the session opens. A new login is enough; id lets you check that class1 appears."
+      }
+      question "What does '~/inventory.sh > /srv/class1/docs/inventory.txt 2>&1' do?" {
+        - "it displays the result on the screen and appends it to the file"
+        + "it writes the script's output and errors to inventory.txt, overwriting the old contents"
+        - "it appends only the errors to the end of the file"
+        - "it copies the script into inventory.txt"
+        explanation: "> creates or overwrites the file with the standard output, and 2>&1 sends standard error there too. To append instead of overwriting, you would need >>, and to see it on the screen too, tee."
+      }
+      question "The script inventory.sh does not start: 'Permission denied'. Which command fixes the problem?" {
+        - "sudo chown root ~/inventory.sh"
+        + "chmod u+x ~/inventory.sh"
+        - "chmod 666 ~/inventory.sh"
+        - "sudo apt install inventory"
+        explanation: "A script needs the x permission to be run directly. 666 gives read and write to everyone but still no x; changing the owner does not change the permissions."
+      }
+      question "Which command gives the number of accounts whose shell is bash?" {
+        - "grep bash /etc/shadow | wc"
+        + "grep -c 'bash$' /etc/passwd"
+        - "cut -d: -f1 /etc/passwd | grep bash"
+        - "find /etc/passwd -name bash"
+        explanation: "The shell is the last field of /etc/passwd: bash$ looks for it at the end of the line and -c counts the lines. cut -f1 keeps only the names, where 'bash' does not appear."
+      }
+      question "You want to follow live what apt writes to its log during an installation. Which command do you use?" {
+        - "cat /var/log/apt/history.log"
+        - "head -f /var/log/apt/history.log"
+        + "tail -f /var/log/apt/history.log"
+        - "less -n /var/log/apt/history.log"
+        explanation: "tail -f displays new lines as they arrive. head has no follow option, and cat displays the contents only once."
+      }
+      question "Which command finds files larger than 200 MiB under /var without displaying permission errors?" {
+        - "grep -r 200M /var"
+        + "find /var -type f -size +200M 2>/dev/null"
+        - "find /var -size 200M > /dev/null"
+        - "ls -lhR /var | grep 200M"
+        explanation: "find filters by size with -size +200M, and 2>/dev/null throws away only the errors. > /dev/null would do the opposite: throw away the results and keep the errors."
+      }
+      question "How do you add the line '192.168.10.40 srv-project' to /etc/hosts from an account that uses sudo?" {
+        - "sudo echo \"192.168.10.40 srv-project\" >> /etc/hosts"
+        + "echo \"192.168.10.40 srv-project\" | sudo tee -a /etc/hosts"
+        - "echo \"192.168.10.40 srv-project\" > sudo /etc/hosts"
+        - "sudo cat \"192.168.10.40 srv-project\" /etc/hosts"
+        explanation: "The >> redirection is done by your shell without root privileges and fails. tee run with sudo writes to the file, and -a appends to the end instead of overwriting."
+      }
+      question "Which command installs tree only if updating the lists succeeded?" {
+        - "sudo apt update ; sudo apt install tree"
+        + "sudo apt update && sudo apt install tree"
+        - "sudo apt update || sudo apt install tree"
+        - "sudo apt update | sudo apt install tree"
+        explanation: "&& runs the second command only if the first one returns 0. ; chains with no condition, || only on failure, and the pipe would send the output of the first to the second, without checking that it succeeded."
+      }
+      question "After 'apt remove', a package is in 'rc' status: only its configuration remains. Which command deletes that too?" {
+        - "sudo apt autoremove"
+        + "sudo apt purge package-name"
+        - "sudo apt update"
+        - "sudo dpkg -L package-name"
+        explanation: "purge deletes the remaining configuration files. autoremove only removes unneeded dependencies, and dpkg -L lists files without deleting anything."
+      }
+      question "Which cp option keeps permissions, owners and dates when you back up /srv/class1?" {
+        - "-r"
+        - "-i"
+        + "-a"
+        - "-n"
+        explanation: "-a (archive) copies recursively and preserves attributes, links and special bits. -r copies the contents but not necessarily the owners or the dates; -i and -n are about overwriting."
+      }
+      question "What does 'sudo -u nobody ls /srv/class1' check?" {
+        - "that nobody is an administrator"
+        + "that other accounts cannot list the directory"
+        - "that the directory is empty"
+        - "that the sticky bit is active"
+        explanation: "sudo -u runs the command under another identity. nobody is not in the class1 group and others have no permission: the expected answer is Permission denied."
+      }
+      question "Which command displays the help of a bash built-in command such as cd?" {
+        - "man cd"
+        + "help cd"
+        - "cd --man"
+        - "whatis -b cd"
+        explanation: "The shell's built-in commands are documented by help. man cd often fails on Debian because cd is not an installed program."
+      }
+      question "In nano, you have finished editing inventory.sh. Which sequence saves and then quits?" {
+        - "Ctrl+C then Ctrl+Q"
+        + "Ctrl+O, Enter, then Ctrl+X"
+        - "Esc then :wq"
+        - "Ctrl+K then Ctrl+U"
+        explanation: "Ctrl+O writes the file (Enter confirms the name), Ctrl+X quits. Esc then :wq is the sequence of the vi editor, not of nano; Ctrl+K and Ctrl+U cut and paste."
+      }
+      question "Why is 'rm -rf /srv/class1 /*' (with one space too many) a disaster?" {
+        - "because rm does not delete the directories in /srv"
+        + "because /* becomes a separate argument: rm tries to erase everything in the root"
+        - "because -f asks for confirmation for each file"
+        - "because the command deletes only /srv/class1"
+        explanation: "The space separates two arguments: /srv/class1 and /*, which the shell replaces with all the directories of the root. The --preserve-root protection only covers / itself, not /*. Always reread an rm -r before confirming."
+      }
+      question "Which command tells you which package the file /etc/nanorc comes from?" {
+        - "apt show /etc/nanorc"
+        - "find /etc -name nanorc -package"
+        + "dpkg -S /etc/nanorc"
+        - "file /etc/nanorc"
+        explanation: "dpkg -S looks for the package that installed a file; here it answers nano: /etc/nanorc. file only indicates the type of contents (text)."
+      }
+    }
+  }
+
+  lab {
+    id: "lab-linux-bases-rangement"
+    title: "Tidy up an intern's directory"
+    scenario: """An intern has dumped everything into `~/internship` in no particular order. Your manager asks you to **tidy up this directory** before the end of the day, using only the terminal.
+
+Start by looking at what it contains with `ls -l ~/internship`. The steps are ticked off automatically as soon as they are done."""
+    file: ["~/internship/report.txt", "Internship report: week 1\n"]
+    file: ["~/internship/notes.txt", "Remember to back up the server.\n"]
+    file: ["~/internship/room-photo.jpg", "JPEG"]
+    file: ["~/internship/rack-photo.jpg", "JPEG"]
+    file: ["~/internship/draft.tmp", "to be thrown away\n"]
+    step {
+      task: "Go into the directory ~/internship."
+      hint: "cd ~/internship, then pwd to check."
+      cwd: "~/internship"
+    }
+    step {
+      task: "Create two directories: ~/internship/images and ~/internship/documents."
+      hint: "mkdir accepts several names: mkdir images documents"
+      dir: "~/internship/images"
+      dir: "~/internship/documents"
+    }
+    step {
+      task: "Move the two .jpg photos into ~/internship/images."
+      hint: "The * wildcard stands for any beginning of a name: mv *.jpg images/"
+      exists: "~/internship/images/room-photo.jpg"
+      exists: "~/internship/images/rack-photo.jpg"
+      missing: "~/internship/room-photo.jpg"
+      missing: "~/internship/rack-photo.jpg"
+    }
+    step {
+      task: "Move report.txt and notes.txt into ~/internship/documents."
+      hint: "mv report.txt notes.txt documents/"
+      exists: "~/internship/documents/report.txt"
+      exists: "~/internship/documents/notes.txt"
+      missing: "~/internship/report.txt"
+      missing: "~/internship/notes.txt"
+    }
+    step {
+      task: "Delete the temporary file draft.tmp."
+      hint: "rm draft.tmp (careful: there is no trash can in a terminal)."
+      missing: "~/internship/draft.tmp"
+    }
+    step {
+      task: "Write the line 'Cleanup done' to ~/internship/documents/log.txt."
+      hint: "echo \"Cleanup done\" > documents/log.txt"
+      contains: ["~/internship/documents/log.txt", "Cleanup done"]
+    }
+    debrief: """You used an administrator's basic commands: `cd` to move around, `mkdir` to create, `mv` to move (and rename), `rm` to delete and `>` to write the output of a command to a file.
+
+Remember: `>` **replaces** the contents of the file, `>>` **appends** to the end."""
+  }
+}

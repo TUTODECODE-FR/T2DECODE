@@ -31,20 +31,20 @@ Prérequis : aucun, à part savoir installer une machine virtuelle ou demander u
     duration: "25min"
     content: """
 ### Pourquoi la ligne de commande
-La plupart des serveurs Linux n'ont pas d'écran ni d'interface graphique : on les administre à distance, en tapant des commandes. Le terminal a trois avantages concrets : il fonctionne sur une connexion lente (SSH), une commande se recopie et se rejoue à l'identique, et plusieurs commandes s'enchaînent dans un script. Ce que tu apprends ici te servira sur un serveur web, un routeur, une box, un conteneur Docker ou un Raspberry Pi.
+La plupart des serveurs Linux n'ont pas d'écran ni d'interface graphique : on les administre à distance, en tapant des commandes. Le terminal a trois avantages concrets : il fonctionne à distance, même sur une connexion lente (avec SSH, un outil de connexion sécurisée à une autre machine), une commande se recopie et se rejoue à l'identique, et plusieurs commandes s'enchaînent dans un script (un fichier texte qui contient des commandes). Ce que tu apprends ici te servira sur un serveur web, un routeur, une box, un conteneur Docker ou un Raspberry Pi.
 
 ### Trois mots qu'on confond souvent
 • Le **terminal** (ou émulateur de terminal) est la fenêtre dans laquelle tu tapes : GNOME Terminal, Konsole, Windows Terminal, le client SSH PuTTY. Il affiche du texte et transmet ton clavier, rien de plus.
 • Le **shell** est le programme qui lit ta commande, l'interprète et lance les programmes demandés. Sur Debian et Ubuntu, le shell interactif des utilisateurs est **bash** (Bourne Again SHell). D'autres existent : `sh` (sur Debian, c'est `dash`, plus léger, utilisé pour les scripts système), `zsh`, `fish`.
 • La **console** est l'écran texte « physique » de la machine, sans interface graphique (celui que tu vois sur un serveur, ou avec Ctrl+Alt+F3 sur un poste Linux).
 
-Pour savoir quel shell tu utilises :
+Pour connaître ton shell par défaut :
 
 ```bash
 echo $SHELL
 ```
 
-La réponse est en général `/bin/bash`.
+`echo` affiche du texte. `$SHELL` est une variable : le shell la remplace par la valeur qu'elle contient. La réponse est en général `/bin/bash`.
 
 ### Lire l'invite de commande
 Quand le shell attend une commande, il affiche une **invite** (prompt) :
@@ -77,12 +77,15 @@ ls -l -a /etc
 Linux **distingue les majuscules et les minuscules** : `ls` fonctionne, `LS` donne `command not found` ; `Notes.txt` et `notes.txt` sont deux fichiers différents.
 
 ### Quelques commandes pour se présenter
+Dans les exemples, le texte qui commence par `#` après une commande est une note pour toi : tu n'as pas besoin de le taper. Dans les chapitres suivants, certaines lignes commencent par un `$` et une espace : c'est l'invite, ne la tape pas.
+
+Le nom `eleve` n'est qu'un exemple. Dans les commandes, remplace-le par ton nom d'utilisateur (`whoami` l'affiche).
 ```bash
 whoami          # qui suis-je ? -> eleve
 hostname        # nom de la machine -> debian
 date            # date et heure actuelles
-uname -r        # version du noyau Linux, par exemple 6.1.0-28-amd64
-cat /etc/os-release   # nom et version de la distribution
+uname -r        # version du noyau (le cœur du système), par exemple 6.1.0-28-amd64
+cat /etc/os-release   # nom et version de la distribution (le système Linux que tu as installé : Debian, Ubuntu...)
 ```
 
 ### Les raccourcis qui font gagner du temps
@@ -96,17 +99,17 @@ cat /etc/os-release   # nom et version de la distribution
 | Ctrl+D | signale la fin de la saisie ; sur une invite vide, ferme le shell |
 | Ctrl+Maj+C / Ctrl+Maj+V | copier et coller dans la plupart des terminaux graphiques |
 
-La commande `history` affiche l'historique numéroté. Il est enregistré dans le fichier `~/.bash_history` à la fermeture du shell.
+La commande `history` affiche l'historique numéroté. Il est enregistré dans le fichier `~/.bash_history` à la fermeture du shell. N'écris donc jamais un mot de passe dans une commande : il resterait dans ce fichier. Attends que le programme te le demande.
 
 Attention : dans un terminal, Ctrl+C n'est pas « copier », c'est « interrompre ». C'est l'erreur la plus fréquente des débutants.
 
 ### Monter son labo
 Trois possibilités, au choix :
 • une **machine virtuelle** Debian (VirtualBox, VMware, Proxmox), installée avec l'utilisateur `eleve` ;
-• **WSL** sous Windows 10 ou 11 : dans un PowerShell administrateur, `wsl --install` installe Ubuntu par défaut ;
+• **WSL** sous Windows 10 ou 11 : dans un PowerShell administrateur, `wsl --install` installe Ubuntu par défaut ; redémarre ensuite l'ordinateur ;
 • une machine physique ou un Raspberry Pi.
 
-Pendant l'installation de Debian, si tu laisses vide le mot de passe de root, ton premier utilisateur reçoit le droit d'utiliser `sudo`. Sinon, il faudra l'ajouter au groupe `sudo` (chapitre 7).
+Pendant l'installation de Debian, si tu laisses vide le mot de passe de root, ton premier utilisateur reçoit le droit d'utiliser `sudo`. Sinon, il faut d'abord préparer `sudo`. Tape `su -` et le mot de passe de root : tu es maintenant root. Lance `apt install sudo`, puis `usermod -aG sudo eleve` (remplace `eleve` par ton nom d'utilisateur). Ensuite, déconnecte-toi complètement et reconnecte-toi. Attention : un membre du groupe `sudo` peut tout faire sur la machine, comme root.
 
 ### sudo, une première fois
 Certaines commandes modifient le système et demandent les droits d'administrateur. On les préfixe par `sudo` (« faire en tant que superutilisateur ») :
@@ -115,12 +118,12 @@ Certaines commandes modifient le système et demandent les droits d'administrate
 sudo apt update
 ```
 
-`sudo` demande **ton** mot de passe (pas celui de root), puis le garde en mémoire quelques minutes. Pendant la saisie, rien ne s'affiche à l'écran, pas même des étoiles : c'est normal.
+`sudo` demande **ton** mot de passe (pas celui de root), puis ne le redemande pas pendant quelques minutes. Pendant la saisie, rien ne s'affiche à l'écran, pas même des étoiles : c'est normal.
 
 ### À toi de jouer
 1. Ouvre un terminal et note ton invite complète. Identifie l'utilisateur, la machine, le dossier courant et le type de compte.
 2. Tape `whoami`, `hostname`, `uname -r`, puis `cat /etc/os-release`. Relève le nom exact de la distribution (ligne `PRETTY_NAME`).
-3. Lance `ping 127.0.0.1`. La commande ne s'arrête pas : arrête-la proprement.
+3. Lance `ping 127.0.0.1` : `ping` teste si une machine répond, et `127.0.0.1` est toujours ta propre machine. La commande ne s'arrête pas : arrête-la proprement.
 4. Tape `LS -LA`, observe le message, puis tape la bonne version.
 5. Retrouve la commande `uname -r` sans la retaper, de deux façons différentes.
 
@@ -129,7 +132,7 @@ sudo apt update
 2. `whoami` affiche `eleve`, `hostname` affiche `debian`, `uname -r` affiche une version du noyau (par exemple `6.1.0-28-amd64` sur Debian 12). Dans `/etc/os-release`, `PRETTY_NAME` vaut par exemple `"Debian GNU/Linux 12 (bookworm)"`.
 3. Ctrl+C interrompt `ping`, qui affiche alors un résumé (paquets envoyés, reçus, perdus).
 4. Le shell répond `bash: LS: command not found` (ou « commande introuvable » en français) : les commandes sont en minuscules. La bonne commande est `ls -la`.
-5. Flèche haut jusqu'à retrouver la ligne, puis Entrée ; ou Ctrl+R, taper `uname`, puis Entrée. La commande `history` permet aussi de retrouver son numéro.
+5. Flèche haut jusqu'à retrouver la ligne, puis Entrée ; ou Ctrl+R, taper `uname`, puis Entrée. La commande `history` affiche aussi son numéro : si c'est 42, `!42` relance la commande.
 """
 
     quiz {
@@ -226,10 +229,10 @@ sudo apt update
     duration: "35min"
     content: """
 ### Un seul arbre, une seule racine
-Sous Windows, chaque disque a sa lettre (`C:`, `D:`). Sous Linux, tout part d'**une seule racine**, notée `/`. Les disques, les clés USB et les partages réseau sont **montés** quelque part dans cet arbre : une clé USB apparaît par exemple dans `/media/eleve/CLE`. Le séparateur est la barre oblique `/`, et non la barre inverse `\` de Windows.
+Sous Windows, chaque disque a sa lettre (`C:`, `D:`). Sous Linux, tout part d'**une seule racine**, notée `/`. Les disques, les clés USB et les partages réseau sont **montés** quelque part dans cet arbre, c'est-à-dire que leur contenu apparaît dans un dossier : une clé USB apparaît par exemple dans `/media/eleve/CLE`. Le séparateur est la barre oblique `/`, et non la barre inverse `\` de Windows.
 
 ### Les grands dossiers du système (FHS)
-L'organisation des dossiers est décrite par une norme, le **FHS** (Filesystem Hierarchy Standard, version 3.0, publiée par la Linux Foundation). Toutes les distributions courantes la suivent à quelques détails près.
+L'organisation des dossiers est décrite par une norme, le **FHS** (Filesystem Hierarchy Standard, version 3.0, publiée par la Linux Foundation). Toutes les distributions courantes la suivent à quelques détails près. N'apprends pas tout le tableau : pour l'instant, retiens `/etc`, `/home`, `/tmp` et `/var/log`, et reviens aux autres quand tu en auras besoin.
 
 | Dossier | Contenu |
 |---|---|
@@ -237,7 +240,7 @@ L'organisation des dossiers est décrite par une norme, le **FHS** (Filesystem H
 | `/bin`, `/sbin` | commandes de base et d'administration (sur Debian 12 et Ubuntu récents, ce sont des liens vers `/usr/bin` et `/usr/sbin`) |
 | `/boot` | noyau et chargeur de démarrage |
 | `/dev` | fichiers spéciaux qui représentent les périphériques (`/dev/sda` : premier disque) |
-| `/etc` | **fichiers de configuration** du système et des services (texte) |
+| `/etc` | **fichiers de configuration** (texte) du système et des services (des programmes qui tournent en arrière-plan, comme un serveur web) |
 | `/home` | dossiers personnels des utilisateurs (`/home/eleve`) |
 | `/root` | dossier personnel de root (pas dans `/home`) |
 | `/lib` | bibliothèques partagées et modules du noyau |
@@ -248,9 +251,9 @@ L'organisation des dossiers est décrite par une norme, le **FHS** (Filesystem H
 | `/srv` | données servies par la machine (site web, dépôt FTP) |
 | `/tmp` | fichiers temporaires, à ne pas considérer comme durables |
 | `/usr` | programmes et données partagées installés par les paquets |
-| `/var` | données qui **varient** : journaux (`/var/log`), caches, files d'impression, bases |
+| `/var` | données qui **varient** : journaux (`/var/log`, des fichiers où les programmes notent ce qui se passe), caches, files d'impression, bases |
 
-Sur Debian 13, `/tmp` est en mémoire vive et vidé à chaque redémarrage ; les fichiers inutilisés depuis 10 jours y sont aussi supprimés. Ne range jamais un travail dans `/tmp`.
+Sur Debian 13, `/tmp` est en mémoire vive et vidé à chaque redémarrage ; les fichiers inutilisés depuis 10 jours y sont aussi supprimés. Ne range jamais un travail dans `/tmp`. N'y mets pas non plus de fichier confidentiel : les autres comptes de la machine peuvent souvent le lire.
 
 À retenir pour l'administration : **la configuration est dans `/etc`, les journaux dans `/var/log`, tes fichiers dans `/home`.**
 
@@ -271,10 +274,10 @@ ls -a             # affiche aussi les fichiers cachés
 ls -lh            # tailles lisibles (K, M, G)
 ls -lt            # trié par date de modification, le plus récent en haut
 ls -ld /etc       # informations sur le dossier lui-même, pas son contenu
-ls -R             # contenu des sous-dossiers, récursivement
+ls -R             # récursif : affiche aussi les sous-dossiers, ce qu'ils contiennent, et ainsi de suite
 ```
 
-Un fichier dont le nom commence par un point est **caché** : `.bashrc`, `.ssh`. Il n'est pas protégé, seulement masqué par défaut. Voici une sortie de `ls -la` :
+Un fichier dont le nom commence par un point est **caché** : `.bashrc`, `.ssh`. Il n'est pas protégé, seulement masqué par défaut. Voici un extrait d'une sortie de `ls -la` :
 
 ```text
 drwxr-xr-x 3 eleve eleve 4096 Nov 26 10:02 .
@@ -286,7 +289,7 @@ drwxr-xr-x 2 eleve eleve 4096 Nov 26 10:02 Documents
 lrwxrwxrwx 1 eleve eleve    9 Nov 26 10:05 raccourci -> notes.txt
 ```
 
-Le premier caractère donne le **type** : `-` fichier ordinaire, `d` dossier (directory), `l` lien symbolique. Le reste de la ligne (droits, propriétaire) est expliqué au chapitre 7.
+Le premier caractère donne le **type** : `-` fichier ordinaire, `d` dossier (directory), `l` lien symbolique (un raccourci vers un autre fichier, voir chapitre 3). Viennent ensuite, de gauche à droite : les droits, un nombre que tu peux ignorer, le propriétaire, le groupe, la taille en octets, la date et le nom. Les droits, le propriétaire et le groupe sont expliqués au chapitre 7.
 
 ### Se déplacer : cd
 ```bash
@@ -329,7 +332,7 @@ La touche Tab ajoute ces protections toute seule. Sur un serveur, on évite les 
 ### À toi de jouer
 1. Affiche ton dossier courant, puis la liste complète (fichiers cachés compris, format long) de ton dossier personnel. Combien de fichiers cachés vois-tu ?
 2. Va dans `/var/log` avec un chemin absolu, vérifie avec `pwd`, puis liste les fichiers du plus récent au plus ancien avec les tailles lisibles.
-3. Depuis `/var/log`, va dans `/etc/apt` avec un chemin **relatif**, puis reviens dans `/var/log` avec une seule commande de deux caractères.
+3. Depuis `/var/log`, va dans `/etc/apt` avec un chemin **relatif**, puis reviens dans `/var/log` avec `cd` suivi d'une espace et d'un seul caractère.
 4. Sans te déplacer, liste le contenu de `/home` puis affiche les informations du dossier `/tmp` lui-même.
 5. Dans quel dossier chercherais-tu : le fichier de configuration du serveur SSH ? le journal des installations de paquets ? le premier disque ?
 
@@ -437,7 +440,7 @@ La touche Tab ajoute ces protections toute seule. Sur un serveur, on évite les 
 ### Créer
 ```bash
 touch rapport.txt          # crée un fichier vide (ou met à jour sa date s'il existe)
-mkdir tp-linux             # crée un dossier
+mkdir tp-linux             # crée un dossier (ou plusieurs : mkdir a b c)
 mkdir -p tp-linux/semaine1/jour1   # crée toute la chaîne de dossiers d'un coup
 ```
 
@@ -449,10 +452,10 @@ cp rapport.txt rapport.bak          # copie sous un autre nom
 cp rapport.txt tp-linux/            # copie dans un dossier, même nom
 cp -r tp-linux tp-linux-sauvegarde  # copie un dossier et tout son contenu
 cp -i rapport.txt tp-linux/         # demande confirmation avant d'écraser
-cp -a site/ /srv/site-sauvegarde    # copie fidèle : droits, propriétaires, dates, liens
+sudo cp -a site/ /srv/site-sauvegarde    # copie fidèle : droits, propriétaires, dates, liens
 ```
 
-Sans `-r`, `cp` refuse de copier un dossier : `cp: -r not specified; omitting directory 'tp-linux'`. Attention : si la destination existe déjà, `cp` l'**écrase sans prévenir**, sauf avec `-i`.
+Par défaut, `cp` refuse de copier un dossier : `cp: -r not specified; omitting directory 'tp-linux'`. Attention : si la destination existe déjà, `cp` l'**écrase sans prévenir**, sauf avec `-i`.
 
 ### Déplacer et renommer : mv
 Sous Linux, renommer et déplacer sont la même opération :
@@ -472,7 +475,7 @@ rmdir vide/             # supprime un dossier, seulement s'il est vide
 rm -r tp-linux-sauvegarde   # supprime un dossier et tout son contenu
 ```
 
-**Il n'y a pas de corbeille dans le terminal.** Un fichier supprimé par `rm` est perdu, sauf sauvegarde. La commande `rm -rf` (récursif, sans aucune confirmation ni message d'erreur) est la plus dangereuse que tu taperas : une espace de trop dans `rm -rf / home/eleve/tmp` vise la racine entière. Par défaut, `rm` refuse d'agir sur `/` lui-même (protection `--preserve-root`), mais `rm -rf /*` n'est pas protégé. Avant chaque `rm -r`, relis le chemin et vérifie avec `ls` ce qui va disparaître.
+**Il n'y a pas de corbeille dans le terminal.** Un fichier supprimé par `rm` est perdu, sauf sauvegarde. La commande `rm -rf` (récursif, sans aucune confirmation) est la plus dangereuse que tu taperas : une espace de trop (`~/ tmp` au lieu de `~/tmp`) peut te faire perdre tous tes fichiers personnels. Par défaut, `rm` refuse d'agir sur `/` lui-même (protection `--preserve-root`), mais `rm -rf /*` n'est pas protégé. Avant chaque `rm -r`, relis le chemin et vérifie avec `ls -aR` ce qui va disparaître (`-a` : aussi les fichiers cachés, `-R` : aussi les sous-dossiers).
 
 ### Les jokers (globbing)
 Le shell remplace certains caractères par la liste des fichiers correspondants, **avant** de lancer la commande :
@@ -494,7 +497,7 @@ cp config.ini{,.bak}                # équivaut à cp config.ini config.ini.bak
 ```
 
 ### Liens symboliques
-Un lien symbolique est un raccourci vers un autre chemin :
+Un lien symbolique est un raccourci vers un autre chemin. Écris d'abord le fichier existant, puis le nom du raccourci :
 
 ```bash
 ln -s /var/log/apt/history.log ~/historique-apt
@@ -509,7 +512,7 @@ Avant de modifier un fichier de configuration, un administrateur en garde toujou
 sudo cp -a /etc/ssh/sshd_config /etc/ssh/sshd_config.2025-11-26
 ```
 
-Si la modification casse le service, il restaure la copie avec `cp` (ou `mv`) et redémarre le service.
+Si la modification casse le service, il restaure la copie avec `cp` (ou `mv`) et redémarre le service, ici avec `sudo systemctl restart ssh`.
 
 ### À toi de jouer
 Dans ton dossier personnel :
@@ -522,11 +525,11 @@ Dans ton dossier personnel :
 
 ### Correction
 1. `mkdir -p tp3/cours/{linux,reseau} tp3/archives` (ou trois `mkdir -p` séparés).
-2. `touch tp3/cours/linux/tp1.txt tp3/cours/linux/tp2.txt tp3/cours/linux/tp10.txt`, ou plus court : `cd tp3/cours/linux` puis `touch tp1.txt tp2.txt tp10.txt`.
+2. `touch tp3/cours/linux/tp1.txt tp3/cours/linux/tp2.txt tp3/cours/linux/tp10.txt`, ou plus court : `cd tp3/cours/linux` puis `touch tp1.txt tp2.txt tp10.txt`, puis `cd` pour revenir dans ton dossier personnel.
 3. `cp -r tp3/cours tp3/archives/`. Sans `-r`, `cp` répond `-r not specified; omitting directory` et ne copie rien.
 4. `mv tp3/cours/linux/tp10.txt tp3/cours/linux/tp03.txt`.
-5. `ls tp?.txt` affiche `tp1.txt` et `tp2.txt` : `tp03.txt` a deux caractères entre « tp » et « .txt », il n'est pas retenu.
-6. `ls -R tp3/archives` pour voir le contenu, puis `rm -r tp3/archives`. Un `rm -ri` aurait demandé une confirmation pour chaque élément.
+5. `cd tp3/cours/linux`, puis `ls tp?.txt` affiche `tp1.txt` et `tp2.txt` : `tp03.txt` a deux caractères entre « tp » et « .txt », il n'est pas retenu.
+6. `cd` pour revenir dans ton dossier personnel, `ls -aR tp3/archives` pour voir le contenu, fichiers cachés compris, puis `rm -r tp3/archives`. Un `rm -ri` aurait demandé une confirmation pour chaque élément.
 """
 
     quiz {
@@ -609,10 +612,10 @@ Dans ton dossier personnel :
         explanation: "Un lien symbolique est un fichier qui contient seulement un chemin. Le supprimer n'affecte pas la cible. À l'inverse, supprimer la cible rend le lien cassé."
       }
       question "Quelle commande copie un site web en conservant droits, propriétaires et dates ?" {
-        - "cp site /srv/copie"
-        - "mv -a site /srv/copie"
-        + "cp -a site /srv/copie"
-        - "cp -i site /srv/copie"
+        - "sudo cp site /srv/copie"
+        - "sudo mv -a site /srv/copie"
+        + "sudo cp -a site /srv/copie"
+        - "sudo cp -i site /srv/copie"
         explanation: "cp -a (archive) copie récursivement en préservant les attributs et les liens. Sans -a ni -r, cp refuse le dossier ; mv n'a pas d'option -a et déplacerait au lieu de copier."
       }
     }
@@ -662,7 +665,7 @@ sudo tail -f /var/log/apt/history.log   # suit le fichier en direct
 
 `tail -f` (follow) affiche les nouvelles lignes au fur et à mesure qu'elles sont écrites : c'est ce qu'on fait pendant qu'on reproduit une panne. Ctrl+C arrête le suivi.
 
-Exemple avec les trois premières lignes de `/etc/passwd` sur Debian :
+Exemple avec les trois premières lignes de `/etc/passwd` sur Debian. Chaque ligne décrit un compte, en sept champs séparés par `:`. Pour l'instant, regarde le premier champ (le nom) et le dernier (le shell) ; le chapitre 7 explique les autres.
 
 ```text
 root:x:0:0:root:/root:/bin/bash
@@ -816,10 +819,10 @@ Mets toujours le motif **entre guillemets** : sans eux, le shell remplacerait `*
 
 Les critères s'additionnent (ET logique) : `find /var/log -type f -name "*.log" -size +1M` cherche les fichiers en `.log` de plus de 1 Mio.
 
-Les unités de `-size` sont `k` (kibioctets), `M` (mébioctets) et `G` (gibioctets) ; `+` veut dire « plus de », `-` « moins de ». Pour `-mtime`, l'unité est le jour : `-mtime -7` signifie moins de 7 jours, `-mtime +30` plus de 30 jours.
+Les unités de `-size` sont `k` (kibioctets), `M` (mébioctets, Mio) et `G` (gibioctets, Gio) ; 1 Mio vaut un peu plus que 1 Mo ; `+` veut dire « plus de », `-` « moins de ». `-mtime` compte en jours complets : `-mtime -7` signifie moins de 7 jours, `-mtime +30` signifie 31 jours ou plus.
 
 ### Les erreurs « Permission denied »
-Un utilisateur normal n'a pas le droit d'entrer dans certains dossiers. Une recherche dans `/` produit alors des dizaines de lignes comme `find: '/root': Permission denied`. Deux solutions : utiliser `sudo`, ou jeter les erreurs (chapitre 6) :
+Un utilisateur normal n'a pas le droit d'entrer dans certains dossiers. Une recherche dans `/` produit alors des dizaines de lignes comme `find: '/root': Permission denied`. Deux solutions : utiliser `sudo`, ou ajouter `2>/dev/null` à la fin, ce qui jette les messages d'erreur (expliqué au chapitre 6) :
 
 ```bash
 find / -name "sshd_config" 2>/dev/null
@@ -831,7 +834,7 @@ find ~/tp -name "*.sh" -exec chmod u+x {} \;    # rend exécutables tous les scr
 find /tmp -user eleve -name "*.tmp" -delete     # supprime les résultats
 ```
 
-`{}` est remplacé par chaque fichier trouvé, et `\;` termine la commande. **Attention à `-delete`** : lance d'abord la même commande sans `-delete` pour voir la liste, et place toujours `-delete` en dernier. Placé avant les critères, il supprimerait tout ce que `find` parcourt.
+`-exec` lance une commande sur chaque fichier trouvé, ici `chmod u+x`, qui rend un fichier exécutable (chapitre 7). `{}` est remplacé par le fichier trouvé, et `\;` marque la fin de la commande. **Attention à `-delete`** : lance d'abord la même commande sans `-delete` pour voir la liste, et place toujours `-delete` en dernier. Placé avant les critères, il supprimerait tout ce que `find` parcourt.
 
 Pour savoir où se trouve une commande, `find` est inutile : `command -v nano` répond `/usr/bin/nano`.
 
@@ -842,12 +845,12 @@ grep -i error app.log                # sans tenir compte des majuscules
 grep -n PermitRootLogin /etc/ssh/sshd_config   # avec le numéro de ligne
 grep -v nologin /etc/passwd          # lignes qui NE contiennent PAS nologin
 grep -c Failed journal.txt           # nombre de lignes qui correspondent
-grep -r "192.168.10.1" /etc/         # dans tous les fichiers d'un dossier
+grep -rwF "192.168.10.1" /etc/       # dans tous les fichiers d'un dossier (-F : texte exact, -w : adresse entière)
 grep -rl "Listen" /etc/apache2/      # seulement les noms des fichiers concernés
 grep -w ssh /etc/services            # le mot entier « ssh », pas « sshd »
 ```
 
-Exemple :
+Exemple (extrait : la commande peut afficher d'autres lignes) :
 
 ```text
 $ grep -n PermitRootLogin /etc/ssh/sshd_config
@@ -861,9 +864,9 @@ La ligne commence par `#` : c'est un **commentaire**, la valeur affichée est se
 • `^` : début de ligne ; `grep "^eleve:" /etc/passwd` trouve la ligne du compte eleve et pas celle d'un autre compte qui contiendrait « eleve » ;
 • `$` : fin de ligne ; `grep "bash$" /etc/passwd` liste les comptes dont le shell est bash ; `^$` est une ligne vide.
 
-Avec `-E`, on peut écrire des alternatives : `grep -E "error|fail" app.log`.
+Avec `-E`, le signe `|` entre les guillemets veut dire « ou » : `grep -E "error|fail" app.log` trouve les lignes qui contiennent « error » ou « fail ».
 
-Pour afficher seulement les lignes utiles d'un fichier de configuration (ni commentaires ni lignes vides) :
+Pour afficher seulement les lignes utiles d'un fichier de configuration, on retire les commentaires et les lignes vides. Dans le motif ci-dessous, `^` est le début de la ligne, et `(#|$)` veut dire : ensuite un `#`, ou tout de suite la fin de la ligne (une ligne vide). `-v` garde toutes les autres lignes :
 
 ```bash
 grep -Ev "^(#|$)" /etc/ssh/sshd_config
@@ -873,25 +876,25 @@ grep -Ev "^(#|$)" /etc/ssh/sshd_config
 Un utilisateur dit que « le serveur web refuse les connexions depuis ce matin ». Tu cherches l'adresse IP du serveur dans toute la configuration d'Apache, puis tu regardes les dernières erreurs :
 
 ```bash
-grep -rn "192.168.10.20" /etc/apache2/
+grep -rnwF "192.168.10.20" /etc/apache2/
 sudo grep -i "error" /var/log/apache2/error.log | tail -n 20
 ```
 
 ### À toi de jouer
-1. Trouve tous les fichiers dont le nom se termine par `.conf` directement ou indirectement sous `/etc`, sans afficher les erreurs de droits. Combien y en a-t-il ? (indice : `| wc -l`)
+1. Trouve tous les fichiers dont le nom se termine par `.conf` directement ou indirectement sous `/etc`, sans afficher les erreurs de droits. Combien y en a-t-il ? (indice : ajoute `| wc -l` à la fin pour compter les lignes ; le chapitre 6 explique le `|`)
 2. Trouve, dans ton dossier personnel, les fichiers modifiés depuis moins d'un jour.
 3. Trouve les fichiers de plus de 50 Mio sur tout le système (avec sudo).
 4. Affiche la ligne de ton compte dans `/etc/passwd` avec un motif qui ne peut correspondre à aucun autre compte.
-5. Liste les comptes qui ont un vrai shell de connexion (qui ne finissent ni par `nologin` ni par `false`).
-6. Affiche, avec leur numéro, les lignes actives (non commentées, non vides) de `/etc/ssh/sshd_config`.
+5. Liste les comptes dont le dernier champ ne finit ni par `nologin` ni par `false` : la plupart ont un vrai shell.
+6. Affiche, avec leur numéro, les lignes actives (non commentées, non vides) de `/etc/ssh/sshd_config`. Si ce fichier n'existe pas, utilise `/etc/hosts`.
 
 ### Correction
 1. `find /etc -name "*.conf" 2>/dev/null | wc -l`. Le nombre dépend des paquets installés (souvent plus d'une centaine).
 2. `find ~ -type f -mtime -1` (ou `-mtime 0`).
-3. `sudo find / -type f -size +50M 2>/dev/null`. Tu verras souvent des fichiers de `/usr/lib` ou de `/var/cache/apt` ; `/proc` peut afficher de faux fichiers géants, on l'exclut en pratique avec `-path /proc -prune -o`.
+3. `sudo find / -type f -size +50M 2>/dev/null`. Tu verras souvent des fichiers de `/usr/lib` ou de `/var/cache/apt` ; `/proc` peut afficher de faux fichiers géants, on l'exclut en pratique ainsi : `sudo find / -path /proc -prune -o -type f -size +50M -print 2>/dev/null`.
 4. `grep "^eleve:" /etc/passwd` donne par exemple `eleve:x:1000:1000:Eleve,,,:/home/eleve:/bin/bash`. Le `^` et le `:` évitent de trouver un compte `eleve2` ou une ligne qui contient « eleve » ailleurs.
-5. `grep -v -E "nologin$|false$" /etc/passwd` : on garde par exemple `root` et `eleve` (avec `/bin/bash`), et `sync` (avec `/bin/sync`).
-6. `grep -nEv "^(#|$)" /etc/ssh/sshd_config`. Sur Debian 12, on trouve notamment `Include /etc/ssh/sshd_config.d/*.conf`, `KbdInteractiveAuthentication no`, `UsePAM yes`, `X11Forwarding yes`, `PrintMotd no`, `AcceptEnv LANG LC_*` et la ligne `Subsystem sftp`.
+5. `grep -v -E "nologin$|false$" /etc/passwd` : on garde par exemple `root` et `eleve` (avec `/bin/bash`), et `sync` (avec `/bin/sync`). Ce dernier est une exception : `/bin/sync` est une simple commande, pas un shell.
+6. `grep -nEv "^(#|$)" /etc/ssh/sshd_config`. Sur Debian 12, on trouve notamment `Include /etc/ssh/sshd_config.d/*.conf`, `KbdInteractiveAuthentication no`, `UsePAM yes`, `X11Forwarding yes`, `PrintMotd no`, `AcceptEnv LANG LC_*` et la ligne `Subsystem sftp`. Avec `/etc/hosts`, il reste les lignes qui contiennent une adresse.
 """
 
     quiz {
@@ -915,7 +918,7 @@ sudo grep -i "error" /var/log/apache2/error.log | tail -n 20
         + "les fichiers modifiés il y a moins de 2 jours"
         - "les fichiers de moins de 2 Mio"
         - "les dossiers modifiés il y a 2 jours exactement"
-        explanation: "-mtime compte en jours ; -2 signifie moins de 2 jours, +2 plus de 2 jours. -type f limite aux fichiers ordinaires, donc aucun dossier."
+        explanation: "-mtime compte en jours complets ; -2 signifie moins de 2 jours, +2 signifie 3 jours ou plus. -type f limite aux fichiers ordinaires, donc aucun dossier."
       }
       question "Quelle option de grep affiche les lignes qui ne contiennent PAS le motif ?" {
         - "-n"
@@ -945,7 +948,7 @@ sudo grep -i "error" /var/log/apache2/error.log | tail -n 20
         - "remplacer / par ~"
         explanation: "Les messages d'erreur partent sur la sortie d'erreur (canal 2) ; 2>/dev/null les jette. Chercher seulement dans ~ supprimerait aussi les résultats de /etc. -quiet n'existe pas."
       }
-      question "Pourquoi « grep ssh /etc/services » affiche-t-il aussi des lignes contenant « sshell » ?" {
+      question "Pourquoi « grep ftp /etc/services » affiche-t-il aussi la ligne de « tftp » ?" {
         - "parce que grep ignore la casse par défaut"
         + "parce que grep cherche le motif n'importe où dans la ligne, même au milieu d'un mot"
         - "parce que /etc/services est corrompu"
@@ -978,7 +981,7 @@ sudo grep -i "error" /var/log/apache2/error.log | tail -n 20
         + "grep -Ev \"^(#|$)\" fichier.conf"
         - "grep -v \"$\" fichier.conf"
         - "cat -n fichier.conf"
-        explanation: "-E autorise l'alternative, -v inverse : on retire les lignes qui commencent par # et les lignes vides (^$). La première proposition fait l'inverse : elle n'affiche que les lignes contenant un #."
+        explanation: "-E autorise l'alternative, -v inverse : on retire les lignes qui commencent par # et les lignes vides (^$). grep \"#\" fait l'inverse : il n'affiche que les lignes contenant un #."
       }
     }
   }
@@ -988,7 +991,7 @@ sudo grep -i "error" /var/log/apache2/error.log | tail -n 20
     duration: "40min"
     content: """
 ### Les trois canaux d'une commande
-Chaque commande lancée dispose de trois canaux, numérotés :
+Chaque commande lancée dispose de trois **canaux** : un chemin pour le texte qui entre, et deux pour le texte qui sort. Chacun a un numéro :
 
 | Numéro | Nom | Par défaut |
 |---|---|---|
@@ -1021,7 +1024,7 @@ commande &> tout.txt          # forme courte, propre à bash
 
 ```bash
 find / -name "*.conf" 2>/dev/null     # cache les erreurs
-ping -c 1 192.168.10.1 > /dev/null    # seul le code de retour nous intéresse
+ping -c 1 192.168.10.1 > /dev/null    # envoie un seul ping (-c 1) et cache la sortie normale
 ```
 
 ### Lire une entrée depuis un fichier
@@ -1037,7 +1040,7 @@ Le tube (pipe) `|` envoie la sortie standard d'une commande sur l'entrée standa
 ```bash
 ls /etc | wc -l                         # combien d'éléments dans /etc ?
 cat /etc/passwd | grep bash             # (grep bash /etc/passwd suffit)
-dpkg -l | grep -i ssh                   # paquets installés contenant ssh
+dpkg -l | grep -i ssh                   # paquets contenant ssh (« ii » au début : installé)
 history | grep apt                      # retrouver une commande apt tapée avant
 ```
 
@@ -1055,7 +1058,7 @@ Seul le canal 1 passe dans le tube. Les erreurs continuent d'arriver à l'écran
 
 `uniq` ne voit que les doublons qui se suivent : on trie presque toujours avant (`sort | uniq -c`).
 
-Exemple : quels shells sont utilisés par les comptes, et combien de fois ?
+Exemple : quels shells sont utilisés par les comptes, et combien de fois ? Lis la ligne de gauche à droite : `cut` garde le champ 7 (le shell), `sort` regroupe les lignes identiques, `uniq -c` les compte, et `sort -rn` met le plus grand nombre en premier.
 
 ```text
 $ cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn
@@ -1064,19 +1067,20 @@ $ cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn
       1 /bin/sync
 ```
 
-Exemple : les cinq éléments les plus lourds de `/var/log` :
+Exemple : les cinq éléments les plus lourds de `/var/log`. `du -sh` affiche la taille totale de chaque élément :
 
 ```bash
 sudo du -sh /var/log/* | sort -h | tail -n 5
 ```
 
 ### Écrire dans un fichier protégé : le piège de sudo
+Le fichier `/etc/hosts` associe des noms de machines à des adresses IP, et seul root peut le modifier. Cette commande échoue, même avec `sudo` :
 ```bash
 sudo echo "192.168.10.20 nas" >> /etc/hosts
 # bash: /etc/hosts: Permission denied
 ```
 
-La redirection `>>` est faite par **ton** shell, avant même que `sudo` ne s'exécute : seul `echo` tourne en root. La solution est `tee`, lancé avec `sudo` :
+La redirection `>>` est faite par **ton** shell, avant même que `sudo` ne démarre. Ton shell n'a pas le droit d'écrire dans ce fichier : il s'arrête là, et `sudo` n'est jamais lancé. La solution est `tee`, lancé avec `sudo` :
 
 ```bash
 echo "192.168.10.20 nas" | sudo tee -a /etc/hosts
@@ -1085,7 +1089,7 @@ echo "192.168.10.20 nas" | sudo tee -a /etc/hosts
 `-a` (append) ajoute à la fin ; sans `-a`, `tee` écraserait le fichier.
 
 ### Le code de retour
-Chaque commande renvoie un **code de retour** : `0` si tout s'est bien passé, un autre nombre en cas d'échec. La variable `$?` contient celui de la dernière commande :
+Chaque commande renvoie un **code de retour** : `0` si tout s'est bien passé, un autre nombre en cas d'échec. La variable `$?` contient celui de la dernière commande. Ci-dessous, `-q` demande à `grep` de ne rien afficher, et `;` sépare deux commandes sur la même ligne :
 
 ```bash
 grep -q "^eleve:" /etc/passwd ; echo $?    # 0 : trouvé
@@ -1096,7 +1100,7 @@ Pour `grep`, 0 veut dire « trouvé », 1 « pas trouvé », 2 « erreur » (fic
 
 ```bash
 sudo apt update && sudo apt upgrade     # upgrade seulement si update a réussi
-ping -c 1 192.168.10.1 > /dev/null || echo "passerelle injoignable"
+ping -c 1 192.168.10.1 > /dev/null || echo "pas de réponse au ping"
 cd /tmp ; ls                            # ; enchaîne sans condition
 ```
 
@@ -1106,7 +1110,7 @@ cd /tmp ; ls                            # ; enchaîne sans condition
 3. Compte le nombre de comptes dont le shell est `/usr/sbin/nologin`, en une seule ligne de commande.
 4. Affiche la liste triée par ordre alphabétique des noms de comptes de `/etc/passwd`.
 5. Ajoute la ligne `192.168.10.30 imprimante` à la fin de `/etc/hosts`, puis vérifie qu'elle y est.
-6. Écris une ligne qui affiche « passerelle OK » si `ping -c 1 192.168.10.1` réussit, « passerelle KO » sinon, sans afficher la sortie de ping.
+6. Écris une ligne qui affiche « passerelle OK » si `ping -c 1 192.168.10.1` réussit, « passerelle KO » sinon, sans afficher la sortie de ping. Remplace `192.168.10.1` par l'adresse de ta passerelle, le routeur qui te relie aux autres réseaux (`ip route` l'affiche après `default via`).
 
 ### Correction
 1. `ls -l /etc > ~/etc.txt`, puis `date >> ~/etc.txt`, puis `tail -n 3 ~/etc.txt` : la date est en dernière ligne.
@@ -1166,7 +1170,7 @@ cd /tmp ; ls                            # ; enchaîne sans condition
         + "parce que la redirection est faite par ton shell, qui n'a pas les droits root"
         - "parce que /etc/hosts est en lecture seule pour root aussi"
         - "parce qu'il faut écrire sudo deux fois"
-        explanation: "Le shell ouvre /etc/hosts pour la redirection avant de lancer sudo : seul echo tourne en root. La solution : echo test | sudo tee -a /etc/hosts."
+        explanation: "Le shell ouvre /etc/hosts pour la redirection avant de lancer sudo. Mais ton shell n'a pas le droit d'écrire dans ce fichier, donc la commande s'arrête là. La solution : envoyer le texte par un tube à sudo tee -a /etc/hosts."
       }
       question "Quelle commande affiche le premier champ (le nom) de chaque ligne de /etc/passwd ?" {
         - "cut -f1 /etc/passwd"
@@ -1211,7 +1215,7 @@ cd /tmp ; ls                            # ; enchaîne sans condition
     duration: "40min"
     content: """
 ### Un système multi-utilisateur
-Linux a été conçu pour que plusieurs personnes et plusieurs services partagent la même machine sans se gêner. Chaque fichier appartient à **un utilisateur** et à **un groupe**, et chaque programme tourne sous l'identité d'un utilisateur. Le serveur web Apache, par exemple, tourne sous l'utilisateur `www-data` : s'il est piraté, l'attaquant n'a que les droits de `www-data`, pas ceux de l'administrateur.
+Linux a été conçu pour que plusieurs personnes et plusieurs services partagent la même machine sans se gêner. Chaque fichier appartient à **un utilisateur** et à **un groupe**, et chaque programme tourne sous l'identité d'un utilisateur. Le serveur web Apache, par exemple, répond aux visiteurs sous l'identité de l'utilisateur `www-data` : s'il est piraté, l'attaquant n'a au départ que les droits de `www-data`, pas ceux de l'administrateur.
 
 ### Qui suis-je ?
 ```text
@@ -1220,14 +1224,14 @@ uid=1000(eleve) gid=1000(eleve) groups=1000(eleve),24(cdrom),27(sudo),100(users)
 ```
 
 • `uid` : le numéro d'utilisateur. **root a toujours l'UID 0** ; les comptes humains commencent à 1000 sur Debian et Ubuntu, les comptes de service sont en dessous.
-• `gid` : le groupe principal ; sur Debian, chaque utilisateur a un groupe à son nom.
+• `gid` : le groupe principal, celui que reçoivent normalement tes nouveaux fichiers ; sur Debian, chaque utilisateur a un groupe à son nom. Tes autres groupes s'appellent des **groupes secondaires**.
 • `groups` : tous les groupes dont il est membre. Être dans le groupe `sudo` (sur Debian et Ubuntu) donne le droit d'utiliser `sudo`.
 
 ### Où sont décrits les comptes
 | Fichier | Contenu | Lisible par |
 |---|---|---|
 | `/etc/passwd` | un compte par ligne : `nom:x:UID:GID:commentaire:dossier:shell` | tout le monde |
-| `/etc/shadow` | les empreintes des mots de passe et leurs dates | root et le groupe `shadow` |
+| `/etc/shadow` | les empreintes des mots de passe (des codes calculés à partir des mots de passe, pas les mots de passe eux-mêmes) et leurs dates | root et le groupe `shadow` |
 | `/etc/group` | les groupes et leurs membres | tout le monde |
 
 Le `x` du deuxième champ de `/etc/passwd` indique que le mot de passe est rangé dans `/etc/shadow`. Un shell `/usr/sbin/nologin` empêche toute connexion interactive : c'est le cas des comptes de service.
@@ -1293,7 +1297,7 @@ chmod 644 page.html       # rw-r--r-- : fichier lisible par tous, modifiable par
 chmod 640 notes.ods       # rw-r----- : le groupe lit, les autres rien
 chmod 600 ~/.ssh/id_ed25519   # rw------- : clé privée, propriétaire seul
 chmod 755 script.sh       # rwxr-xr-x : exécutable par tous, modifiable par le propriétaire
-chmod 750 /srv/projet     # rwxr-x--- : dossier réservé au propriétaire et au groupe
+chmod 750 ~/projet        # rwxr-x--- : dossier réservé au propriétaire et au groupe
 ```
 
 **Ne mets jamais `chmod 777`** pour « régler un problème de droits » : n'importe quel compte de la machine, y compris un service compromis, pourrait alors modifier ou remplacer le fichier. Cherche plutôt quel utilisateur a besoin de quel droit.
@@ -1302,14 +1306,14 @@ chmod 750 /srv/projet     # rwxr-x--- : dossier réservé au propriétaire et au
 ```bash
 sudo chown paul rapport.txt              # nouveau propriétaire
 sudo chown paul:profs rapport.txt        # propriétaire et groupe
-sudo chown -R www-data:www-data /var/www/site   # tout un dossier, récursivement
-chgrp profs rapport.txt                  # change seulement le groupe
+sudo chown -R www-data:www-data /var/www/site/uploads   # tout un dossier, récursivement
+sudo chgrp profs rapport.txt             # change seulement le groupe
 ```
 
 Seul root peut donner un fichier à un autre utilisateur. Le propriétaire peut changer le groupe de son fichier, mais seulement vers un groupe dont il est membre. Avec `-R`, vérifie deux fois le chemin : un `chown -R` sur le mauvais dossier peut rendre un système inutilisable.
 
 ### Les droits à la création : umask
-Un nouveau fichier ne reçoit pas `rw-rw-rw-` : le **masque** `umask` retire des droits. Avec un umask de `022` (valeur courante sur Debian), un fichier est créé en `644` et un dossier en `755`. La commande `umask` affiche la valeur en cours.
+Un nouveau fichier part de `666` (`rw-rw-rw-`) et un nouveau dossier de `777`. Ensuite, le **masque** `umask` retire des droits : `022` retire `w` (2) au groupe et aux autres. Avec un umask de `022` (courant sur Debian 12), un fichier est créé en `644` et un dossier en `755`. Avec `002` (courant sur Debian 13 et Ubuntu), le groupe garde `w` : on obtient `664` et `775`. La commande `umask` affiche la valeur en cours, par exemple `0022` ou `0002` (ignore ici le premier 0).
 
 ### Situation réelle
 Un script de sauvegarde ne se lance pas :
@@ -1333,11 +1337,11 @@ Il manque le droit `x`. `chmod u+x sauvegarde.sh` suffit ; inutile de passer en 
 
 ### Correction
 1. `id` donne par exemple `uid=1000(eleve)`. `grep "^eleve:" /etc/passwd` donne `eleve:x:1000:1000:Eleve,,,:/home/eleve:/bin/bash` : nom, mot de passe déporté (`x`), UID, GID, commentaire (nom complet), dossier personnel, shell.
-2. `Permission denied`. `ls -l /etc/shadow` affiche `-rw-r----- 1 root shadow` : seuls root (lecture et écriture) et le groupe `shadow` (lecture) y ont accès, les autres rien. C'est voulu : les empreintes de mots de passe ne doivent pas être lisibles par tous.
+2. `Permission denied`. `ls -l /etc/shadow` affiche `-rw-r----- 1 root shadow` : seuls root (lecture et écriture) et le groupe `shadow` (lecture) y ont accès, les autres rien. C'est voulu : les empreintes de mots de passe ne doivent pas être lisibles par tous, car elles permettent de tester des mots de passe jusqu'à trouver le bon.
 3. `touch secret.txt`, puis `chmod u=rw,go= secret.txt` ou `chmod 600 secret.txt`. Vérifie avec `ls -l secret.txt`.
 4. `rwxr-x---` = 750, `rw-rw-r--` = 664, `r--r--r--` = 444 ; `711` = `rwx--x--x`, `664` = `rw-rw-r--`.
 5. `sudo addgroup projet`, `sudo usermod -aG projet eleve`, `sudo mkdir /srv/projet`, `sudo chown root:projet /srv/projet`, `sudo chmod 770 /srv/projet`. `touch /srv/projet/test` échoue tant que tu ne t'es pas **reconnecté** (déconnexion puis connexion, ou nouvelle session SSH) : `id` ne montre pas encore le groupe `projet`. Après reconnexion, la création fonctionne.
-6. Donner l'écriture seulement là où elle est nécessaire, à l'utilisateur du service : `sudo chown -R www-data:www-data /var/www/site/uploads` et `sudo chmod 750 /var/www/site/uploads` (ou 770 si un groupe d'administrateurs doit aussi y écrire). Le reste du site reste non modifiable par le service web, ce qui limite les dégâts en cas de faille.
+6. Donner l'écriture seulement là où elle est nécessaire, à l'utilisateur du service : `sudo chown -R www-data:www-data /var/www/site/uploads` et `sudo chmod 750 /var/www/site/uploads` (si un groupe `admins` doit aussi y écrire : `sudo chown -R www-data:admins /var/www/site/uploads`, puis 770 au lieu de 750). Le reste du site reste non modifiable par le service web, ce qui limite les dégâts en cas de faille.
 """
 
     quiz {
@@ -1403,7 +1407,7 @@ Il manque le droit `x`. `chmod u+x sauvegarde.sh` suffit ; inutile de passer en 
         + "sudo chown -R www-data:www-data /var/www/site"
         - "sudo chgrp www-data:www-data /var/www/site"
         - "sudo usermod -aG www-data /var/www/site"
-        explanation: "chown change le propriétaire (et le groupe après les deux-points), -R l'applique récursivement. chmod change les droits, pas le propriétaire ; usermod modifie un compte, pas un fichier."
+        explanation: "chown change le propriétaire (et le groupe après les deux-points), -R l'applique récursivement. chmod change les droits, pas le propriétaire ; usermod modifie un compte, pas un fichier. Sur un vrai serveur, donne au service web seulement les dossiers où il doit écrire, par exemple uploads."
       }
       question "Tu viens d’être ajouté au groupe projet, mais « id » ne l’affiche pas. Pourquoi ?" {
         - "la commande usermod a échoué"
@@ -1491,7 +1495,7 @@ cd is a shell builtin
 $ help cd
 ```
 
-`type` dit si une commande est interne (builtin), un alias ou un programme. Pour `ls`, il répond `ls is /usr/bin/ls`, ou bien indique un alias vers `ls --color=auto` (c'est le cas avec le fichier `.bashrc` fourni par défaut sur Debian et Ubuntu, qui ajoute les couleurs).
+`type` dit si une commande est interne (builtin), un alias (un nom court qui remplace une autre commande) ou un programme. Pour `ls`, il répond `ls is /usr/bin/ls`, ou bien indique un alias vers `ls --color=auto` (c'est le cas avec le fichier `.bashrc` fourni par défaut sur Debian et Ubuntu, qui ajoute les couleurs).
 
 Pour avoir les pages de manuel en français : `sudo apt install manpages-fr`. Les pages des outils d'administration ne sont pas toutes traduites.
 
@@ -1523,7 +1527,7 @@ En quittant avec Ctrl+X un fichier modifié, nano demande s'il faut enregistrer 
 1. Faire une copie : `sudo cp -a /etc/hosts /etc/hosts.bak`.
 2. Éditer : `sudo nano /etc/hosts` (ou `sudoedit /etc/hosts`, qui fait éditer une copie temporaire avec tes droits puis la remet en place).
 3. Vérifier la syntaxe quand un outil existe (par exemple `sudo sshd -t` pour SSH, `sudo apachectl configtest` pour Apache).
-4. Recharger ou redémarrer le service, puis tester.
+4. Recharger ou redémarrer le service s'il y en a un (rien à faire pour `/etc/hosts`), puis tester. Pour SSH à distance, garde ta session ouverte et teste avec une deuxième connexion : si elle est refusée, tu peux encore réparer le fichier depuis la première.
 5. En cas de problème, restaurer : `sudo cp -a /etc/hosts.bak /etc/hosts`.
 
 Si tu ouvres un fichier système avec `nano` sans `sudo`, tu peux le lire, mais l'enregistrement échoue avec un message de permission refusée. Tu perds alors tes modifications si tu quittes sans les sauver ailleurs.
@@ -1538,7 +1542,7 @@ Si tu ouvres un fichier système avec `nano` sans `sudo`, tu peux le lire, mais 
 
 ### Correction
 1. `cp --help | grep -i "clobber"` fait apparaître `-n, --no-clobber` : ne pas écraser un fichier existant (sur les versions récentes de coreutils, `--update=none` produit le même effet).
-2. `man ls`, puis `/size` et `n` jusqu'à l'option `-S` (« sort by file size, largest first »), puis `q`.
+2. `man ls`, puis `/size` et `n` jusqu'à l'option `-S` (« sort by file size, largest first »), puis `q`. Si tes pages sont en français, cherche `/taille`.
 3. `man -k password` (ou `apropos password`) liste notamment `passwd (1) - change user password`. La commande est donc `passwd` (`sudo passwd paul` pour un autre compte).
 4. `man passwd` affiche la section 1 : la commande qui change un mot de passe. `man 5 passwd` décrit le format du fichier `/etc/passwd` et ses sept champs.
 5. `type cd` et `type history` : `shell builtin`, aide avec `help cd`, `help history`. `type ls` : un programme (`/usr/bin/ls`) ou un alias de ce programme, aide avec `man ls` et `ls --help`.
@@ -1605,13 +1609,13 @@ Si tu ouvres un fichier système avec `nano` sans `sudo`, tu peux le lire, mais 
       }
       question "Que fait la commande « type ls » ?" {
         - "elle affiche le contenu du programme ls"
-        + "elle indique si ls est un alias, une commande interne ou un programme, et où il se trouve"
+        + "elle indique si ls est un alias, une commande interne ou un programme"
         - "elle change le type du fichier ls"
         - "elle affiche la page de manuel de ls"
         explanation: "type indique comment le shell va interpréter un nom : alias, commande interne (builtin) ou programme avec son chemin. Pour le manuel, c'est man."
       }
       question "Comment afficher rapidement le résumé des options de la commande tar ?" {
-        - "tar -?"
+        - "tar -help"
         + "tar --help"
         - "help tar"
         - "tar /help"
@@ -1641,20 +1645,20 @@ Si tu ouvres un fichier système avec `nano` sans `sudo`, tu peux le lire, mais 
 ### Paquets et dépôts
 Sous Debian et Ubuntu, on n'installe pas un logiciel en téléchargeant un installateur sur un site web. On utilise un **gestionnaire de paquets** :
 • un **paquet** (fichier `.deb`) contient les fichiers d'un logiciel, des scripts d'installation et la liste de ses **dépendances** (les autres paquets dont il a besoin) ;
-• un **dépôt** (repository) est un serveur qui met à disposition des milliers de paquets, signés par la distribution ;
-• `apt` télécharge les paquets depuis les dépôts, vérifie leurs signatures, résout les dépendances et appelle `dpkg`, l'outil de bas niveau qui installe réellement les fichiers.
+• un **dépôt** (repository) est un serveur qui met à disposition des milliers de paquets, avec une liste signée par la distribution (la signature numérique prouve que personne n'a modifié cette liste) ;
+• `apt` télécharge les paquets depuis les dépôts, vérifie la signature de la liste et compare chaque paquet à cette liste, résout les dépendances et appelle `dpkg`, l'outil de bas niveau qui installe réellement les fichiers.
 
 Avantages : une seule commande met à jour **tout** le système, et les paquets viennent d'une source vérifiée.
 
 ### Les dépôts configurés
-Selon la version, la liste des dépôts est dans `/etc/apt/sources.list` (Debian 12) ou dans un fichier `.sources` de `/etc/apt/sources.list.d/` (Debian 13, Ubuntu 24.04). Une ligne de Debian 12 ressemble à :
+Selon la version, la liste des dépôts est dans `/etc/apt/sources.list` (Debian 12 et 13, Ubuntu 22.04) ou dans un fichier `.sources` de `/etc/apt/sources.list.d/` (Ubuntu 24.04, certaines images de Debian 13). Une ligne de Debian 12 ressemble à :
 
 ```text
 deb http://deb.debian.org/debian bookworm main non-free-firmware
 deb http://security.debian.org/debian-security bookworm-security main non-free-firmware
 ```
 
-`bookworm` est le nom de Debian 12 (`trixie` pour Debian 13) ; `main` est la partie entièrement libre de l'archive. Le dépôt `-security` apporte les correctifs de sécurité : il ne doit jamais être retiré.
+`bookworm` est le nom de Debian 12 (`trixie` pour Debian 13) ; `main` contient les logiciels libres, et `non-free-firmware` les fichiers non libres dont certains matériels ont besoin pour fonctionner. Le dépôt `-security` apporte les correctifs de sécurité : il ne doit jamais être retiré.
 
 ### Les commandes du quotidien
 ```bash
@@ -1669,7 +1673,7 @@ sudo apt purge tree          # désinstalle et supprime aussi la configuration
 sudo apt autoremove          # retire les dépendances devenues inutiles
 apt search "directory tree"  # cherche dans les noms et descriptions
 apt show tree                # détails : version, taille, dépendances, description
-apt policy nano              # version installée et version candidate, et leur dépôt
+apt policy nano              # version installée, version candidate (celle qu'apt installerait), et leur dépôt
 ```
 
 Le point qui piège tout le monde : **`apt update` n'installe rien.** Il met seulement à jour la liste de ce qui existe. Sans lui, `apt upgrade` ne voit pas les nouvelles versions et `apt install` peut échouer sur un paquet introuvable ou un fichier qui n'existe plus sur le dépôt (erreur 404). On enchaîne donc :
@@ -1691,36 +1695,36 @@ dpkg -S /etc/nanorc              # quel paquet a installé ce fichier ? -> nano:
 Les installations, mises à jour et suppressions sont tracées dans `/var/log/apt/history.log` et `/var/log/dpkg.log` : très utile pour répondre à « qu'est-ce qui a changé sur ce serveur hier ? ».
 
 ### apt ou apt-get ?
-`apt` est fait pour un humain : barre de progression, couleurs, sortie qui peut changer d'une version à l'autre. Dans un script, il affiche d'ailleurs `WARNING: apt does not have a stable CLI interface`. Dans les scripts, on utilise `apt-get` et `apt-cache`, dont le comportement est stable.
+`apt` est fait pour un humain : barre de progression, couleurs, sortie qui peut changer d'une version à l'autre. Quand sa sortie va dans un tube ou un fichier, il affiche d'ailleurs `WARNING: apt does not have a stable CLI interface`. Dans les scripts, on utilise `apt-get` et `apt-cache`, dont le comportement est stable.
 
 ### Erreurs fréquentes
 | Message | Cause | Solution |
 |---|---|---|
 | `E: Unable to locate package` | nom mal écrit, ou listes pas à jour | vérifier le nom avec `apt search`, lancer `apt update` |
 | `Could not open lock file ... Permission denied` | commande lancée sans `sudo` | relancer avec `sudo` |
-| `Could not get lock /var/lib/dpkg/lock-frontend. It is held by process ...` | un autre apt tourne (mise à jour automatique, autre terminal) | attendre la fin de l'autre processus ; ne pas supprimer le verrou à la main |
+| `Could not get lock /var/lib/dpkg/lock-frontend. It is held by process ...` | un autre apt tourne (mise à jour automatique, autre terminal) | attendre la fin de l'autre processus ; ne pas supprimer le verrou à la main (il empêche deux installations de modifier les paquets en même temps) |
 | `Temporary failure resolving 'deb.debian.org'` | pas de résolution de noms | vérifier le réseau et le DNS |
 
 ### Bonnes pratiques de sécurité
 • Installe depuis les dépôts officiels de ta distribution. Un `.deb` téléchargé au hasard, ou un script lancé avec `curl ... | sudo bash`, s'exécute en root sans aucune vérification de la distribution.
 • Ne mélange pas les versions (par exemple des dépôts de Debian 13 sur une Debian 12) : c'est la cause classique d'un système qui ne se met plus à jour.
 • Applique les mises à jour de sécurité rapidement. Sur un serveur, le paquet `unattended-upgrades` peut les installer automatiquement.
-• Après une mise à jour du noyau ou de bibliothèques importantes, un redémarrage est nécessaire pour qu'elles prennent effet.
+• Après une mise à jour du noyau, redémarre la machine. Après celle d'une bibliothèque importante, redémarre les programmes qui l'utilisent, ou la machine si tu ne sais pas lesquels.
 • Retire ce qui ne sert pas (`apt purge`, `apt autoremove`) : un logiciel absent ne peut pas être attaqué.
 
 ### À toi de jouer
 1. Mets à jour la liste des paquets et affiche ceux qui peuvent être mis à jour, puis applique les mises à jour en une seule ligne qui ne lance l'installation que si la mise à jour des listes a réussi.
-2. Cherche un paquet qui affiche l'arborescence des dossiers, affiche ses détails, puis installe-le et teste-le sur ton dossier personnel.
+2. Cherche un paquet qui affiche l'arborescence des dossiers, affiche ses détails, puis installe-le (si tu as fait l'exercice du chapitre 4, apt répond qu'il est déjà là) et teste-le sur ton dossier personnel.
 3. Quel paquet a installé le fichier `/etc/nanorc` ? Quelle version de nano est installée, et laquelle est disponible ?
 4. Désinstalle `tree` en gardant sa configuration, puis vérifie son état avec `dpkg -l`. Supprime-le ensuite complètement.
-5. Retrouve dans le journal d'apt la date à laquelle tu as installé `tree`.
+5. Retrouve dans le journal d'apt la date à laquelle tu as installé `tree` (indice : `grep -B1` affiche aussi la ligne qui précède chaque résultat).
 6. Tu tapes `apt install htop` et obtiens `Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)`. Explique et corrige.
 
 ### Correction
 1. `sudo apt update`, `apt list --upgradable`, puis `sudo apt update && sudo apt upgrade`.
 2. `apt search tree` donne beaucoup de résultats ; `apt search "directory tree"` est plus précis et fait apparaître `tree`. `apt show tree`, puis `sudo apt install tree`, puis `tree -L 2 ~` (deux niveaux de profondeur).
 3. `dpkg -S /etc/nanorc` répond `nano: /etc/nanorc`. `apt policy nano` affiche `Installed:` et `Candidate:` ; s'ils sont égaux, nano est à jour (par exemple `7.2-1+deb12u1` sur Debian 12).
-4. `sudo apt remove tree`, puis `dpkg -l tree` : l'état devient `rc` (removed, config-files restants) s'il restait de la configuration, sinon le paquet n'apparaît plus comme installé. `sudo apt purge tree` supprime tout. `tree` n'ayant presque pas de configuration, la différence se voit mieux avec un service comme `apache2`.
+4. `sudo apt remove tree`, puis `dpkg -l tree` : l'état devient `rc` (removed, config-files restants) s'il restait de la configuration, sinon le paquet n'apparaît plus comme installé. `sudo apt purge tree` supprime tout. `tree` n'a aucun fichier de configuration : tu verras donc le second cas. L'état `rc` apparaît avec un service comme `apache2`.
 5. `grep -B1 "Commandline: apt install tree" /var/log/apt/history.log` : l'option `-B1` affiche aussi la ligne précédente, `Start-Date:`, qui donne la date et l'heure.
 6. `apt install` modifie le système et doit être lancé en root : `sudo apt install htop`. Le message ne veut pas dire qu'un autre apt tourne : c'est `Permission denied` qui donne la cause.
 """
@@ -1767,7 +1771,7 @@ Les installations, mises à jour et suppressions sont tracées dans `/var/log/ap
         + "parce que la sortie et le comportement de apt-get sont stables, alors que apt est prévu pour un humain"
         - "parce que apt ne fonctionne pas sans terminal"
         - "parce que apt-get n'a pas besoin de sudo"
-        explanation: "apt affiche lui-même un avertissement « does not have a stable CLI interface » quand on l'utilise dans un script. apt-get et apt-cache gardent une interface stable. Les deux demandent les droits root pour installer."
+        explanation: "apt affiche lui-même un avertissement « does not have a stable CLI interface » quand sa sortie va dans un tube ou un fichier. apt-get et apt-cache gardent une interface stable. Les deux demandent les droits root pour installer."
       }
       question "Quelle commande installe les mises à jour en acceptant de retirer un paquet si c’est nécessaire ?" {
         - "apt upgrade"
@@ -1795,7 +1799,7 @@ Les installations, mises à jour et suppressions sont tracées dans `/var/log/ap
         + "parce que le script s'exécute en root sans aucune vérification par la distribution"
         - "parce que bash ne peut pas lire depuis un tube"
         - "parce que la commande est réservée à Ubuntu"
-        explanation: "Le contenu du script n'est ni signé ni relu par la distribution, et il reçoit tous les droits. Les paquets des dépôts officiels sont signés et suivis par les mises à jour de sécurité."
+        explanation: "Le contenu du script n'est ni signé ni relu par la distribution, et il reçoit tous les droits. Pour les dépôts officiels, apt vérifie que les paquets viennent bien de la distribution, qui publie aussi des mises à jour de sécurité."
       }
       question "Où retrouver la liste des installations et mises à jour faites avec apt ?" {
         - "dans /etc/apt/history"
@@ -1839,7 +1843,7 @@ sudo apt install tree
 
 ### Étape 3 : créer l'espace partagé (chapitres 3 et 7)
 On veut :
-• `/srv/ciel/docs` : documents du groupe, lisibles et modifiables par les membres du groupe ;
+• `/srv/ciel/docs` : documents du groupe ; chaque membre peut les lire, en ajouter et en supprimer ;
 • `/srv/ciel/rendus` : chacun y dépose ses fichiers, mais personne ne peut supprimer ceux des autres ;
 • aucun accès pour les comptes qui ne sont pas dans le groupe.
 
@@ -1847,8 +1851,9 @@ On veut :
 sudo addgroup ciel
 sudo usermod -aG ciel eleve
 sudo mkdir -p /srv/ciel/{docs,rendus}
-sudo chown -R root:ciel /srv/ciel
-sudo chmod 770 /srv/ciel /srv/ciel/docs
+sudo chown root:ciel /srv/ciel /srv/ciel/{docs,rendus}
+sudo chmod 750 /srv/ciel           # seul root peut renommer ou supprimer docs et rendus
+sudo chmod 770 /srv/ciel/docs
 sudo chmod 1770 /srv/ciel/rendus
 ```
 
@@ -1894,15 +1899,15 @@ sudo -u nobody ls /srv/ciel      # doit être refusé : Permission denied
 
 ### À toi de jouer
 Réalise les cinq étapes sur ta machine, puis :
-1. Crée un deuxième compte `paul`, ajoute-le au groupe `ciel`, et vérifie qu'il ne peut pas supprimer un fichier que tu as déposé dans `rendus` (utilise `sudo -u paul rm -f /srv/ciel/rendus/ton-fichier` ; `-f` évite la question de confirmation).
-2. Ajoute à la fin de `inventaire.sh` une ligne qui affiche les 5 dossiers les plus lourds de `/var/log`, puis régénère `inventaire.txt`.
+1. Crée un deuxième compte `paul` (sauf s'il existe déjà depuis le chapitre 7), ajoute-le au groupe `ciel`, et vérifie qu'il ne peut pas supprimer un fichier que tu as déposé dans `rendus` (utilise `sudo -u paul rm -f /srv/ciel/rendus/ton-fichier` ; `-f` évite la question de confirmation).
+2. Ajoute à la fin de `inventaire.sh` une ligne qui affiche les 5 éléments les plus lourds de `/var/log`, puis régénère `inventaire.txt`.
 3. Retrouve dans `/var/log/apt/history.log` toutes les commandes `install` passées sur la machine.
-4. Fais une copie de sauvegarde datée de tout `/srv/ciel` dans `/root`, en conservant droits et propriétaires.
+4. Fais une copie de sauvegarde datée de tout `/srv/ciel` dans `/root`, en conservant droits et propriétaires (indice : `$(date +%F)` est remplacé par la date du jour).
 
 ### Correction
 1. `sudo adduser paul`, `sudo usermod -aG ciel paul`. Puis `touch /srv/ciel/rendus/tp-eleve.txt` et `sudo -u paul rm -f /srv/ciel/rendus/tp-eleve.txt` : réponse `rm: cannot remove '/srv/ciel/rendus/tp-eleve.txt': Operation not permitted`, grâce au sticky bit. Le même essai dans `docs` réussirait, car `docs` n'a pas de sticky bit. (`sudo -u paul` ouvre une nouvelle session pour paul : ses groupes sont bien lus, pas besoin de reconnexion.)
 2. Ajouter la ligne `du -sh /var/log/* 2>/dev/null | sort -h | tail -n 5`, puis relancer `~/inventaire.sh > /srv/ciel/docs/inventaire.txt 2>&1`. En utilisateur normal, certains dossiers ne sont pas lisibles : c'est pourquoi les erreurs sont jetées ; lancé avec `sudo`, le script verrait tout.
-3. `grep "Commandline:.*install" /var/log/apt/history.log`.
+3. `grep "Commandline:.* install " /var/log/apt/history.log`. Les espaces autour de `install` évitent de trouver `reinstall`.
 4. `sudo cp -a /srv/ciel /root/ciel-$(date +%F)` : `date +%F` donne la date au format `AAAA-MM-JJ`, et `-a` conserve les droits, les propriétaires, les dates et le sticky bit.
 
 ### Bilan des commandes du cours
@@ -1911,7 +1916,7 @@ Réalise les cinq étapes sur ta machine, puis :
 | se repérer | `pwd`, `ls -la`, `cd`, `cd -`, `~`, `..` |
 | manipuler | `touch`, `mkdir -p`, `cp -a`, `mv`, `rm -r` (avec prudence) |
 | lire | `cat`, `less`, `head`, `tail -f`, `journalctl`, `wc -l` |
-| chercher | `find -name -type -size -mtime`, `grep -rinv` |
+| chercher | `find -name -type -size -mtime`, `grep` avec `-r`, `-i`, `-n` ou `-v` |
 | enchaîner | `>`, `>>`, `2>`, `2>&1`, `/dev/null`, `\|`, `tee`, `&&`, `\|\|` |
 | droits | `id`, `chmod` (symbolique, octal), `chown`, `usermod -aG` |
 | aide et édition | `man`, `man -k`, `--help`, `help`, `nano` |
@@ -1931,11 +1936,11 @@ Réalise les cinq étapes sur ta machine, puis :
       code: """
 id | grep -o 'ciel'                          # ciel : le groupe est actif
 ls -ld /srv/ciel /srv/ciel/docs /srv/ciel/rendus
-# drwxrwx--- root ciel /srv/ciel
+# drwxr-x--- root ciel /srv/ciel
 # drwxrwx--- root ciel /srv/ciel/docs
 # drwxrwx--T root ciel /srv/ciel/rendus
 sudo -u nobody ls /srv/ciel                  # Permission denied
-test -x ~/inventaire.sh && echo "script exécutable"
+test -x ~/inventaire.sh && echo "script exécutable"   # test -x : ai-je le droit x ?
 head -n 3 /srv/ciel/docs/inventaire.txt      # date, machine, distribution
 dpkg -l tree | tail -n 1                     # ligne commençant par ii
 """
@@ -1976,7 +1981,7 @@ dpkg -l tree | tail -n 1                     # ligne commençant par ii
         + "créer des fichiers et supprimer seulement les siens"
         - "lire les fichiers mais en créer aucun"
         - "seulement entrer dans le dossier"
-        explanation: "Le sticky bit réserve la suppression et le renommage d'un fichier à son propriétaire (et à root). La création reste possible pour tous ceux qui ont w et x sur le dossier."
+        explanation: "Le sticky bit réserve la suppression et le renommage d'un fichier à son propriétaire, au propriétaire du dossier et à root. La création reste possible pour tous ceux qui ont w et x sur le dossier."
       }
       question "Après « sudo usermod -aG ciel eleve », que faut-il faire pour qu’eleve profite du groupe ?" {
         - "redémarrer le serveur"
@@ -2032,7 +2037,7 @@ dpkg -l tree | tail -n 1                     # ligne commençant par ii
         + "sudo apt update && sudo apt install tree"
         - "sudo apt update || sudo apt install tree"
         - "sudo apt update | sudo apt install tree"
-        explanation: "&& n'exécute la seconde commande que si la première renvoie 0. ; enchaîne sans condition, || seulement en cas d'échec, et le tube relierait les sorties, ce qui n'a pas de sens ici."
+        explanation: "&& n'exécute la seconde commande que si la première renvoie 0. ; enchaîne sans condition, || seulement en cas d'échec, et le tube enverrait la sortie de la première à la seconde, sans vérifier qu'elle a réussi."
       }
       question "Après « apt remove », un paquet est en état « rc » : seule sa configuration reste. Quelle commande la supprime aussi ?" {
         - "sudo apt autoremove"
@@ -2091,7 +2096,7 @@ dpkg -l tree | tail -n 1                     # ligne commençant par ii
     title: "Ranger le dossier d'un stagiaire"
     scenario: """Un stagiaire a tout déposé en vrac dans `~/stage`. Ton responsable te demande de **ranger ce dossier** avant la fin de la journée, uniquement avec le terminal.
 
-Commence par regarder ce qu'il contient avec `ls -l`. Les étapes se cochent toutes seules dès qu'elles sont faites."""
+Commence par regarder ce qu'il contient avec `ls -l ~/stage`. Les étapes se cochent toutes seules dès qu'elles sont faites."""
     file: ["~/stage/rapport.txt", "Rapport de stage : semaine 1\n"]
     file: ["~/stage/notes.txt", "Penser à la sauvegarde du serveur.\n"]
     file: ["~/stage/photo-salle.jpg", "JPEG"]
@@ -2114,12 +2119,15 @@ Commence par regarder ce qu'il contient avec `ls -l`. Les étapes se cochent tou
       exists: "~/stage/images/photo-salle.jpg"
       exists: "~/stage/images/photo-baie.jpg"
       missing: "~/stage/photo-salle.jpg"
+      missing: "~/stage/photo-baie.jpg"
     }
     step {
       task: "Déplace rapport.txt et notes.txt dans documents."
       hint: "mv rapport.txt notes.txt documents/"
       exists: "~/stage/documents/rapport.txt"
       exists: "~/stage/documents/notes.txt"
+      missing: "~/stage/rapport.txt"
+      missing: "~/stage/notes.txt"
     }
     step {
       task: "Supprime le fichier temporaire brouillon.tmp."
