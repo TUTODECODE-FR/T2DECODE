@@ -1,0 +1,1854 @@
+tdc-version: 2
+type: course
+
+course "cybersecurity-basics" {
+  title: "Cybersecurity: the fundamentals"
+  description: """
+This course lays the foundations of information system security: what we protect, against whom, by what means, and what we do when an attack succeeds anyway. It is for students in French IT and networking diplomas (bac pro CIEL, BTS SIO, BTS CIEL, BUT) and anyone starting out, including anyone who looks after a few computers and servers in a small organization.
+
+By the end, you will be able to:
+• rate the security needs of information by confidentiality, integrity, availability and traceability
+• use the words vulnerability, threat, risk and exploit correctly, and read a security advisory (CVE, CVSS score)
+• recognize phishing, a social engineering trick, ransomware, a brute force attack, interception and a denial of service
+• apply defense in depth on a Debian or Windows computer and server: updates, firewall, least privilege, logs
+• choose a password policy that follows the recommendations of the CNIL (the French data protection authority), use a password manager and turn on multi-factor authentication
+• set up 3-2-1 backups and check that they can be restored
+• respond to an incident in the right order (isolate, preserve the evidence, get help, report)
+• place your actions within the French legal framework: article 323-1 and following of the French Criminal Code, GDPR
+
+Each chapter starts from a real situation (a school, a small business with 20 computers, your own computer), offers a practical exercise with its solution, and ends with a bank of questions drawn at random. You do the hands-on work on your own machine or in virtual machines that belong to you, never on someone else's system.
+
+Prerequisites: none in security. It helps to know how to open a terminal (Linux or PowerShell) and what an IP address is.
+"""
+  category: "security"
+  level: "beginner"
+  duration: "6h"
+  icon: "Security"
+  keywords: ["cybersecurity", "cia triad", "availability", "integrity", "confidentiality", "traceability", "vulnerability", "threat", "risk", "exploit", "cve", "phishing", "ransomware", "brute force", "man-in-the-middle", "denial of service", "social engineering", "defense in depth", "mfa", "password", "password manager", "3-2-1 backup", "incident", "cybermalveillance", "17cyber", "gdpr", "criminal code", "anssi", "cnil"]
+
+  module "dict" {
+    title: "Chapter 1: what we protect, the CIA triad and traceability"
+    duration: "30min"
+    content: """
+### What exactly are we protecting?
+IT security does not protect "the computer" in general. It protects **assets**: information (students' grades, accounts, customer files) and the means that process it (servers, computers, network, accounts, software, people). Before you choose a protection, you need to know **what you fear for each asset**. To do that, we use four criteria, found in the reference frameworks of ANSSI (the French national cybersecurity agency), in the ISO/IEC 27001 standard and in the exams of the French BTS SIO diploma.
+
+### The three basic criteria: the CIA triad
+| Criterion | Question to ask | Example of harm |
+|---|---|---|
+| **Confidentiality** | Is the information accessible only to authorized people? | the student file is sent by mistake to an outside mailing list; a password travels over Wi-Fi in clear text, that is, readable by anyone who intercepts it |
+| **Integrity** | Is the information accurate and complete, not modified without permission? | a student changes their grade in the school records software; the bank details in a supplier's email are altered |
+| **Availability** | Is the information or service accessible when it is needed? | ransomware (a malicious program that locks files and demands money) makes the file server unusable; the website goes down under a denial of service |
+
+These three form the **CIA** triad (Confidentiality, Integrity, Availability). In French, they are written **DIC**.
+
+### The fourth criterion: traceability (accountability)
+**Traceability** answers the question: "can we know who did what, and when?". It relies on three things. **Logs** are files where a machine writes down each event with its date and time. Named accounts mean one account per person, with no shared "intern" account. Synchronized clocks mean that all machines show the same time; a service called NTP does this. Together with the triad, this gives four criteria, sometimes abbreviated **CIAT** (French documents write **DICT**). Some frameworks add **authenticity** (the information really comes from its author) and **non-repudiation** (the author cannot deny it): both rest on traceability and on electronic signatures.
+
+Without traceability, an incident remains a mystery: you know the file has disappeared, but not when, through which account or from which machine.
+
+### Rating a security need
+We rate the need of each asset on a simple scale, for example from 1 (low) to 4 (very high), criterion by criterion:
+
+| Asset | C | I | A | T |
+|---|---|---|---|---|
+| The school's public website | 1 | 3 | 2 | 2 |
+| Grading software | 3 | 4 | 3 | 4 |
+| Medical records in the school nurse's office | 4 | 4 | 2 | 3 |
+| Guest Wi-Fi | 1 | 1 | 1 | 2 |
+
+The public site has almost no need for confidentiality (anyone can read it), but its integrity matters: a page changed by an attacker damages the school's image. For grades, integrity and traceability are at the maximum: a changed grade must be detected and attributed.
+
+This table decides the measures: a high need for availability calls for backups and spare equipment that can take over; a high need for confidentiality calls for encryption (making data unreadable without a secret key) and strict access permissions; a high need for integrity calls for hash checks and limited write permissions; a high need for traceability calls for logs that are kept and protected.
+
+### Checking integrity with a hash
+A **hash function** (SHA-256, for example) reads a file and computes a short code from it, always of the same length: the **hash**. It works like a fingerprint of the file: change a single character, and the hash is completely different. Publishers publish the hash of their installation images (the large files used to install a system): you compare it with the hash of your download before installing.
+
+A hash proves integrity **if you obtained it through a trusted channel** (the official site over HTTPS, and ideally you also check the file's digital signature, the proof that it comes from the publisher). If an attacker controls both the file and the hash displayed next to it, they replace both.
+
+### Your turn
+1. On Linux, create a file, compute its hash, change one character, compute it again. The command is `sha256sum file`. Do the same on Windows with PowerShell: the command is `Get-FileHash file`.
+2. For a small business with 20 computers, give a C, I, A, T need (from 1 to 4) to these three assets: email, the payroll file, the reception printer. Justify the highest value in each row.
+3. Classify each situation by the criterion mainly affected: (a) an intern accidentally deletes a shared directory that has no backup; (b) a USB stick holding the list of students is lost on the bus; (c) an "admin" account shared by three technicians deleted a user and nobody knows which of them did it; (d) an attacker changes the amount on a PDF invoice before it is sent.
+
+### Solution
+1. On Linux:
+```bash
+echo "Lina's grade: 14" > notes.txt
+sha256sum notes.txt
+sed -i 's/14/18/' notes.txt
+sha256sum notes.txt
+```
+The two hashes look completely different. Each has 64 hexadecimal characters: digits from 0 to 9 and letters from a to f. On Windows: `Set-Content notes.txt "Lina's grade: 14"`, then `Get-FileHash .\notes.txt` (SHA-256 by default; the letters are shown in uppercase, which does not change the hash), then change the file and do it again.
+2. A reasonable example: email C3 I3 A3 T3 (daily work tool, holds internal exchanges); payroll C4 I4 A2 T4 (an error or a leak has human and legal consequences, every change must be attributed); reception printer C2 I1 A2 T1 (a fault is a nuisance, but the data it handles is not very sensitive; watch out, though, for documents forgotten in the tray and for the internal memory of some models). What counts is the justification, not the exact number.
+3. (a) availability (the directory is no longer accessible); (b) confidentiality (personal data can be read by anyone); (c) traceability (the action cannot be attributed, because of the shared account); (d) integrity (the content was modified without permission).
+"""
+
+    codeblock "bash" {
+      title: "Check a downloaded image against the publisher's list of hashes"
+      code: """
+# In the directory that holds the ISO image and the publisher's SHA256SUMS file
+sha256sum -c SHA256SUMS --ignore-missing
+# Expected result: debian-13.x.y-amd64-netinst.iso: OK
+# In PowerShell:
+# (Get-FileHash .\image.iso -Algorithm SHA256).Hash
+"""
+    }
+
+    quiz {
+      pick: 5
+      question "What do the letters CIA stand for in security?" {
+        - "Containment, Investigation, Analysis"
+        + "Confidentiality, Integrity, Availability"
+        - "Content, Information, Awareness"
+        - "Control, Identification, Authentication"
+        explanation: "CIA names the three basic security criteria: confidentiality, integrity, availability. In French it is called DIC. The other options mix up incident response steps or unrelated notions."
+      }
+      question "Ransomware encrypts the file server: which criterion is hit first?" {
+        + "availability"
+        - "confidentiality"
+        - "traceability"
+        - "non-repudiation"
+        explanation: "Encrypted files can no longer be used: it is first of all a loss of availability. Many groups also steal the data before encrypting it (double extortion), which also affects confidentiality."
+      }
+      question "A student changes their grade in the school records software. Which criterion is affected?" {
+        - "availability"
+        + "integrity"
+        - "confidentiality"
+        - "the authenticity of the server"
+        explanation: "The grade still exists and is still accessible, but it is no longer accurate: that is integrity. If, on top of that, nobody can say which account changed it, traceability has failed too."
+      }
+      question "What question does traceability answer?" {
+        - "is the information encrypted?"
+        - "does the service respond in less than a second?"
+        + "who did what, and when?"
+        - "is the backup complete?"
+        explanation: "Traceability makes it possible to attribute an action to an account and a moment, thanks to timestamped logs and named accounts. Encryption belongs to confidentiality, response time to availability."
+      }
+      question "Why does an \"admin\" account shared by several technicians harm security?" {
+        - "because it slows down logins"
+        + "because an action can no longer be attributed to a person"
+        - "because Windows forbids shared accounts"
+        - "because it prevents backups"
+        explanation: "Logs record the account, not the person at the keyboard. With a shared account, traceability disappears, and the password circulates among several people. Each technician needs a named account."
+      }
+      question "Which command computes the SHA-256 hash of a file on Linux?" {
+        - "md5 file"
+        - "hash -256 file"
+        + "sha256sum file"
+        - "gpg --sha file"
+        explanation: "sha256sum (coreutils package) displays the SHA-256 hash. md5 is not the right command on Linux, and MD5 is no longer considered safe against deliberate tampering. The other two commands do not exist in this form."
+      }
+      question "Which algorithm does Get-FileHash use if you specify nothing?" {
+        - "MD5"
+        - "SHA-1"
+        + "SHA-256"
+        - "SHA-512"
+        explanation: "Get-FileHash uses SHA-256 by default; the -Algorithm option lets you choose another. MD5 and SHA-1 are still available but are no longer recommended for checking integrity against an attacker."
+      }
+      question "You download an ISO image and its hash from an unknown mirror, over HTTP. The hash matches. What can you conclude?" {
+        - "the image is authentic, since the hashes are identical"
+        + "only that the file was not damaged in transit, not that it is authentic"
+        - "that the image is encrypted"
+        - "that the image is free of viruses"
+        explanation: "If the attacker controls the mirror, they replace both the image and the hash. A hash gives a guarantee only if it comes from a trusted channel (official site over HTTPS, file signed by the publisher)."
+      }
+      question "A 2 GB file and a 2-byte file are run through SHA-256. What can be said about their hashes?" {
+        - "the big file's hash is much longer"
+        + "they have the same length: 256 bits, or 64 hexadecimal characters"
+        - "the small file's hash is empty"
+        - "their length is proportional to the file"
+        explanation: "A hash function produces a fixed-size hash. For SHA-256, 256 bits, shown as 64 hexadecimal characters, whatever the size of the input."
+      }
+      question "For a school's public website, which need is usually the lowest?" {
+        - "integrity"
+        - "availability"
+        + "confidentiality"
+        - "traceability of changes"
+        explanation: "Public pages are made to be read by everyone: their confidentiality hardly matters. Their integrity counts (a defaced page), as does the traceability of changes."
+      }
+      question "Why must server clocks be synchronized (NTP) for traceability?" {
+        - "to speed up backups"
+        + "to be able to compare and order events from several logs"
+        - "so that certificates are free"
+        - "because the firewall rejects machines without NTP"
+        explanation: "An investigation cross-checks the logs of the firewall, the server and the computer. If the clocks differ by several minutes, the order of events comes out wrong. A very wrong clock also breaks certificate checking, but that is not the main reason here."
+      }
+      question "A USB stick holding the list of students is lost. Which criterion is at stake first?" {
+        - "availability, because the stick is gone"
+        + "confidentiality, because anyone can read the data"
+        - "integrity, because the stick may be damaged"
+        - "none, if a copy exists elsewhere"
+        explanation: "If a copy exists, availability is not really affected. The danger is a third party reading the personal data. Encrypting the drive (BitLocker To Go, VeraCrypt, LUKS) would have prevented this risk."
+      }
+    }
+  }
+
+  module "vocabulaire-risque" {
+    title: "Chapter 2: vulnerability, threat, risk and exploit"
+    duration: "30min"
+    content: """
+### Four words that are often confused
+| Term | Simple definition | Example at school |
+|---|---|---|
+| **Vulnerability** | a weakness in an asset: software defect, bad configuration, bad practice | the web server has not been updated for two years; the Wi-Fi password is displayed in the lobby |
+| **Threat** | what can exploit a weakness: a source (an actor, an event) with an intention or a cause | a criminal group spreading ransomware; a curious student; a flood in the equipment room |
+| **Exploit** | the technical means (code, procedure) that takes advantage of a specific vulnerability | a public script that runs code remotely on the unpatched version of the web server |
+| **Risk** | the possibility that a threat exploits a vulnerability and causes damage, estimated by its likelihood and its severity | "ransomware gets in through the outdated web server and encrypts the school records data" |
+
+A vulnerability on its own does no damage. Neither does a threat on its own. **Risk** arises when they meet on an asset that has value. It is described as a scenario: *who* (threat source), *through what* (vulnerability), *what* (asset and CIAT criterion affected), *consequence*.
+
+### Estimating a risk
+The French reference method, **EBIOS Risk Manager** (ANSSI), estimates each scenario along two axes:
+• **severity**: how serious the consequences are if the scenario happens (from minor to critical)
+• **likelihood**: the chance that it happens (from unlikely to almost certain)
+
+Scenarios are placed on a severity × likelihood grid. In BTS courses, this is often simplified to a product: risk = severity × likelihood, each rated from 1 to 4. A risk rated 12 or 16 is treated first.
+
+### What to do about a risk?
+There are four possible responses:
+• **reduce**: add a measure (update, backup, or MFA, a second proof of identity at login) that lowers the likelihood or the severity
+• **transfer**: hand part of it to a third party (cyber insurance, a hosting provider under contract)
+• **avoid**: give up the risky activity (stop exposing a service to the Internet)
+• **accept**: decide, with full knowledge of the facts, to live with a low risk, and write it down
+
+The **residual risk** is what remains after the measures. It is never zero. Management must accept it explicitly: it is not for the technician to decide alone.
+
+### Known vulnerabilities: CVE and CVSS
+When a software vulnerability is made public, it receives a **CVE** identifier (Common Vulnerabilities and Exposures), of the form `CVE-year-number` (for example `CVE-2021-44228`, the Log4Shell vulnerability in the Java library Log4j). The CVE program is run by the American organization MITRE, with the support of the US agency CISA.
+
+Its technical severity is often rated with **CVSS** (Common Vulnerability Scoring System), from 0 to 10:
+| CVSS score | Severity |
+|---|---|
+| 0.0 | none |
+| 0.1 to 3.9 | low |
+| 4.0 to 6.9 | medium |
+| 7.0 to 8.9 | high |
+| 9.0 to 10.0 | critical |
+
+The CVSS score measures the **technical** severity of the vulnerability, not your risk: a vulnerability rated 9.8 in software you do not use does not concern you; one rated 6.5 in your Internet-facing VPN may be your priority. Here, the VPN lets you connect to the company network from outside through an encrypted connection.
+
+In France, **CERT-FR** (part of ANSSI) publishes security advisories and alerts on `cert.cyber.gouv.fr`. An alert warns of an immediate danger, often a vulnerability already being exploited: apply the patch (the vendor's fix) without delay or, if there is none yet, the workaround (a temporary protection).
+
+### A "zero-day" vulnerability
+A **zero-day** (0-day) is a vulnerability exploited before the vendor has released a patch. Updates do not protect against it; other protections limit the damage: accounts with few permissions, separate networks, monitoring, backups. This is the central argument for defense in depth (chapter 5).
+
+### Your turn
+1. For each item, say whether it is a vulnerability, a threat, an exploit or a risk: (a) "the `Teachers` network share is writable by all students"; (b) "a student can delete the exam papers that teachers have saved there"; (c) "a criminal group that sends malicious emails to schools"; (d) "a Metasploit module that targets a specific version of Samba" (Metasploit is a toolbox for testing attacks; Samba is file sharing software).
+2. Write two risk scenarios for a small business with 20 computers whose only server is a NAS (a box with disks that shares files over the network), reachable from the Internet for remote work. Rate severity and likelihood from 1 to 4, compute the product, and propose a response (reduce, transfer, avoid, accept) for each.
+3. A CERT-FR advisory concerns a CVSS 9.8 vulnerability in firewall software that the business does not use, and a CVSS 7.5 vulnerability in the NAS system. Which one do you handle first, and why?
+
+### Solution
+1. (a) vulnerability (a misconfiguration of permissions); (b) risk (a scenario with damage); (c) threat (a source that intends to do harm); (d) exploit (the technical means that exploits a specific vulnerability).
+2. Example:
+• Scenario 1: "an attacker exploits an unpatched vulnerability in the exposed NAS, encrypts the files and the backups stored on the NAS". Severity 4, likelihood 3, risk 12. Response: reduce (automatic updates, access only through a VPN with MFA, offline backup); you can also avoid it by removing the direct exposure to the Internet.
+• Scenario 2: "an employee's NAS password is one they also use elsewhere, and it has already been disclosed in a leak; an attacker logs in and copies the customer file". Severity 3, likelihood 3, risk 9. Response: reduce (MFA, unique password kept in a password manager, lockout after failures).
+3. The NAS vulnerability (7.5), because it affects equipment that is really there and exposed. The CVSS 9.8 score does not count if the software is not installed. Risk depends on the context, not only on the score.
+"""
+
+    quiz {
+      pick: 5
+      question "The Wi-Fi password is displayed in the reception area. What is this?" {
+        + "a vulnerability"
+        - "a threat"
+        - "an exploit"
+        - "a residual risk"
+        explanation: "It is a weakness (here a bad practice) that could be exploited. The threat would be the ill-intentioned person who takes advantage of it; the risk, the full scenario with its consequences."
+      }
+      question "What is an exploit?" {
+        - "a successful attack reported in the press"
+        - "antivirus software"
+        + "code or a procedure that takes advantage of a specific vulnerability"
+        - "a security audit report"
+        explanation: "An exploit is the concrete tool that exploits a given vulnerability, often for a specific version of a piece of software. It only makes sense if the vulnerability is present."
+      }
+      question "How is a risk estimated in EBIOS Risk Manager?" {
+        - "by the CVSS score of the vulnerability"
+        + "by its severity and its likelihood"
+        - "by the number of computers on the network"
+        - "by the price of the security measures"
+        explanation: "EBIOS RM assesses each scenario by the severity of its consequences and its likelihood. CVSS only rates the technical severity of a vulnerability, without taking your context into account."
+      }
+      question "Severity 3 and likelihood 4, on scales from 1 to 4. What is the risk level with the product rule?" {
+        - "7"
+        + "12"
+        - "34"
+        - "1"
+        explanation: "With the simplified rule risk = severity × likelihood, you get 3 × 4 = 12, out of a maximum of 16. It is a risk to treat as a priority."
+      }
+      question "Taking out cyber insurance is a way to:" {
+        - "reduce the risk"
+        + "transfer part of the risk"
+        - "avoid the risk"
+        - "remove the vulnerability"
+        explanation: "Insurance covers part of the financial consequences: it is a transfer. It does not prevent the attack and fixes no vulnerability, so it does not replace risk reduction measures."
+      }
+      question "What is residual risk?" {
+        - "the risk before any measure"
+        + "the risk that remains after the measures are applied"
+        - "a risk that has already happened"
+        - "a risk with zero severity"
+        explanation: "No measure removes a risk completely. What remains must be known and accepted by management, in writing."
+      }
+      question "What format does a public vulnerability identifier have?" {
+        - "CERTFR-2024-ALE-001"
+        + "CVE-2021-44228"
+        - "CVSS-9.8"
+        - "ISO-27001-A12"
+        explanation: "Public vulnerabilities have a CVE-year-number identifier. CERTFR-… denotes a CERT-FR advisory or alert, CVSS is a scoring system, ISO 27001 a standard."
+      }
+      question "A CVSS score of 7.5 corresponds to which severity?" {
+        - "medium"
+        + "high"
+        - "critical"
+        - "low"
+        explanation: "The CVSS scale: 0.1-3.9 low, 4.0-6.9 medium, 7.0-8.9 high, 9.0-10.0 critical. So 7.5 is high."
+      }
+      question "A vulnerability rated CVSS 9.8 targets software that is not in your fleet. What do you do?" {
+        - "you handle it before all others, because its score is the highest"
+        + "you note that it does not concern you and handle the vulnerabilities in your exposed software first"
+        - "you install the software so that you can patch it"
+        - "you disable the Internet as a precaution"
+        explanation: "CVSS measures the technical severity of a vulnerability, not your risk. Without the software, you have no vulnerability; priority goes to vulnerabilities in equipment that is really there and exposed."
+      }
+      question "What is a zero-day vulnerability?" {
+        - "a vulnerability fixed on the day it is discovered"
+        + "a vulnerability exploited before a patch from the vendor exists"
+        - "a vulnerability with no severity at all"
+        - "a vulnerability that only affects new systems"
+        explanation: "Zero-day means the defenders have had zero days to fix it. Updates are not enough; other layers (least privilege, segmentation, detection, backups) limit the damage."
+      }
+      question "Which organization in France publishes IT security advisories and alerts for everyone?" {
+        - "the CNIL"
+        + "CERT-FR, part of ANSSI"
+        - "Afnic"
+        - "Arcom"
+        explanation: "CERT-FR publishes advisories and alerts on cert.cyber.gouv.fr. The CNIL protects personal data, Afnic manages the .fr domain, Arcom regulates broadcasting and digital media."
+      }
+      question "A criminal group that sends malicious emails to schools is:" {
+        - "a vulnerability"
+        + "a threat source"
+        - "an exploit"
+        - "an accepted risk"
+        explanation: "It is an actor who intends to do harm: a threat source. It will look for vulnerabilities (gullible people, outdated computers) to reach its goals."
+      }
+      question "Who must accept the residual risk in an organization?" {
+        - "the technician who installed the measures"
+        - "the antivirus vendor"
+        + "management, which is responsible for the business"
+        - "nobody, it is accepted automatically"
+        explanation: "Accepting a risk is a decision that commits the organization. The technician explains and documents it, but it is management that decides and signs."
+      }
+    }
+  }
+
+  module "attaques-humaines" {
+    title: "Chapter 3: phishing and social engineering"
+    duration: "35min"
+    content: """
+### People, the first way in
+Many attacks do not begin with a technical vulnerability, but with a person who is pushed into acting: clicking, opening, typing a password, approving a bank transfer. This is **social engineering**: manipulating someone by playing on human reactions.
+
+| What it plays on | Typical wording |
+|---|---|
+| Urgency | "your account will be deleted within 24 hours" |
+| Authority | "this is management, I am counting on your discretion" |
+| Fear | "a fine of €135 is awaiting payment" |
+| Gain | "you are entitled to a refund of €287.50" |
+| Curiosity or trust | "here are the photos from the outing", sent from a hacked account you know |
+
+### Phishing
+**Phishing** is a message (email, text message, instant message, call) that imitates a trusted organization to make you enter login details or bank details on a fake site, or open an attachment that contains malware. Its variants:
+• **text message**: called smishing ("your parcel is on hold, pay €1.99")
+• **phone call**: vishing, often a fake bank adviser
+• **spear phishing**: a message prepared for a specific person, with their name, their job and real details
+• malicious **QR code** (quishing), stuck on a poster or sent in a PDF
+
+### Reading a web address without being fooled
+The real owner of a link is the **domain name** placed after `https://`, in the part that ends at the first `/`, `?` or `#`. Read it **from right to left**. Start with the ending, which can have several parts (`.com`, `.fr`, `.co.uk`). Add the name just before it: you have the real domain, for example `paypal.com`. Anything further left is a **subdomain**: the owner of the domain can write whatever they like there. In France, `.gouv.fr` also counts as an ending, reserved for the government: the real domain is then `impots.gouv.fr`.
+
+| Link | Real domain | Verdict |
+|---|---|---|
+| `https://www.impots.gouv.fr/accueil` | `impots.gouv.fr` | legitimate (the French tax website) |
+| `https://impots.gouv.fr.refund-case-file.com/login` | `refund-case-file.com` | trap: `impots.gouv.fr` is only a subdomain |
+| `https://ameli-fr.info/login` | `ameli-fr.info` | trap: looks like ameli.fr (the French health insurance site) |
+| `https://www.paypa1.com` | `paypa1.com` | trap: digit 1 in place of the letter l |
+
+The padlock (HTTPS) only proves that the connection is encrypted with the site shown, **not** that this site is honest: scammers get free certificates like everyone else.
+
+### Reading the headers of an email
+The displayed sender is easy to forge. The full headers (in Thunderbird: View > Message Source; in classic Outlook: File > Properties) tell you more. The `Authentication-Results` field, added by the receiving server, sums up the checks. A scammer can add a fake one: read only the one whose first word is exactly the name of your email service's server (here `mx.school.example`). A well-configured service removes any fake one that uses its name. In that field, look at the words after `spf=`, `dkim=` and `dmarc=`: `pass` means the check succeeded, `fail` that it failed, `none` that there was nothing to check:
+```text
+Authentication-Results: mx.school.example;
+       spf=fail (sender IP is 203.0.113.45) smtp.mailfrom=bank-example.fr;
+       dkim=none;
+       dmarc=fail action=quarantine header.from=bank-example.fr
+Return-Path: <contact@bank-example.fr>
+```
+• **SPF** checks that the sending server is authorized by the domain
+• **DKIM** checks a signature that the domain has put on the message
+• **DMARC** looks at the domain shown in `From`, the one you see. If neither SPF nor DKIM succeeds for that domain, it says what to do with the message (here `quarantine`: treat it as suspicious, usually in the spam folder)
+Here, SPF and DMARC fail for `bank-example.fr`: the message very probably does not come from the bank. Conversely, successful checks only prove that the message really comes from the domain shown; a scammer who owns `bank-examp1e.fr` will pass the checks for their own domain.
+
+### Social engineering without a computer
+• **CEO fraud** (a fake international transfer order): a fake executive asks the accounts department for an urgent, confidential bank transfer.
+• **Bank detail change fraud**: a fake supplier announces new bank details.
+• **Fake tech support**: a window locks the browser and shows a number to call; the "technician" asks to take control of the computer.
+• **Tailgating**: following someone who badges in to get into a room or building.
+The common defense: **check through another channel**, using contact details you already know (the internal directory, the number on the back of your bank card), never those given in the message.
+
+### What to do about a suspicious message?
+• Do not click, do not reply, do not open the attachment.
+• Report it. In France: email to **Signal Spam** (`signal-spam.fr`), text message by forwarding it to **33700**, fraudulent website to **Phishing Initiative**; in a company, to the IT department following the internal procedure.
+• If you have already typed a password: change it immediately, and everywhere you reused it, and turn on two-factor authentication. If you gave your bank card details: have the card blocked by your bank.
+• Keep the message as evidence in case you file a complaint.
+
+### Your turn
+1. Give the real domain and your verdict for: (a) `https://login.laposte.fr.parcel-tracking-update.net/`; (b) `https://moncompte.ameli.fr/`; (c) `https://www.education.gouv.fr@203.0.113.7/`; (d) `http://xn--pple-43d.com/` (displayed as `аpple.com` with a Cyrillic "а"). Two hints: in link (c), the server address comes after `@`. A name starting with `xn--` is the coded form of a name that contains letters other than a to z, for example é or letters of the Cyrillic alphabet, used for Russian.
+2. The secretary of the small business receives this email, apparently from the manager: "I am in a meeting and cannot take calls. The supplier below must be paid today, new bank details attached. Please be discreet." List the warning signs and what to do.
+3. Write three short rules to post in the staff room to reduce the risk of phishing.
+
+### Solution
+1. (a) `parcel-tracking-update.net`: trap, `login.laposte.fr` is only a prefix (`laposte.fr` is the French postal service); (b) `ameli.fr`: legitimate (`moncompte`, French for "my account", is a subdomain of `ameli.fr`); (c) the real host is `203.0.113.7`: everything before `@` is a user name that is ignored, it is a trap; (d) the real domain is `xn--pple-43d.com`, which can be displayed with a Cyrillic letter that looks like our "a", to imitate `apple.com`: trap.
+2. Signs: urgency, request for discretion, the requester cannot be reached, change of bank details, attachment. What to do: do not pay; call the manager on their usual number (not the one in the email); call the supplier using contact details you already have; keep the message and tell the IT service provider; check the headers (`Authentication-Results`, `Return-Path`). A written procedure, "every change of bank details is confirmed by phone, by two people", avoids this trap.
+3. Examples: "I read the domain from right to left before typing a password."; "An urgent request for money or login details is checked by phone, on a number I already know."; "I report every doubtful message to the internal address provided, even if I have already clicked: the sooner it is known, the less damage there is."
+"""
+
+    quiz {
+      pick: 5
+      question "What is the real domain of https://impots.gouv.fr.refund-case-file.com/login?" {
+        - "impots.gouv.fr"
+        - "gouv.fr"
+        + "refund-case-file.com"
+        - "login"
+        explanation: "A domain is read from right to left before the first /: here refund-case-file.com. impots.gouv.fr is only a subdomain chosen by the scammer to fool the eye."
+      }
+      question "What does the HTTPS padlock in the address bar prove?" {
+        - "that the site is official and honest"
+        + "that the connection is encrypted with the site whose name is shown"
+        - "that the site has been checked by ANSSI"
+        - "that the site contains no virus"
+        explanation: "The padlock guarantees encryption and the identity of the domain name shown, nothing more. A fake site gets a free certificate for its own domain in a few minutes."
+      }
+      question "What is phishing by text message called?" {
+        - "vishing"
+        + "smishing"
+        - "spoofing"
+        - "pharming"
+        explanation: "Smishing comes from SMS + phishing. Vishing uses voice (a call), spoofing means forging an address, pharming means redirecting a domain name to a fake site."
+      }
+      question "Where do you forward a fraudulent text message in France?" {
+        - "to 17"
+        + "to 33700"
+        - "to 3018"
+        - "to 112"
+        explanation: "The 33700 service collects unwanted or fraudulent text messages and calls free of charge. 17 and 112 are emergency numbers, 3018 is the national number against cyberbullying of young people."
+      }
+      question "An email shows spf=fail and dmarc=fail for your bank's domain. What do you conclude?" {
+        - "the message is genuine but badly configured, you can click"
+        + "the message was probably not sent by a server authorized by your bank"
+        - "the message is encrypted"
+        - "your mailbox has been hacked"
+        explanation: "SPF checks that the sending server is authorized by the domain, DMARC applies the policy of the domain shown. A double failure points to a likely forged sender."
+      }
+      question "A message passes SPF, DKIM and DMARC for the domain bank-examp1e.fr. Is it safe?" {
+        - "yes, the three checks prove that it is honest"
+        + "no, this only proves that it comes from this domain, which imitates the bank's"
+        - "yes, if the padlock is present"
+        - "no, because DKIM is obsolete"
+        explanation: "The checks verify the origin against the domain shown. The scammer who owns bank-examp1e.fr (with a digit 1) passes these checks for their domain: you must also read the name itself."
+      }
+      question "What is the main defense against CEO fraud?" {
+        - "install a newer antivirus"
+        - "reply to the email to ask for confirmation"
+        + "check the request through another channel, with a number you already know"
+        - "encrypt the accounts department's emails"
+        explanation: "Replying to the email means asking the scammer for confirmation. Calling back on a known number (internal directory) and double approval of transfers break the scenario."
+      }
+      question "In https://www.education.gouv.fr@203.0.113.7/, which host does your browser contact?" {
+        - "www.education.gouv.fr"
+        + "203.0.113.7"
+        - "education.gouv.fr and then 203.0.113.7"
+        - "none, the address is invalid"
+        explanation: "What comes before @ in a URL is a user name. The browser connects to the host placed after @, here 203.0.113.7. Recent browsers often warn you, but the trap still exists in tools and emails."
+      }
+      question "What is spear phishing?" {
+        - "phishing sent to millions of addresses"
+        + "phishing prepared for a specific person, with real details"
+        - "phishing by QR code"
+        - "a virus that spreads by USB stick"
+        explanation: "Spear phishing uses information about the victim (name, job, colleagues, projects) to be believable. It is rarer but succeeds much more often than a mass mailing."
+      }
+      question "You typed your email password on a fake site. What is the first action?" {
+        - "wait and see whether anything happens"
+        - "delete the phishing email so you no longer see it"
+        + "change that password, and everywhere it was reused, then turn on two-factor authentication"
+        - "uninstall the browser"
+        explanation: "The scammer can use the password within minutes. Change it right away and sign out all other devices; keeping the email provides evidence and helps the IT department."
+      }
+      question "A window locks your browser and shows 'Virus detected, call Microsoft support on 09…'. What is it?" {
+        - "a real Windows Defender alert"
+        + "a fake tech support scam"
+        - "a mandatory update"
+        - "a message from the internet provider"
+        explanation: "Microsoft never shows a number to call in a web page. Close the tab or the browser (with Task Manager if need be) and never let a stranger take control of the computer."
+      }
+      question "Which human reaction does 'your account will be deleted within 24 hours' play on?" {
+        - "gain"
+        - "curiosity"
+        + "urgency"
+        - "reciprocity"
+        explanation: "Urgency stops you from taking the time to check. It is the most common lever in phishing; a real service usually gives a reasonable deadline and known ways to contact it."
+      }
+      question "What is tailgating?" {
+        - "intercepting packets on a Wi-Fi network"
+        + "getting into a protected room by following an authorized person"
+        - "sending emails with a fake address"
+        - "guessing a password by repeated tries"
+        explanation: "Tailgating gets around physical access control by taking advantage of politeness (holding the door). The defense: everyone badges in, and visitors are escorted."
+      }
+    }
+  }
+
+  module "attaques-techniques" {
+    title: "Chapter 4: ransomware, brute force, man-in-the-middle and denial of service"
+    duration: "40min"
+    content: """
+### Ransomware
+**Ransomware** encrypts the files of a machine, then of the whole network it can reach, and demands a ransom (often in cryptocurrency) in exchange for the decryption key. Today's groups practice **double extortion**: they first copy the data, then threaten to publish it if the victim does not pay.
+
+Typical course of an attack on a small business or a local authority:
+1. **Entry**: malicious attachment, stolen password for remote access (RDP, VPN), unpatched vulnerability in an exposed device.
+2. **Installation and reconnaissance**: the attacker looks for administrator accounts, servers and above all **backups**.
+3. **Spread**: they move from machine to machine with the privileges obtained (lateral movement).
+4. **Destruction of the reachable backups**, then **encryption** of everything, often at night or over a weekend.
+
+Several days or weeks may separate entry from encryption. Monitored logs make it possible to stop the attack before the last step. The official advice (Cybermalveillance.gouv.fr, the French government's cyber assistance platform, and ANSSI) is **not to pay**: paying guarantees neither recovery nor non-publication, and it funds new attacks. The real protection is an **offline** backup that can be restored (chapter 8).
+
+### Brute force and its cousins
+• **Brute force**: trying every possible combination. Effective only against short secrets.
+• **Dictionary attack**: trying a list of likely passwords (`123456`, `qwerty`, `School2024!`).
+• **Password spraying**: trying **one** common password on **many** accounts, to stay under the lockout threshold of each account.
+• **Credential stuffing**: reusing user name and password pairs taken from leaks at other sites. It succeeds because many people reuse their passwords.
+
+**SSH** lets you control a server from a distance by typing commands. If anyone on the Internet can reach it, it can receive thousands of login attempts a day. This command reads today's SSH log, keeps the lines with a failed password and shows the last 3:
+```text
+$ sudo journalctl -u ssh --since today | grep "Failed password" | tail -3
+Nov 26 03:12:41 srv sshd[2210]: Failed password for invalid user admin from 203.0.113.50 port 51122 ssh2
+Nov 26 03:12:44 srv sshd[2212]: Failed password for root from 203.0.113.50 port 51188 ssh2
+Nov 26 03:12:47 srv sshd[2214]: Failed password for invalid user test from 203.0.113.50 port 51230 ssh2
+```
+In each line, look at the time, the account name tried and the address after `from`; ignore the rest. `invalid user` means that this account does not exist on the machine, or is not allowed to log in over SSH: here, the attacker is trying a list of names. Since Debian 12, the file `/var/log/auth.log` no longer exists by default, because rsyslog, the program that wrote it, is no longer installed. The system keeps its logs in the systemd journal, which you read with `journalctl`.
+
+On Windows, each failed logon creates event **4625** in the Security log, each successful one event **4624**, and a locked account event **4740**.
+
+### Man-in-the-middle
+The attacker places themselves **between** the victim and the service, reads what goes through and can modify it. Three words first. The **gateway** is the router that leads out to the Internet. A **MAC address** is the number of a network card. **ARP** is how a computer asks "which MAC address has this IP address?"; it believes the answer without checking. Common methods on a local network:
+• **ARP spoofing**: the attacker announces that the gateway's IP address matches their own MAC address; all outgoing traffic goes through them
+• **fake Wi-Fi access point** (evil twin) with the same name as the Wi-Fi of a school or a train station
+• **fake DHCP server** (DHCP is the service that gives computers their network settings): it hands out the attacker's machine as gateway and as DNS server, the server that translates names into IP addresses
+
+Clue on the victim's side: in the ARP table, the computer's list of known IP and MAC addresses (the MAC comes after `lladdr`), two different IP addresses (the gateway and another machine) show the **same MAC**.
+```text
+$ ip neigh
+192.168.10.254 dev eth0 lladdr 08:00:27:aa:bb:cc REACHABLE
+192.168.10.37  dev eth0 lladdr 08:00:27:aa:bb:cc STALE
+```
+Protection: encryption (**HTTPS**, SSH, VPN) makes the traffic unreadable to the attacker and any modification detectable, **provided you never accept a certificate warning**. On the network, the administrator can turn on two protections in the switches: DHCP snooping blocks fake DHCP servers, and Dynamic ARP Inspection blocks false ARP answers. WPA2/WPA3 Enterprise Wi-Fi gives each person their own login. With **HSTS**, once the browser knows that a site requires HTTPS, it refuses to switch back to unencrypted HTTP.
+
+### Denial of service (DoS) and its distributed version (DDoS)
+The goal is not to steal, but to **make a service unavailable** by exhausting it.
+| Type | Principle | Example |
+|---|---|---|
+| Volumetric | saturate the network link | thousands of hijacked machines (a botnet) send gigabits per second; amplification: small requests make badly configured DNS or NTP servers send large answers to the victim |
+| Protocol | exhaust the tables of a device or a system | SYN flood: to open a TCP connection, a computer first sends a request called SYN; the attacker sends thousands of them and never finishes opening the connections |
+| Application | exhaust the application | thousands of expensive searches per second on a website |
+
+A **DDoS** (distributed) comes from very many sources: blocking one IP address is not enough. A small organization cannot absorb a volumetric attack on its own; it relies on its hosting provider or a mitigation service, and prevents its own servers from being used for amplification (the DNS server that looks up answers for its computers should serve only its own network).
+
+Sign of a SYN flood on a Linux server: a large number of connections in the `SYN-RECV` state (SYN received, opening not finished). This command counts them:
+```text
+$ ss -Htn state syn-recv | wc -l
+4087
+```
+
+### Your turn
+The small business's Debian server, reachable over SSH from the Internet, has been slow since this morning. The first command counts failed password attempts, the second shows the three addresses with the most failures, and the third shows successful logins. You do not need to know how to write them, only to read the results:
+```text
+$ sudo journalctl -u ssh --since "1 hour ago" | grep -c "Failed password"
+5214
+$ sudo journalctl -u ssh --since "1 hour ago" | grep "Failed password" | grep -oE 'from [0-9a-f:.]+' | sort | uniq -c | sort -rn | head -3
+   4980 from 198.51.100.23
+    150 from 203.0.113.9
+     84 from 192.0.2.77
+$ sudo journalctl -u ssh --since "1 hour ago" | grep "Accepted"
+Nov 26 08:02:11 srv sshd[1201]: Accepted publickey for accounting from 192.168.10.21 port 50544 ssh2
+```
+1. What type of attack is this? Did it succeed?
+2. Which three addresses should you watch, and why is blocking only the first one not enough?
+3. Propose three lasting measures.
+4. On a Windows computer, which PowerShell command shows the last 10 failed logons? Replace each `___` with the right number (the event number is in the lesson), then run the command in PowerShell opened as administrator (in the Start menu, search for PowerShell, right-click it and choose "Run as administrator"): `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=___} -MaxEvents ___`
+
+### Solution
+1. A brute force or dictionary attack on SSH: more than 5,000 failures in one hour. The only accepted connection comes from an internal address (`192.168.10.21`) for the `accounting` account, with a **key** instead of a password (`publickey`). An SSH key is a pair of files: the private key stays secret on the user's computer, the public key is placed on the server. Here, nothing indicates that the attacker succeeded during that hour. Check that this connection was expected, then search for `Accepted` since this morning with `--since today`.
+2. `198.51.100.23` (4,980 attempts), `203.0.113.9` and `192.0.2.77`. Attackers often use several addresses; blocking one IP just moves the problem. You need measures that make the attempts useless.
+3. First measure: keys instead of passwords. From your Linux computer, create a key if needed (`ssh-keygen`), then install its public key on the server (`ssh-copy-id account@server`, with your own account and server). Check that you can log in without the account password. Only then disable password authentication (`PasswordAuthentication no` in `/etc/ssh/sshd_config`, check with `sudo sshd -t`, then `sudo systemctl reload ssh`, keeping a session open so you do not lock yourself out). Check the real setting: `sudo sshd -T | grep -i passwordauthentication` must show `no`. If it does not, look in the files of `/etc/ssh/sshd_config.d/`: one of them may still say `yes`. Change it to `no`, then type `sudo systemctl reload ssh` again: without this, the server keeps the old setting. The two other measures: do not expose SSH to the Internet, but make it reachable through a VPN; install fail2ban, which temporarily bans addresses after several failures (chapter 5).
+4. If there has been no failed logon, an error message says that no events were found: this is normal. The command, in PowerShell opened as administrator:
+```text
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 10
+```
+"""
+
+    quiz {
+      pick: 5
+      question "What is the double extortion practiced by ransomware groups?" {
+        - "encrypting the same files twice"
+        + "stealing the data before encrypting it, then threatening to publish it"
+        - "demanding two ransoms from two different people"
+        - "attacking both the computer and the phone"
+        explanation: "The attackers first copy the data, then encrypt it. Even with good backups, the victim then faces a threat of publication, and therefore a breach of confidentiality."
+      }
+      question "What do Cybermalveillance.gouv.fr and ANSSI advise about the ransom?" {
+        - "pay it quickly to limit the damage"
+        - "negotiate a discount before paying"
+        + "do not pay it"
+        - "pay it only if the backups are destroyed"
+        explanation: "Paying guarantees neither decryption nor non-publication, and it funds new attacks. You isolate, file a complaint, and restore from a clean backup."
+      }
+      question "Why do attackers look for the backups before launching the encryption?" {
+        - "to copy them and sell them first"
+        + "to destroy them and stop the victim from restoring without paying"
+        - "because they contain the passwords in clear text"
+        - "to speed up the encryption"
+        explanation: "A victim who can restore does not need to pay. That is why an offline copy, unreachable from the network, is essential."
+      }
+      question "An attacker tries 'Spring2025!' on the school's 400 accounts. What is this technique called?" {
+        - "brute force"
+        + "password spraying"
+        - "credential stuffing"
+        - "man-in-the-middle"
+        explanation: "A single likely password on many accounts: each account gets only one or two attempts and is not locked. Credential stuffing reuses pairs taken from leaks."
+      }
+      question "Which type of attack succeeds because the same password is reused on several sites?" {
+        - "denial of service"
+        - "ARP spoofing"
+        + "credential stuffing"
+        - "SYN flood"
+        explanation: "Username and password pairs stolen from one site are tried automatically on others. A unique password per site, stored in a password manager, defeats this attack."
+      }
+      question "In 'Failed password for invalid user admin from 203.0.113.50', what does invalid user mean?" {
+        - "the password is too short"
+        + "the account is unknown or not allowed"
+        - "the admin account is locked"
+        - "the IP address is banned"
+        explanation: "sshd says invalid user when the account name tried does not exist, or when the SSH configuration does not allow it. The attacker is going through a list of common names (admin, test, oracle…)."
+      }
+      question "On Debian 12, where do you read SSH login failures by default?" {
+        - "in /var/log/auth.log, which is always present"
+        + "with journalctl -u ssh, because rsyslog is no longer installed by default"
+        - "in /etc/ssh/sshd_config"
+        - "with the command last -f"
+        explanation: "Debian 12 no longer installs rsyslog, so /var/log/auth.log is not created. The messages from sshd are in the systemd journal. sshd_config is a configuration file, not a log."
+      }
+      question "Which Windows event ID corresponds to a failed logon?" {
+        - "4624"
+        + "4625"
+        - "4740"
+        - "4720"
+        explanation: "4625: failed logon. 4624: success. 4740: account locked. 4720: user account created."
+      }
+      question "In a computer's ARP table, the gateway and another machine have the same MAC address. What do you suspect?" {
+        - "a denial of service"
+        + "ARP spoofing"
+        - "ransomware"
+        - "a faulty DHCP server"
+        explanation: "The attacker announces their own MAC for the gateway's IP: outgoing traffic goes through them (man-in-the-middle attack). Two IPs sharing the same MAC, one of them the gateway, is a classic sign."
+      }
+      question "What does HSTS do?" {
+        - "it encrypts emails end to end"
+        + "it makes the browser use only HTTPS"
+        - "it blocks the IP addresses of botnets"
+        - "it replaces the site's certificate"
+        explanation: "With HSTS, the site tells the browser never to talk to it over HTTP again for a given period. An attacker in the middle can no longer downgrade the connection to HTTP."
+      }
+      question "A browser shows a certificate warning for your bank's site on a train station's Wi-Fi. What do you do?" {
+        - "you accept the exception, public Wi-Fi is often badly configured"
+        + "you refuse and leave this network, because someone may be intercepting the connection"
+        - "you clear the cache and then continue"
+        - "you switch to private browsing"
+        explanation: "A certificate warning on a well-known site is the typical symptom of interception. Accepting it gives the attacker the connection in clear text. Use mobile data instead."
+      }
+      question "Why is blocking a single IP address not enough against a DDoS?" {
+        - "because the firewall cannot block an address"
+        + "because the attack comes from a very large number of sources"
+        - "because DDoS attacks do not use IP"
+        - "because blocking always makes the attack worse"
+        explanation: "Distributed means that thousands of machines (a botnet) attack at the same time. Mitigation is needed upstream, at the hosting provider or a specialized service."
+      }
+      question "Many TCP connections stay in the SYN-RECV state on a server. Which attack is likely?" {
+        - "ARP spoofing"
+        - "credential stuffing"
+        + "a SYN flood"
+        - "phishing"
+        explanation: "The attacker sends SYNs without ever completing the handshake; the requests pile up in SYN-RECV. ss -tn state syn-recv lets you count them."
+      }
+    }
+  }
+
+  module "defense-profondeur" {
+    title: "Chapter 5: defense in depth on a computer and a server"
+    duration: "40min"
+    content: """
+### The principle
+No protection is perfect. **Defense in depth** means stacking several **independent** barriers, so that if one fails, the next one can still stop the attack. The idea comes from military fortification (moats, ramparts, keep), and the DCSSI (which became ANSSI in 2009) described it for information systems in a memo published in 2004.
+
+| Layer | Examples of measures |
+|---|---|
+| People and organization | awareness training, acceptable use policy, procedures (change of bank details, departure of an employee) |
+| Physical | locked equipment room, badges, protected cables and ports |
+| Network | firewall, network split into VLANs (separate networks on the same switches), separate guest Wi-Fi, VPN for remote access |
+| System | updates, named accounts, least privilege, antivirus or EDR (a tool that detects suspicious behavior), hardening (removing or closing what is not needed) |
+| Application | updates, MFA, checking what users type into forms |
+| Data | encryption, access permissions, offline backups |
+| Detection and response | centralized logs, alerts, incident procedure |
+
+Example: ransomware arrives in an attachment. The mail filter lets it through (first barrier failed), the user opens it (second barrier failed), but the antivirus may still stop it. If not, the ransomware can encrypt the user's files and the network share, even without administrator rights: the offline backup then allows a restore.
+
+### Four principles to apply everywhere
+• **Least privilege**: everyone gets only the permissions needed for their work. A teacher is not an administrator of their computer; a technician uses a normal account to read email and a separate administration account to administer.
+• **Attack surface reduction**: every unnecessary service is disabled, every unnecessary port is closed.
+• **Updates**: apply security patches quickly, first on whatever is exposed to the Internet (VPN, firewall, mail, website).
+• **Segmentation**: separate the networks (administration, students, guests, servers), so that one compromised machine cannot reach everything.
+
+ANSSI's **Guide d'hygiène informatique** (IT hygiene guide) gathers 42 measures of this kind; it is a good checklist for a small organization.
+
+### Putting it into practice on a Debian server
+A service that waits for connections is said to be **listening** on a **port**, a number that identifies the service on the machine (22 for SSH, 80 for a website). List the listening services (some columns are left out here):
+```text
+$ sudo ss -tulpn
+Netid State  Local Address:Port  Process
+tcp   LISTEN 0.0.0.0:22          users:(("sshd",pid=612,fd=3))
+tcp   LISTEN 0.0.0.0:3306        users:(("mariadbd",pid=701,fd=20))
+tcp   LISTEN 0.0.0.0:80          users:(("apache2",pid=820,fd=4))
+```
+Look at the address, the port after the `:` and the program name. `0.0.0.0` means "on all the IPv4 addresses of the machine"; `127.0.0.1` means "only from the machine itself". Here, the MariaDB database listens everywhere (`0.0.0.0:3306`) although only the website on the same machine uses it: it should be limited to `127.0.0.1` (MariaDB's `bind-address` option) or at least filtered.
+
+Automatic security updates:
+```bash
+sudo apt update && sudo apt upgrade
+sudo apt install unattended-upgrades
+sudo dpkg-reconfigure -plow unattended-upgrades
+```
+
+A simple firewall with ufw. These commands first block new connections from outside and allow those that the server starts itself. They then open two ports: SSH (port 22) only to the addresses 192.168.10.0 to 192.168.10.255, written `192.168.10.0/24`, and the website (port 80) to everyone. If ufw is already installed on the server, type `sudo ufw show added` first: the rules it shows stay in place, and may open other ports.
+
+Do not copy `192.168.10.0/24` as it is: replace it with the address you connect from, as the server sees it. To find it, connect to the server over SSH and type `echo $SSH_CONNECTION`: it is the first address shown. Then:
+• if this address is on your local network, allow the whole network: for 192.168.1.20, it is usually `192.168.1.0/24`
+• if the server is on the Internet, it is the public address of your connection: allow it alone, without `/24`
+
+Your address may change one day, and you could no longer log in. First check that you have another way in: the server's own screen and keyboard, or the hosting provider's web console.
+
+**Warning**: if you are connected over SSH, allow SSH **before** you enable the firewall, otherwise you lose control of the server.
+```bash
+sudo apt install ufw
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow from 192.168.10.0/24 to any port 22 proto tcp
+sudo ufw allow 80/tcp
+sudo ufw enable
+sudo ufw status verbose
+```
+
+### Putting it into practice on a Windows computer
+• A **standard** account for daily use; the administrator account only to install software.
+• Windows Update on, Microsoft Defender on. Check the state of Defender: `Get-MpComputerStatus | Select-Object AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureLastUpdated`. If another antivirus protects the computer, `False` is normal: check in Windows Security that it is active.
+• Windows Firewall enabled on all three profiles: `Get-NetFirewallProfile | Select-Object Name, Enabled`.
+• Disk encryption (BitLocker, or "Device encryption" on Windows Home) on laptops, for confidentiality in case of theft. Some Windows Home computers do not offer it: use an administrator account to check that it is on. Keep the recovery key (a 48-digit number that unlocks the disk) somewhere other than on that laptop, for example in your Microsoft account or on paper. Windows may ask for it, for example after a repair: without it, your data is lost.
+• Keep an eye on the list of local administrators: `Get-LocalGroupMember -Group "Administrators"` (on a French-language Windows: `Administrateurs`).
+
+### The detection layer: monitor and ban
+**fail2ban** reads the logs and uses the firewall to temporarily ban addresses that pile up failures. Since Debian 12, it must read the systemd journal:
+```text
+# /etc/fail2ban/jail.local
+[sshd]
+enabled  = true
+backend  = systemd
+maxretry = 5
+findtime = 10m
+bantime  = 1h
+```
+This means: 5 failures (`maxretry`) within 10 minutes (`findtime`) ban the address for 1 hour (`bantime`). fail2ban calls such a set of rules a **jail**; this one is named `sshd`. fail2ban slows attacks down; it replaces neither key authentication nor the VPN. It is one more layer.
+
+### Your turn
+The school has a Debian "intranet" server (internal website and MariaDB database). You have to harden it.
+1. Write the commands to: list the open ports, apply the updates and enable automatic security updates.
+2. Configure ufw to: deny everything incoming, allow SSH only from the administration VLAN `192.168.10.0/24`, allow HTTP (port 80) and HTTPS (port 443) from everywhere. In what order do you type the commands if you are connected over SSH?
+3. Install fail2ban for SSH and check that it works.
+4. For each layer in the table, name one measure that protects this intranet.
+
+### Solution
+1. `sudo ss -tulpn`; `sudo apt update && sudo apt upgrade`; `sudo apt install unattended-upgrades` then `sudo dpkg-reconfigure -plow unattended-upgrades` (answer Yes).
+2. Safe order: `sudo ufw default deny incoming`, `sudo ufw default allow outgoing`, `sudo ufw allow from 192.168.10.0/24 to any port 22 proto tcp`, `sudo ufw allow 80/tcp`, `sudo ufw allow 443/tcp`, and **only then** `sudo ufw enable`. Check with `sudo ufw status verbose`. If your computer is not in `192.168.10.0/24`, you will not be able to log in over SSH again, even if your current session stays open for a while: check your address first.
+3. `sudo apt install fail2ban python3-systemd`, create `/etc/fail2ban/jail.local` as above, `sudo systemctl restart fail2ban`, then `sudo fail2ban-client status sshd`: the output shows the number of failures seen and the list of banned addresses.
+4. Examples: people (acceptable use policy and awareness training for teachers), physical (server in a locked rack), network (server in a server VLAN, SSH limited to the administration VLAN), system (automatic updates, named administration account, `sudo` rather than `root`), application (MariaDB limited to `127.0.0.1`, updates to the website), data (daily backup of the database, offline copy), detection (fail2ban, logs kept).
+"""
+
+    codeblock "bash" {
+      title: "Quick check of a Debian server"
+      code: """
+sudo ss -tulpn                      # listening services, and on which address
+sudo ufw status verbose             # default policy and rules
+sudo fail2ban-client status sshd    # failures seen and banned addresses
+apt list --upgradable               # pending updates
+getent group sudo                   # accounts that can become administrator
+sudo journalctl -p warning --since today | tail -20   # today's warnings
+"""
+    }
+
+    quiz {
+      pick: 5
+      question "What is the principle of defense in depth?" {
+        - "install the best-performing antivirus on the market"
+        + "stack several independent barriers, so that if one fails, another still protects"
+        - "put all the servers in the basement"
+        - "encrypt all the hard drives"
+        explanation: "No measure is infallible. With several independent layers (people, network, system, data, detection), an attack has to get through all of them."
+      }
+      question "What does the principle of least privilege require?" {
+        - "give everyone administrator rights to avoid blockages"
+        + "give each person only the permissions needed for their work"
+        - "delete all administrator accounts"
+        - "change passwords every month"
+        explanation: "An account with few permissions limits the damage if it is compromised. Administrators use a normal account for daily work and a separate account to administer."
+      }
+      question "The output of ss -tulpn shows 0.0.0.0:3306 for mariadbd. What does this mean?" {
+        - "MariaDB is stopped"
+        + "MariaDB listens on all interfaces, but a firewall can still block access"
+        - "MariaDB only listens on the local machine"
+        - "MariaDB uses port 0"
+        explanation: "0.0.0.0 means all the IPv4 addresses of the machine. If only the local application uses it, limit listening to 127.0.0.1 (bind-address) or filter the port."
+      }
+      question "You are configuring ufw remotely over SSH. Which mistake cuts off your access?" {
+        - "allowing port 22 before ufw enable"
+        + "running ufw enable before you have allowed SSH"
+        - "running ufw status verbose"
+        - "allowing port 80"
+        explanation: "With a deny incoming policy, enabling ufw without a rule for SSH blocks your connection. Always allow SSH (and check your source address) before enabling."
+      }
+      question "Which command turns on automatic security updates on Debian?" {
+        - "sudo apt autoremove"
+        + "sudo dpkg-reconfigure -plow unattended-upgrades"
+        - "sudo systemctl enable apt"
+        - "sudo apt upgrade --auto"
+        explanation: "After you install the unattended-upgrades package, dpkg-reconfigure -plow unattended-upgrades turns on automatic installation. apt autoremove removes unused packages; the other two commands do not exist in this form."
+      }
+      question "What does fail2ban do?" {
+        - "it encrypts SSH connections"
+        - "it replaces the password with a key"
+        + "it bans addresses after too many failures"
+        - "it updates the Linux kernel"
+        explanation: "fail2ban watches the logs and adds temporary firewall rules against overly persistent addresses. It slows brute force down but replaces neither key authentication nor the VPN."
+      }
+      question "On Debian 12, why must you set backend = systemd for fail2ban's sshd jail?" {
+        - "because fail2ban only works with systemd-networkd"
+        + "because the sshd messages are in the journal"
+        - "because systemd bans the addresses itself"
+        - "because otherwise fail2ban bans everyone"
+        explanation: "Without rsyslog, /var/log/auth.log does not exist. fail2ban must read the systemd journal (with the python3-systemd package), otherwise the jail does not start or sees nothing."
+      }
+      question "A teacher uses an administrator account on their computer for daily work. What risk does this add?" {
+        - "none, if they have a good password"
+        + "malware opened by mistake can take control of the whole computer"
+        - "their computer will no longer get updates"
+        - "they will no longer be able to print"
+        explanation: "A program that is launched inherits the user's permissions. With a standard account, malware has more trouble disabling the protections or taking over the computer, but it can still damage the user's files."
+      }
+      question "How many measures does ANSSI's IT hygiene guide contain?" {
+        - "10"
+        - "20"
+        + "42"
+        - "100"
+        explanation: "ANSSI's IT hygiene guide gathers 42 measures (raise awareness, know your information system, authenticate, secure computers, the network, administration, mobile work, update, monitor). It is a good basis for a small organization."
+      }
+      question "Why separate the students' network from the administration's?" {
+        - "to double the Internet bandwidth"
+        + "to keep an attack from spreading"
+        - "because Wi-Fi requires it"
+        - "to remove the need for antivirus"
+        explanation: "Segmentation (VLANs, filtering between them) limits spread. It is a network layer of defense in depth."
+      }
+      question "Which PowerShell command checks that Windows Firewall is active on every profile?" {
+        - "Get-MpComputerStatus"
+        + "Get-NetFirewallProfile | Select-Object Name, Enabled"
+        - "netsh wlan show profiles"
+        - "Get-LocalGroupMember Administrators"
+        explanation: "Get-NetFirewallProfile lists the Domain, Private and Public profiles with their state. Get-MpComputerStatus concerns Defender, netsh wlan the Wi-Fi profiles, Get-LocalGroupMember the members of a group."
+      }
+      question "Where must security patches be applied first?" {
+        - "on the oldest computers"
+        + "on equipment exposed to the Internet"
+        - "on printers"
+        - "on test virtual machines"
+        explanation: "What is exposed to the Internet (VPN, firewall, mail, website) is attacked first and continuously, often a few days after a vulnerability is published. That is where a late update costs the most."
+      }
+    }
+  }
+
+  module "mots-de-passe" {
+    title: "Chapter 6: strong passwords and password managers"
+    duration: "35min"
+    content: """
+### What makes a password strong
+A password holds up when it is **unpredictable**. This is measured by **entropy**, in bits. The rule is simple: 1 more bit means twice as many possible passwords to try. For a password drawn **at random**: entropy = number of characters × bits per character. The bits per character depend on how many different symbols (N) you draw from. Read them in this table; the exact formula is log2(N), but you do not need it here.
+
+| Character set | N | Bits per character (approx.) |
+|---|---|---|
+| digits only | 10 | 3.32 |
+| lowercase letters | 26 | 4.7 |
+| lowercase + uppercase + digits | 62 | 5.95 |
+| + 37 special characters | 99 | 6.63 |
+
+Example calculations:
+• 12 characters drawn from 99: 12 × 6.63 ≈ **80 bits**
+• 14 characters drawn from 62: 14 × 5.95 ≈ **83 bits**
+• 8 characters from 99: only about 53 bits
+
+Warning: this calculation is valid only for a random draw. `School2025!` contains all four types of characters, but it is in every attack list: its real unpredictability is very low.
+
+### The CNIL recommendation (2022)
+The CNIL (the French data protection authority) published a recommendation on passwords in 2022 (decision no. 2022-100). It reasons in terms of entropy according to the context:
+| Situation | Minimum entropy | Accompanying measures |
+|---|---|---|
+| Password alone (forum, blog) | 80 bits | advice to the user |
+| Password + access restriction (email, company account, online shop) | 50 bits | delay after failures, limited number of attempts, or lockout (at most 10 failures) |
+| Password + hardware held by the user (bank card, SIM card) | 13 bits | lockout after 3 failures |
+
+Examples given for reaching 80 bits: **12 characters** mixing uppercase, lowercase, digits and special characters; **14 characters** with uppercase, lowercase and digits; a **passphrase of at least 7 words**.
+
+Other points of this recommendation:
+• no longer force **periodic renewal** for ordinary accounts (it leads to `Password1`, `Password2`…), but keep it for privileged accounts, and require a change in case of compromise
+• on the server side, never store a password **in clear text**: store only its hash (chapter 1). Nobody can calculate the password back from the hash, but an attacker who steals it can still try passwords one by one. So use a function that is slow on purpose, such as scrypt or Argon2: each try then takes time. Also mix in a **salt**, a random value different for each account, before computing the hash: two people with the same password then have different hashes
+
+### The passphrase
+A sequence of words drawn **at random** from a large list is long, strong and easy to type. With the dice method (diceware), a list of 7,776 words gives about 12.9 bits per word: 7 words ≈ 90 bits. A quotation or a well-known line of verse is worthless: it is in the attack dictionaries.
+```bash
+# Debian: 7 random words from an English dictionary (wamerican package)
+sudo apt install wamerican
+shuf --random-source=/dev/urandom -n 7 /usr/share/dict/american-english | tr '\n' ' '; echo
+```
+Avoid words with apostrophes or capitals if you have to type them often; what counts is the randomness of the draw and the number of words.
+
+### A different password for each account: the password manager
+Nobody can remember 80 unique passwords. A **password manager** generates them, stores them in an **encrypted** vault, and fills them in for you. You only remember one long, unique **master passphrase**, and you protect the vault with two-factor authentication when it is online.
+| Type | Examples | Advantage | Watch out for |
+|---|---|---|---|
+| Local, open source | KeePassXC | the encrypted file stays with you | backing up the `.kdbx` file is your responsibility |
+| Synchronized | Bitwarden, Proton Pass | available on all your devices | depends on a service and on the strength of the master password |
+| Built into the browser or system | Firefox, Chrome, Apple keychain | nothing to install | gives poor protection if the computer session is not locked |
+
+A good password manager **does not fill in** your login details automatically on `ameli-fr.info` when they are saved for `ameli.fr`: this is also a protection against phishing. If your manager does not offer to fill in on a page that looks like the right site, be suspicious.
+
+### Password leaks
+Databases from hacked sites circulate. The **Have I Been Pwned** service (`haveibeenpwned.com`) says whether an email address appears in a known leak; several password managers also check your passwords against leaks, without sending them in clear text. A password that appears in a leak must be changed everywhere it is used.
+
+### For administrators: limit the attempts
+On Windows, the lockout policy is read and set with `net accounts` (as administrator):
+```text
+C:\> net accounts
+...
+Lockout threshold:                                     10
+Lockout duration (minutes):                            10
+Lockout observation window (minutes):                  10
+```
+Here, 10 failures lock the account for 10 minutes. After 10 minutes without another failure, the counter resets to zero. In a company where Active Directory manages all the Windows accounts from one place, these values are set by Group Policy (GPO): Computer Configuration > Policies > Windows Settings > Security Settings > Account Policies > Account Lockout Policy.
+
+### Your turn
+1. Calculate the approximate entropy of: (a) a random 6-digit code; (b) 10 random lowercase letters; (c) 16 random characters from 62; (d) 6 words drawn at random from a list of 7,776. Which ones reach 80 bits?
+2. Rank these passwords from weakest to strongest, and explain: `Qwerty123!`, `horse-rain-staple-monday-storm-cup-piano` (drawn at random), `T7#qz!Lp2v` (drawn at random), `Sch00l2025`.
+3. Install KeePassXC, create a database protected by a 7-word passphrase, generate a 20-character password for a test account, and write down where the `.kdbx` file is and how you back it up.
+4. The small business currently requires "8 characters, changed every 30 days, no lockout". Propose a policy for email that complies with the CNIL recommendation.
+
+### Solution
+1. (a) 6 × 3.32 ≈ 20 bits; (b) 10 × 4.70 ≈ 47 bits; (c) 16 × 5.95 ≈ 95 bits; (d) 6 × 12.9 ≈ 77 bits. Only (c) exceeds 80 bits; (d) comes close, 7 words are enough.
+2. From weakest to strongest: `Sch00l2025` and `Qwerty123!` (predictable patterns: common word, substitution o→0, year, keyboard, present in attack dictionaries); then `T7#qz!Lp2v` (10 random characters from about 99: about 66 bits); then the 7-word random passphrase (about 90 bits if the list has 7,776 words).
+3. In KeePassXC: Database > New Database; choose the passphrase; add an entry and use the generator (length 20, all character types). The `.kdbx` file is where you saved it: it must be part of your 3-2-1 backups (chapter 8). Without this file or without the master passphrase, the passwords are lost.
+4. Example for email ("access restriction" case, 50 bits minimum): at least 12 characters with uppercase, lowercase and digits, or a passphrase of at least 5 random words, to be checked against a list of compromised passwords; no more periodic renewal for ordinary accounts, but a mandatory change in case of compromise; temporary lockout after 10 failures; passwords stored hashed with a salt; and, in addition, MFA (chapter 7). Administration accounts keep a regular renewal and a longer secret.
+"""
+
+    quiz {
+      pick: 5
+      question "What is the entropy of a password of 12 characters drawn at random from 99 symbols?" {
+        - "about 40 bits"
+        + "about 80 bits"
+        - "about 120 bits"
+        - "99 bits"
+        explanation: "log2(99) ≈ 6.63 bits per character; 12 × 6.63 ≈ 80 bits. This is one of the CNIL's examples for a password alone."
+      }
+      question "Why is 'School2025!' weak despite its four types of characters?" {
+        - "because it is too long"
+        + "because it follows a predictable pattern found in attack lists"
+        - "because the exclamation mark is forbidden"
+        - "because it contains no space"
+        explanation: "The entropy calculation assumes a random draw. A common word, a year and a final symbol are exactly what attack tools try first."
+      }
+      question "For a password alone, with no other measure, what minimum entropy does the CNIL recommend?" {
+        - "13 bits"
+        - "50 bits"
+        + "80 bits"
+        - "256 bits"
+        explanation: "80 bits if the password is the only protection, 50 bits with an access restriction (delay, lockout), 13 bits with hardware held by the user and lockout after 3 failures."
+      }
+      question "What example does the CNIL give of a passphrase equivalent to 80 bits?" {
+        - "at least 3 words"
+        - "at least 5 words"
+        + "at least 7 words"
+        - "at least 12 words"
+        explanation: "The recommendation cites a passphrase of at least 7 words, alongside 12 characters of four types or 14 characters with no special character required."
+      }
+      question "What has the CNIL recommended since 2022 about periodic password renewal for ordinary accounts?" {
+        - "make it mandatory every 30 days"
+        - "make it mandatory every 90 days"
+        + "no longer require it, except after a compromise, and keep it for privileged accounts"
+        - "replace it with a password shared by the whole team"
+        explanation: "Forced changes lead to predictable variations (Password1, Password2). The CNIL reserves them for privileged accounts and cases of compromise."
+      }
+      question "How should a site keep its users' passwords?" {
+        - "in clear text in a database protected by a firewall"
+        - "encrypted with a key stored on the same server"
+        + "transformed by a slow, one-way function, with a salt per account"
+        - "encoded in Base64"
+        explanation: "A function such as Argon2 or scrypt, with a unique salt, greatly slows down attempts if the database is stolen. A weak password is still dangerous. Base64 is only an encoding, instantly reversible."
+      }
+      question "What is the salt for when storing a password?" {
+        - "to encrypt the connection to the site"
+        + "to give identical passwords different hashes"
+        - "to shorten the password"
+        - "to replace two-factor authentication"
+        explanation: "The salt is a random value specific to each account, added before hashing. It prevents the use of precomputed tables and forces each account to be attacked separately."
+      }
+      question "What is the main advantage of a password manager?" {
+        - "it makes any backup unnecessary"
+        + "it allows a different password everywhere"
+        - "it prevents denial of service attacks"
+        - "it replaces the antivirus"
+        explanation: "A unique password per site defeats credential stuffing. The manager generates and remembers these passwords; only the master passphrase has to be memorized."
+      }
+      question "Your password manager does not offer to fill in your login details on a page that looks like your bank. What can you infer?" {
+        - "the manager is broken"
+        + "the page may be on another domain: check the address"
+        - "the bank has changed its password"
+        - "you should copy and paste the password by hand"
+        explanation: "Autofill is tied to the exact domain. No suggestion on a familiar page is a phishing signal; copying the password by hand would remove this protection."
+      }
+      question "A random 6-digit code has an entropy of about:" {
+        + "20 bits"
+        - "6 bits"
+        - "36 bits"
+        - "60 bits"
+        explanation: "log2(10) ≈ 3.32 bits per digit; 6 × 3.32 ≈ 20 bits, or a million combinations. That is enough only with hardware held by the user and lockout after a few attempts."
+      }
+      question "What does the Have I Been Pwned service check for an email address?" {
+        - "whether the mailbox contains a virus"
+        + "whether the address appears in known data leaks"
+        - "whether the current password is strong"
+        - "whether the address is blocked by spam filters"
+        explanation: "The service lists public leaks and shows which ones contain your address. You must then change the passwords concerned, and stop reusing them."
+      }
+      question "Which command displays the account lockout policy on a Windows computer?" {
+        - "ipconfig /all"
+        + "net accounts"
+        - "net user /lock"
+        - "gpupdate /force"
+        explanation: "net accounts displays (and sets) password lifetime, and the lockout threshold, duration and window. gpupdate applies Group Policy, it does not display the policy."
+      }
+      question "You use KeePassXC. What happens if you lose the .kdbx file without a backup?" {
+        - "the publisher can recover it from its servers"
+        + "all the passwords it contained are lost"
+        - "the file recreates itself at the next start"
+        - "you just need to type the master passphrase again"
+        explanation: "KeePassXC is local: the vault exists only in this file. It must be part of your backups, like any important file."
+      }
+    }
+  }
+
+  module "authentification-mfa" {
+    title: "Chapter 7: authentication and multi-factor authentication"
+    duration: "35min"
+    content: """
+### Identify, authenticate, authorize
+Three steps that are often confused:
+• **identification**: you say who you are (your user name, `l.martin`)
+• **authentication**: you prove it (password, code, fingerprint)
+• **authorization**: the system decides what you are allowed to do (read a given directory, administer a given server)
+Strong authentication is useless if the authorizations are too broad, and vice versa.
+
+### The three families of factors
+| Factor | What it is | Examples |
+|---|---|---|
+| **Knowledge** | what you know | password, PIN, answer to a question |
+| **Possession** | what you have | phone with an authenticator app, FIDO2 security key, smart card |
+| **Inherence** | what you are | fingerprint, face |
+
+**Multi-factor authentication** (MFA) combines at least **two factors from different families**. A password plus a PIN are two items from the same family (knowledge): that is **not** MFA. When there are exactly two factors, it is also called two-factor authentication or 2FA.
+
+Why it works: a password stolen through phishing or found in a leak is no longer enough, the attacker must also get past the second factor. The recommendations of ANSSI and Cybermalveillance.gouv.fr place MFA among the first measures, with priority on email, remote access (VPN, remote desktop) and administration accounts.
+
+### Second factors, from weakest to strongest
+| Method | How it works | Weaknesses |
+|---|---|---|
+| Code by text message (SMS) | a code is sent to the phone number | hijacking of the line (fraudulent SIM card swap, SIM swapping); the code can be typed into a fake site |
+| Notification to approve | the phone app asks "Is this you?" | **MFA fatigue**: the attacker sends request after request until the victim is tired and accepts; countermeasure: entering a number shown on the screen |
+| TOTP code | an app (Aegis, FreeOTP, Google Authenticator, Microsoft Authenticator…) computes a code that changes every 30 seconds | the code can still be stolen by a fake site that relays it at once (proxy attack) |
+| FIDO2 key / passkey | the site sends a random question (a challenge); the physical key or the phone answers with a proof (a signature) that is valid only for this site's **domain name**. A passkey can be stored on your phone, computer or security key | the fake site has another domain: the key refuses to sign. Resists phishing |
+
+### How a TOTP code works
+TOTP (Time-based One-Time Password, RFC 6238) starts from a **shared secret** between the service and your app, transmitted only once by a QR code at activation. Every 30 seconds (the RFC's default value), both do the same calculation with the secret and the current time, and get a code. The two codes are identical if the clocks are roughly on time: that is why a badly set phone produces codes that are rejected.
+
+You can see this on Linux with a **demonstration** secret:
+```text
+$ sudo apt install oathtool
+$ oathtool --totp -b JBSWY3DPEHPK3PXP
+492039
+```
+`492039` is an example. Your code depends on the time and changes every 30 seconds; a TOTP app that has scanned the same secret displays the same one. Never paste a real account secret into a command: it would stay in the shell history.
+
+### Backup codes
+At activation, most services provide single-use **recovery codes**. They let you log in if the phone is lost. Keep them somewhere other than the phone: in your password manager or printed and stored in a safe place (always print the codes of the password manager itself: if they are only in its vault, you cannot reach them without your phone). Without them, losing the phone can mean losing the account for good.
+
+### For administrators
+• Turn on MFA first for administration accounts, email and remote access.
+• Prefer FIDO2 keys or passkeys for administrators, TOTP for others, SMS as a last resort.
+• Plan a recovery procedure that is not itself a weak point (no reset after just a phone call).
+• Watch for logins refused at the second factor: a correct password followed by a refused second factor can mean that an **attacker already knows the password**. If the user did not make this attempt, the password must be changed.
+
+### Your turn
+1. For each combination, say whether it is MFA: (a) password + secret question; (b) smart card + PIN; (c) fingerprint + password; (d) password + code received by text message; (e) two different passwords.
+2. Turn on two-factor authentication with a TOTP app on one of your personal accounts (email or social network). Write down where you keep the backup codes.
+3. At 11 p.m., a teacher receives about ten "Do you approve this sign-in?" notifications that they did not request. What happened, what should they do, and which configuration avoids this scenario?
+4. Explain in three sentences why a FIDO2 key protects against a fake site while a TOTP code does not.
+
+### Solution
+1. (a) no: two knowledge factors; (b) yes: possession + knowledge; (c) yes: inherence + knowledge; (d) yes: knowledge + possession (the phone), even though SMS is the weakest method; (e) no: the same family twice.
+2. In the account's security settings: "Two-factor authentication" > "Authenticator app", scan the QR code, enter the code shown to confirm. Keep the backup codes in your password manager or on paper in a safe place, not as a photo on the phone.
+3. Someone knows their password and is trying to sign in: they are counting on MFA fatigue. The teacher denies every request, changes their password immediately, and tells the IT department. The countermeasure is entering a number shown on the sign-in screen (number matching), or better, a FIDO2 key.
+4. A TOTP code does not depend on the site where you type it: a fake site can receive it and replay it at once on the real one. A FIDO2 key signs a challenge that includes the site's domain name. On a fake domain, the signature is refused or cannot be used on the real site.
+"""
+
+    quiz {
+      pick: 5
+      question "What are the three families of authentication factors?" {
+        - "user name, password, PIN"
+        + "knowledge, possession, inherence"
+        - "SMS, email, call"
+        - "identification, authentication, authorization"
+        explanation: "What you know, what you have, what you are. Identification, authentication and authorization are three different steps, not families of factors."
+      }
+      question "Is a password followed by a PIN multi-factor authentication?" {
+        - "yes, because there are two secrets"
+        + "no, because both belong to the same family: knowledge"
+        - "yes, if the PIN has 6 digits"
+        - "no, because a PIN is not a factor"
+        explanation: "MFA requires factors from different families. An attacker who has phished one can phish the other in the same way."
+      }
+      question "Which second factor method resists phishing by a fake site?" {
+        - "code by text message"
+        - "TOTP code"
+        - "secret question"
+        + "FIDO2 key or passkey"
+        explanation: "A FIDO2 key signs a challenge tied to the domain name: on a fake domain, its response cannot be used to log in to the real site. SMS or TOTP codes can be typed into the fake site and then relayed."
+      }
+      question "How often does a TOTP code change by default?" {
+        - "every 10 seconds"
+        + "every 30 seconds"
+        - "every 60 seconds"
+        - "every 300 seconds"
+        explanation: "RFC 6238 sets a default time step of 30 seconds, which almost all apps use. The service often accepts one step of difference to tolerate a slight clock drift."
+      }
+      question "Why does a phone whose clock is 5 minutes fast produce TOTP codes that are rejected?" {
+        - "because the shared secret expires"
+        + "because the code depends on the time"
+        - "because the QR code is out of date"
+        - "because TOTP codes are sent by text message"
+        explanation: "TOTP combines the secret and the current time. With a 5-minute difference, the phone computes the code of an interval that the service does not tolerate. Turn on automatic time."
+      }
+      question "What is MFA fatigue?" {
+        - "forgetting the PIN often"
+        + "endless requests to approve a sign-in"
+        - "wear on the phone's battery"
+        - "the expiry of backup codes"
+        explanation: "The attacker already knows the password and triggers a burst of notifications, until the victim is tired and accepts one. Entering a number shown on the screen or using a FIDO2 key defeats this attack."
+      }
+      question "Which weakness specific to SMS codes does a fraudulent SIM swap exploit?" {
+        - "the text message is sent in clear text over the Internet"
+        + "the attacker gets a SIM card with your number and receives your codes"
+        - "the text message contains your password"
+        - "the SMS code never changes"
+        explanation: "By posing as you with the carrier, the attacker has your number moved to their SIM. They then receive all the codes. That is why SMS is the weakest second factor."
+      }
+      question "What are the recovery codes provided when you turn on MFA for?" {
+        - "to replace the password permanently"
+        + "to log in once if the second factor is lost"
+        - "to turn off MFA for all users"
+        - "to reset the phone"
+        explanation: "Each code is used once, if the phone or the key is lost. Keep them somewhere other than the phone, otherwise they disappear with it."
+      }
+      question "A log shows a correct password followed by a refused second factor, from an unknown country. What do you conclude?" {
+        - "MFA is badly configured"
+        + "an attacker may know the password: ask the user"
+        - "the user has forgotten their password"
+        - "it is a denial of service"
+        explanation: "First ask the user whether it was them. If not, the first barrier has fallen and only MFA held: change the password and find out where it leaked (phishing, reuse)."
+      }
+      question "Which step decides what you are allowed to do once logged in?" {
+        - "identification"
+        - "authentication"
+        + "authorization"
+        - "traceability"
+        explanation: "Authorization applies the permissions of the authenticated account. Identification states who you are, authentication proves it, traceability records what you do."
+      }
+      question "On which accounts should a small business turn on MFA first?" {
+        - "the guest accounts of the Wi-Fi"
+        + "administration accounts, email and remote access"
+        - "printer accounts"
+        - "disabled accounts"
+        explanation: "These are the most targeted accounts and the ones whose compromise opens the most doors. Email also makes it possible to reset the passwords of other services."
+      }
+      question "How is the TOTP secret usually passed to the phone app?" {
+        - "by a text message at every login"
+        + "only once, by a QR code displayed at activation"
+        - "it is computed from the phone number"
+        - "it is sent by email every day"
+        explanation: "The QR code contains the shared secret. After that, the phone and the service each compute the codes without communicating. This QR code must never be shared or photographed."
+      }
+    }
+  }
+
+  module "sauvegardes" {
+    title: "Chapter 8: 3-2-1 backups and restoring"
+    duration: "35min"
+    content: """
+### A backup only exists if it can be restored
+The backup is the last barrier against ransomware, disk failure, theft or human error. A copy you have never tried to restore is only a hope.
+
+### The 3-2-1 rule
+Recommended by ANSSI (guide "Fundamentals: IT backup", ANSSI-BP-100) as well as by the CNIL:
+• **3** copies of the data: the original and two backups
+• on **2** different media (server disk and NAS, NAS and tape, disk and online storage…)
+• including **1** kept **offline** (disconnected from the network) and off-site
+
+Why offline: ransomware encrypts everything it can reach with the privileges it has stolen, including a NAS mounted as a network drive. A copy on an unplugged disk, on a removed tape, or on **immutable** storage (which forbids any change for a set period) escapes it. Vendors' recommendations sometimes go as far as "3-2-1-1-0": one more copy that is offline or immutable, and **zero** errors during restore tests.
+
+Synchronization (OneDrive, Dropbox, a mirror) **is not** a backup: if a file is encrypted or deleted, synchronization propagates the encryption or the deletion. A backup keeps **versions** over time.
+
+### How much to lose, how long to be down?
+Two figures guide the backup plan. They are decided with management:
+• **RPO** (Recovery Point Objective): the maximum amount of data you accept losing, expressed as a length of time. With a backup every night, you can lose up to 24 hours of work: this fits an RPO of 24 hours.
+• **RTO** (Recovery Time Objective): the maximum acceptable length of interruption before the service restarts. Restoring 2 TB from slow online storage can take several days.
+
+### Full, incremental, differential
+| Type | What is copied | Restore |
+|---|---|---|
+| Full | everything | the simplest: a single backup |
+| Incremental | what has changed since the last backup, whatever its type | the full one + **all** the following incrementals |
+| Differential | what has changed since the last **full** one | the full one + the **last** differential |
+
+A common example: full on Sunday, incremental on each of the other evenings, with a **retention** of several weeks (how long you keep the backups) so that you can go back to before an infection that went unnoticed. Suppose the disk fails on Thursday morning. With incrementals, you restore Sunday's full backup, then Monday's, Tuesday's and Wednesday's. With differentials, you restore Sunday's full backup, then only Wednesday's.
+
+### Example on Linux
+A dated archive of the documents, with its hash, then a copy to an external disk that you unplug afterwards. What the commands do:
+• `f=` stores the name of the archive, and in the next lines `$f` stands for this name. `$(date +%F)` puts today's date in it: a second backup on the same day replaces the first one
+• `touch` creates the empty file and `chmod 600` keeps it for the root account only, before the data goes in. On the USB disk this is not enough: only encryption of the disk protects the data if it is stolen
+• `tar -czf` packs a directory into this file and compresses it; `-C /srv share` means the directory `/srv/share`
+• `&&` means: run what follows only if this command succeeded. If `tar` shows an error, the archive may be incomplete, so nothing is copied to the disk: fix the problem, then run all the commands again
+• `sha256sum` computes the hash, and `tee` saves it in a `.sha256` file
+• `rsync -a` copies today's archive and its hash to the disk
+• later, for the restore test, `tar -xzf` unpacks the file. With `sudo`, the files keep their owner and basic permissions
+
+Replace `-C /srv share` with your own directory (for `/home/liz/documents`, write `-C /home/liz documents`), and `/mnt/usb` with the directory where your USB disk is mounted (where its files appear):
+```bash
+sudo mkdir -p /srv/backups
+cd /srv/backups &&
+f=docs-$(date +%F).tar.gz &&
+sudo touch $f && sudo chmod 600 $f &&
+sudo tar -czf $f -C /srv share &&
+sudo sha256sum $f | sudo tee $f.sha256 &&
+# USB disk mounted on /mnt/usb
+# mountpoint checks that the disk is mounted; if it is not, nothing is copied
+mountpoint -q /mnt/usb && sudo rsync -a $f $f.sha256 /mnt/usb/backups/
+sudo umount /mnt/usb    # if no error message appeared, unplug the disk
+```
+The `--delete` option of rsync removes from the destination whatever has disappeared from the source: useful for a mirror, dangerous for a backup, because an accidental or malicious deletion spreads. Do not use it here.
+
+The restore test, in a separate directory:
+```bash
+# after plugging the disk back in and remounting it on /mnt/usb
+cd /mnt/usb/backups &&
+sudo sha256sum -c docs-2026-11-26.tar.gz.sha256 &&     # use the date of your backup; expected: docs-2026-11-26.tar.gz: OK
+mkdir ~/restore-test &&     # for each test, a directory that does not exist yet
+sudo tar -xzf /mnt/usb/backups/docs-2026-11-26.tar.gz -C ~/restore-test &&
+sudo ls -R ~/restore-test | head
+```
+
+### Example on Windows
+• **File History** (Control Panel > System and Security > File History) keeps versions of your folders on an external disk.
+• On the command line, `robocopy` copies a folder. First create the folder `E:\Backup`, otherwise the command fails:
+```text
+robocopy C:\Users\student\Documents E:\Backup\Documents /E /XJ /R:1 /W:1 /LOG:E:\Backup\robocopy.log
+```
+Before you run it:
+• replace the source, destination and log paths with your own. If OneDrive backs up your folders, your documents are often in `C:\Users\student\OneDrive\Documents`
+• put quotation marks around a path that contains a space
+• use a new folder for each backup, for example `E:\Backup\Documents-2026-11-26`. In the same folder, a new copy replaces the old files with the changed ones, even those changed by ransomware
+
+The options: `/E` includes the subfolders, `/XJ` skips junctions (Windows links to other folders, often hidden, which cause access denied errors), `/R:1 /W:1` means one retry after one second if a file is locked, and `/LOG` writes a report.
+
+Afterwards, check in the report that your files were copied and that none has failed. Then unplug the disk: ransomware can also encrypt the older copies on a disk that stays connected.
+
+The `/MIR` (mirror) option removes from the destination the files that are absent from the source: like `--delete`, it propagates deletions and does not replace a versioned backup.
+
+### Your turn
+The small business with 20 computers has a file server (400 GB) and a NAS in the same room, mounted as network drive `S:` on all the computers, which receives a copy every night with `robocopy /MIR`. The manager thinks that "the backups are done".
+1. List the weaknesses of this setup against ransomware, a fire and an accidental deletion discovered after 10 days.
+2. Propose a realistic 3-2-1 plan, with the frequency, retention, RPO and RTO.
+3. Write a monthly restore test procedure in 5 steps.
+4. On Linux, back up a test directory with `tar` and `sha256sum`, copy it to a USB stick, then restore it into another directory and compare.
+
+### Solution
+1. Ransomware: the NAS is mounted as a network drive on all the computers, it will be encrypted with the rest. Fire: everything is in the same room. Deletion discovered late: `/MIR` already removed the file from the NAS the following night, and there are no versions. And no restore has ever been tested.
+2. Example: copy 1 = the server; copy 2 = the NAS, **not mounted** on the computers, fed by backup software with a dedicated account, incremental backup every night, 30-day retention, read-only snapshots; copy 3 = an encrypted external disk, full every Friday, taken out of the office in rotation with a second disk (one disk always offline and off-site), or immutable online storage. Target RPO: 24 hours. But a fire destroys both the server and the NAS: if copy 3 is the weekly disk, only last Friday's backup is left, and up to a week's work is lost. To meet the 24-hour target even then, back up off-site every night. Target RTO: one day for everyday files.
+3. (1) pick a file, a folder and a date at random; (2) restore to a test location, never over the original; (3) check integrity (hash, opening the files); (4) measure the restore time; to check the RTO, also measure the time between a simulated failure and the moment when everyone can open their everyday files again, for example once a year; (5) record the result, the date and the name of the person in the test log, and fix any gap.
+4. `tar -czf test.tar.gz test-directory`, `sha256sum test.tar.gz > test.tar.gz.sha256`, copy both files to the stick, then from the stick: `sha256sum -c test.tar.gz.sha256` (expected: `test.tar.gz: OK`), `mkdir restore && tar -xzf test.tar.gz -C restore`, and `diff -r ~/test-directory restore/test-directory` (if `test-directory` is in your home directory; no output: the two are identical).
+"""
+
+    quiz {
+      pick: 5
+      question "What does the 3-2-1 rule mean?" {
+        - "3 backups a day, 2 a week, 1 a month"
+        + "3 copies, on 2 different media, including 1 offline and off-site"
+        - "3 servers, 2 NAS, 1 online storage"
+        - "3 disks in RAID, 2 power supplies, 1 UPS"
+        explanation: "The 3-2-1 rule, recommended by ANSSI and the CNIL: the original and two copies, on two different media, one of them offline and off-site. Offline, it is safe from ransomware; off-site, it is safe from fire and theft."
+      }
+      question "Why does a NAS mounted as a network drive on all computers protect poorly against ransomware?" {
+        - "because NAS devices cannot store large files"
+        + "because ransomware can encrypt the files that the user can modify on it"
+        - "because the NAS is too slow"
+        - "because the NAS has no antivirus"
+        explanation: "Malware sees a mounted network drive as an ordinary folder. The copy must be out of reach of the computers: dedicated account, read-only snapshots, offline copy."
+      }
+      question "Is OneDrive synchronization a backup?" {
+        - "yes, because the files are in the cloud"
+        + "not on its own, because it propagates deletions and encrypted files"
+        - "yes, if the subscription is paid"
+        - "no, because OneDrive does not copy documents"
+        explanation: "Synchronization reproduces the current state, mistakes included. Some services keep a limited version history, but a real backup keeps versions under your control and an offline copy."
+      }
+      question "A backup runs without errors every night at 10 p.m. How many hours of work could be lost at most?" {
+        - "22 hours"
+        + "24 hours"
+        - "1 hour"
+        - "it depends on how long the restore takes"
+        explanation: "This is the figure to compare with the RPO, the maximum loss that you accept, as a length of time. With one backup every 24 hours, an incident just before 10 p.m. loses almost 24 hours of work. The restore time corresponds to the RTO."
+      }
+      question "What does the RTO measure?" {
+        - "the amount of data lost"
+        + "the longest acceptable interruption"
+        - "the number of backup copies"
+        - "the size of the backup disk"
+        explanation: "The RTO sets the acceptable time to get the service running again. It guides the choice of medium: restoring terabytes from the Internet can take days."
+      }
+      question "To restore with an incremental strategy, what do you need?" {
+        - "only the last incremental"
+        + "the last full backup and all the incrementals that follow it"
+        - "only the last full backup and the last incremental"
+        - "all the full backups since the beginning"
+        explanation: "Each incremental holds only the changes since the previous backup: you need the whole chain. With differentials, the full one and the last differential are enough."
+      }
+      question "What is the danger of robocopy's /MIR option or rsync's --delete for a backup?" {
+        - "they slow the copy down a lot"
+        + "they also delete files from the copy"
+        - "they encrypt the copied files"
+        - "they copy only hidden files"
+        explanation: "A mirror reproduces deletions. A file erased by mistake or by an attacker also disappears from the copy at the next run."
+      }
+      question "Why keep several weeks of backups (retention)?" {
+        - "to fill the disk space"
+        + "to go back to a state from before an infection or a mistake discovered late"
+        - "because the law requires exactly 30 days"
+        - "to speed up restores"
+        explanation: "An infection or a deletion can go unnoticed for several days. If only the previous day's backup exists, it already contains the problem."
+      }
+      question "How do you check that an archive copied to an external disk has not been altered?" {
+        - "by looking at its modification date"
+        + "by comparing its SHA-256 hash with the one computed at backup time"
+        - "by checking that its size is not zero"
+        - "by opening it in a text editor"
+        explanation: "sha256sum -c compares the current hash with the recorded one. A difference of a single byte is detected; the date or the size do not guarantee it."
+      }
+      question "Where should a restore test be done?" {
+        - "over the original files, to save space"
+        + "in a separate location, to compare without risk"
+        - "on the director's computer"
+        - "in the recycle bin"
+        explanation: "Restoring over the original can overwrite recent data if the backup is old or damaged. Restore elsewhere, compare, measure the time."
+      }
+      question "What is immutable storage?" {
+        - "storage that can never be read"
+        + "storage that blocks changes for a set time"
+        - "a disk that never fails"
+        - "storage without encryption"
+        explanation: "In the strictest mode, even an administrator cannot change or delete the data before the period ends. Check this point: some services also have a mode that an administrator can bypass. The strict mode protects backups against an attacker who tries to destroy them."
+      }
+      question "A fire destroys the server room that holds the server and the backup NAS. Which principle was not followed?" {
+        - "encrypting the backups"
+        + "an off-site copy"
+        - "incremental backup"
+        - "RAID"
+        explanation: "The 1 of the 3-2-1 rule: one copy in another place, safe from local disasters (fire, flood, theft)."
+      }
+    }
+  }
+
+  module "incident-legal" {
+    title: "Chapter 9: responding to an incident and staying within the law"
+    duration: "40min"
+    content: """
+### The right reflexes, in order
+On a Friday at 5 p.m., several computers in the small business show a ransom note and the files on the server have an unknown extension. What matters now is the order of actions. According to the quick-response sheets of Cybermalveillance.gouv.fr:
+1. **Isolate**: disconnect the affected machines from the network (network cable, Wi-Fi turned off), cut the Internet access if the attack is spreading, unplug any backups that are still connected.
+2. **Do not power off** the affected machines: their memory holds traces that are useful to the investigation. If encryption is still under way, you can consider hibernating them. Do not turn on machines that were off either: they may have been spared.
+3. **Raise the alarm and get help**: the person in charge, the IT service provider, and the public platform.
+4. **Do not pay the ransom.**
+5. **Preserve the evidence**: logs, ransom note, a few encrypted files, a copy of the disks if possible with the help of a professional. Keep an **incident log**: a timestamped record of every observation and every action.
+6. **File a complaint** (police station, gendarmerie, or in writing to the public prosecutor) before reinstalling.
+7. **Report**: to the insurer if there is a cyber insurance contract (in some countries, you must file a complaint with the police to receive compensation: in France, the law gives the business or nonprofit 72 hours after discovering the attack; in Switzerland, some contracts require a complaint after a ransomware attack); to the **CNIL** if personal data is affected (stolen, sent to the wrong person, lost, changed or locked) and this may harm people, **within 72 hours if possible**.
+8. **Understand, clean up, rebuild**: find the way in, reinstall, fix the vulnerability, change all the passwords from a clean computer, restore from a clean backup, then watch closely.
+
+Common mistakes: powering everything off "to stop the attack" (you lose the traces in memory), reinstalling right away (you erase the evidence and do not know how the attacker got in, so they will come back), restoring a backup without checking that it dates from before the intrusion.
+
+### Where to find help
+These services are French; other countries have their own.
+• **Cybermalveillance.gouv.fr**: national assistance scheme (run by the public interest group ACYMA since 2017) for individuals, companies, nonprofits and local authorities. Online diagnosis, quick-response sheets, contact with local service providers.
+• **17Cyber** (`17cyber.gouv.fr`): one-stop service launched in December 2024 by the Ministry of the Interior, the police, the gendarmerie and Cybermalveillance.gouv.fr. It makes a diagnosis, points you in the right direction, and can put you in touch with a police officer or a gendarme, 24 hours a day.
+• For government bodies and major operators: ANSSI's **CERT-FR**; in the regions, the regional **CSIRTs** (computer security incident response teams).
+• For scams: **Info Escroqueries** (0 805 805 817); for victim support: **France Victimes** (116 006).
+• To check whether a free decryption tool exists: the **No More Ransom** project.
+
+### The criminal law: article 323-1 and following
+The law of January 5, 1988, known as the "Godfrain law", created offenses against automated data processing systems (in French, STAD): in practice, computers, servers, networks and websites. They are now in articles 323-1 to 323-8 of the French Criminal Code. Other countries have their own law. Maximum penalties in force in France:
+| Article | What is punished | Basic penalty |
+|---|---|---|
+| 323-1 | **fraudulently** (knowing that you have no right to) accessing or remaining in all or part of a system | 3 years' imprisonment and a €100,000 fine; 5 years and €150,000 if this results in data being deleted or modified or the system's operation being impaired |
+| 323-2 | **hindering** or distorting the operation of a system (for example a denial of service) | 5 years and €150,000 |
+| 323-3 | fraudulently introducing, extracting, holding, reproducing, transmitting, deleting or modifying data | 5 years and €150,000 |
+| 323-3-1 | importing, holding, offering or making available, **without a legitimate reason** (in particular research or security), a tool designed for these offenses | the penalties of the offense concerned |
+| 323-4 | taking part in a group formed to prepare these offenses | the penalties of the offense prepared |
+| 323-4-1 | committing these offenses **as an organized gang** | 10 years and €300,000 |
+| 323-7 | **attempt** | the same penalties as the offense |
+
+The penalties rise to 7 years and €300,000 when the system is a personal data processing system run by the State (articles 323-1 to 323-3).
+
+Practical consequences for you:
+• "It was only a test" is not a defense: **trying** to get in without permission is punished like getting in (323-7).
+• Staying in a system you entered by mistake, and rummaging through it, is **fraudulently remaining** in it.
+• An audit or a penetration test is done with **written authorization** from the owner of the system, which sets the scope, the dates and the permitted techniques.
+• Your practical exercises are done on **your own** virtual machines, or on training platforms designed for that.
+• If you find a vulnerability by chance, do not exploit it; report it to the person in charge or to ANSSI, which protects the identity of people who report a vulnerability to it in good faith (article L. 2321-4 of the French Defense Code).
+
+### GDPR: protecting personal data
+The **General Data Protection Regulation** (GDPR, EU regulation 2016/679), applicable since May 25, 2018, is binding on organizations based in the European Union, and on organizations elsewhere that target people in the Union (for example to sell them something or to track them online), when they process personal data (name, address, IP address, photo, a student's grades…). For security, remember:
+• **Article 5**: data is processed in a way that ensures its security, including its integrity and confidentiality
+• **Article 32**: the data controller (the organization that decides why and how the data is used) implements technical and organizational measures appropriate to the risk (the text mentions encryption, pseudonymization (for example, names replaced with codes, with the matching list kept elsewhere), the ability to restore availability, and regular testing of the measures)
+• **Article 33**: a personal data breach is **notified to the supervisory authority (the CNIL in France) without undue delay and, where feasible, within 72 hours** of becoming aware of it, unless it presents no risk to people. After 72 hours, it must still be notified, with the reasons for the delay
+• **Article 34**: if the risk to people is **high**, they must also be **informed**
+• **Article 83**: administrative fines go up to **20 million euros or 4% of total worldwide annual turnover**, whichever is higher (10 million or 2% for articles 32 to 34)
+
+A **data breach** is not only theft: it is any destruction, loss, alteration, unauthorized disclosure of or access to data, whether accidental or unlawful. A student file sent to the wrong recipient or a server encrypted by ransomware are breaches. Even if it is not notified, every breach is recorded in an **internal register**.
+
+**In the United States**, there is no single federal law equivalent to the GDPR. The main federal regulator is the **Federal Trade Commission** (FTC). A law called the FTC Act lets it act against companies that mislead people or treat them unfairly, including when they protect personal data poorly. Some sectors have their own law, such as HIPAA for health. The states add theirs: California has the CCPA, and all 50 states require people to be told about certain data breaches.
+
+### Your turn
+1. Put these actions against ransomware in order, and cross out those you must not do: (a) power off all the computers; (b) unplug the network cables of the affected computers; (c) pay to buy time; (d) photograph the ransom note and write down the time; (e) file a complaint; (f) reinstall the server immediately; (g) call the service provider and follow the 17Cyber process; (h) notify the CNIL; (i) restore from a clean backup after finding and fixing the way in.
+2. For each situation, say whether an offense has been committed and which one: (a) a student guesses a classmate's password and reads their email; (b) you scan the ports of the server of your own virtual machine; (c) a student runs a denial of service tool against their school's website "to see what happens"; it does not succeed; (d) a technician, authorized in writing by management, tests the strength of the domain's passwords.
+3. A teacher accidentally sends the table of grades and addresses of one class's students to another class. Who must be told, within what time, and must the families be informed?
+
+### Solution
+1. Order: (b) isolate, (d) note and keep the evidence, (g) get help, (e) complaint, (h) CNIL if personal data is affected and this may harm people, within 72 hours if possible, (i) rebuild after analysis. Do not do: (a) powering off loses the traces in memory; (c) paying guarantees nothing and funds the attackers; (f) reinstalling right away erases the evidence and leaves the way in open.
+2. (a) yes: fraudulent access to a system and reading of data (323-1, or even 323-3 if they copy or modify messages); (b) no: it is your system; (c) yes: attempting to hinder the operation is punished like the hindering itself (323-2 and 323-7); (d) no, if they stay within the scope of their written authorization.
+3. The teacher immediately tells the head of the school, who informs the data protection officer (DPO) of the académie (the regional education authority). It is a breach of confidentiality. The CNIL is notified within 72 hours unless it is judged that there is no risk, which is hard to argue here (addresses of minors). Whether to inform the families depends on the level of risk: if it is high (data widely spread, addresses of minors), they must be informed. In all cases, the recipients are asked to delete the message and the breach is recorded in the register.
+"""
+
+    quiz {
+      pick: 5
+      question "Computers are showing a ransom note. What is the first action?" {
+        - "power off all the computers"
+        + "isolate the affected machines from the network"
+        - "pay the ransom to limit the losses"
+        - "reinstall the server"
+        explanation: "Disconnecting from the network stops the spread while keeping the traces in memory. Powering off erases these traces, reinstalling erases the evidence and does not close the way in."
+      }
+      question "Why should you not power off a machine hit by ransomware?" {
+        - "because it would never start again"
+        + "because its memory holds traces useful to the investigation"
+        - "because the law forbids it"
+        - "because encryption speeds up at shutdown"
+        explanation: "RAM may hold processes, connections, sometimes keys. Powering off makes them disappear. Isolate from the network instead, and consider hibernation if encryption is under way."
+      }
+      question "Within what time must a personal data breach be notified to the CNIL?" {
+        - "24 hours"
+        + "without undue delay and, where feasible, within 72 hours"
+        - "1 month"
+        - "only if the press talks about it"
+        explanation: "Article 33 of GDPR sets 72 hours after becoming aware of it, unless the breach presents no risk to people. An incomplete notification can be completed afterwards."
+      }
+      question "What penalties does article 323-1 set for basic fraudulent access to a system?" {
+        - "1 year and €15,000"
+        + "3 years' imprisonment and a €100,000 fine"
+        - "10 years and €1,000,000"
+        - "only a fine for a petty offense"
+        explanation: "Basic penalty of article 323-1: 3 years and €100,000. It rises to 5 years and €150,000 if data is deleted or modified or the system's operation is impaired."
+      }
+      question "A student attempts a denial of service against their school's website, without success. What do they risk?" {
+        - "nothing, since the attack failed"
+        + "the same penalties as for successful hindering, because the attempt is punished"
+        - "simply being expelled from the school"
+        - "a fine of €38"
+        explanation: "Article 323-7 punishes attempts to commit the offenses of articles 323-1 to 323-3-1 with the same penalties. Hindering the operation of a system falls under article 323-2."
+      }
+      question "What does article 323-3-1 require for you to hold an attack tool?" {
+        - "a paid license for the tool"
+        + "a legitimate reason, in particular research or IT security"
+        - "an authorization from the CNIL"
+        - "nothing, possession is always allowed"
+        explanation: "Holding or distributing a tool designed for these offenses without a legitimate reason is punished. An administrator who tests their own network or a researcher has a legitimate reason; you must be able to justify it."
+      }
+      question "What must the authorization given to an auditor before a penetration test contain?" {
+        - "only the auditor's name"
+        + "the scope, the dates and the permitted techniques, signed by the owner of the system"
+        - "the administrator's password"
+        - "just a verbal authorization from the technician on duty"
+        explanation: "The owner's written authorization sets what is permitted. Outside this framework, the auditor commits the same offenses as an attacker."
+      }
+      question "What is the maximum amount that GDPR administrative fines can reach?" {
+        - "€150,000"
+        - "1 million euros"
+        + "20 million euros or 4% of worldwide turnover"
+        - "10% of the year's turnover"
+        explanation: "Article 83 sets two ceilings depending on the infringement, the higher being €20 million or 4% of total worldwide annual turnover, whichever amount is higher. €150,000 corresponds to some criminal penalties in the Criminal Code."
+      }
+      question "When must the people affected by a data breach be informed?" {
+        - "never, only the CNIL is informed"
+        + "when the breach presents a high risk to their rights and freedoms"
+        - "only if they ask"
+        - "only if more than 1,000 people are affected"
+        explanation: "Article 34 of GDPR requires the breach to be communicated to people in case of high risk, so that they can protect themselves (change a password, watch their account)."
+      }
+      question "Which one-stop assistance service for victims of malicious cyber activity was launched in France in December 2024?" {
+        - "Pharos"
+        + "17Cyber"
+        - "Signal Spam"
+        - "Perceval"
+        explanation: "17Cyber brings together the Ministry of the Interior, the police, the gendarmerie and Cybermalveillance.gouv.fr. Pharos receives reports of illegal content, Signal Spam unwanted emails, Perceval bank card fraud."
+      }
+      question "A student file is sent by mistake to the wrong recipient. Is it a data breach within the meaning of GDPR?" {
+        - "no, because there was no hacking"
+        + "yes, because there is an unauthorized disclosure, even if accidental"
+        - "no, if the recipient is a teacher"
+        - "yes, but only if the file was encrypted"
+        explanation: "GDPR covers destruction, loss, alteration, unauthorized disclosure or access, accidental or unlawful. A misdirected send is a breach of confidentiality, to be recorded and assessed."
+      }
+      question "You accidentally enter a shared directory that is none of your business. What do you do?" {
+        - "you explore to check what is visible"
+        + "you leave and report the permissions problem"
+        - "you copy the files to prove the vulnerability"
+        - "you change the permissions yourself"
+        explanation: "Staying and rummaging is fraudulently remaining in a system (323-1), copying counts as data extraction (323-3). The right reflex is to leave and report."
+      }
+      question "Why keep an incident log during an incident?" {
+        - "to publish it on social media"
+        + "to keep a timestamped record of events"
+        - "because the antivirus requires it"
+        - "to replace the complaint"
+        explanation: "In an emergency, you quickly forget who did what and when. The incident log is useful for the complaint, the insurer, the CNIL notification and the lessons learned."
+      }
+    }
+  }
+
+  module "synthese" {
+    title: "Chapter 10: wrap-up, a guided mini-project"
+    duration: "60min"
+    content: """
+### The project
+A nonprofit with 12 employees asks you for a **security assessment** and an action plan. What you know:
+• 12 Windows 11 computers; everyone is an administrator of their computer
+• a Debian 12 file server with a Samba share; SSH is open to the Internet "for the service provider", with a password
+• a NAS in the same office, mounted as a network drive on all the computers, which receives a mirror copy every night
+• an online email service without two-factor authentication; the password of the director's account is the same as on several sites
+• a members file (names, addresses, membership fees) on the share
+• no logs are ever looked at, there is no incident procedure
+
+You must deliver: a table of CIAT needs, three rated risk scenarios, a plan of measures by layer, the implementation of a few measures in a lab, a one-page incident response sheet.
+
+### Step 1: the CIAT needs
+Rate at least these assets from 1 to 4: members file, email, accounting, public website. Justify the highest value in each row.
+
+### Step 2: the risks
+Write three risk scenarios (threat source, vulnerability, asset, criterion affected, consequence), rate severity and likelihood, compute the product and choose a response (reduce, transfer, avoid, accept).
+
+### Step 3: the plan of measures by layer
+For each layer of defense in depth (people, physical, network, system, application, data, detection), at least one measure, with a priority (immediate, within one month, within six months).
+
+### Step 4: implementation in your lab
+On a Debian virtual machine (version 12 or newer) that plays the role of the server:
+• list the open ports
+• create a named account for the service provider on the server: `sudo adduser provider`
+• on the Linux computer that plays the provider, create a key pair if needed (`ssh-keygen`), then install the public key on the server: `ssh-copy-id provider@server` (replace `server` with the name or IP address of your server)
+• if you also log in to the server over SSH with your own account, install a key for that account in the same way: otherwise you will no longer be able to log in
+• test each login with the key, and only then disable SSH password authentication (see the solution in chapter 4)
+• enable ufw and fail2ban (commands in chapter 5). In ufw, allow SSH from the local network or the VPN, and Samba file sharing from the staff network: it is the same command as for SSH, with TCP port 445. Check that an employee can still open the share
+• turn on automatic security updates
+• make a `tar` backup of the share with its hash (commands in chapter 8), copy it to a second virtual disk that you then detach, and restore it into a test directory
+
+### Step 5: the response sheet
+One page posted near each computer: whom to call (internal number, service provider, 17Cyber), the three immediate actions, what not to do, where to report a suspicious message.
+
+### Step 6: acceptance testing
+Check that each measure really works. In the commands, `provider` is the provider's account and `server` is the name or IP address of your server: replace them with yours.
+
+| Test | Command or action | Expected |
+|---|---|---|
+| Password login refused | `ssh -o PubkeyAuthentication=no provider@server` | `Permission denied (publickey).` |
+| Key login | `ssh provider@server` | login without the account's password |
+| Firewall | `sudo ufw status verbose` | `Default: deny (incoming)`, SSH limited to the planned network |
+| fail2ban | `sudo fail2ban-client status sshd` | the `sshd` jail exists and counts failures |
+| Updates | `cat /etc/apt/apt.conf.d/20auto-upgrades` | both lines end with `"1";` |
+| Backup | `sudo sha256sum -c` on the copy | `OK` |
+| Restore | `sudo diff -r` between the original and the restored copy | no difference |
+| Email MFA | login from a private browser window | second factor requested |
+
+### Your turn
+Carry out steps 1 to 6. Then work through these three situations:
+1. Two weeks after the setup, `fail2ban-client status sshd` shows 0 failures although the server is exposed. Is that good news?
+2. The director receives a text message "Your parcel is on hold, pay €1.99", clicks and enters her bank card details. What does she do, in order?
+3. One Monday morning, the Samba share is encrypted. So is the NAS. Friday's external copy is in the treasurer's drawer. Walk through the response.
+
+### Solution
+Checkpoints for the project:
+• step 1: members file with high C and I (personal data, GDPR article 32), email with high C and A; public site with low C
+• step 2: a scenario "ransomware through exposed SSH with a password or through an attachment, encryption of the server and the mounted NAS" rated highest, a scenario "credential stuffing on the director's email"
+• step 3: immediate = MFA on email, unique passwords through a password manager, SSH with keys and behind a VPN, NAS unmounted from the computers and not accessible with employee accounts; within one month = standard accounts on the computers, weekly offline copy, response sheet; within six months = segmentation, monitored logs, awareness training
+• step 4: in `/etc/ssh/sshd_config`, `PasswordAuthentication no`, checked with `sudo sshd -t` then `sudo systemctl reload ssh`, keeping a session open during the test; `sudo sshd -T | grep -i passwordauthentication` must show `no`
+• step 6: every row has a result obtained, every gap is explained
+
+Situations:
+1. Not necessarily. If SSH is no longer exposed to the Internet (VPN), it is normal. Otherwise, check that the jail really reads the systemd journal (`backend = systemd`, package `python3-systemd`) and that it watches the right service: `sudo journalctl -u ssh --since today | grep -E "Failed|Invalid user"` shows recent failures. If there are any, check that fail2ban detects them. A silent detection tool must always be checked.
+2. Have the card blocked by her bank immediately; keep the text message and forward it to 33700; watch for debits; file a complaint if fraudulent debits appear (and report the card fraud on Perceval, the online service of the French Ministry of the Interior). If she also entered a password, change it everywhere it was used.
+3. Isolate (disconnect the computers and the server from the network, cut the NAS off from the network), do not power off, incident log, service provider and 17Cyber process, do not pay, complaint, CNIL notification, within 72 hours if possible (members file affected, likely risk to the members), inform the members if the risk is high (data theft likely with double extortion). Find the way in and close it, rebuild, change the passwords, check that the backup dates from before the intrusion, then restore from Friday's copy **onto a clean system**, after checking its hash and scanning the copy for malware. The data from the weekend and Monday morning is lost. With only one offline backup a week, you can lose up to seven days of work: the plan must reduce this risk (nightly backup not accessible to the computers).
+
+### Going further
+• Guideline for a healthy information system in 42 measures, ANSSI: https://messervices.cyber.gouv.fr/guides/en-guideline-healthy-information-system-42-measures ; Fundamentals: IT backup (ANSSI-BP-100), ANSSI: https://messervices.cyber.gouv.fr/guides/en-fundamentals-it-backup
+• Ransomware attacks, all concerned: how to prevent them and respond to an incident, ANSSI: https://messervices.cyber.gouv.fr/guides/en-ransomware-attacks-all-concerned-how-prevent-them-and-respond-incident
+• Quick-response sheets (phishing, ransomware, account hacking) and awareness kit, Cybermalveillance.gouv.fr, in French: https://www.cybermalveillance.gouv.fr
+• Recommandation relative aux mots de passe et autres secrets partagés (recommendation on passwords, decision no. 2022-100) and Guide de la sécurité des données personnelles (guide to personal data security), CNIL, in French: https://www.cnil.fr
+• French Criminal Code, articles 323-1 to 323-8, Légifrance: https://www.legifrance.gouv.fr. Regulation (EU) 2016/679 (GDPR), articles 5, 32, 33, 34 and 83: https://eur-lex.europa.eu
+• RFC 6238, TOTP: Time-Based One-Time Password Algorithm, IETF: https://www.rfc-editor.org/rfc/rfc6238
+"""
+
+    codeblock "bash" {
+      title: "Quick acceptance test of the hardened server"
+      code: """
+sudo ss -tulpn                                    # only the planned services are listening
+sudo sshd -t && echo "SSH configuration valid"
+sudo sshd -T | grep -i '^passwordauthentication'   # passwordauthentication no
+sudo ufw status verbose                           # Default: deny (incoming)
+sudo fail2ban-client status sshd                  # jail active
+cat /etc/apt/apt.conf.d/20auto-upgrades           # both lines end with "1";
+cd /mnt/usb/backups && sudo sha256sum -c docs-2026-11-26.tar.gz.sha256   # use your directory and date; expected: docs-2026-11-26.tar.gz: OK
+sudo diff -r /srv/share ~/restore-test/share && echo "contents are identical"
+"""
+    }
+
+    quiz {
+      pick: 10
+      question "A nonprofit's members file contains names and addresses. Which criteria have the highest need?" {
+        - "availability only"
+        + "confidentiality and integrity"
+        - "none, this is not sensitive data"
+        - "traceability only"
+        explanation: "This is personal data: a leak (confidentiality) or an error (integrity) affects people directly and makes the nonprofit liable under GDPR."
+      }
+      question "A server exposes SSH to the Internet with a password. Which measure reduces the risk of brute force the most?" {
+        - "change the password every month"
+        + "accept only key authentication and go through a VPN"
+        - "change the SSH welcome message"
+        - "install an antivirus on the server"
+        explanation: "Without password authentication, the attempts become useless; behind a VPN, the service is not even visible any more. fail2ban can be added as an extra layer."
+      }
+      question "Which command checks the syntax of the SSH configuration before reloading the service?" {
+        - "ssh -t"
+        + "sudo sshd -t"
+        - "systemctl check ssh"
+        - "ssh-keygen -t"
+        explanation: "sshd -t tests the configuration file and says nothing if it is correct. ssh -t forces terminal allocation and tests no configuration; ssh-keygen -t chooses the type of key to generate; systemctl check only says whether the service is running."
+      }
+      question "Which link is a trap?" {
+        - "https://www.service-public.gouv.fr/particuliers"
+        - "https://moncompte.ameli.fr/"
+        + "https://ameli.fr.account-security-notice.info/"
+        - "https://www.impots.gouv.fr/"
+        explanation: "The real domain is read before the first /: account-security-notice.info. ameli.fr is only a subdomain there, chosen to deceive. The other three are real French public sites: government services, health insurance and taxes."
+      }
+      question "Which combination is multi-factor authentication?" {
+        - "password and secret question"
+        - "two passwords"
+        + "password and FIDO2 key"
+        - "PIN and date of birth"
+        explanation: "Only this combination joins two different families: knowledge (password) and possession (key). The others mix only knowledge items."
+      }
+      question "A NAS receives a mirror copy every night and stays mounted on all computers. What is missing to follow 3-2-1?" {
+        - "a second identical NAS in the same room"
+        + "an off-site, offline copy, and versions over time"
+        - "RAID 5"
+        - "an antivirus on the NAS"
+        explanation: "The mirror propagates deletions and encryption, and everything is in the same place. You need a disconnected, off-site copy, with several versions retained."
+      }
+      question "What does the CNIL recommend for 80 bits of entropy without a required special character?" {
+        - "8 characters"
+        - "10 characters"
+        + "14 characters of three types"
+        - "20 digits"
+        explanation: "14 characters drawn from 62 (uppercase, lowercase and digits) give about 83 bits. With special characters, 12 characters are enough; so is a 7-word passphrase."
+      }
+      question "A personal data breach is discovered on Monday at 9 a.m. By when, at the latest, should the CNIL be notified where feasible?" {
+        - "Monday 6 p.m."
+        - "Tuesday 9 a.m."
+        + "Thursday 9 a.m."
+        - "within a month"
+        explanation: "72 hours after becoming aware of it: Monday 9 a.m. + 72 h = Thursday 9 a.m. An incomplete notification can be completed afterwards."
+      }
+      question "What is the right reaction to a ransom note on several computers?" {
+        - "power off, pay, reinstall"
+        + "isolate from the network, do not power off, get help, do not pay, file a complaint"
+        - "restart all the computers to stop the encryption"
+        - "immediately restore the most recent backup onto the infected computers"
+        explanation: "Isolation stops the spread and keeps the traces. Restoring onto a system that is still compromised, or from a backup made after the intrusion, brings the problem back."
+      }
+      question "A student tests an attack tool against the school's server, without authorization, and fails. Which article makes the attempt punishable?" {
+        - "article 323-5"
+        + "article 323-7"
+        - "article 32 of GDPR"
+        - "article 323-8"
+        explanation: "Article 323-7 punishes attempts to commit offenses 323-1 to 323-3-1 with the same penalties. 323-5 sets additional penalties, 323-8 an exception for intelligence services, article 32 of GDPR the security measures."
+      }
+      question "A risk has a severity of 4 and a likelihood of 2. With the product rule, what is its rating?" {
+        - "6"
+        + "8"
+        - "2"
+        - "16"
+        explanation: "4 × 2 = 8 out of 16. A severe but unlikely risk still needs treatment, often by reducing its severity (backups, recovery plan)."
+      }
+      question "What does a high number of TCP connections in the SYN-RECV state on a web server indicate?" {
+        - "credential stuffing"
+        + "a SYN flood"
+        - "a backup in progress"
+        - "an automatic update"
+        explanation: "Connection requests that are never completed pile up and exhaust resources. This is a denial of service, an attack on availability."
+      }
+      question "Why remove administrator rights from the nonprofit's 12 computers?" {
+        - "to make Windows faster"
+        + "to limit what malware can do"
+        - "to prevent printing"
+        - "because Windows 11 requires it"
+        explanation: "This is least privilege: a program inherits the permissions of the user who launches it. Installations then go through a separate administration account."
+      }
+      question "What is a vulnerability?" {
+        - "a person who wants to attack the system"
+        + "a weakness in an asset that can be exploited"
+        - "a program that exploits a weakness"
+        - "the damage suffered after an attack"
+        explanation: "The vulnerability is the weakness. The malicious person is a threat, the program an exploit, and the full scenario with its damage, a risk."
+      }
+      question "fail2ban has shown 0 failures for two weeks on an SSH server exposed to the Internet, running Debian 12. What do you check?" {
+        - "nothing, the server is not being attacked"
+        + "that the jail really reads the sshd messages"
+        - "that the antivirus is up to date"
+        - "that the disk is not full"
+        explanation: "An exposed server receives attempts constantly. Zero failures points rather to a tool that is not reading the right source; on Debian 12, there is no /var/log/auth.log by default, so the jail must read the systemd journal (backend = systemd)."
+      }
+      question "Which second factor should the director prefer for her email?" {
+        - "code by text message"
+        - "a secret question"
+        + "a FIDO2 key or a passkey"
+        - "a second password"
+        explanation: "The FIDO2 key resists phishing, TOTP is a good compromise, SMS remains the weakest. A secret question and a second password are not a second factor."
+      }
+      question "What is a SHA-256 hash recorded at backup time for?" {
+        - "to encrypt the backup"
+        + "to check later that the copy has not been modified or damaged"
+        - "to compress the archive"
+        - "to recover the archive's password"
+        explanation: "sha256sum -c recomputes the hash and compares it: a single different byte is detected. It is an integrity check, not encryption."
+      }
+      question "An email from the 'CEO' asks for an urgent, confidential transfer to a new account. What is the right reaction?" {
+        - "make the transfer, the request comes from management"
+        - "reply to the email to ask for confirmation"
+        + "call the CEO back on their usual number before doing anything"
+        - "forward the email to the whole team"
+        explanation: "This is the CEO fraud pattern. Replying to the email means asking the scammer; only contact through a known channel makes it possible to check."
+      }
+      question "Why is an administration account shared between the service provider and the director a problem?" {
+        - "because it uses up more licenses"
+        + "because you cannot tell who did what"
+        - "because it prevents backups"
+        - "because Debian forbids it"
+        explanation: "Traceability requires named accounts. Each person has their own account, and the service provider uses their own SSH key, which can be revoked at the end of the contract."
+      }
+      question "Which platform directs victims to service providers and publishes quick-response sheets?" {
+        - "the CNIL"
+        + "Cybermalveillance.gouv.fr"
+        - "Afnic"
+        - "Légifrance"
+        explanation: "Cybermalveillance.gouv.fr (run by the public interest group ACYMA) helps individuals, companies, nonprofits and local authorities. The CNIL receives breach notifications, Légifrance publishes the texts of the law."
+      }
+    }
+  }
+
+  lab {
+    id: "lab-cyber-durcissement"
+    title: "Harden an account after an audit"
+    scenario: """A quick audit of your account found three problems: a private SSH key readable by everyone, a password written in clear text in a configuration file and a shared file of login details.
+
+Fix them one by one. Start with `ls -la ~/.ssh` and `ls -l ~/app`."""
+    file: ["~/.ssh/id_ed25519", "-----BEGIN OPENSSH PRIVATE KEY-----\n(sample key)\n-----END OPENSSH PRIVATE KEY-----\n", "644"]
+    file: ["~/app/app.conf", "port=8080\ndb_user=app\ndb_password=Sunshine2024\n", "644"]
+    file: ["~/share/logins.txt", "wifi: Sunshine2024\n", "666"]
+    step {
+      task: "Restrict the private key ~/.ssh/id_ed25519 to yourself only (600)."
+      hint: "SSH refuses a private key that is too open: chmod 600 ~/.ssh/id_ed25519"
+      mode: ["~/.ssh/id_ed25519", "600"]
+    }
+    step {
+      task: "Find the file in ~/app that contains a password."
+      hint: "grep -r password ~/app"
+      ran: "grep"
+    }
+    step {
+      task: "Replace the clear-text password in app.conf with the reference ${DB_PASSWORD}."
+      hint: "No need to type the old password, .* means all the rest of the line: sed -i 's/^db_password=.*/db_password=${DB_PASSWORD}/' ~/app/app.conf"
+      notcontains: ["~/app/app.conf", "Sunshine2024"]
+      contains: ["~/app/app.conf", "db_password=${DB_PASSWORD}"]
+    }
+    step {
+      task: "Delete the shared file of login details."
+      hint: "rm ~/share/logins.txt"
+      missing: "~/share/logins.txt"
+    }
+    debrief: """Three hygiene reflexes: **minimal permissions** on secrets (`chmod 600`), **no clear-text password** in a configuration file (environment variable or secrets vault), and **no login details in a shared directory**.
+
+In real life, the work is not finished: someone may have copied these secrets before you fixed the files. Change the exposed passwords, and use a different one for each service.
+
+Replace the SSH key too. Create a new key pair, under a different file name, and install its public key on the servers. Keep your current connection to the server open, and check in a second window that you can log in with the new key, without the old one. Only then remove the old public key from the servers.
+
+Finally, a program understands `${DB_PASSWORD}` only if it is designed to: check this before you change a real file."""
+  }
+}

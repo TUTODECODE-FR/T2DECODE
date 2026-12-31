@@ -36,14 +36,14 @@ La sécurité informatique ne protège pas « l'ordinateur » en général. Elle
 ### Les trois critères de base : DIC
 | Critère | Question à se poser | Exemple d'atteinte |
 |---|---|---|
-| **Disponibilité** | L'information ou le service est-il accessible quand on en a besoin ? | le serveur de fichiers est chiffré par un rançongiciel ; le site web tombe sous un déni de service |
+| **Disponibilité** | L'information ou le service est-il accessible quand on en a besoin ? | un rançongiciel (un programme malveillant qui bloque les fichiers et réclame de l'argent) rend le serveur de fichiers inutilisable ; le site web tombe sous un déni de service |
 | **Intégrité** | L'information est-elle exacte et complète, non modifiée sans autorisation ? | un élève modifie sa note dans le logiciel de vie scolaire ; un RIB est changé dans un courriel de fournisseur |
-| **Confidentialité** | L'information n'est-elle accessible qu'aux personnes autorisées ? | le fichier des élèves est envoyé par erreur à une liste externe ; un mot de passe circule en clair sur le Wi-Fi |
+| **Confidentialité** | L'information n'est-elle accessible qu'aux personnes autorisées ? | le fichier des élèves est envoyé par erreur à une liste externe ; un mot de passe circule en clair sur le Wi-Fi, c'est-à-dire lisible par toute personne qui l'intercepte |
 
 En anglais, on parle de la triade **CIA** (Confidentiality, Integrity, Availability). En français, on écrit **DIC**.
 
 ### Le quatrième critère : la traçabilité (ou preuve)
-La **traçabilité** répond à la question : « peut-on savoir qui a fait quoi, et quand ? ». Elle repose sur des **journaux** (logs) horodatés, sur des comptes nominatifs (un compte par personne, pas de compte « stagiaire » partagé) et sur des horloges synchronisées (NTP). On parle alors de **DICT**. Certains référentiels ajoutent l'**authenticité** (l'information vient bien de son auteur) et la **non-répudiation** (l'auteur ne peut pas nier) : ces deux notions s'appuient sur la traçabilité et sur la signature électronique.
+La **traçabilité** répond à la question : « peut-on savoir qui a fait quoi, et quand ? ». Elle repose sur trois choses. Les **journaux** (logs) sont des fichiers où une machine note chaque événement avec sa date et son heure. Les comptes nominatifs, c'est un compte par personne, sans compte « stagiaire » partagé. Les horloges synchronisées donnent la même heure sur toutes les machines ; un service appelé NTP s'en charge. On parle alors de **DICT**. Certains référentiels ajoutent l'**authenticité** (l'information vient bien de son auteur) et la **non-répudiation** (l'auteur ne peut pas nier) : ces deux notions s'appuient sur la traçabilité et sur la signature électronique.
 
 Sans traçabilité, un incident reste un mystère : on sait que le fichier a disparu, on ne sait ni quand, ni par quel compte, ni depuis quelle machine.
 
@@ -59,15 +59,15 @@ On note le besoin de chaque bien sur une échelle simple, par exemple de 1 (faib
 
 Le site public n'a presque aucun besoin de confidentialité (tout le monde peut le lire), mais son intégrité compte : une page défigurée nuit à l'image de l'établissement. Pour les notes, l'intégrité et la traçabilité sont maximales : une note modifiée doit être détectée et attribuée.
 
-Ce tableau décide des mesures : un besoin fort en disponibilité appelle des sauvegardes et de la redondance ; un besoin fort en confidentialité appelle du chiffrement et des droits d'accès stricts ; un besoin fort en intégrité appelle des contrôles d'empreinte et des droits en écriture limités ; un besoin fort en traçabilité appelle des journaux conservés et protégés.
+Ce tableau décide des mesures : un besoin fort en disponibilité appelle des sauvegardes et du matériel de secours qui peut prendre le relais ; un besoin fort en confidentialité appelle du chiffrement (rendre les données illisibles sans une clé secrète) et des droits d'accès stricts ; un besoin fort en intégrité appelle des contrôles d'empreinte et des droits en écriture limités ; un besoin fort en traçabilité appelle des journaux conservés et protégés.
 
 ### L'intégrité vérifiée par une empreinte
-Une **fonction de hachage** (SHA-256 par exemple) calcule une empreinte de taille fixe à partir d'un fichier. Un seul octet modifié donne une empreinte totalement différente. Les éditeurs publient l'empreinte de leurs images d'installation : tu la compares à celle de ton téléchargement avant d'installer.
+Une **fonction de hachage** (SHA-256 par exemple) lit un fichier et en calcule un code court, toujours de la même longueur : l'**empreinte**. Comme une empreinte digitale, elle permet de reconnaître le fichier : change un seul caractère, et l'empreinte est totalement différente. Les éditeurs publient l'empreinte de leurs images d'installation (les gros fichiers qui servent à installer un système) : tu la compares à celle de ton téléchargement avant d'installer.
 
-Une empreinte prouve l'intégrité **si tu l'as obtenue par un canal de confiance** (le site officiel en HTTPS, idéalement un fichier signé). Si un attaquant contrôle à la fois le fichier et l'empreinte affichée à côté, il remplace les deux.
+Une empreinte prouve l'intégrité **si tu l'as obtenue par un canal de confiance** (le site officiel en HTTPS, et idéalement tu vérifies aussi la signature numérique du fichier, la preuve qu'il vient de l'éditeur). Si un attaquant contrôle à la fois le fichier et l'empreinte affichée à côté, il remplace les deux.
 
 ### À toi de jouer
-1. Sous Linux, crée un fichier, calcule son empreinte, modifie un caractère, recalcule-la. Fais la même chose sous Windows avec PowerShell.
+1. Sous Linux, crée un fichier, calcule son empreinte, modifie un caractère, recalcule-la. La commande est `sha256sum fichier`. Fais la même chose sous Windows avec PowerShell : la commande est `Get-FileHash fichier`.
 2. Pour une PME de 20 postes, attribue un besoin D, I, C, T (de 1 à 4) à ces trois biens : la messagerie, le fichier des salaires, l'imprimante de l'accueil. Justifie la valeur la plus haute de chaque ligne.
 3. Classe chaque situation selon le critère principalement atteint : (a) un stagiaire supprime par erreur un dossier partagé sans sauvegarde ; (b) une clé USB contenant la liste des élèves est perdue dans le bus ; (c) un compte « admin » partagé par trois techniciens a supprimé un utilisateur et personne ne sait qui ; (d) un pirate change le montant d'une facture PDF avant son envoi.
 
@@ -79,7 +79,7 @@ sha256sum notes.txt
 sed -i 's/14/18/' notes.txt
 sha256sum notes.txt
 ```
-Les deux empreintes (64 caractères hexadécimaux) n'ont rien en commun. Sous Windows : `Set-Content notes.txt "note de Lina : 14"`, puis `Get-FileHash .\notes.txt` (SHA-256 par défaut), puis modifie le fichier et recommence.
+Les deux empreintes sont totalement différentes. Chacune a 64 caractères hexadécimaux : des chiffres de 0 à 9 et des lettres de a à f. Sous Windows : `Set-Content notes.txt "note de Lina : 14"`, puis `Get-FileHash .\notes.txt` (SHA-256 par défaut ; les lettres s'affichent en majuscules, cela ne change pas l'empreinte), puis modifie le fichier et recommence.
 2. Exemple raisonnable : messagerie D3 I3 C3 T3 (outil de travail quotidien, contient des échanges internes) ; salaires D2 I4 C4 T4 (une erreur ou une fuite a des conséquences humaines et légales, chaque modification doit être attribuée) ; imprimante de l'accueil D2 I1 C2 T1 (une panne gêne, mais les données qu'elle traite sont peu sensibles ; attention toutefois aux documents oubliés dans le bac et à la mémoire interne de certains modèles). Ce qui compte est la justification, pas le chiffre exact.
 3. (a) disponibilité (le dossier n'est plus accessible) ; (b) confidentialité (des données personnelles peuvent être lues par n'importe qui) ; (c) traçabilité (impossible d'attribuer l'action, le compte partagé en est la cause) ; (d) intégrité (le contenu a été modifié sans autorisation).
 """
@@ -89,7 +89,7 @@ Les deux empreintes (64 caractères hexadécimaux) n'ont rien en commun. Sous Wi
       code: """
 # Dans le dossier qui contient l'image ISO et le fichier SHA256SUMS de l'éditeur
 sha256sum -c SHA256SUMS --ignore-missing
-# Résultat attendu : debian-12.x.y-amd64-netinst.iso: OK
+# Résultat attendu : debian-13.x.y-amd64-netinst.iso: OK
 # Sous PowerShell :
 # (Get-FileHash .\image.iso -Algorithm SHA256).Hash
 """
@@ -109,7 +109,7 @@ sha256sum -c SHA256SUMS --ignore-missing
         - "la confidentialité"
         - "la traçabilité"
         - "la non-répudiation"
-        explanation: "Les fichiers chiffrés ne sont plus utilisables : c'est d'abord une atteinte à la disponibilité. Beaucoup de groupes volent aussi les données avant de chiffrer (double extorsion), ce qui touche ensuite la confidentialité."
+        explanation: "Les fichiers chiffrés ne sont plus utilisables : c'est d'abord une atteinte à la disponibilité. Beaucoup de groupes volent aussi les données avant de chiffrer (double extorsion), ce qui touche aussi la confidentialité."
       }
       question "Un élève modifie sa note dans le logiciel de vie scolaire. Quel critère est atteint ?" {
         - "la disponibilité"
@@ -207,7 +207,7 @@ On place les scénarios dans une grille gravité × vraisemblance. En cours de B
 
 ### Que faire d'un risque ?
 Il y a quatre réponses possibles :
-• **réduire** : ajouter une mesure (mise à jour, MFA, sauvegarde) qui baisse la vraisemblance ou la gravité ;
+• **réduire** : ajouter une mesure (mise à jour, sauvegarde, ou MFA, une seconde preuve d'identité à la connexion) qui baisse la vraisemblance ou la gravité ;
 • **transférer** : en confier une partie à un tiers (assurance cyber, hébergeur sous contrat) ;
 • **éviter** : renoncer à l'activité risquée (ne plus exposer un service sur Internet) ;
 • **accepter** : décider en connaissance de cause de vivre avec un risque faible, et l'écrire.
@@ -226,16 +226,16 @@ Sa gravité technique est souvent notée par le **CVSS** (Common Vulnerability S
 | 7,0 à 8,9 | haute |
 | 9,0 à 10,0 | critique |
 
-Le score CVSS mesure la gravité **technique** de la faille, pas ton risque : une faille notée 9,8 sur un logiciel que tu n'utilises pas ne te concerne pas ; une faille notée 6,5 sur ton VPN exposé à Internet peut être ta priorité.
+Le score CVSS mesure la gravité **technique** de la faille, pas ton risque : une faille notée 9,8 sur un logiciel que tu n'utilises pas ne te concerne pas ; une faille notée 6,5 sur ton VPN accessible depuis Internet peut être ta priorité. Ici, le VPN permet de rejoindre le réseau de l'entreprise à distance par une connexion chiffrée.
 
-En France, le **CERT-FR** (rattaché à l'ANSSI) publie des avis et des alertes de sécurité sur `cert.ssi.gouv.fr`. Une alerte signale une faille activement exploitée : on applique le correctif ou le contournement sans attendre.
+En France, le **CERT-FR** (rattaché à l'ANSSI) publie des avis et des alertes de sécurité sur `cert.cyber.gouv.fr`. Une alerte prévient d'un danger immédiat, souvent une faille déjà exploitée : on applique sans attendre le correctif (la réparation fournie par l'éditeur) ou, s'il n'existe pas encore, le contournement (une protection provisoire).
 
 ### Une faille « zero-day »
-Un **zero-day** (0-day) est une vulnérabilité exploitée avant que l'éditeur ait publié un correctif. Les mises à jour ne protègent pas contre elle ; ce sont les autres couches (moindre privilège, segmentation, détection, sauvegardes) qui limitent les dégâts. C'est l'argument central de la défense en profondeur (chapitre 5).
+Un **zero-day** (0-day) est une vulnérabilité exploitée avant que l'éditeur ait publié un correctif. Les mises à jour ne protègent pas contre elle ; d'autres protections limitent les dégâts : des comptes avec peu de droits, des réseaux séparés, de la surveillance, des sauvegardes. C'est l'argument central de la défense en profondeur (chapitre 5).
 
 ### À toi de jouer
-1. Pour chaque élément, dis s'il s'agit d'une vulnérabilité, d'une menace, d'un exploit ou d'un risque : (a) « le partage réseau `Profs` est accessible en écriture à tous les élèves » ; (b) « un élève peut supprimer les sujets d'examen déposés par les professeurs » ; (c) « un groupe criminel qui envoie des courriels piégés aux établissements scolaires » ; (d) « un module Metasploit qui cible une version précise de Samba ».
-2. Écris deux scénarios de risque pour une PME de 20 postes dont le seul serveur est un NAS accessible depuis Internet pour le télétravail. Note gravité et vraisemblance de 1 à 4, calcule le produit, propose une réponse (réduire, transférer, éviter, accepter) pour chacun.
+1. Pour chaque élément, dis s'il s'agit d'une vulnérabilité, d'une menace, d'un exploit ou d'un risque : (a) « le partage réseau `Profs` est accessible en écriture à tous les élèves » ; (b) « un élève peut supprimer les sujets d'examen déposés par les professeurs » ; (c) « un groupe criminel qui envoie des courriels piégés aux établissements scolaires » ; (d) « un module Metasploit qui cible une version précise de Samba » (Metasploit est une boîte à outils pour tester des attaques ; Samba est un logiciel de partage de fichiers).
+2. Écris deux scénarios de risque pour une PME de 20 postes dont le seul serveur est un NAS (un boîtier avec des disques qui partage des fichiers sur le réseau), accessible depuis Internet pour le télétravail. Note gravité et vraisemblance de 1 à 4, calcule le produit, propose une réponse (réduire, transférer, éviter, accepter) pour chacun.
 3. Un avis du CERT-FR concerne une faille CVSS 9,8 dans un logiciel de pare-feu que la PME n'utilise pas, et une faille CVSS 7,5 dans le système du NAS. Laquelle traites-tu en premier et pourquoi ?
 
 ### Correction
@@ -291,11 +291,11 @@ Un **zero-day** (0-day) est une vulnérabilité exploitée avant que l'éditeur 
         explanation: "Aucune mesure ne supprime totalement un risque. Ce qui reste doit être connu et accepté par la direction, par écrit."
       }
       question "Quel format a un identifiant de vulnérabilité publique ?" {
-        - "CERT-FR-2024-ALE-001"
+        - "CERTFR-2024-ALE-001"
         + "CVE-2021-44228"
         - "CVSS-9.8"
         - "ISO-27001-A12"
-        explanation: "Les vulnérabilités publiques ont un identifiant CVE-année-numéro. CERT-FR-… désigne un avis ou une alerte du CERT-FR, CVSS est un système de notation, ISO 27001 une norme."
+        explanation: "Les vulnérabilités publiques ont un identifiant CVE-année-numéro. CERTFR-… désigne un avis ou une alerte du CERT-FR, CVSS est un système de notation, ISO 27001 une norme."
       }
       question "Un score CVSS de 7,5 correspond à quelle sévérité ?" {
         - "moyenne"
@@ -323,7 +323,7 @@ Un **zero-day** (0-day) est une vulnérabilité exploitée avant que l'éditeur 
         + "le CERT-FR, rattaché à l'ANSSI"
         - "l'Afnic"
         - "l'Arcom"
-        explanation: "Le CERT-FR publie avis et alertes sur cert.ssi.gouv.fr. La CNIL protège les données personnelles, l'Afnic gère le .fr, l'Arcom régule l'audiovisuel et le numérique."
+        explanation: "Le CERT-FR publie avis et alertes sur cert.cyber.gouv.fr. La CNIL protège les données personnelles, l'Afnic gère le .fr, l'Arcom régule l'audiovisuel et le numérique."
       }
       question "Un groupe criminel qui envoie des courriels piégés à des lycées est :" {
         - "une vulnérabilité"
@@ -365,7 +365,7 @@ L'**hameçonnage** est un message (courriel, SMS, messagerie, appel) qui imite u
 • **QR code** piégé (quishing), collé sur une affiche ou envoyé dans un PDF.
 
 ### Lire une adresse web sans se tromper
-Le vrai propriétaire d'un lien est le **nom de domaine** placé juste avant le premier `/` qui suit `https://`. On le lit **de droite à gauche** à partir de l'extension :
+Le vrai propriétaire d'un lien est le **nom de domaine** placé après `https://`, dans la partie qui s'arrête au premier `/`, `?` ou `#`. On le lit **de droite à gauche**. Commence par l'extension, qui peut avoir plusieurs parties (`.com`, `.fr`, `.co.uk`). Ajoute le nom juste avant : tu as le domaine réel, par exemple `paypal.com`. Tout ce qui est encore à gauche est un **sous-domaine** : le propriétaire du domaine peut y écrire ce qu'il veut. En France, `.gouv.fr` compte aussi comme une extension, réservée à l'État : le domaine réel est alors `impots.gouv.fr`.
 
 | Lien | Domaine réel | Verdict |
 |---|---|---|
@@ -377,18 +377,18 @@ Le vrai propriétaire d'un lien est le **nom de domaine** placé juste avant le 
 Le cadenas (HTTPS) prouve seulement que la connexion est chiffrée avec le site affiché, **pas** que ce site est honnête : les escrocs obtiennent des certificats gratuits comme tout le monde.
 
 ### Lire les en-têtes d'un courriel
-L'expéditeur affiché se falsifie facilement. Les en-têtes complets (dans Thunderbird : Affichage > Source du message ; dans Outlook : Fichier > Propriétés) en disent plus. Le champ `Authentication-Results`, ajouté par le serveur qui reçoit, résume les contrôles :
+L'expéditeur affiché se falsifie facilement. Les en-têtes complets (dans Thunderbird : Affichage > Source du message ; dans Outlook classique : Fichier > Propriétés) en disent plus. Le champ `Authentication-Results`, ajouté par le serveur qui reçoit, résume les contrôles. Un escroc peut en ajouter un faux : lis seulement celui dont le premier mot est exactement le nom du serveur de ton service de messagerie (ici `mx.lycee-exemple.fr`). Un service bien réglé supprime les faux champs qui portent son nom. Dans ce champ, regarde les mots après `spf=`, `dkim=` et `dmarc=` : `pass` veut dire que le contrôle est réussi, `fail` qu'il a échoué, `none` qu'il n'y avait rien à contrôler :
 ```text
 Authentication-Results: mx.lycee-exemple.fr;
        spf=fail (sender IP is 203.0.113.45) smtp.mailfrom=banque-exemple.fr;
        dkim=none;
        dmarc=fail action=quarantine header.from=banque-exemple.fr
-Return-Path: <bounce@mailer-promo.example>
+Return-Path: <contact@banque-exemple.fr>
 ```
 • **SPF** vérifie que le serveur d'envoi est autorisé par le domaine ;
 • **DKIM** vérifie une signature du message posée par le domaine ;
-• **DMARC** dit quoi faire si ces contrôles échouent pour le domaine affiché dans `From`.
-Ici, SPF et DMARC échouent pour `banque-exemple.fr` et le `Return-Path` pointe ailleurs : le message ne vient pas de la banque. À l'inverse, des contrôles réussis prouvent seulement que le message vient bien du domaine affiché ; un escroc qui possède `banque-exemp1e.fr` aura des contrôles valides pour son propre domaine.
+• **DMARC** regarde le domaine affiché dans `From`, celui que tu vois. Si ni SPF ni DKIM ne réussit pour ce domaine, il dit quoi faire du message (ici `quarantine` : le traiter comme suspect, en général dans les courriers indésirables).
+Ici, SPF et DMARC échouent pour `banque-exemple.fr` : le message ne vient très probablement pas de la banque. À l'inverse, des contrôles réussis prouvent seulement que le message vient bien du domaine affiché ; un escroc qui possède `banque-exemp1e.fr` aura des contrôles valides pour son propre domaine.
 
 ### L'ingénierie sociale sans ordinateur
 • **Fraude au président** (ou FOVI, faux ordre de virement international) : un faux dirigeant demande à la comptabilité un virement urgent et confidentiel.
@@ -404,12 +404,12 @@ La parade commune : **vérifier par un autre canal**, avec des coordonnées que 
 • Conserve le message comme preuve en cas de plainte.
 
 ### À toi de jouer
-1. Donne le domaine réel et ton verdict pour : (a) `https://connexion.laposte.fr.suivi-colis.net/` ; (b) `https://moncompte.ameli.fr/` ; (c) `https://www.education.gouv.fr@203.0.113.7/` ; (d) `http://xn--pple-43d.com/` (affiché `аpple.com` avec un « а » cyrillique).
+1. Donne le domaine réel et ton verdict pour : (a) `https://connexion.laposte.fr.suivi-colis.net/` ; (b) `https://moncompte.ameli.fr/` ; (c) `https://www.education.gouv.fr@203.0.113.7/` ; (d) `http://xn--pple-43d.com/` (affiché `аpple.com` avec un « а » cyrillique). Deux indices : dans le lien (c), l'adresse du serveur est après `@`. Un nom qui commence par `xn--` est la forme codée d'un nom qui contient d'autres lettres que a à z, par exemple é ou des lettres de l'alphabet cyrillique, utilisé pour le russe.
 2. La secrétaire de la PME reçoit ce courriel, apparemment du gérant : « Je suis en rendez-vous, je ne peux pas téléphoner. Il faut régler aujourd'hui le fournisseur ci-dessous, nouveau RIB en pièce jointe. Restez discrète. » Liste les signaux d'alerte et la conduite à tenir.
 3. Écris trois règles courtes à afficher en salle des professeurs pour réduire le risque d'hameçonnage.
 
 ### Correction
-1. (a) `suivi-colis.net` : piège, `connexion.laposte.fr` n'est qu'un préfixe ; (b) `ameli.fr` : légitime (`moncompte` est un sous-domaine d'`ameli.fr`) ; (c) l'hôte réel est `203.0.113.7` : tout ce qui précède `@` est un nom d'utilisateur ignoré, c'est un piège ; (d) le domaine réel est `xn--pple-43d.com`, un nom internationalisé qui imite `apple.com` (attaque homographe) : piège.
+1. (a) `suivi-colis.net` : piège, `connexion.laposte.fr` n'est qu'un préfixe ; (b) `ameli.fr` : légitime (`moncompte` est un sous-domaine d'`ameli.fr`) ; (c) l'hôte réel est `203.0.113.7` : tout ce qui précède `@` est un nom d'utilisateur ignoré, c'est un piège ; (d) le domaine réel est `xn--pple-43d.com`, qui peut s'afficher avec une lettre cyrillique semblable à notre « a », pour imiter `apple.com` : piège.
 2. Signaux : urgence, demande de discrétion, impossibilité de joindre le demandeur, changement de RIB, pièce jointe. Conduite : ne pas payer ; appeler le gérant sur son numéro habituel (pas celui du courriel) ; appeler le fournisseur avec les coordonnées déjà connues ; garder le message et prévenir le prestataire informatique ; vérifier les en-têtes (`Authentication-Results`, `Return-Path`). Une procédure écrite « tout changement de RIB est confirmé par téléphone, à deux personnes » évite ce piège.
 3. Exemples : « Je lis le domaine de droite à gauche avant de saisir un mot de passe. » ; « Une demande urgente d'argent ou d'identifiants se vérifie par téléphone, avec un numéro que je connais déjà. » ; « Je signale tout message douteux à l'adresse interne prévue, même si j'ai déjà cliqué : plus on le sait tôt, moins il y a de dégâts. »
 """
@@ -484,7 +484,7 @@ La parade commune : **vérifier par un autre canal**, avec des coordonnées que 
         - "supprimer le courriel d'hameçonnage pour ne plus le voir"
         + "changer ce mot de passe, et partout où il était réutilisé, puis activer la double authentification"
         - "désinstaller le navigateur"
-        explanation: "L'escroc peut utiliser le mot de passe dans les minutes qui suivent. Le changer tout de suite coupe son accès ; garder le courriel sert de preuve et aide le service informatique."
+        explanation: "L'escroc peut utiliser le mot de passe dans les minutes qui suivent. Change-le tout de suite et déconnecte les autres appareils du compte ; garder le courriel sert de preuve et aide le service informatique."
       }
       question "Une fenêtre bloque ton navigateur et affiche « Virus détecté, appelez le support Microsoft au 09… ». De quoi s’agit-il ?" {
         - "d'une vraie alerte de Windows Defender"
@@ -529,55 +529,55 @@ Plusieurs jours ou semaines peuvent séparer l'entrée du chiffrement. Des journ
 • **Force brute** : essayer toutes les combinaisons possibles. Efficace seulement contre des secrets courts.
 • **Attaque par dictionnaire** : essayer une liste de mots de passe probables (`123456`, `azerty`, `Lycee2024!`).
 • **Pulvérisation** (password spraying) : essayer **un** mot de passe courant sur **beaucoup** de comptes, pour passer sous le seuil de blocage de chaque compte.
-• **Bourrage d'identifiants** (credential stuffing) : réutiliser des couples identifiant/mot de passe issus de fuites d'autres sites. Il réussit à chaque fois qu'une personne réutilise son mot de passe.
+• **Bourrage d'identifiants** (credential stuffing) : réutiliser des couples identifiant/mot de passe issus de fuites d'autres sites. Il réussit parce que beaucoup de personnes réutilisent leur mot de passe.
 
-Toute machine qui expose SSH sur Internet reçoit des milliers d'essais par jour. Les traces se lisent dans les journaux :
+**SSH** permet de piloter un serveur à distance en tapant des commandes. Si tout Internet peut l'atteindre, il peut recevoir des milliers d'essais de connexion par jour. Cette commande lit le journal SSH du jour, garde les lignes avec un mot de passe refusé et affiche les 3 dernières :
 ```text
 $ sudo journalctl -u ssh --since today | grep "Failed password" | tail -3
 nov. 26 03:12:41 srv sshd[2210]: Failed password for invalid user admin from 203.0.113.50 port 51122 ssh2
 nov. 26 03:12:44 srv sshd[2212]: Failed password for root from 203.0.113.50 port 51188 ssh2
 nov. 26 03:12:47 srv sshd[2214]: Failed password for invalid user test from 203.0.113.50 port 51230 ssh2
 ```
-`invalid user` signale un compte qui n'existe pas sur la machine : l'attaquant essaie une liste de noms. Sous Debian 12, le fichier `/var/log/auth.log` n'existe plus par défaut (rsyslog n'est plus installé) : on lit le journal de systemd avec `journalctl`.
+Dans chaque ligne, regarde l'heure, le nom de compte essayé et l'adresse après `from` ; ignore le reste. `invalid user` signale un compte qui n'existe pas sur la machine, ou qui n'a pas le droit de se connecter en SSH : ici, l'attaquant essaie une liste de noms. Depuis Debian 12, le fichier `/var/log/auth.log` n'existe plus par défaut, car rsyslog, le programme qui l'écrivait, n'est plus installé. Le système garde ses journaux dans le journal systemd, qu'on lit avec `journalctl`.
 
 Sous Windows, chaque échec d'ouverture de session crée l'événement **4625** dans le journal Sécurité, chaque succès l'événement **4624**, et un compte verrouillé l'événement **4740**.
 
 ### L'homme du milieu (man-in-the-middle)
-L'attaquant se place **entre** la victime et le service, lit et peut modifier ce qui passe. Moyens courants sur un réseau local :
+L'attaquant se place **entre** la victime et le service, lit et peut modifier ce qui passe. Trois mots d'abord. La **passerelle** est le routeur qui mène vers Internet. Une **adresse MAC** est le numéro d'une carte réseau. **ARP** est la façon dont un ordinateur demande « quelle adresse MAC a cette adresse IP ? » ; il croit la réponse sans la vérifier. Moyens courants sur un réseau local :
 • **usurpation ARP** (ARP spoofing) : l'attaquant annonce que l'adresse IP de la passerelle correspond à sa propre adresse MAC ; tout le trafic sortant passe par lui ;
 • **faux point d'accès Wi-Fi** (evil twin) portant le même nom que le Wi-Fi du lycée ou d'une gare ;
-• **faux serveur DHCP** qui distribue sa propre passerelle et son propre DNS.
+• **faux serveur DHCP** (DHCP est le service qui donne aux ordinateurs leurs réglages réseau) : il annonce la machine de l'attaquant comme passerelle et comme serveur DNS, le serveur qui traduit les noms en adresses IP.
 
-Indice côté victime : dans la table ARP, deux adresses IP différentes (la passerelle et une autre machine) affichent la **même MAC**.
+Indice côté victime : dans la table ARP, la liste des adresses IP et MAC connues de l'ordinateur (la MAC est après `lladdr`), deux adresses IP différentes (la passerelle et une autre machine) affichent la **même MAC**.
 ```text
 $ ip neigh
 192.168.10.254 dev eth0 lladdr 08:00:27:aa:bb:cc REACHABLE
 192.168.10.37  dev eth0 lladdr 08:00:27:aa:bb:cc STALE
 ```
-Protection : le chiffrement de bout en bout (**HTTPS**, SSH, VPN) rend le trafic illisible et toute modification détectable, **à condition de ne jamais accepter un avertissement de certificat**. Sur le réseau : DHCP snooping et inspection ARP dynamique sur les commutateurs, Wi-Fi WPA2/WPA3 Entreprise. La technique **HSTS** permet à un site d'imposer HTTPS au navigateur et empêche de rétrograder la connexion en HTTP.
+Protection : le chiffrement (**HTTPS**, SSH, VPN) rend le trafic illisible pour l'attaquant et toute modification détectable, **à condition de ne jamais accepter un avertissement de certificat**. Sur le réseau, l'administrateur peut activer deux protections dans les commutateurs : le DHCP snooping bloque les faux serveurs DHCP, et l'inspection ARP dynamique bloque les fausses réponses ARP. Le Wi-Fi WPA2/WPA3 Entreprise donne à chacun son propre identifiant. Avec **HSTS**, dès que le navigateur sait qu'un site exige HTTPS, il refuse de revenir à HTTP, qui n'est pas chiffré.
 
 ### Le déni de service (DoS) et sa version distribuée (DDoS)
 Le but n'est pas de voler, mais de **rendre un service indisponible** en l'épuisant.
 | Type | Principe | Exemple |
 |---|---|---|
-| Volumétrique | saturer le lien réseau | des milliers de machines piratées (un botnet) envoient des gigabits par seconde ; amplification par des serveurs DNS ou NTP mal configurés |
-| Protocolaire | épuiser les tables d'un équipement ou d'un système | inondation SYN (SYN flood) : des demandes de connexion TCP jamais terminées |
+| Volumétrique | saturer le lien réseau | des milliers de machines piratées (un botnet) envoient des gigabits par seconde ; amplification : de petites demandes poussent des serveurs DNS ou NTP mal configurés à envoyer de grosses réponses à la victime |
+| Protocolaire | épuiser les tables d'un équipement ou d'un système | inondation SYN (SYN flood) : pour ouvrir une connexion TCP, un ordinateur envoie d'abord une demande appelée SYN ; l'attaquant en envoie des milliers et ne termine jamais l'ouverture |
 | Applicatif | épuiser l'application | des milliers de recherches coûteuses par seconde sur un site web |
 
-Un **DDoS** (distributed) vient de très nombreuses sources : bloquer une adresse IP ne suffit pas. Une petite structure ne peut pas absorber seule une attaque volumétrique ; on s'appuie sur l'hébergeur ou un service d'atténuation, et on évite de devenir soi-même un amplificateur (pas de résolveur DNS ouvert sur Internet).
+Un **DDoS** (distributed) vient de très nombreuses sources : bloquer une adresse IP ne suffit pas. Une petite structure ne peut pas absorber seule une attaque volumétrique ; on s'appuie sur l'hébergeur ou un service d'atténuation, et on évite que nos serveurs servent à l'amplification (le serveur DNS qui cherche les réponses pour nos ordinateurs doit être réservé à notre réseau).
 
-Signe d'une inondation SYN sur un serveur Linux : un grand nombre de connexions dans l'état `SYN-RECV`.
+Signe d'une inondation SYN sur un serveur Linux : un grand nombre de connexions dans l'état `SYN-RECV` (SYN reçu, ouverture non terminée). Cette commande les compte :
 ```text
-$ ss -tn state syn-recv | wc -l
+$ ss -Htn state syn-recv | wc -l
 4087
 ```
 
 ### À toi de jouer
-Le serveur Debian de la PME, accessible en SSH depuis Internet, est lent depuis ce matin. Tu obtiens ceci :
+Le serveur Debian de la PME, accessible en SSH depuis Internet, est lent depuis ce matin. La première commande compte les mots de passe refusés, la deuxième montre les trois adresses avec le plus d'échecs et la troisième affiche les connexions réussies. Tu n'as pas besoin de savoir les écrire, seulement de lire les résultats :
 ```text
 $ sudo journalctl -u ssh --since "1 hour ago" | grep -c "Failed password"
 5214
-$ sudo journalctl -u ssh --since "1 hour ago" | grep "Failed password" | grep -oE 'from [0-9.]+' | sort | uniq -c | sort -rn | head -3
+$ sudo journalctl -u ssh --since "1 hour ago" | grep "Failed password" | grep -oE 'from [0-9a-f:.]+' | sort | uniq -c | sort -rn | head -3
    4980 from 198.51.100.23
     150 from 203.0.113.9
      84 from 192.0.2.77
@@ -587,13 +587,13 @@ nov. 26 08:02:11 srv sshd[1201]: Accepted publickey for compta from 192.168.10.2
 1. De quel type d'attaque s'agit-il ? A-t-elle réussi ?
 2. Quelles sont les trois adresses à surveiller, et pourquoi bloquer seulement la première ne suffit pas ?
 3. Propose trois mesures durables.
-4. Sur un poste Windows, quelle commande PowerShell affiche les 10 derniers échecs d'ouverture de session ?
+4. Sur un poste Windows, quelle commande PowerShell affiche les 10 derniers échecs d'ouverture de session ? Remplace chaque `___` par le bon nombre (le numéro d'événement est dans la leçon), puis lance la commande dans PowerShell ouvert en administrateur (dans le menu Démarrer, cherche PowerShell, fais un clic droit dessus et choisis « Exécuter en tant qu'administrateur ») : `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=___} -MaxEvents ___`
 
 ### Correction
-1. Une attaque par force brute ou par dictionnaire sur SSH : plus de 5 000 échecs en une heure. La seule connexion acceptée vient d'une adresse interne (`192.168.10.21`) avec une **clé publique**, pour le compte `compta` : rien n'indique un succès de l'attaquant. Vérifie quand même que cette connexion était prévue.
+1. Une attaque par force brute ou par dictionnaire sur SSH : plus de 5 000 échecs en une heure. La seule connexion acceptée vient d'une adresse interne (`192.168.10.21`) pour le compte `compta`, avec une **clé** au lieu d'un mot de passe (`publickey`). Une clé SSH est une paire de fichiers : la clé privée reste secrète sur l'ordinateur de l'utilisateur, la clé publique est placée sur le serveur. Ici, rien n'indique un succès de l'attaquant pendant cette heure. Vérifie que cette connexion était prévue, puis cherche `Accepted` depuis ce matin avec `--since today`.
 2. `198.51.100.23` (4 980 essais), `203.0.113.9` et `192.0.2.77`. Les attaquants utilisent souvent plusieurs adresses ; bloquer une IP déplace le problème. Il faut des mesures qui rendent les essais inutiles.
-3. Désactiver l'authentification SSH par mot de passe et n'accepter que les clés (`PasswordAuthentication no` dans `/etc/ssh/sshd_config`, vérifier avec `sudo sshd -t`, puis `sudo systemctl reload ssh`, en gardant une session ouverte pour ne pas perdre la main) ; ne pas exposer SSH à Internet, mais le rendre accessible par un VPN ; installer fail2ban, qui bannit temporairement les adresses après plusieurs échecs (chapitre 5).
-4. En PowerShell lancé en administrateur :
+3. Première mesure : des clés au lieu des mots de passe. Depuis ton ordinateur Linux, crée une clé si nécessaire (`ssh-keygen`), puis installe sa partie publique sur le serveur (`ssh-copy-id compte@serveur`, avec ton compte et ton serveur). Vérifie que tu peux te connecter sans le mot de passe du compte. Seulement ensuite, désactive l'authentification par mot de passe (`PasswordAuthentication no` dans `/etc/ssh/sshd_config`, vérifier avec `sudo sshd -t`, puis `sudo systemctl reload ssh`, en gardant une session ouverte pour ne pas perdre la main). Vérifie le réglage réel : `sudo sshd -T | grep -i passwordauthentication` doit afficher `no`. Sinon, regarde dans les fichiers de `/etc/ssh/sshd_config.d/` : l'un d'eux contient peut-être encore `yes`. Remplace-le par `no`, puis tape de nouveau `sudo systemctl reload ssh` : sans cela, le serveur garde l'ancien réglage. Les deux autres mesures : ne pas exposer SSH à Internet, mais le rendre accessible par un VPN ; installer fail2ban, qui bannit temporairement les adresses après plusieurs échecs (chapitre 5).
+4. S'il n'y a eu aucun échec, un message d'erreur dit qu'aucun événement n'a été trouvé : c'est normal. La commande, dans PowerShell ouvert en administrateur :
 ```text
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 10
 ```
@@ -638,10 +638,10 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 10
       }
       question "Dans « Failed password for invalid user admin from 203.0.113.50 », que signifie invalid user ?" {
         - "le mot de passe est trop court"
-        + "le compte admin n'existe pas sur cette machine"
+        + "le compte n'existe pas ou n'a pas le droit d'utiliser SSH"
         - "le compte admin est verrouillé"
         - "l'adresse IP est bannie"
-        explanation: "sshd indique invalid user quand le nom de compte essayé n'existe pas. L'attaquant parcourt une liste de noms courants (admin, test, oracle…)."
+        explanation: "sshd indique invalid user quand le nom de compte essayé n'existe pas, ou quand la configuration de SSH ne l'autorise pas. L'attaquant parcourt une liste de noms courants (admin, test, oracle…)."
       }
       question "Sous Debian 12, où lire les échecs de connexion SSH par défaut ?" {
         - "dans /var/log/auth.log, toujours présent"
@@ -706,13 +706,13 @@ Aucune protection n'est parfaite. La **défense en profondeur** consiste à empi
 |---|---|
 | Humains et organisation | sensibilisation, charte informatique, procédures (changement de RIB, départ d'un salarié) |
 | Physique | local technique fermé, badges, câbles et ports protégés |
-| Réseau | pare-feu, segmentation en VLAN, Wi-Fi invités séparé, VPN pour les accès distants |
-| Système | mises à jour, comptes nominatifs, moindre privilège, antivirus ou EDR, durcissement |
-| Application | mises à jour, MFA, contrôle des entrées (OWASP) |
+| Réseau | pare-feu, réseau découpé en VLAN (des réseaux séparés sur les mêmes commutateurs), Wi-Fi invités séparé, VPN pour les accès distants |
+| Système | mises à jour, comptes nominatifs, moindre privilège, antivirus ou EDR (un outil qui détecte les comportements suspects), durcissement (retirer ou fermer ce qui ne sert pas) |
+| Application | mises à jour, MFA, contrôle de ce que les utilisateurs saisissent dans les formulaires |
 | Données | chiffrement, droits d'accès, sauvegardes hors ligne |
 | Détection et réaction | journaux centralisés, alertes, procédure d'incident |
 
-Exemple : un rançongiciel arrive dans une pièce jointe. Le filtre de messagerie le laisse passer (première barrière en échec), l'utilisateur l'ouvre (deuxième barrière en échec), mais comme l'utilisateur n'est pas administrateur et que l'antivirus le détecte, il ne peut pas se propager ; et même s'il chiffrait le partage réseau, la sauvegarde hors ligne permettrait de restaurer.
+Exemple : un rançongiciel arrive dans une pièce jointe. Le filtre de messagerie le laisse passer (première barrière en échec), l'utilisateur l'ouvre (deuxième barrière en échec), mais l'antivirus peut encore l'arrêter. Sinon, il peut chiffrer les fichiers de l'utilisateur et le partage réseau, même sans droits d'administrateur : la sauvegarde hors ligne permet alors de restaurer.
 
 ### Quatre principes à appliquer partout
 • **Moindre privilège** : chacun reçoit seulement les droits nécessaires à son travail. Un enseignant n'est pas administrateur de son poste ; un technicien utilise un compte normal pour lire ses courriels et un compte d'administration séparé pour administrer.
@@ -723,7 +723,7 @@ Exemple : un rançongiciel arrive dans une pièce jointe. Le filtre de messageri
 Le **Guide d'hygiène informatique** de l'ANSSI regroupe 42 mesures de ce type ; c'est une bonne liste de contrôle pour une petite structure.
 
 ### Mettre en œuvre sur un serveur Debian
-Voir les services qui écoutent :
+On dit qu'un service qui attend des connexions **écoute** sur un **port**, un numéro qui identifie le service sur la machine (22 pour SSH, 80 pour un site web). Affiche les services qui écoutent (certaines colonnes sont retirées ici) :
 ```text
 $ sudo ss -tulpn
 Netid State  Local Address:Port  Process
@@ -731,7 +731,7 @@ tcp   LISTEN 0.0.0.0:22          users:(("sshd",pid=612,fd=3))
 tcp   LISTEN 0.0.0.0:3306        users:(("mariadbd",pid=701,fd=20))
 tcp   LISTEN 0.0.0.0:80          users:(("apache2",pid=820,fd=4))
 ```
-Ici, la base de données MariaDB écoute sur toutes les interfaces (`0.0.0.0:3306`) alors que seul le site local s'en sert : il faut la limiter à `127.0.0.1` (option `bind-address` de MariaDB) ou au moins la filtrer.
+Regarde l'adresse, le port après le `:` et le nom du programme. `0.0.0.0` veut dire « sur toutes les adresses IPv4 de la machine » ; `127.0.0.1` veut dire « seulement depuis la machine elle-même ». Ici, la base de données MariaDB écoute partout (`0.0.0.0:3306`) alors que seul le site web de la même machine s'en sert : il faut la limiter à `127.0.0.1` (option `bind-address` de MariaDB) ou au moins la filtrer.
 
 Les mises à jour automatiques de sécurité :
 ```bash
@@ -740,7 +740,15 @@ sudo apt install unattended-upgrades
 sudo dpkg-reconfigure -plow unattended-upgrades
 ```
 
-Un pare-feu simple avec ufw. **Attention** : si tu es connecté en SSH, autorise SSH **avant** d'activer le pare-feu, sinon tu perds la main sur le serveur.
+Un pare-feu simple avec ufw. Ces commandes bloquent d'abord les nouvelles connexions venant de l'extérieur et autorisent celles que le serveur établit lui-même. Elles ouvrent ensuite deux ports : SSH (port 22) seulement aux adresses 192.168.10.0 à 192.168.10.255, ce qui s'écrit `192.168.10.0/24`, et le site web (port 80) à tout le monde. Si ufw est déjà installé sur le serveur, tape d'abord `sudo ufw show added` : les règles affichées restent en place, et peuvent ouvrir d'autres ports.
+
+Ne recopie pas `192.168.10.0/24` tel quel : remplace-le par l'adresse d'où tu te connectes, telle que le serveur la voit. Pour la trouver, connecte-toi au serveur en SSH et tape `echo $SSH_CONNECTION` : c'est la première adresse affichée. Ensuite :
+• si cette adresse est sur ton réseau local, autorise tout le réseau : pour 192.168.1.20, c'est en général `192.168.1.0/24` ;
+• si le serveur est sur Internet, c'est l'adresse publique de ta connexion : autorise-la seule, sans `/24`.
+
+Ton adresse peut changer un jour, et tu ne pourrais plus te connecter. Vérifie d'abord que tu as un autre accès : l'écran et le clavier du serveur, ou la console web de l'hébergeur.
+
+**Attention** : si tu es connecté en SSH, autorise SSH **avant** d'activer le pare-feu, sinon tu perds la main sur le serveur.
 ```bash
 sudo apt install ufw
 sudo ufw default deny incoming
@@ -753,13 +761,13 @@ sudo ufw status verbose
 
 ### Mettre en œuvre sur un poste Windows
 • Un compte **standard** pour l'usage quotidien ; le compte administrateur seulement pour installer.
-• Windows Update actif, Microsoft Defender actif. Vérifie l'état de Defender : `Get-MpComputerStatus | Select-Object AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureLastUpdated`.
+• Windows Update actif, Microsoft Defender actif. Vérifie l'état de Defender : `Get-MpComputerStatus | Select-Object AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureLastUpdated`. Si un autre antivirus protège l'ordinateur, `False` est normal : vérifie dans Sécurité Windows qu'il est bien actif.
 • Pare-feu Windows activé sur les trois profils : `Get-NetFirewallProfile | Select-Object Name, Enabled`.
-• Chiffrement du disque (BitLocker) sur les portables, pour la confidentialité en cas de vol.
+• Chiffrement du disque (BitLocker, ou « Chiffrement de l'appareil » sur Windows Famille) sur les portables, pour la confidentialité en cas de vol. Certains PC sous Windows Famille ne le proposent pas : vérifie avec un compte administrateur qu'il est bien activé. Garde la clé de récupération (un nombre de 48 chiffres qui déverrouille le disque) ailleurs que sur ce portable, par exemple dans ton compte Microsoft ou sur papier. Windows peut la demander, par exemple après une réparation : sans elle, tes données sont perdues.
 • Liste des administrateurs locaux à surveiller : `Get-LocalGroupMember -Group "Administrateurs"` (sur un Windows en anglais : `Administrators`).
 
 ### La couche détection : surveiller et bannir
-**fail2ban** lit les journaux et bannit temporairement par le pare-feu les adresses qui accumulent les échecs. Sous Debian 12, il doit lire le journal systemd :
+**fail2ban** lit les journaux et bannit temporairement par le pare-feu les adresses qui accumulent les échecs. Depuis Debian 12, il doit lire le journal systemd :
 ```text
 # /etc/fail2ban/jail.local
 [sshd]
@@ -769,18 +777,18 @@ maxretry = 5
 findtime = 10m
 bantime  = 1h
 ```
-fail2ban ralentit les attaques ; il ne remplace ni l'authentification par clé, ni le VPN. C'est une couche de plus.
+Cela veut dire : 5 échecs (`maxretry`) en 10 minutes (`findtime`) bannissent l'adresse pendant 1 heure (`bantime`). fail2ban appelle un tel ensemble de règles une **prison** (jail) ; celle-ci s'appelle `sshd`. fail2ban ralentit les attaques ; il ne remplace ni l'authentification par clé, ni le VPN. C'est une couche de plus.
 
 ### À toi de jouer
 Le lycée possède un serveur Debian « intranet » (site web interne et base MariaDB). Tu dois le durcir.
 1. Écris les commandes pour : lister les ports ouverts, appliquer les mises à jour et activer les mises à jour de sécurité automatiques.
-2. Configure ufw pour : refuser tout en entrée, autoriser SSH seulement depuis le VLAN d'administration `192.168.10.0/24`, autoriser HTTP et HTTPS depuis partout. Dans quel ordre tapes-tu les commandes si tu es connecté en SSH ?
+2. Configure ufw pour : refuser tout en entrée, autoriser SSH seulement depuis le VLAN d'administration `192.168.10.0/24`, autoriser HTTP (port 80) et HTTPS (port 443) depuis partout. Dans quel ordre tapes-tu les commandes si tu es connecté en SSH ?
 3. Installe fail2ban pour SSH et vérifie qu'il fonctionne.
 4. Pour chacune des couches du tableau, cite une mesure qui protège cet intranet.
 
 ### Correction
 1. `sudo ss -tulpn` ; `sudo apt update && sudo apt upgrade` ; `sudo apt install unattended-upgrades` puis `sudo dpkg-reconfigure -plow unattended-upgrades` (réponds Oui).
-2. Ordre sûr : `sudo ufw default deny incoming`, `sudo ufw default allow outgoing`, `sudo ufw allow from 192.168.10.0/24 to any port 22 proto tcp`, `sudo ufw allow 80/tcp`, `sudo ufw allow 443/tcp`, **puis seulement** `sudo ufw enable`. Vérifie avec `sudo ufw status verbose`. Si ton poste n'est pas dans `192.168.10.0/24`, ta session SSH sera coupée : vérifie ton adresse avant.
+2. Ordre sûr : `sudo ufw default deny incoming`, `sudo ufw default allow outgoing`, `sudo ufw allow from 192.168.10.0/24 to any port 22 proto tcp`, `sudo ufw allow 80/tcp`, `sudo ufw allow 443/tcp`, **puis seulement** `sudo ufw enable`. Vérifie avec `sudo ufw status verbose`. Si ton poste n'est pas dans `192.168.10.0/24`, tu ne pourras plus te reconnecter en SSH, même si ta session actuelle reste ouverte un moment : vérifie ton adresse avant.
 3. `sudo apt install fail2ban python3-systemd`, crée `/etc/fail2ban/jail.local` comme ci-dessus, `sudo systemctl restart fail2ban`, puis `sudo fail2ban-client status sshd` : la sortie indique le nombre d'échecs vus et la liste des adresses bannies.
 4. Exemples : humains (charte et sensibilisation des enseignants), physique (serveur dans une baie fermée à clé), réseau (serveur dans un VLAN serveurs, SSH limité au VLAN d'administration), système (mises à jour automatiques, compte d'administration nominatif, `sudo` plutôt que `root`), application (MariaDB limitée à `127.0.0.1`, mises à jour du site), données (sauvegarde quotidienne de la base, copie hors ligne), détection (fail2ban, journaux conservés).
 """
@@ -815,7 +823,7 @@ sudo journalctl -p warning --since today | tail -20   # avertissements du jour
       }
       question "La sortie de ss -tulpn montre 0.0.0.0:3306 pour mariadbd. Qu’est-ce que cela signifie ?" {
         - "MariaDB est arrêté"
-        + "MariaDB écoute sur toutes les interfaces, donc il est joignable depuis le réseau"
+        + "MariaDB écoute sur toutes les interfaces, mais un pare-feu peut encore bloquer l'accès"
         - "MariaDB n'écoute que sur la machine locale"
         - "MariaDB utilise le port 0"
         explanation: "0.0.0.0 signifie toutes les adresses IPv4 de la machine. Si seule l'application locale l'utilise, il faut limiter l'écoute à 127.0.0.1 (bind-address) ou filtrer le port."
@@ -850,10 +858,10 @@ sudo journalctl -p warning --since today | tail -20   # avertissements du jour
       }
       question "Un enseignant utilise au quotidien un compte administrateur de son poste. Quel risque cela ajoute-t-il ?" {
         - "aucun, s'il a un bon mot de passe"
-        + "un logiciel malveillant ouvert par erreur s'exécute avec tous les droits sur le poste"
+        + "un logiciel malveillant ouvert par erreur peut prendre le contrôle de tout le poste"
         - "son poste ne recevra plus de mises à jour"
         - "il ne pourra plus imprimer"
-        explanation: "Un programme lancé hérite des droits de l'utilisateur. Avec un compte standard, beaucoup de logiciels malveillants ne peuvent ni s'installer durablement ni désactiver les protections."
+        explanation: "Un programme lancé hérite des droits de l'utilisateur. Avec un compte standard, un logiciel malveillant a plus de mal à désactiver les protections ou à prendre le contrôle du poste, mais il peut toujours abîmer les fichiers de l'utilisateur."
       }
       question "Combien de mesures compte le Guide d’hygiène informatique de l’ANSSI ?" {
         - "10"
@@ -891,14 +899,14 @@ sudo journalctl -p warning --since today | tail -20   # avertissements du jour
     duration: "35min"
     content: """
 ### Ce qui rend un mot de passe robuste
-Un mot de passe résiste quand il est **imprévisible**. On mesure cela par l'**entropie**, en bits : pour un mot de passe tiré **au hasard** parmi N symboles possibles, sur L caractères, l'entropie vaut L × log2(N). Chaque bit supplémentaire double le nombre d'essais nécessaires.
+Un mot de passe résiste quand il est **imprévisible**. On mesure cela par l'**entropie**, en bits. La règle est simple : 1 bit de plus, c'est deux fois plus de mots de passe possibles à essayer. Pour un mot de passe tiré **au hasard** : entropie = nombre de caractères × bits par caractère. Les bits par caractère dépendent du nombre de symboles différents (N) parmi lesquels on tire. Lis-les dans ce tableau ; la formule exacte est log2(N), mais tu n'en as pas besoin ici.
 
 | Alphabet | N | Bits par caractère (environ) |
 |---|---|---|
-| chiffres seuls | 10 | 3,3 |
+| chiffres seuls | 10 | 3,32 |
 | minuscules | 26 | 4,7 |
 | minuscules + majuscules + chiffres | 62 | 5,95 |
-| + 37 caractères spéciaux | 99 | 6,6 |
+| + 37 caractères spéciaux | 99 | 6,63 |
 
 Exemples de calcul :
 • 12 caractères tirés parmi 99 : 12 × 6,63 ≈ **80 bits** ;
@@ -919,7 +927,7 @@ Exemples donnés pour atteindre 80 bits : **12 caractères** mêlant majuscules,
 
 Autres points de cette recommandation :
 • ne plus imposer de **renouvellement périodique** pour les comptes ordinaires (cela pousse à `Motdepasse1`, `Motdepasse2`…), mais le garder pour les comptes à privilèges, et imposer le changement en cas de compromission ;
-• côté serveur, ne jamais stocker un mot de passe **en clair** : le transformer avec une fonction non réversible et lente, avec un **sel** (une valeur aléatoire par compte), par exemple scrypt ou Argon2.
+• côté serveur, ne jamais stocker un mot de passe **en clair** : stocker seulement son empreinte (chapitre 1). Personne ne peut recalculer le mot de passe à partir de l'empreinte, mais un attaquant qui la vole peut encore essayer des mots de passe un par un. On utilise donc une fonction lente exprès, comme scrypt ou Argon2 : chaque essai prend alors du temps. Avant de calculer l'empreinte, on ajoute aussi un **sel**, une valeur aléatoire différente pour chaque compte : deux personnes qui ont le même mot de passe ont alors des empreintes différentes.
 
 ### La phrase de passe
 Une suite de mots tirés **au hasard** dans une grande liste est longue, robuste et facile à taper. Avec la méthode des dés (diceware), une liste de 7 776 mots donne environ 12,9 bits par mot : 7 mots ≈ 90 bits. Une citation ou un vers connu ne vaut rien : il est dans les dictionnaires d'attaque.
@@ -952,7 +960,7 @@ Seuil de verrouillage :                  10
 Durée de verrouillage (minutes) :        10
 Fenêtre d'observation du verrouillage (minutes) : 10
 ```
-Sur un domaine Active Directory, ces valeurs se règlent par stratégie de groupe (GPO) : Configuration ordinateur > Stratégies > Paramètres Windows > Paramètres de sécurité > Stratégies de comptes > Stratégie de verrouillage du compte.
+Ici, 10 échecs verrouillent le compte pendant 10 minutes. Après 10 minutes sans nouvel échec, le compteur revient à zéro. Dans une entreprise où Active Directory gère tous les comptes Windows à un seul endroit, ces valeurs se règlent par stratégie de groupe (GPO) : Configuration ordinateur > Stratégies > Paramètres Windows > Paramètres de sécurité > Stratégies de comptes > Stratégie de verrouillage du compte.
 
 ### À toi de jouer
 1. Calcule l'entropie approximative de : (a) un code de 6 chiffres tiré au hasard ; (b) 10 minuscules au hasard ; (c) 16 caractères au hasard parmi 62 ; (d) 6 mots tirés au hasard dans une liste de 7 776. Lesquels atteignent 80 bits ?
@@ -964,7 +972,7 @@ Sur un domaine Active Directory, ces valeurs se règlent par stratégie de group
 1. (a) 6 × 3,32 ≈ 20 bits ; (b) 10 × 4,70 ≈ 47 bits ; (c) 16 × 5,95 ≈ 95 bits ; (d) 6 × 12,9 ≈ 77 bits. Seul (c) dépasse 80 bits ; (d) en est proche, 7 mots suffisent.
 2. Du plus faible au plus fort : `Lyc3e2025` et `Azerty123!` (motifs prévisibles : mot courant, substitution e→3, année, clavier, présents dans les dictionnaires d'attaque) ; puis `T7#qz!Lp2v` (10 caractères au hasard parmi environ 99 : environ 66 bits) ; puis la phrase de 7 mots tirés au hasard (environ 90 bits si la liste fait 7 776 mots).
 3. Dans KeePassXC : Base de données > Nouvelle base ; choisis la phrase de passe ; ajoute une entrée et utilise le générateur (longueur 20, tous les types de caractères). Le fichier `.kdbx` est là où tu l'as enregistré : il doit faire partie de tes sauvegardes 3-2-1 (chapitre 8). Sans ce fichier ou sans la phrase maîtresse, les mots de passe sont perdus.
-4. Exemple pour la messagerie (cas « restriction d'accès », 50 bits minimum) : au moins 12 caractères, ou phrase de passe, vérifiée contre une liste de mots de passe compromis ; plus de renouvellement périodique pour les comptes ordinaires, mais changement obligatoire en cas de compromission ; blocage temporaire après 10 échecs ; mots de passe stockés hachés avec sel ; et, en plus, MFA (chapitre 7). Les comptes d'administration gardent un renouvellement régulier et un secret plus long.
+4. Exemple pour la messagerie (cas « restriction d'accès », 50 bits minimum) : au moins 12 caractères avec majuscules, minuscules et chiffres, ou phrase de passe d'au moins 5 mots tirés au hasard, à vérifier contre une liste de mots de passe compromis ; plus de renouvellement périodique pour les comptes ordinaires, mais changement obligatoire en cas de compromission ; blocage temporaire après 10 échecs ; mots de passe stockés hachés avec sel ; et, en plus, MFA (chapitre 7). Les comptes d'administration gardent un renouvellement régulier et un secret plus long.
 """
 
     quiz {
@@ -1009,7 +1017,7 @@ Sur un domaine Active Directory, ces valeurs se règlent par stratégie de group
         - "chiffrés avec une clé stockée sur le même serveur"
         + "transformés par une fonction non réversible et lente, avec un sel par compte"
         - "encodés en Base64"
-        explanation: "Une fonction comme Argon2 ou scrypt, avec un sel unique, empêche de retrouver le mot de passe et ralentit les essais en cas de vol de la base. Base64 est un simple encodage, réversible instantanément."
+        explanation: "Une fonction comme Argon2 ou scrypt, avec un sel unique, ralentit beaucoup les essais si la base est volée. Un mot de passe faible reste dangereux. Base64 est un simple encodage, réversible instantanément."
       }
       question "À quoi sert le sel dans le stockage d’un mot de passe ?" {
         - "à chiffrer la connexion au site"
@@ -1027,7 +1035,7 @@ Sur un domaine Active Directory, ces valeurs se règlent par stratégie de group
       }
       question "Ton gestionnaire ne propose pas de remplir tes identifiants sur une page qui ressemble à ta banque. Que peux-tu en déduire ?" {
         - "le gestionnaire est en panne"
-        + "le domaine de la page n'est pas celui enregistré : c'est peut-être un faux site"
+        + "la page est peut-être sur un autre domaine : vérifie l'adresse"
         - "la banque a changé de mot de passe"
         - "il faut copier-coller le mot de passe à la main"
         explanation: "Le remplissage est lié au domaine exact. Une absence de proposition sur une page familière est un signal d'hameçonnage ; copier le mot de passe à la main supprimerait cette protection."
@@ -1083,7 +1091,7 @@ Une authentification forte ne sert à rien si les autorisations sont trop larges
 
 L'**authentification multifacteur** (MFA, multi-factor authentication) combine au moins **deux facteurs de familles différentes**. Un mot de passe plus un code PIN, ce sont deux éléments de la même famille (connaissance) : ce n'est **pas** de la MFA. Quand il y a exactement deux facteurs, on parle aussi de double authentification ou 2FA.
 
-Pourquoi c'est efficace : un mot de passe volé par hameçonnage ou trouvé dans une fuite ne suffit plus, l'attaquant doit aussi avoir l'objet de la victime. Les recommandations de l'ANSSI et de Cybermalveillance.gouv.fr placent la MFA parmi les premières mesures, en priorité sur la messagerie, les accès distants (VPN, bureau à distance) et les comptes d'administration.
+Pourquoi c'est efficace : un mot de passe volé par hameçonnage ou trouvé dans une fuite ne suffit plus, l'attaquant doit aussi passer le second facteur. Les recommandations de l'ANSSI et de Cybermalveillance.gouv.fr placent la MFA parmi les premières mesures, en priorité sur la messagerie, les accès distants (VPN, bureau à distance) et les comptes d'administration.
 
 ### Les seconds facteurs, du plus faible au plus fort
 | Méthode | Fonctionnement | Faiblesses |
@@ -1091,10 +1099,10 @@ Pourquoi c'est efficace : un mot de passe volé par hameçonnage ou trouvé dans
 | Code par SMS | un code est envoyé au numéro de téléphone | détournement de la ligne (échange de carte SIM frauduleux, SIM swapping) ; le code peut être saisi sur un faux site |
 | Notification à valider | l'application du téléphone demande « Est-ce vous ? » | **fatigue MFA** : l'attaquant multiplie les demandes jusqu'à ce que la victime accepte par lassitude ; parade : saisie d'un numéro affiché à l'écran |
 | Code TOTP | une application (Aegis, FreeOTP, Google Authenticator, Microsoft Authenticator…) calcule un code qui change toutes les 30 secondes | le code peut encore être volé par un faux site qui le relaie aussitôt (attaque par proxy) |
-| Clé FIDO2 / clé d'accès (passkey) | une clé physique ou le téléphone signe un défi lié au **nom de domaine** du site | le faux site a un autre domaine : la clé refuse de signer. Résiste à l'hameçonnage |
+| Clé FIDO2 / clé d'accès (passkey) | le site envoie une question aléatoire (un défi) ; la clé physique ou le téléphone répond par une preuve (une signature) valable seulement pour le **nom de domaine** de ce site. Une clé d'accès peut être enregistrée sur ton téléphone, ton ordinateur ou une clé de sécurité | le faux site a un autre domaine : la clé refuse de signer. Résiste à l'hameçonnage |
 
 ### Comment fonctionne un code TOTP
-Le TOTP (Time-based One-Time Password, RFC 6238) part d'un **secret partagé** entre le service et ton application, transmis une seule fois par un QR code lors de l'activation. Toutes les 30 secondes (valeur par défaut de la RFC), les deux calculent un code à partir du secret et de l'heure courante, par une fonction HMAC. Les deux codes sont identiques si les horloges sont à peu près à l'heure : c'est pourquoi un téléphone mal réglé produit des codes refusés.
+Le TOTP (Time-based One-Time Password, RFC 6238) part d'un **secret partagé** entre le service et ton application, transmis une seule fois par un QR code lors de l'activation. Toutes les 30 secondes (valeur par défaut de la RFC), les deux font le même calcul avec le secret et l'heure courante, et obtiennent un code. Les deux codes sont identiques si les horloges sont à peu près à l'heure : c'est pourquoi un téléphone mal réglé produit des codes refusés.
 
 Tu peux le constater sous Linux avec un secret **de démonstration** :
 ```text
@@ -1102,16 +1110,16 @@ $ sudo apt install oathtool
 $ oathtool --totp -b JBSWY3DPEHPK3PXP
 492039
 ```
-Le code affiché change toutes les 30 secondes ; une application TOTP qui a scanné le même secret affiche le même. Ne colle jamais un vrai secret de compte dans une commande : il resterait dans l'historique du shell.
+`492039` est un exemple. Ton code dépend de l'heure et change toutes les 30 secondes ; une application TOTP qui a scanné le même secret affiche le même. Ne colle jamais un vrai secret de compte dans une commande : il resterait dans l'historique du shell.
 
 ### Les codes de secours
-À l'activation, la plupart des services fournissent des **codes de récupération** à usage unique. Ils permettent de se connecter si le téléphone est perdu. Range-les hors du téléphone : dans ton gestionnaire de mots de passe ou imprimés dans un lieu sûr. Sans eux, la perte du téléphone peut signifier la perte définitive du compte.
+À l'activation, la plupart des services fournissent des **codes de récupération** à usage unique. Ils permettent de se connecter si le téléphone est perdu. Range-les hors du téléphone : dans ton gestionnaire de mots de passe ou imprimés dans un lieu sûr (imprime toujours les codes du gestionnaire lui-même : s'ils sont seulement dans son coffre, tu ne peux pas y accéder sans ton téléphone). Sans eux, la perte du téléphone peut signifier la perte définitive du compte.
 
 ### Côté administrateur
 • Active la MFA d'abord pour les comptes d'administration, la messagerie et les accès distants.
 • Préfère les clés FIDO2 ou les clés d'accès pour les administrateurs, le TOTP pour les autres, le SMS en dernier recours.
 • Prévois une procédure de récupération qui ne soit pas elle-même un point faible (pas de réinitialisation sur simple appel téléphonique).
-• Surveille les connexions refusées au second facteur : un mot de passe correct suivi d'un second facteur refusé signifie que le **mot de passe est déjà connu** de l'attaquant. Il faut le changer.
+• Surveille les connexions refusées au second facteur : un mot de passe correct suivi d'un second facteur refusé peut signifier que le **mot de passe est déjà connu** d'un attaquant. Si l'utilisateur n'a pas fait cet essai, il faut changer ce mot de passe.
 
 ### À toi de jouer
 1. Pour chaque combinaison, dis si c'est de la MFA : (a) mot de passe + question secrète ; (b) carte à puce + code PIN ; (c) empreinte digitale + mot de passe ; (d) mot de passe + code reçu par SMS ; (e) deux mots de passe différents.
@@ -1186,10 +1194,10 @@ Le code affiché change toutes les 30 secondes ; une application TOTP qui a scan
       }
       question "Un journal montre un mot de passe correct suivi d’un second facteur refusé, depuis un pays inconnu. Que conclus-tu ?" {
         - "la MFA est mal configurée"
-        + "l'attaquant connaît déjà le mot de passe : il faut le changer"
+        + "un attaquant connaît peut-être le mot de passe : interroge l'utilisateur"
         - "l'utilisateur a oublié son mot de passe"
         - "il s'agit d'un déni de service"
-        explanation: "La première barrière est tombée, seule la MFA a tenu. Il faut changer le mot de passe, chercher où il a fuité (hameçonnage, réutilisation) et prévenir l'utilisateur."
+        explanation: "Demande d'abord à l'utilisateur si c'était lui. Sinon, la première barrière est tombée et seule la MFA a tenu : il faut changer le mot de passe et chercher où il a fuité (hameçonnage, réutilisation)."
       }
       question "Quelle étape décide de ce que tu as le droit de faire une fois connecté ?" {
         - "l'identification"
@@ -1223,10 +1231,10 @@ Le code affiché change toutes les 30 secondes ; une application TOTP qui a scan
 La sauvegarde est la dernière barrière contre le rançongiciel, la panne de disque, le vol ou l'erreur humaine. Une copie qu'on n'a jamais essayé de restaurer n'est qu'un espoir.
 
 ### La règle 3-2-1
-Recommandée par l'ANSSI (guide « Les fondamentaux de la sauvegarde des systèmes d'information ») comme par la CNIL :
+Recommandée par l'ANSSI (guide « Sauvegarde des systèmes d'information : les fondamentaux », ANSSI-BP-100) comme par la CNIL :
 • **3** copies des données : l'original et deux sauvegardes ;
 • sur **2** supports différents (disque du serveur et NAS, NAS et bande, disque et stockage en ligne…) ;
-• dont **1** hors site, et de préférence **hors ligne** (déconnectée du réseau).
+• dont **1** **hors ligne** (déconnectée du réseau) et rangée hors site.
 
 Pourquoi hors ligne : un rançongiciel chiffre tout ce qu'il atteint avec les droits qu'il a volés, y compris le NAS monté en lecteur réseau. Une copie sur un disque débranché, sur une bande retirée, ou sur un stockage **immuable** (qui interdit toute modification pendant une durée fixée) lui échappe. Les recommandations des éditeurs vont parfois jusqu'à « 3-2-1-1-0 » : une copie hors ligne ou immuable en plus, et **zéro** erreur lors des tests de restauration.
 
@@ -1234,7 +1242,7 @@ Une synchronisation (OneDrive, Dropbox, un miroir) **n'est pas** une sauvegarde 
 
 ### Combien perdre, combien de temps arrêté ?
 Deux chiffres guident le plan de sauvegarde. Ils se décident avec la direction :
-• **RPO** (Recovery Point Objective) : la quantité maximale de données qu'on accepte de perdre, exprimée en durée. Une sauvegarde chaque nuit donne un RPO de 24 heures : le travail de la journée peut être perdu.
+• **RPO** (Recovery Point Objective) : la quantité maximale de données qu'on accepte de perdre, exprimée en durée. Avec une sauvegarde chaque nuit, on peut perdre jusqu'à 24 heures de travail : cela convient à un RPO de 24 heures.
 • **RTO** (Recovery Time Objective) : la durée maximale d'interruption acceptable avant que le service redémarre. Restaurer 2 To depuis un stockage en ligne lent peut prendre plusieurs jours.
 
 ### Complète, incrémentielle, différentielle
@@ -1244,36 +1252,58 @@ Deux chiffres guident le plan de sauvegarde. Ils se décident avec la direction 
 | Incrémentielle | ce qui a changé depuis la dernière sauvegarde, quelle qu'elle soit | la complète + **toutes** les incrémentielles suivantes |
 | Différentielle | ce qui a changé depuis la dernière **complète** | la complète + la **dernière** différentielle |
 
-Exemple courant : complète le dimanche, incrémentielle chaque soir de la semaine, avec une **rétention** de plusieurs semaines pour pouvoir revenir avant une infection restée discrète.
+Exemple courant : complète le dimanche, incrémentielle chaque soir de la semaine, avec une **rétention** de plusieurs semaines (la durée pendant laquelle on garde les sauvegardes) pour pouvoir revenir avant une infection restée discrète. Imagine que le disque tombe en panne jeudi matin. Avec des incrémentielles, tu restaures la complète de dimanche, puis celles de lundi, mardi et mercredi. Avec des différentielles, tu restaures la complète de dimanche, puis seulement celle de mercredi.
 
 ### Exemple sous Linux
-Une archive datée des documents, avec son empreinte, puis une copie vers un disque externe qu'on débranche ensuite :
+Une archive datée des documents, avec son empreinte, puis une copie vers un disque externe qu'on débranche ensuite. Ce que font les commandes :
+• `f=` enregistre le nom de l'archive, et dans les lignes suivantes, `$f` remplace ce nom. `$(date +%F)` y met la date du jour : une deuxième sauvegarde le même jour remplace la première ;
+• `touch` crée le fichier vide et `chmod 600` le réserve au compte root avant que les données y entrent. Sur le disque USB, cela ne suffit pas : seul le chiffrement du disque protège les données en cas de vol ;
+• `tar -czf` range un dossier dans ce fichier et le compresse ; `-C /srv partage` désigne le dossier `/srv/partage` ;
+• `&&` veut dire : exécute la suite seulement si cette commande a réussi. Si `tar` affiche une erreur, l'archive est peut-être incomplète, donc rien n'est copié sur le disque : corrige le problème, puis relance toutes les commandes ;
+• `sha256sum` calcule l'empreinte, et `tee` l'enregistre dans un fichier `.sha256` ;
+• `rsync -a` copie l'archive du jour et son empreinte sur le disque ;
+• plus tard, pour le test de restauration, `tar -xzf` ressort les fichiers. Avec `sudo`, ils gardent leur propriétaire et leurs droits de base.
+
+Remplace `-C /srv partage` par ton propre dossier (pour `/home/lea/documents`, écris `-C /home/lea documents`), et `/mnt/usb` par le dossier où ton disque USB est monté (là où ses fichiers apparaissent) :
 ```bash
 sudo mkdir -p /srv/sauvegardes
-sudo tar -czf /srv/sauvegardes/docs-$(date +%F).tar.gz -C /srv partage
-cd /srv/sauvegardes && sha256sum docs-$(date +%F).tar.gz | sudo tee docs-$(date +%F).tar.gz.sha256
+cd /srv/sauvegardes &&
+f=docs-$(date +%F).tar.gz &&
+sudo touch $f && sudo chmod 600 $f &&
+sudo tar -czf $f -C /srv partage &&
+sudo sha256sum $f | sudo tee $f.sha256 &&
 # disque USB monté sur /mnt/usb
-sudo rsync -a /srv/sauvegardes/ /mnt/usb/sauvegardes/
-sudo umount /mnt/usb    # puis débrancher le disque
+# mountpoint vérifie que le disque est monté ; sinon, rien n'est copié
+mountpoint -q /mnt/usb && sudo rsync -a $f $f.sha256 /mnt/usb/sauvegardes/
+sudo umount /mnt/usb    # si aucun message d'erreur n'est apparu, débranche le disque
 ```
 L'option `--delete` de rsync supprime dans la destination ce qui a disparu de la source : utile pour un miroir, dangereux pour une sauvegarde, car une suppression accidentelle ou malveillante se propage. Ne l'utilise pas ici.
 
 Le test de restauration, dans un dossier séparé :
 ```bash
 # après avoir rebranché et remonté le disque sur /mnt/usb
-cd /mnt/usb/sauvegardes
-sha256sum -c docs-2026-11-26.tar.gz.sha256     # attendu : docs-2026-11-26.tar.gz: OK
-mkdir -p ~/test-restauration
-tar -xzf /mnt/usb/sauvegardes/docs-2026-11-26.tar.gz -C ~/test-restauration
-ls -R ~/test-restauration | head
+cd /mnt/usb/sauvegardes &&
+sudo sha256sum -c docs-2026-11-26.tar.gz.sha256 &&     # mets la date de ta sauvegarde ; attendu : docs-2026-11-26.tar.gz: OK
+mkdir ~/test-restauration &&     # à chaque test, un dossier qui n'existe pas encore
+sudo tar -xzf /mnt/usb/sauvegardes/docs-2026-11-26.tar.gz -C ~/test-restauration &&
+sudo ls -R ~/test-restauration | head
 ```
 
 ### Exemple sous Windows
-• L'**Historique des fichiers** (Paramètres > Sauvegarde, ou Panneau de configuration > Historique des fichiers) garde des versions de tes dossiers sur un disque externe.
-• En ligne de commande, `robocopy` copie un dossier :
+• L'**Historique des fichiers** (Panneau de configuration > Système et sécurité > Historique des fichiers) garde des versions de tes dossiers sur un disque externe.
+• En ligne de commande, `robocopy` copie un dossier. Crée d'abord le dossier `E:\Sauvegarde`, sinon la commande échoue :
 ```text
-robocopy C:\Users\eleve\Documents E:\Sauvegarde\Documents /E /R:1 /W:1 /LOG:E:\Sauvegarde\robocopy.log
+robocopy C:\Users\eleve\Documents E:\Sauvegarde\Documents /E /XJ /R:1 /W:1 /LOG:E:\Sauvegarde\robocopy.log
 ```
+Avant de la lancer :
+• remplace les chemins du dossier source, de la destination et du rapport par les tiens. Si OneDrive sauvegarde tes dossiers, tes documents sont souvent dans `C:\Users\eleve\OneDrive\Documents` ;
+• mets entre guillemets un chemin qui contient une espace ;
+• utilise un nouveau dossier à chaque sauvegarde, par exemple `E:\Sauvegarde\Documents-2026-11-26`. Dans le même dossier, une nouvelle copie remplace les anciens fichiers par les fichiers modifiés, même par un rançongiciel.
+
+Les options : `/E` inclut les sous-dossiers, `/XJ` saute les jonctions (des liens de Windows vers d'autres dossiers, souvent cachés, qui provoquent des erreurs d'accès refusé), `/R:1 /W:1` fait un seul nouvel essai après une seconde si un fichier est bloqué, et `/LOG` écrit un rapport.
+
+Ensuite, vérifie dans le rapport que tes fichiers ont été copiés et qu'aucun n'est en échec. Puis débranche le disque : un rançongiciel peut aussi chiffrer les anciennes copies d'un disque resté branché.
+
 L'option `/MIR` (miroir) supprime dans la destination les fichiers absents de la source : comme `--delete`, elle propage les suppressions et ne remplace pas une sauvegarde versionnée.
 
 ### À toi de jouer
@@ -1285,23 +1315,23 @@ La PME de 20 postes a un serveur de fichiers (400 Go) et un NAS dans la même sa
 
 ### Correction
 1. Rançongiciel : le NAS est monté en lecteur réseau sur tous les postes, il sera chiffré avec le reste. Incendie : tout est dans la même salle. Suppression découverte tard : `/MIR` a déjà supprimé le fichier du NAS dès la nuit suivante, et il n'y a pas de versions. Et aucune restauration n'a jamais été testée.
-2. Exemple : copie 1 = le serveur ; copie 2 = le NAS, **non monté** sur les postes, alimenté par un logiciel de sauvegarde avec un compte dédié, sauvegarde incrémentielle chaque nuit, rétention de 30 jours, instantanés en lecture seule ; copie 3 = un disque externe chiffré, complet chaque vendredi, emporté hors du bureau en alternance avec un second disque (un disque toujours hors ligne et hors site), ou un stockage en ligne immuable. RPO : 24 heures ; RTO visé : une journée pour les fichiers courants.
-3. (1) choisir au hasard un fichier, un dossier et une date ; (2) restaurer vers un emplacement de test, jamais par-dessus l'original ; (3) vérifier l'intégrité (empreinte, ouverture des fichiers) ; (4) mesurer le temps de restauration et le comparer au RTO ; (5) noter le résultat, la date et le nom de la personne dans le registre des tests, et corriger tout écart.
-4. `tar -czf test.tar.gz dossier-test`, `sha256sum test.tar.gz > test.tar.gz.sha256`, copie des deux fichiers sur la clé, puis depuis la clé : `sha256sum -c test.tar.gz.sha256` (attendu : `test.tar.gz: OK`), `mkdir restauration && tar -xzf test.tar.gz -C restauration`, et `diff -r dossier-test restauration/dossier-test` (aucune sortie : les deux sont identiques).
+2. Exemple : copie 1 = le serveur ; copie 2 = le NAS, **non monté** sur les postes, alimenté par un logiciel de sauvegarde avec un compte dédié, sauvegarde incrémentielle chaque nuit, rétention de 30 jours, instantanés en lecture seule ; copie 3 = un disque externe chiffré, complet chaque vendredi, emporté hors du bureau en alternance avec un second disque (un disque toujours hors ligne et hors site), ou un stockage en ligne immuable. RPO visé : 24 heures. Mais un incendie détruit à la fois le serveur et le NAS : si la copie 3 est le disque hebdomadaire, il ne reste que la sauvegarde du vendredi, et on perd jusqu'à une semaine de travail. Pour tenir les 24 heures même dans ce cas, sauvegarde hors site chaque nuit. RTO visé : une journée pour les fichiers courants.
+3. (1) choisir au hasard un fichier, un dossier et une date ; (2) restaurer vers un emplacement de test, jamais par-dessus l'original ; (3) vérifier l'intégrité (empreinte, ouverture des fichiers) ; (4) mesurer le temps de restauration ; pour vérifier le RTO, mesurer aussi, par exemple une fois par an, le temps entre une panne simulée et le moment où tout le monde peut de nouveau ouvrir ses fichiers courants ; (5) noter le résultat, la date et le nom de la personne dans le registre des tests, et corriger tout écart.
+4. `tar -czf test.tar.gz dossier-test`, `sha256sum test.tar.gz > test.tar.gz.sha256`, copie des deux fichiers sur la clé, puis depuis la clé : `sha256sum -c test.tar.gz.sha256` (attendu : `test.tar.gz: OK`), `mkdir restauration && tar -xzf test.tar.gz -C restauration`, et `diff -r ~/dossier-test restauration/dossier-test` (si `dossier-test` est dans ton dossier personnel ; aucune sortie : les deux sont identiques).
 """
 
     quiz {
       pick: 5
       question "Que signifie la règle 3-2-1 ?" {
         - "3 sauvegardes par jour, 2 par semaine, 1 par mois"
-        + "3 copies, sur 2 supports différents, dont 1 hors site (de préférence hors ligne)"
+        + "3 copies, sur 2 supports différents, dont 1 hors ligne et hors site"
         - "3 serveurs, 2 NAS, 1 stockage en ligne"
         - "3 disques en RAID, 2 alimentations, 1 onduleur"
-        explanation: "La règle 3-2-1, recommandée par l'ANSSI et la CNIL : l'original et deux copies, sur deux supports différents, dont une hors du site. Le hors ligne protège en plus contre les rançongiciels."
+        explanation: "La règle 3-2-1, recommandée par l'ANSSI et la CNIL : l'original et deux copies, sur deux supports différents, dont une hors ligne et hors du site. Hors ligne, elle échappe aux rançongiciels ; hors site, elle échappe à l'incendie et au vol."
       }
       question "Pourquoi un NAS monté en lecteur réseau sur tous les postes protège-t-il mal contre un rançongiciel ?" {
         - "parce que les NAS ne savent pas stocker de gros fichiers"
-        + "parce que le rançongiciel chiffre tout ce qui est accessible depuis le poste infecté"
+        + "parce que le rançongiciel peut chiffrer les fichiers que l'utilisateur peut y modifier"
         - "parce que le NAS est trop lent"
         - "parce que le NAS n'a pas d'antivirus"
         explanation: "Un lecteur réseau monté est vu comme un dossier ordinaire par le logiciel malveillant. La copie doit être inaccessible aux postes : compte dédié, instantanés en lecture seule, copie hors ligne."
@@ -1313,12 +1343,12 @@ La PME de 20 postes a un serveur de fichiers (400 Go) et un NAS dans la même sa
         - "non, car OneDrive ne copie pas les documents"
         explanation: "La synchronisation reproduit l'état actuel, y compris les erreurs. Certains services gardent un historique de versions limité, mais une vraie sauvegarde garde des versions sous ton contrôle et une copie hors ligne."
       }
-      question "Une sauvegarde est faite chaque nuit à 22 h. Quel est le RPO ?" {
+      question "Une sauvegarde se fait sans erreur chaque nuit à 22 h. Combien d'heures de travail peut-on perdre au maximum ?" {
         - "22 heures"
         + "24 heures"
         - "1 heure"
         - "il dépend de la durée de restauration"
-        explanation: "Le RPO est la quantité maximale de données perdues, en durée. Avec une sauvegarde par 24 heures, un incident juste avant 22 h fait perdre presque 24 heures de travail. La durée de restauration correspond au RTO."
+        explanation: "C'est le chiffre à comparer au RPO, la perte maximale que l'on accepte, en durée. Avec une sauvegarde par 24 heures, un incident juste avant 22 h fait perdre presque 24 heures de travail. La durée de restauration correspond au RTO."
       }
       question "Que mesure le RTO ?" {
         - "la quantité de données perdues"
@@ -1367,7 +1397,7 @@ La PME de 20 postes a un serveur de fichiers (400 Go) et un NAS dans la même sa
         + "un stockage qui interdit la modification et la suppression des données pendant une durée fixée"
         - "un disque qui ne tombe jamais en panne"
         - "un stockage sans chiffrement"
-        explanation: "Même avec les identifiants de l'administrateur, les données ne peuvent pas être modifiées avant l'échéance. Cela protège les sauvegardes contre un attaquant qui cherche à les détruire."
+        explanation: "Dans le mode le plus strict, même un administrateur ne peut pas modifier les données avant l'échéance. Vérifie ce point : certains services ont aussi un mode qu'un administrateur peut contourner. Le mode strict protège les sauvegardes contre un attaquant qui cherche à les détruire."
       }
       question "Un incendie détruit la salle serveur où se trouvent le serveur et le NAS de sauvegarde. Quel principe n’a pas été respecté ?" {
         - "le chiffrement des sauvegardes"
@@ -1386,13 +1416,13 @@ La PME de 20 postes a un serveur de fichiers (400 Go) et un NAS dans la même sa
 ### Les bons réflexes, dans l'ordre
 Un vendredi à 17 h, plusieurs postes de la PME affichent une note de rançon et les fichiers du serveur portent une extension inconnue. Ce qui compte maintenant, c'est l'ordre des actions. D'après les fiches réflexes de Cybermalveillance.gouv.fr :
 1. **Isoler** : débrancher du réseau les machines touchées (câble réseau, Wi-Fi coupé), couper l'accès Internet si l'attaque se propage, débrancher les sauvegardes encore connectées.
-2. **Ne pas éteindre** les machines touchées : la mémoire contient des traces utiles à l'enquête. Si le chiffrement est encore en cours, on peut envisager une mise en veille prolongée (hibernation). Ne redémarre pas non plus les machines épargnées.
+2. **Ne pas éteindre** les machines touchées : la mémoire contient des traces utiles à l'enquête. Si le chiffrement est encore en cours, on peut envisager une mise en veille prolongée (hibernation). N'allume pas non plus les machines qui étaient éteintes : elles ont peut-être été épargnées.
 3. **Alerter et se faire aider** : le responsable, le prestataire informatique, et la plateforme publique.
 4. **Ne pas payer la rançon.**
 5. **Préserver les preuves** : journaux, note de rançon, quelques fichiers chiffrés, copie des disques si possible avec l'aide d'un professionnel. Tenir une **main courante** : un journal horodaté de chaque constat et de chaque action.
 6. **Porter plainte** (commissariat, gendarmerie, ou par écrit au procureur de la République) avant de réinstaller.
-7. **Déclarer** : à l'assureur si un contrat cyber existe ; à la **CNIL sous 72 heures** si des données personnelles sont touchées.
-8. **Comprendre, nettoyer, reconstruire** : trouver la porte d'entrée, réinstaller, restaurer depuis une sauvegarde saine, changer tous les mots de passe, corriger la faille, puis surveiller de près.
+7. **Déclarer** : à l'assureur si un contrat cyber existe (dans certains pays, il faut porter plainte pour être indemnisé : en France, la loi donne 72 heures à l'entreprise ou à l'association après la découverte de l'attaque ; en Suisse, certains contrats exigent une plainte après un rançongiciel) ; à la **CNIL** si des données personnelles sont touchées (volées, envoyées à la mauvaise personne, perdues, modifiées ou bloquées) et que cela risque de nuire aux personnes, **si possible sous 72 heures**.
+8. **Comprendre, nettoyer, reconstruire** : trouver la porte d'entrée, réinstaller, corriger la faille, changer tous les mots de passe depuis un ordinateur sain, restaurer depuis une sauvegarde saine, puis surveiller de près.
 
 Erreurs fréquentes : tout éteindre « pour arrêter l'attaque » (on perd les traces en mémoire), réinstaller tout de suite (on efface les preuves et on ne sait pas par où l'attaquant est entré, il reviendra), restaurer une sauvegarde sans vérifier qu'elle est antérieure à l'intrusion.
 
@@ -1404,15 +1434,15 @@ Erreurs fréquentes : tout éteindre « pour arrêter l'attaque » (on perd les 
 • Pour vérifier s'il existe un outil de déchiffrement gratuit : le projet **No More Ransom**.
 
 ### Le cadre pénal : les articles 323-1 et suivants
-La loi du 5 janvier 1988 dite « loi Godfrain » a créé les atteintes aux systèmes de traitement automatisé de données (STAD), aujourd'hui aux articles 323-1 à 323-8 du Code pénal. Peines en vigueur :
+La loi du 5 janvier 1988 dite « loi Godfrain » a créé les atteintes aux systèmes de traitement automatisé de données (STAD) : en pratique, les ordinateurs, les serveurs, les réseaux et les sites web. Elles sont aujourd'hui aux articles 323-1 à 323-8 du Code pénal. Peines maximales en vigueur :
 | Article | Ce qui est puni | Peine de base |
 |---|---|---|
-| 323-1 | accéder ou se maintenir **frauduleusement** dans tout ou partie d'un système | 3 ans d'emprisonnement et 100 000 € d'amende ; 5 ans et 150 000 € s'il en résulte une suppression ou une modification de données ou une altération du fonctionnement |
+| 323-1 | accéder ou se maintenir **frauduleusement** (en sachant qu'on n'en a pas le droit) dans tout ou partie d'un système | 3 ans d'emprisonnement et 100 000 € d'amende ; 5 ans et 150 000 € s'il en résulte une suppression ou une modification de données ou une altération du fonctionnement |
 | 323-2 | **entraver** ou fausser le fonctionnement d'un système (par exemple un déni de service) | 5 ans et 150 000 € |
 | 323-3 | introduire, extraire, détenir, reproduire, transmettre, supprimer ou modifier frauduleusement des données | 5 ans et 150 000 € |
 | 323-3-1 | importer, détenir, offrir ou mettre à disposition, **sans motif légitime** (notamment de recherche ou de sécurité), un outil conçu pour ces infractions | les peines de l'infraction concernée |
 | 323-4 | participer à un groupement formé pour préparer ces infractions | les peines de l'infraction préparée |
-| 323-4-1 | commettre ces infractions en bande organisée **contre un traitement de données personnelles de l'État** | 10 ans et 300 000 € |
+| 323-4-1 | commettre ces infractions **en bande organisée** | 10 ans et 300 000 € |
 | 323-7 | la **tentative** | les mêmes peines que l'infraction |
 
 Les peines montent à 7 ans et 300 000 € quand le système est un traitement de données personnelles mis en œuvre par l'État (articles 323-1 à 323-3).
@@ -1425,14 +1455,16 @@ Conséquences pratiques pour toi :
 • Si tu découvres une faille par hasard, tu ne l'exploites pas ; tu la signales au responsable ou à l'ANSSI, qui protège l'identité des personnes qui lui signalent de bonne foi une vulnérabilité (article L. 2321-4 du Code de la défense).
 
 ### Le RGPD : protéger les données personnelles
-Le **règlement général sur la protection des données** (RGPD, règlement UE 2016/679), applicable depuis le 25 mai 2018, s'impose à tout organisme qui traite des données personnelles (nom, adresse, adresse IP, photo, notes d'un élève…). Pour la sécurité, retiens :
+Le **règlement général sur la protection des données** (RGPD, règlement UE 2016/679), applicable depuis le 25 mai 2018, s'impose aux organismes établis dans l'Union européenne, et à ceux établis ailleurs qui visent des personnes dans l'Union (par exemple pour leur vendre quelque chose ou les suivre en ligne), quand ils traitent des données personnelles (nom, adresse, adresse IP, photo, notes d'un élève…). Pour la sécurité, retiens :
 • **Article 5** : les données sont traitées de façon à garantir leur sécurité, y compris leur intégrité et leur confidentialité ;
-• **Article 32** : le responsable du traitement met en place des mesures techniques et organisationnelles adaptées au risque (le texte cite le chiffrement, la pseudonymisation, la capacité à rétablir la disponibilité, et des tests réguliers des mesures) ;
-• **Article 33** : une violation de données personnelles se **notifie à l'autorité de contrôle (la CNIL en France) dans les meilleurs délais, et si possible dans les 72 heures** après en avoir pris connaissance, sauf si elle ne présente pas de risque pour les personnes ;
+• **Article 32** : le responsable du traitement (l'organisme qui décide pourquoi et comment les données sont utilisées) met en place des mesures techniques et organisationnelles adaptées au risque (le texte cite le chiffrement, la pseudonymisation (par exemple, des noms remplacés par des codes, avec la liste des correspondances gardée ailleurs), la capacité à rétablir la disponibilité, et des tests réguliers des mesures) ;
+• **Article 33** : une violation de données personnelles se **notifie à l'autorité de contrôle (la CNIL en France) dans les meilleurs délais, et si possible dans les 72 heures** après en avoir pris connaissance, sauf si elle ne présente pas de risque pour les personnes. Après 72 heures, il faut quand même la notifier et expliquer le retard ;
 • **Article 34** : si le risque pour les personnes est **élevé**, il faut aussi les **informer** ;
-• **Article 83** : les amendes administratives vont jusqu'à **20 millions d'euros ou 4 % du chiffre d'affaires annuel mondial**, le montant le plus élevé étant retenu.
+• **Article 83** : les amendes administratives vont jusqu'à **20 millions d'euros ou 4 % du chiffre d'affaires annuel mondial**, le montant le plus élevé étant retenu (10 millions ou 2 % pour les articles 32 à 34).
 
 Une **violation de données** n'est pas seulement un vol : c'est toute destruction, perte, altération, divulgation ou accès non autorisé, accidentel ou illicite. Un fichier d'élèves envoyé au mauvais destinataire ou un serveur chiffré par un rançongiciel sont des violations. Même si on ne la notifie pas, chaque violation se consigne dans un **registre interne**.
+
+**Aux États-Unis**, il n'existe pas de loi fédérale unique équivalente au RGPD. Le principal régulateur fédéral est la **Federal Trade Commission** (FTC). La loi appelée FTC Act lui permet d'agir contre les entreprises qui trompent les gens ou les traitent de façon déloyale, y compris quand elles protègent mal les données personnelles. Certains secteurs ont leur propre loi, comme HIPAA pour la santé. Les États ajoutent les leurs : la Californie a le CCPA, et les 50 États obligent à prévenir les personnes de certaines violations de données.
 
 ### À toi de jouer
 1. Remets dans l'ordre ces actions face à un rançongiciel, et barre celles à ne pas faire : (a) éteindre tous les postes ; (b) débrancher les câbles réseau des postes touchés ; (c) payer pour gagner du temps ; (d) photographier la note de rançon et noter l'heure ; (e) porter plainte ; (f) réinstaller immédiatement le serveur ; (g) appeler le prestataire et suivre le parcours 17Cyber ; (h) notifier la CNIL ; (i) restaurer depuis une sauvegarde saine après avoir trouvé et corrigé la porte d'entrée.
@@ -1440,7 +1472,7 @@ Une **violation de données** n'est pas seulement un vol : c'est toute destructi
 3. Un professeur envoie par erreur le tableau des notes et des adresses des élèves d'une classe à une autre classe. Qui prévient-on, sous quel délai, et faut-il informer les familles ?
 
 ### Correction
-1. Ordre : (b) isoler, (d) noter et conserver les preuves, (g) se faire aider, (e) plainte, (h) CNIL sous 72 heures (des données personnelles sont touchées), (i) reconstruire après analyse. À ne pas faire : (a) éteindre fait perdre les traces en mémoire ; (c) payer ne garantit rien et finance les attaquants ; (f) réinstaller tout de suite efface les preuves et laisse la porte d'entrée ouverte.
+1. Ordre : (b) isoler, (d) noter et conserver les preuves, (g) se faire aider, (e) plainte, (h) CNIL si des données personnelles sont touchées et que cela risque de nuire aux personnes, si possible sous 72 heures, (i) reconstruire après analyse. À ne pas faire : (a) éteindre fait perdre les traces en mémoire ; (c) payer ne garantit rien et finance les attaquants ; (f) réinstaller tout de suite efface les preuves et laisse la porte d'entrée ouverte.
 2. (a) oui : accès frauduleux à un système et lecture de données (323-1, voire 323-3 s'il copie ou modifie des messages) ; (b) non : c'est ton système ; (c) oui : la tentative d'entrave au fonctionnement est punie comme l'entrave elle-même (323-2 et 323-7) ; (d) non, s'il reste dans le périmètre de son autorisation écrite.
 3. Le professeur prévient immédiatement son chef d'établissement, qui informe le délégué à la protection des données (DPO) de l'académie. C'est une violation de confidentialité. La notification à la CNIL se fait dans les 72 heures sauf si l'on juge l'absence de risque, ce qui est difficile à soutenir ici (adresses de mineurs). L'information des familles dépend du niveau de risque : s'il est élevé (données diffusées largement, adresses de mineurs), il faut les informer. Dans tous les cas, on demande aux destinataires de supprimer le message et on consigne la violation dans le registre.
 """
@@ -1566,26 +1598,31 @@ Tu dois livrer : un tableau des besoins DICT, trois scénarios de risque notés,
 Pour chaque couche de la défense en profondeur (humains, physique, réseau, système, application, données, détection), au moins une mesure, avec une priorité (immédiate, sous un mois, sous six mois).
 
 ### Étape 4 : la mise en œuvre sur ton labo
-Sur une machine virtuelle Debian 12 qui joue le rôle du serveur :
+Sur une machine virtuelle Debian (version 12 ou plus récente) qui joue le rôle du serveur :
 • lister les ports ouverts ;
-• créer un compte nominatif pour le prestataire, installer sa clé publique, désactiver l'authentification SSH par mot de passe ;
-• activer ufw (SSH seulement depuis le réseau local ou le VPN) et fail2ban ;
+• créer sur le serveur un compte nominatif pour le prestataire : `sudo adduser presta` ;
+• sur l'ordinateur Linux qui joue le rôle du prestataire, créer une paire de clés si nécessaire (`ssh-keygen`), puis installer la clé publique sur le serveur : `ssh-copy-id presta@serveur` (remplace `serveur` par le nom ou l'adresse IP de ton serveur) ;
+• si tu te connectes aussi au serveur par SSH avec ton propre compte, installer une clé pour ce compte de la même façon : sinon, tu ne pourras plus te connecter ;
+• tester chaque connexion avec la clé, et seulement ensuite désactiver l'authentification SSH par mot de passe (voir la correction du chapitre 4) ;
+• activer ufw et fail2ban (commandes au chapitre 5). Dans ufw, autoriser SSH depuis le réseau local ou le VPN, et le partage de fichiers Samba depuis le réseau des salariés : c'est la même commande que pour SSH, avec le port TCP 445. Vérifier qu'un salarié peut toujours ouvrir le partage ;
 • activer les mises à jour automatiques de sécurité ;
-• faire une sauvegarde `tar` du partage avec son empreinte, la copier sur un second disque virtuel que tu détaches ensuite, et la restaurer dans un dossier de test.
+• faire une sauvegarde `tar` du partage avec son empreinte (commandes au chapitre 8), la copier sur un second disque virtuel que tu détaches ensuite, et la restaurer dans un dossier de test.
 
 ### Étape 5 : la fiche réflexe
 Une page affichée près de chaque poste : qui appeler (numéro interne, prestataire, 17Cyber), les trois gestes immédiats, ce qu'il ne faut pas faire, où signaler un message suspect.
 
 ### Étape 6 : la recette
+Vérifie que chaque mesure fonctionne vraiment. Dans les commandes, `presta` est le compte du prestataire et `serveur` est le nom ou l'adresse IP de ton serveur : remplace-les par les tiens.
+
 | Test | Commande ou action | Attendu |
 |---|---|---|
 | Connexion par mot de passe refusée | `ssh -o PubkeyAuthentication=no presta@serveur` | `Permission denied (publickey).` |
 | Connexion par clé | `ssh presta@serveur` | connexion sans mot de passe du compte |
 | Pare-feu | `sudo ufw status verbose` | `Default: deny (incoming)`, SSH limité au réseau prévu |
 | fail2ban | `sudo fail2ban-client status sshd` | la prison `sshd` existe et compte les échecs |
-| Mises à jour | `systemctl status unattended-upgrades` | service actif |
-| Sauvegarde | `sha256sum -c` sur la copie | `OK` |
-| Restauration | `diff -r` entre l'original et la restauration | aucune différence |
+| Mises à jour | `cat /etc/apt/apt.conf.d/20auto-upgrades` | les deux lignes finissent par `"1";` |
+| Sauvegarde | `sudo sha256sum -c` sur la copie | `OK` |
+| Restauration | `sudo diff -r` entre l'original et la restauration | aucune différence |
 | MFA messagerie | connexion depuis un navigateur privé | second facteur demandé |
 
 ### À toi de jouer
@@ -1598,17 +1635,17 @@ Réalise les étapes 1 à 6. Puis réponds à ces trois situations :
 Points de contrôle du projet :
 • étape 1 : fichier des adhérents avec C et I forts (données personnelles, RGPD article 32), messagerie avec D et C forts ; site public avec C faible ;
 • étape 2 : un scénario « rançongiciel par SSH exposé avec mot de passe ou par pièce jointe, chiffrement du serveur et du NAS monté » noté au plus haut, un scénario « bourrage d'identifiants sur la messagerie de la directrice » ;
-• étape 3 : immédiat = MFA sur la messagerie, mots de passe uniques via gestionnaire, SSH par clé et derrière un VPN, NAS démonté des postes ; sous un mois = comptes standard sur les postes, copie hors ligne hebdomadaire, fiche réflexe ; sous six mois = segmentation, journaux surveillés, sensibilisation ;
-• étape 4 : dans `/etc/ssh/sshd_config`, `PasswordAuthentication no`, vérifié par `sudo sshd -t` puis `sudo systemctl reload ssh`, en gardant une session ouverte pendant le test ;
+• étape 3 : immédiat = MFA sur la messagerie, mots de passe uniques via gestionnaire, SSH par clé et derrière un VPN, NAS démonté des postes et inaccessible avec les comptes des salariés ; sous un mois = comptes standard sur les postes, copie hors ligne hebdomadaire, fiche réflexe ; sous six mois = segmentation, journaux surveillés, sensibilisation ;
+• étape 4 : dans `/etc/ssh/sshd_config`, `PasswordAuthentication no`, vérifié par `sudo sshd -t` puis `sudo systemctl reload ssh`, en gardant une session ouverte pendant le test ; `sudo sshd -T | grep -i passwordauthentication` doit afficher `no` ;
 • étape 6 : chaque ligne a un résultat obtenu, chaque écart est expliqué.
 
 Situations :
-1. Pas forcément. Si SSH n'est plus exposé à Internet (VPN), c'est normal. Sinon, vérifie que la prison lit bien le journal systemd (`backend = systemd`, paquet `python3-systemd`) et qu'elle surveille le bon service : `sudo journalctl -u ssh --since today | grep -c "Failed"` doit donner un chiffre cohérent avec celui de fail2ban. Un outil de détection silencieux doit toujours être vérifié.
+1. Pas forcément. Si SSH n'est plus exposé à Internet (VPN), c'est normal. Sinon, vérifie que la prison lit bien le journal systemd (`backend = systemd`, paquet `python3-systemd`) et qu'elle surveille le bon service : `sudo journalctl -u ssh --since today | grep -E "Failed|Invalid user"` montre des échecs récents. S'il y en a, vérifie que fail2ban les détecte. Un outil de détection silencieux doit toujours être vérifié.
 2. Opposition immédiate auprès de sa banque ; garder le SMS et le transférer au 33700 ; surveiller les débits ; porter plainte si des débits frauduleux apparaissent (et signaler la fraude à la carte sur Perceval, le service en ligne du ministère de l'Intérieur). Si elle a aussi saisi un mot de passe, le changer partout où il était utilisé.
-3. Isoler (débrancher les postes et le serveur du réseau, couper le NAS du réseau), ne pas éteindre, main courante, prestataire et parcours 17Cyber, ne pas payer, plainte, notification CNIL sous 72 heures (fichier des adhérents touché), information des adhérents si le risque est élevé (vol des données probable en double extorsion). Trouver la porte d'entrée, reconstruire, puis restaurer depuis la copie du vendredi **sur un système propre**, après avoir vérifié son empreinte. Les données du week-end et de lundi matin sont perdues : c'est le RPO de 7 jours que le plan doit réduire (sauvegarde nocturne non accessible aux postes).
+3. Isoler (débrancher les postes et le serveur du réseau, couper le NAS du réseau), ne pas éteindre, main courante, prestataire et parcours 17Cyber, ne pas payer, plainte, notification CNIL, si possible sous 72 heures (fichier des adhérents touché, risque probable pour ces personnes), information des adhérents si le risque est élevé (vol des données probable en double extorsion). Trouver la porte d'entrée et la fermer, reconstruire, changer les mots de passe, vérifier que la sauvegarde date d'avant l'intrusion, puis restaurer depuis la copie du vendredi **sur un système propre**, après avoir vérifié son empreinte et cherché des fichiers malveillants dans la copie. Les données du week-end et de lundi matin sont perdues. Avec une seule sauvegarde hors ligne par semaine, on peut perdre jusqu'à sept jours de travail : le plan doit réduire ce risque (sauvegarde nocturne non accessible aux postes).
 
 ### Pour aller plus loin
-• Guide d'hygiène informatique (42 mesures) et Les fondamentaux de la sauvegarde des systèmes d'information, ANSSI : https://cyber.gouv.fr
+• Guide d'hygiène informatique (42 mesures), ANSSI : https://cyber.gouv.fr ; Sauvegarde des systèmes d'information : les fondamentaux (ANSSI-BP-100), ANSSI : https://messervices.cyber.gouv.fr/guides/fondamentaux-sauvegarde-systemes-dinformation
 • Attaques par rançongiciels, tous concernés : comment les anticiper et réagir en cas d'incident, ANSSI : https://cyber.gouv.fr
 • Fiches réflexes (hameçonnage, rançongiciel, piratage de compte) et kit de sensibilisation, Cybermalveillance.gouv.fr : https://www.cybermalveillance.gouv.fr
 • Recommandation relative aux mots de passe et autres secrets partagés (délibération n° 2022-100) et Guide de la sécurité des données personnelles, CNIL : https://www.cnil.fr
@@ -1621,12 +1658,12 @@ Situations :
       code: """
 sudo ss -tulpn                                    # seuls les services prévus écoutent
 sudo sshd -t && echo "configuration SSH correcte"
-sudo grep -i '^PasswordAuthentication' /etc/ssh/sshd_config   # PasswordAuthentication no
+sudo sshd -T | grep -i '^passwordauthentication'   # passwordauthentication no
 sudo ufw status verbose                           # Default: deny (incoming)
 sudo fail2ban-client status sshd                  # prison active
-systemctl is-active unattended-upgrades           # active
-sha256sum -c partage-2026-11-26.tar.gz.sha256     # partage-2026-11-26.tar.gz: OK
-diff -r /srv/partage ~/test-restauration/partage && echo "restauration identique"
+cat /etc/apt/apt.conf.d/20auto-upgrades           # les deux lignes finissent par "1";
+cd /mnt/usb/sauvegardes && sudo sha256sum -c docs-2026-11-26.tar.gz.sha256   # mets ton dossier et ta date ; attendu : docs-2026-11-26.tar.gz: OK
+sudo diff -r /srv/partage ~/test-restauration/partage && echo "contenu identique"
 """
     }
 
@@ -1651,10 +1688,10 @@ diff -r /srv/partage ~/test-restauration/partage && echo "restauration identique
         + "sudo sshd -t"
         - "systemctl check ssh"
         - "ssh-keygen -t"
-        explanation: "sshd -t teste le fichier de configuration et ne dit rien s'il est correct. ssh -t force l'allocation d'un terminal et ne teste aucune configuration ; ssh-keygen -t choisit le type de clé à générer ; systemctl check n'existe pas."
+        explanation: "sshd -t teste le fichier de configuration et ne dit rien s'il est correct. ssh -t force l'allocation d'un terminal et ne teste aucune configuration ; ssh-keygen -t choisit le type de clé à générer ; systemctl check dit seulement si le service tourne."
       }
       question "Quel lien est un piège ?" {
-        - "https://www.service-public.fr/particuliers"
+        - "https://www.service-public.gouv.fr/particuliers"
         - "https://moncompte.ameli.fr/"
         + "https://ameli.fr.securite-compte.info/"
         - "https://www.impots.gouv.fr/"
@@ -1718,7 +1755,7 @@ diff -r /srv/partage ~/test-restauration/partage && echo "restauration identique
       }
       question "Pourquoi retirer les droits d’administrateur des 12 postes de l’association ?" {
         - "pour accélérer Windows"
-        + "pour qu'un logiciel malveillant ouvert par un salarié ne puisse pas prendre le contrôle complet du poste"
+        + "pour qu'un logiciel malveillant prenne moins facilement le contrôle complet du poste"
         - "pour empêcher l'impression"
         - "parce que Windows 11 l'impose"
         explanation: "C'est le moindre privilège : un programme hérite des droits de l'utilisateur qui le lance. Les installations passent alors par un compte d'administration séparé."
@@ -1796,9 +1833,9 @@ Corrige-les un par un. Commence par `ls -la ~/.ssh` et `ls -l ~/app`."""
     }
     step {
       task: "Remplace le mot de passe en clair de app.conf par la référence ${DB_PASSWORD}."
-      hint: "sed -i 's/Soleil2024/${DB_PASSWORD}/' ~/app/app.conf"
+      hint: "Pas besoin de taper l'ancien mot de passe, .* désigne tout le reste de la ligne : sed -i 's/^db_password=.*/db_password=${DB_PASSWORD}/' ~/app/app.conf"
       notcontains: ["~/app/app.conf", "Soleil2024"]
-      contains: ["~/app/app.conf", "db_password="]
+      contains: ["~/app/app.conf", "db_password=${DB_PASSWORD}"]
     }
     step {
       task: "Supprime le fichier d'identifiants partagé."
@@ -1807,6 +1844,10 @@ Corrige-les un par un. Commence par `ls -la ~/.ssh` et `ls -l ~/app`."""
     }
     debrief: """Trois réflexes d'hygiène : **droits minimaux** sur les secrets (`chmod 600`), **aucun mot de passe en clair** dans un fichier de configuration (variable d'environnement ou coffre de secrets), et **pas d'identifiants dans un dossier partagé**.
 
-Le mot de passe a été exposé : dans la réalité, il faut aussi le **changer**, car le supprimer du fichier ne suffit pas."""
+Dans la réalité, le travail n'est pas fini : quelqu'un a pu copier ces secrets avant ta correction. Change les mots de passe exposés, avec un mot de passe différent pour chaque service.
+
+Remplace aussi la clé SSH. Crée une nouvelle paire de clés, sous un autre nom de fichier, et installe sa clé publique sur les serveurs. Garde ta connexion actuelle au serveur ouverte, et vérifie dans une deuxième fenêtre que tu peux te connecter avec la nouvelle clé, sans l'ancienne. Seulement ensuite, retire l'ancienne clé publique des serveurs.
+
+Enfin, un programme ne comprend `${DB_PASSWORD}` que s'il est prévu pour : vérifie-le avant de modifier un vrai fichier."""
   }
 }
