@@ -465,6 +465,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               _buildInsightChip(
                 context,
+                icon: Icons.military_tech_outlined,
+                label: prov.nextRank == null
+                    ? 'rang ${prov.rank.label}'
+                    : 'rang ${prov.rank.label} · ${prov.nextRank!.minXp - prov.xp} XP avant ${prov.nextRank!.label}',
+                tone: TdcColors.accent,
+              ),
+              _buildInsightChip(
+                context,
                 icon: Icons.menu_book_outlined,
                 label: '${prov.courses.length} parcours',
                 tone: TdcColors.info,

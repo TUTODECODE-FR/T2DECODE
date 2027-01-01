@@ -9,6 +9,7 @@ import 'package:tutodecode/core/services/module_service.dart';
 import 'dart:convert';
 import 'package:tutodecode/core/services/phantom_cache_service.dart';
 import 'package:tutodecode/core/security/phantom_trust_validator.dart';
+import 'package:tdc_profile/tdc_profile.dart';
 
 class CoursesProvider with ChangeNotifier {
   final StorageService _storage = StorageService();
@@ -100,6 +101,22 @@ class CoursesProvider with ChangeNotifier {
   /// XP dérivés du réel : 50 par chapitre validé. Pas de stockage séparé,
   /// donc jamais de divergence avec la progression affichée.
   int get xp => completedCount * 50;
+
+  // ── Rang (socle partagé tdc_profile) ────────────────────
+  /// Rang courant, dérivé de l'XP via l'échelle TUTODECODE commune.
+  TdcRank get rank => rankForXp(xp);
+
+  /// Prochain rang à viser, ou `null` au sommet.
+  TdcRank? get nextRank => nextRankAfter(xp);
+
+  /// Avancement [0..1] vers le prochain rang (1.0 si au sommet).
+  double get rankProgress {
+    final next = nextRank;
+    if (next == null) return 1.0;
+    final span = next.minXp - rank.minXp;
+    if (span <= 0) return 1.0;
+    return ((xp - rank.minXp) / span).clamp(0.0, 1.0);
+  }
 
   String? get resumeCourseId => _resumeCourseId;
   String? get resumeChapterId => _resumeChapterId;
