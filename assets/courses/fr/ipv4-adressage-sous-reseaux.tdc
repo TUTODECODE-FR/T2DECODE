@@ -2206,4 +2206,42 @@ OK         lien-at-ag   10.42.12.8/30      hôtes     2 / besoin 2
       }
     }
   }
+   lab {
+     id: "lab-ipv4-plan"
+     title: "Documenter un plan d'adressage /26"
+     scenario: """L'association ouvre un nouveau local et reçoit le sous-réseau **192.168.50.0/26**.
+
+Tu dois vérifier ta machine, puis documenter le plan d'adressage dans `/home/admin/plan.txt`.
+
+Rappel : un `/26` = masque `255.255.255.192`, soit des blocs de **64 adresses**."""
+     step {
+       task: "Affiche la configuration IP et les interfaces de la machine."
+       hint: "ip addr   (ou : ip a)"
+       ran: "ip"
+     }
+     step {
+       task: "Crée /home/admin/plan.txt et écris-y l'adresse réseau de 192.168.50.0/26."
+       hint: "Première adresse du bloc : echo '192.168.50.0' > /home/admin/plan.txt"
+       exists: "/home/admin/plan.txt"
+       contains: ["/home/admin/plan.txt", "192.168.50.0"]
+     }
+     step {
+       task: "Ajoute l'adresse de diffusion (broadcast), sans effacer la ligne précédente."
+       hint: "Dernière adresse du bloc (.63) avec deux chevrons : echo '192.168.50.63' >> /home/admin/plan.txt"
+       contains: ["/home/admin/plan.txt", "192.168.50.63"]
+     }
+     step {
+       task: "Ajoute le nombre d'adresses utilisables pour des machines."
+       hint: "2^(32-26) - 2 = 62 : echo '62' >> /home/admin/plan.txt"
+       contains: ["/home/admin/plan.txt", "62"]
+     }
+     step {
+       task: "Vérifie si la passerelle 192.168.50.1 répond."
+       hint: "ping -c 2 192.168.50.1"
+       ran: "ping"
+     }
+     debrief: """Dans un `/26`, la **1ʳᵉ** adresse (`.0`) est le réseau et la **dernière** (`.63`) le broadcast : aucune des deux n'est attribuable à une machine → **62 hôtes** utilisables (`.1` à `.62`).
+
+Le découpage en blocs de 64 vient du masque : `/26` fige les 2 premiers bits du dernier octet, les 6 restants (2⁶ = 64) numérotent les adresses du bloc."""
+   }
 }

@@ -30,6 +30,7 @@ class _CourseLabScreenState extends State<CourseLabScreen> {
   int _historyIndex = 0;
   final Set<int> _hints = {};
   late List<bool> _done;
+  bool _celebrated = false;
 
   CourseLab get _lab => widget.lab;
   bool get _finished => _done.every((d) => d);
@@ -55,7 +56,22 @@ class _CourseLabScreenState extends State<CourseLabScreen> {
       ..add('Terminal du lab. Tape help pour la liste des commandes.');
     _commands.clear();
     _hints.clear();
+    _celebrated = false;
     _evaluate();
+  }
+
+  void _onLabFinished() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        backgroundColor: TdcColors.success,
+        duration: Duration(seconds: 4),
+        content: Text(
+          'Lab terminé — tu viens de le FAIRE, pas seulement de le lire.',
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
   }
 
   void _evaluate() {
@@ -80,6 +96,10 @@ class _CourseLabScreenState extends State<CourseLabScreen> {
       _historyIndex = _commands.length;
       _evaluate();
     });
+    if (_finished && !_celebrated) {
+      _celebrated = true;
+      _onLabFinished();
+    }
     _input.clear();
     _inputFocus.requestFocus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
