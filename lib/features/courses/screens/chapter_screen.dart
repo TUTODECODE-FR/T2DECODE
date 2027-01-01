@@ -44,6 +44,22 @@ class _ChapterScreenState extends State<ChapterScreen> {
     );
   }
 
+  /// Valide le chapitre à la lecture (quand on le quitte). Idempotent :
+  /// la confirmation ne s'affiche qu'à la première validation.
+  void _markRead(course, chapter, CoursesProvider prov) {
+    if (prov.markCompleted(course.id, chapter.id)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: TdcColors.success,
+          content: Text(
+            'Chapitre validé.',
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          ),
+        ),
+      );
+    }
+  }
+
   void _openMap(course, CoursesProvider prov) {
     final current = course.chapters.indexOf(prov.currentChapter);
     showModalBottomSheet<void>(
@@ -229,9 +245,8 @@ class _ChapterScreenState extends State<ChapterScreen> {
                 TextButton.icon(
                   key: const Key('skip-to-quiz'),
                   onPressed: _jumpToQuiz,
-                  icon: const Icon(Icons.fast_forward, size: 16),
-                  label: const Text('Je connais déjà',
-                      style: TextStyle(fontSize: 11)),
+                  icon: const Icon(Icons.quiz_outlined, size: 16),
+                  label: const Text('Réviser', style: TextStyle(fontSize: 11)),
                 ),
               const SizedBox(width: 8),
               Flexible(
@@ -288,12 +303,11 @@ class _ChapterScreenState extends State<ChapterScreen> {
                         chapterContent: chapter.content,
                         onComplete: (ok) {
                           if (!ok) return;
-                          prov.toggleCompleted(course.id, chapter.id);
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               backgroundColor: TdcColors.accent,
                               content: Text(
-                                'Chapitre validé, +50 XP.',
+                                'Révision réussie — tu maîtrises ce chapitre.',
                                 style: TextStyle(
                                   color: Colors.black,
                                   fontWeight: FontWeight.bold,
@@ -341,6 +355,7 @@ class _ChapterScreenState extends State<ChapterScreen> {
             child: ElevatedButton.icon(
               key: hasLab ? const Key('open-course-lab') : null,
               onPressed: () {
+                _markRead(course, chapter, prov);
                 if (hasNext) {
                   _goTo(course, prov, idx + 1);
                 } else if (hasLab) {

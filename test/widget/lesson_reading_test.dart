@@ -262,15 +262,15 @@ ls -la
       await tester.pump();
 
       await tester.scrollUntilVisible(
-        find.text('QUIZ OBLIGATOIRE'),
+        find.text('RÉVISER (OPTIONNEL)'),
         500,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pump();
 
-      expect(find.text('QUIZ OBLIGATOIRE'), findsOneWidget);
+      expect(find.text('RÉVISER (OPTIONNEL)'), findsOneWidget);
       expect(find.text('Question fixture du quiz'), findsOneWidget);
-      expect(find.textContaining('fonctionne hors ligne'), findsOneWidget);
+      expect(find.textContaining('hors ligne'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await _saveCapture(
         tester,

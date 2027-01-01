@@ -583,10 +583,10 @@ class _QuizFrame extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _Eyebrow('QUIZ OBLIGATOIRE'),
+          const _Eyebrow('RÉVISER (OPTIONNEL)'),
           const SizedBox(height: 8),
           const Text(
-            'Validez ce chapitre pour continuer. Le quiz embarqué fonctionne hors ligne.',
+            'Le chapitre se valide à la lecture — ce quiz est là pour t\'auto-évaluer quand tu veux, hors ligne, autant de fois que tu veux.',
             style: TextStyle(
               color: TdcColors.textSecondary,
               fontFamily: 'Aileron',

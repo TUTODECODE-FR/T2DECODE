@@ -114,6 +114,21 @@ class CoursesProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool isCompleted(String courseId, String chapterId) =>
+      _completed.contains('$courseId:$chapterId');
+
+  /// Valide un chapitre sans jamais le dévalider (contrairement à
+  /// [toggleCompleted]). Renvoie true seulement si c'est une nouvelle
+  /// validation, pour n'afficher la confirmation qu'une fois.
+  bool markCompleted(String courseId, String chapterId) {
+    final key = '$courseId:$chapterId';
+    if (_completed.contains(key)) return false;
+    _completed.add(key);
+    _storage.saveCompleted(_completed);
+    notifyListeners();
+    return true;
+  }
+
   Future<void> reload() => _load();
 
   /// Read-only update check (no downloads). Intended for startup notifications.
