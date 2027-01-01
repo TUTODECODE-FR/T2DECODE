@@ -24,6 +24,9 @@ class CoursesProvider with ChangeNotifier {
   int _streakDays = 0;
   String? _resumeCourseId;
   String? _resumeChapterId;
+
+  // First-run : false tant que le lab starter d'accueil n'est pas fait/passé.
+  bool _onboardingSeen = true;
   bool _loaded = false;
   bool _isUpdating = false;
   String? _errorMessage;
@@ -44,6 +47,7 @@ class CoursesProvider with ChangeNotifier {
     String? chapterId,
     List<String> completed = const [],
     int streakDays = 0,
+    bool onboardingSeen = true,
   })  : _courses = List<Course>.from(courses),
         _currentCourseId = courseId,
         _currentChapterId = chapterId,
@@ -51,6 +55,7 @@ class CoursesProvider with ChangeNotifier {
         _streakDays = streakDays,
         _resumeCourseId = courseId,
         _resumeChapterId = chapterId,
+        _onboardingSeen = onboardingSeen,
         _loaded = true {
     _phantomService = PhantomCacheService(PhantomTrustValidator());
   }
@@ -98,6 +103,26 @@ class CoursesProvider with ChangeNotifier {
 
   String? get resumeCourseId => _resumeCourseId;
   String? get resumeChapterId => _resumeChapterId;
+
+  /// true au tout premier lancement, tant que le lab starter n'est pas
+  /// fait ou passé : l'app route alors vers le first-run plutôt que l'accueil.
+  bool get needsOnboarding => !_onboardingSeen;
+
+  /// Marque le first-run comme vu et amorce la reprise sur le premier cours
+  /// si aucun chapitre n'a encore été ouvert, pour que l'accueil ne soit pas vide.
+  Future<void> completeOnboarding() async {
+    _onboardingSeen = true;
+    if (_resumeCourseId == null && _courses.isNotEmpty) {
+      final first = _courses.first;
+      if (first.chapters.isNotEmpty) {
+        _resumeCourseId = first.id;
+        _resumeChapterId = first.chapters.first.id;
+        await _storage.saveLastOpened('${first.id}:${first.chapters.first.id}');
+      }
+    }
+    await _storage.saveOnboardingSeen();
+    notifyListeners();
+  }
 
   /// Le cours à reprendre (dernier ouvert), s'il existe encore au catalogue.
   Course? get resumeCourse {
@@ -292,6 +317,7 @@ class CoursesProvider with ChangeNotifier {
       _errorMessage = null;
       _loaded = false;
       _completed = await _storage.loadCompleted();
+      _onboardingSeen = await _storage.loadOnboardingSeen();
       await _loadProgressSignals();
 
       final assetCourses = await Course.loadAll(_currentLocale);

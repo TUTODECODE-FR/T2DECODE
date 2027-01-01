@@ -50,6 +50,9 @@ class StorageService {
   static const _streakKey = 'streak_v1';
   static const _lastOpenedKey = 'last_opened_v1';
 
+  // First-run : true une fois le lab starter d'accueil fait (ou passé).
+  static const _onboardingSeenKey = 'onboarding_seen_v1';
+
   static const FlutterSecureStorage _secure = FlutterSecureStorage();
 
   Future<void> saveCompleted(List<String> completed) async {
@@ -89,6 +92,16 @@ class StorageService {
   Future<String> loadLastOpened() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_lastOpenedKey) ?? '';
+  }
+
+  Future<bool> loadOnboardingSeen() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_onboardingSeenKey) ?? false;
+  }
+
+  Future<void> saveOnboardingSeen() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_onboardingSeenKey, true);
   }
 
   Future<String> getOllamaHost() async {

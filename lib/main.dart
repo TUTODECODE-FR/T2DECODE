@@ -13,6 +13,7 @@ import 'core/services/app_icon_service.dart';
 import 'core/services/phantom_courses_service.dart';
 import 'core/widgets/restart_widget.dart';
 import 'features/home/screens/home_screen.dart';
+import 'features/onboarding/starter_lab.dart';
 import 'features/courses/screens/chapter_screen.dart';
 import 'features/courses/screens/cheat_sheet_screen.dart';
 import 'features/courses/screens/cheat_sheet_detail_screen.dart';
@@ -177,7 +178,7 @@ class TutoDeCodeApp extends StatelessWidget {
               pageBuilder: (context, animation, secondaryAnimation) {
                 switch (settings.name) {
                   case '/':
-                    return const HomeScreen();
+                    return const StartupGate();
                   case '/chapter':
                     return const ChapterScreen();
                   case '/ai':

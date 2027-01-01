@@ -12,9 +12,19 @@ import 'package:tutodecode/widgets/blocked_markdown_image.dart';
 import '../data/course_lab.dart';
 
 class CourseLabScreen extends StatefulWidget {
-  const CourseLabScreen({super.key, required this.lab});
+  const CourseLabScreen({
+    super.key,
+    required this.lab,
+    this.onFinished,
+    this.finishCta = 'Continuer',
+  });
 
   final CourseLab lab;
+
+  /// Si fourni (ex. first-run d'accueil), un bouton [finishCta] s'affiche
+  /// une fois le lab terminé et l'appelant décide de la suite.
+  final VoidCallback? onFinished;
+  final String finishCta;
 
   @override
   State<CourseLabScreen> createState() => _CourseLabScreenState();
@@ -157,6 +167,29 @@ class _CourseLabScreenState extends State<CourseLabScreen> {
               const SizedBox(height: 8),
               for (var i = 0; i < _lab.steps.length; i++) _step(i),
               if (_finished) _debrief(),
+              if (_finished && widget.onFinished != null) ...[
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    key: const Key('lab-finish-cta'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: TdcColors.accent,
+                      foregroundColor: Colors.black,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    onPressed: widget.onFinished,
+                    child: Text(
+                      widget.finishCta,
+                      style: const TextStyle(
+                        fontFamily: 'Aileron',
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
