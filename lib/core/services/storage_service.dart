@@ -46,6 +46,10 @@ class StorageService {
   static const _toolPermissionsKey = 'tool_permissions_v1';
   static const _toolFavoritesKey = 'tool_favorites_v1';
 
+  // Parcours investi (rétention) : série de jours + dernier chapitre ouvert.
+  static const _streakKey = 'streak_v1';
+  static const _lastOpenedKey = 'last_opened_v1';
+
   static const FlutterSecureStorage _secure = FlutterSecureStorage();
 
   Future<void> saveCompleted(List<String> completed) async {
@@ -56,6 +60,35 @@ class StorageService {
   Future<List<String>> loadCompleted() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getStringList(_completedKey) ?? [];
+  }
+
+  // ── Parcours investi ────────────────────────────────────
+  Future<void> saveStreak(int count, String day) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_streakKey, jsonEncode({'day': day, 'count': count}));
+  }
+
+  /// Renvoie {'day': String, 'count': int} ou null si rien / illisible.
+  Future<Map<String, dynamic>?> loadStreak() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_streakKey);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final m = jsonDecode(raw);
+      return m is Map<String, dynamic> ? m : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveLastOpened(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_lastOpenedKey, key);
+  }
+
+  Future<String> loadLastOpened() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_lastOpenedKey) ?? '';
   }
 
   Future<String> getOllamaHost() async {

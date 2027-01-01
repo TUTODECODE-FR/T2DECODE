@@ -19,6 +19,11 @@ class CoursesProvider with ChangeNotifier {
   List<String> _completed = [];
   String? _currentCourseId;
   String? _currentChapterId;
+
+  // Parcours investi (rétention, non copiable) : série de jours, reprise.
+  int _streakDays = 0;
+  String? _resumeCourseId;
+  String? _resumeChapterId;
   bool _loaded = false;
   bool _isUpdating = false;
   String? _errorMessage;
@@ -37,9 +42,15 @@ class CoursesProvider with ChangeNotifier {
     List<Course> courses, {
     String? courseId,
     String? chapterId,
+    List<String> completed = const [],
+    int streakDays = 0,
   })  : _courses = List<Course>.from(courses),
         _currentCourseId = courseId,
         _currentChapterId = chapterId,
+        _completed = List<String>.from(completed),
+        _streakDays = streakDays,
+        _resumeCourseId = courseId,
+        _resumeChapterId = chapterId,
         _loaded = true {
     _phantomService = PhantomCacheService(PhantomTrustValidator());
   }
@@ -77,6 +88,69 @@ class CoursesProvider with ChangeNotifier {
   int courseCompletedCount(String courseId) =>
       _completed.where((k) => k.startsWith('$courseId:')).length;
 
+  // ── Parcours investi ────────────────────────────────────
+  /// Jours consécutifs où l'app a été ouverte (se remet à 1 si un jour saute).
+  int get streakDays => _streakDays;
+
+  /// XP dérivés du réel : 50 par chapitre validé. Pas de stockage séparé,
+  /// donc jamais de divergence avec la progression affichée.
+  int get xp => completedCount * 50;
+
+  String? get resumeCourseId => _resumeCourseId;
+  String? get resumeChapterId => _resumeChapterId;
+
+  /// Le cours à reprendre (dernier ouvert), s'il existe encore au catalogue.
+  Course? get resumeCourse {
+    if (_resumeCourseId == null) return null;
+    for (final c in _courses) {
+      if (c.id == _resumeCourseId) return c;
+    }
+    return null;
+  }
+
+  /// Le chapitre à reprendre, s'il existe encore dans son cours.
+  CourseChapter? get resumeChapter {
+    final c = resumeCourse;
+    if (c == null || _resumeChapterId == null) return null;
+    for (final ch in c.chapters) {
+      if (ch.id == _resumeChapterId) return ch;
+    }
+    return null;
+  }
+
+  static String _dayKey(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
+  /// Met à jour la série à l'ouverture : +1 si l'ouverture précédente datait
+  /// d'hier, inchangée si c'est déjà aujourd'hui, sinon repart à 1.
+  Future<void> _loadProgressSignals() async {
+    final last = await _storage.loadLastOpened();
+    final sep = last.indexOf(':');
+    if (sep > 0) {
+      _resumeCourseId = last.substring(0, sep);
+      _resumeChapterId = last.substring(sep + 1);
+    }
+
+    final today = _dayKey(DateTime.now());
+    final yesterday = _dayKey(DateTime.now().subtract(const Duration(days: 1)));
+    final s = await _storage.loadStreak();
+    if (s == null) {
+      _streakDays = 1;
+    } else {
+      final day = s['day'] as String?;
+      final count = (s['count'] as num?)?.toInt() ?? 1;
+      if (day == today) {
+        _streakDays = count;
+      } else if (day == yesterday) {
+        _streakDays = count + 1;
+      } else {
+        _streakDays = 1;
+      }
+    }
+    await _storage.saveStreak(_streakDays, today);
+  }
+
   Course? get currentCourse {
     if (_currentCourseId == null) {
       return _courses.isNotEmpty ? _courses.first : null;
@@ -100,6 +174,9 @@ class CoursesProvider with ChangeNotifier {
   void selectChapter(String courseId, String chapterId) {
     _currentCourseId = courseId;
     _currentChapterId = chapterId;
+    _resumeCourseId = courseId;
+    _resumeChapterId = chapterId;
+    _storage.saveLastOpened('$courseId:$chapterId');
     notifyListeners();
   }
 
@@ -215,6 +292,7 @@ class CoursesProvider with ChangeNotifier {
       _errorMessage = null;
       _loaded = false;
       _completed = await _storage.loadCompleted();
+      await _loadProgressSignals();
 
       final assetCourses = await Course.loadAll(_currentLocale);
       final externalCourses = await _moduleService.loadExternalModules();

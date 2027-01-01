@@ -450,6 +450,21 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               _buildInsightChip(
                 context,
+                icon: Icons.local_fire_department,
+                label: prov.streakDays > 1
+                    ? 'série de ${prov.streakDays} jours'
+                    : 'série démarrée',
+                tone: TdcColors.accent,
+              ),
+              if (prov.xp > 0)
+                _buildInsightChip(
+                  context,
+                  icon: Icons.star_outline,
+                  label: '${prov.xp} XP',
+                  tone: TdcColors.accent,
+                ),
+              _buildInsightChip(
+                context,
                 icon: Icons.menu_book_outlined,
                 label: '${prov.courses.length} parcours',
                 tone: TdcColors.info,
@@ -689,7 +704,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Course? _preferredCourse(CoursesProvider prov) {
     if (prov.courses.isEmpty) return null;
-    if (prov.currentCourse != null) return prov.currentCourse;
+    // Reprise réelle : dernier chapitre ouvert (persisté, survit au
+    // redémarrage), puis le cours en cours de session, sinon le premier
+    // cours non terminé.
+    final resume = prov.resumeCourse;
+    if (resume != null) return resume;
+    if (prov.currentCourseId != null && prov.currentCourse != null) {
+      return prov.currentCourse;
+    }
     for (final course in prov.courses) {
       if (prov.courseCompletedCount(course.id) < course.chapters.length) {
         return course;
@@ -700,6 +722,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   CourseChapter? _preferredChapter(CoursesProvider prov, Course? course) {
     if (course == null || course.chapters.isEmpty) return null;
+    // Si on reprend le cours persisté, reprendre exactement son chapitre.
+    if (prov.resumeCourseId == course.id && prov.resumeChapter != null) {
+      return prov.resumeChapter;
+    }
     if (prov.currentCourseId == course.id && prov.currentChapter != null) {
       return prov.currentChapter;
     }
